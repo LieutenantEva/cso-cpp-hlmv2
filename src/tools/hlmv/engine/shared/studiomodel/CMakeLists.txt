@@ -1,5 +1,7 @@
 target_sources(${TARGET_NAME}
 	PRIVATE
+		Uncompressed.h
+		Uncompressed.cpp
 		BC7.cpp
 		BC7.h
 		BC7Encoder.cpp

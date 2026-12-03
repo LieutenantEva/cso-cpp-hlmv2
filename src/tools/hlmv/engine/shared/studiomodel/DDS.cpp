@@ -384,5 +384,24 @@ std::vector<uint8_t> WriteBC7( const int width, const int height, const int mipL
 
 	return out;
 }
+
+size_t UncompressedChainSize(const int width, const int height, const int levels)
+{
+	if (width <= 0 || height <= 0 || levels <= 0)
+	{
+		return 0;
+	}
+
+	size_t total = 0;
+
+	for (int i = 0; i < levels; ++i)
+	{
+		const int w = std::max(1, width >> i);
+		const int h = std::max(1, height >> i);
+		total += static_cast<size_t>(w) * static_cast<size_t>(h) * 4;
+	}
+
+	return total;
+}
 }
 }

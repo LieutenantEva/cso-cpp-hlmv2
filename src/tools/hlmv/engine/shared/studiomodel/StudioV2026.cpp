@@ -8,6 +8,7 @@
 
 #include "utility/mathlib.h"
 
+#include "Uncompressed.h"
 #include "BC7.h"
 #include "DDS.h"
 #include "StudioV2026.h"
@@ -21,9 +22,10 @@ namespace
 constexpr size_t BODYPART_SIZE = sizeof( mstudiobodyparts_t );	//76, same as version 10
 constexpr size_t SRC_MODEL_SIZE = 76;
 constexpr size_t SRC_MESH_SIZE = 32;
-constexpr size_t SRC_SUBMESH_SIZE = 16;
+constexpr size_t SRC_SUBMESH_SIZE = 12;
 constexpr size_t SRC_TEXTURE_SIZE = 96;
 
+constexpr int TEXTURE_FORMAT_UNCOMPRESSED = 0;
 constexpr int TEXTURE_FORMAT_BC7 = 8;
 
 constexpr int MAX_TEXTURE_SIZE = 16384;
@@ -511,31 +513,74 @@ void ParseTextures( const byte* file, const size_t size, const studiohdr_t& hdr,
 		//Only count the mip levels that are fully present
 		texture.mipLevels = std::min( std::max( texture.mipLevels, 1 ), dds::FullMipCount( texture.width, texture.height ) );
 
-		while( texture.mipLevels > 1 && dds::BC7ChainSize( texture.width, texture.height, texture.mipLevels ) > reservedSize )
-		{
-			--texture.mipLevels;
-		}
 
-		const int invalidBlocks = bc7::DecodeImage( file + dataOffset, topMipSize, texture.width, texture.height, texture.rgba );
-
-		if( invalidBlocks < 0 )
+		switch (texture.format)
 		{
-			Fail( where + " could not be decoded" );
-		}
-
-		if( texture.format != TEXTURE_FORMAT_BC7 )
+		case TEXTURE_FORMAT_UNCOMPRESSED:
 		{
-			//Only format 8 (BC7) has been seen. Anything else that is not a valid BC7 stream is refused rather than shown as garbage.
-			if( invalidBlocks > 0 )
+			while (texture.mipLevels > 1 && dds::UncompressedChainSize(texture.width, texture.height, texture.mipLevels) > reservedSize)
 			{
-				Fail( where + " uses unsupported texture format " + std::to_string( texture.format ) );
+				--texture.mipLevels;
 			}
 
-			data.warnings.push_back( where + " has unknown texture format " + std::to_string( texture.format ) + ", decoded as BC7" );
+			const int invalidBlocks = uncompressed::DecodeImage(file + dataOffset, topMipSize, texture.width, texture.height, texture.rgba);
+
+			if (invalidBlocks < 0)
+			{
+				Fail(where + " could not be decoded");
+			}
+
+			if (texture.format != TEXTURE_FORMAT_UNCOMPRESSED)
+			{
+				//Only format 0 (Uncompressed) has been seen. Anything else that is not a valid Uncompressed stream is refused rather than shown as garbage.
+				if (invalidBlocks > 0)
+				{
+					Fail(where + " uses unsupported texture format " + std::to_string(texture.format));
+				}
+
+				data.warnings.push_back(where + " has unknown texture format " + std::to_string(texture.format) + ", decoded as Uncompressed");
+			}
+			else if (invalidBlocks > 0)
+			{
+				data.warnings.push_back(where + " contains " + std::to_string(invalidBlocks) + " invalid Uncompressed blocks");
+			}
+			break;
 		}
-		else if( invalidBlocks > 0 )
+		case TEXTURE_FORMAT_BC7:
 		{
-			data.warnings.push_back( where + " contains " + std::to_string( invalidBlocks ) + " invalid BC7 blocks" );
+			while (texture.mipLevels > 1 && dds::BC7ChainSize(texture.width, texture.height, texture.mipLevels) > reservedSize)
+			{
+				--texture.mipLevels;
+			}
+
+			const int invalidBlocks = bc7::DecodeImage(file + dataOffset, topMipSize, texture.width, texture.height, texture.rgba);
+
+			if (invalidBlocks < 0)
+			{
+				Fail(where + " could not be decoded");
+			}
+
+			if (texture.format != TEXTURE_FORMAT_BC7)
+			{
+				//Only format 8 (BC7) has been seen. Anything else that is not a valid BC7 stream is refused rather than shown as garbage.
+				if (invalidBlocks > 0)
+				{
+					Fail(where + " uses unsupported texture format " + std::to_string(texture.format));
+				}
+
+				data.warnings.push_back(where + " has unknown texture format " + std::to_string(texture.format) + ", decoded as BC7");
+			}
+			else if (invalidBlocks > 0)
+			{
+				data.warnings.push_back(where + " contains " + std::to_string(invalidBlocks) + " invalid BC7 blocks");
+			}
+			break;
+		}
+		default:
+		{
+			Fail(where + " uses unsupported texture format " + std::to_string(texture.format));
+			break;
+		}
 		}
 
 		data.textures.push_back( std::move( texture ) );
