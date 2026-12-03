@@ -63,6 +63,11 @@ bool Parse( const uint8_t* file, size_t size, Image& image, std::string& error )
 *	@param data The mip chain, top level first. Must contain at least BC7ChainSize( width, height, mipLevels ) bytes.
 */
 std::vector<uint8_t> WriteBC7( int width, int height, int mipLevels, const uint8_t* data );
+
+/**
+*	@brief Size in bytes of the first @p levels levels of an uncompressed RGBA8 mip chain.
+*/
+size_t UncompressedChainSize(int width, int height, int levels);
 }
 }
 
