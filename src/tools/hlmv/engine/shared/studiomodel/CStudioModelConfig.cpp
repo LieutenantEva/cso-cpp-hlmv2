@@ -401,7 +401,8 @@ GLuint CStudioModelConfig::GetBoundSpriteTextureId(int texIndex, int iSequence, 
 		}
 		else
 		{
-			frameIndex = std::clamp(startF + frameIndex, startF, endF);
+			const int wrappedOffset = ((frameIndex % rangeCount) + rangeCount) % rangeCount;
+			frameIndex = std::clamp(startF + wrappedOffset, startF, endF);
 		}
 
 		bOutAdditive = (entry.pSprite->texFormat == sprite::TexFormat::SPR_ADDITIVE);
