@@ -100,6 +100,8 @@ protected:
 
 	void OnColorSpinnerChanged(wxSpinEvent& event);
 
+	void OnUVScrollChanged(wxSpinDoubleEvent& event);
+
 private:
 	void ImportTextureFrom(const wxString& fileName, studiomdl::CStudioModel* pStudioModel, studiohdr_t* pHdr, int textureIndex);
 
@@ -130,6 +132,9 @@ private:
 	wxSpinCtrl* m_pColorSpinners[2];
 
 	wxTextCtrl* m_pColorMapValue;
+
+	wxSpinCtrlDouble* m_pUVScrollU;
+	wxSpinCtrlDouble* m_pUVScrollV;
 
 private:
 	CTexturesPanel( const CTexturesPanel& ) = delete;

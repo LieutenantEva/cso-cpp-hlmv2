@@ -50,6 +50,8 @@ void UploadRGBATexture(const int iWidth, const int iHeight, const byte* pData, G
 	glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, bFilterTextures ? GL_LINEAR : GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, bFilterTextures ? GL_LINEAR : GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 }
 
 //Dol differs only in texture storage
@@ -308,6 +310,10 @@ size_t UploadTextures(studiohdr_t& textureHdr, std::vector<GLuint>& textures, co
 
 		const int n = textureHdr.numtextures;
 
+		std::vector<mstudiotexture_t> texturesss(ptexture, ptexture + n);
+
+		int nums = texturesss.size();
+
 		for (int i = 0; i < n; ++i)
 		{
 			GLuint name;
@@ -343,12 +349,51 @@ CStudioModel::CStudioModel(std::string&& fileName, studio_ptr<studiohdr_t>&& pSt
 	, m_pV2026Data(std::move(v2026Data))
 {
 	assert(m_pStudioHdr);
+
+	const studiohdr_t* pTexHdr = GetTextureHeader();
+	m_Config.LoadFromModelPath(m_FileName, pTexHdr);
+
+	if (pTexHdr && pTexHdr->numtextures > 0)
+	{
+		m_TextureUVConfigs.resize(static_cast<size_t>(pTexHdr->numtextures));
+		const mstudiotexture_t* pTextures = pTexHdr->GetTextures();
+		for (int i = 0; i < pTexHdr->numtextures; ++i)
+		{
+			float uSpeed = 0.0f;
+			float vSpeed = 0.0f;
+			bool bAdditive = false;
+			if (m_Config.GetUVScroll(i, pTextures ? pTextures[i].name : nullptr, 0, uSpeed, vSpeed, bAdditive))
+			{
+				m_TextureUVConfigs[static_cast<size_t>(i)].flUScrollSpeed = uSpeed;
+				m_TextureUVConfigs[static_cast<size_t>(i)].flVScrollSpeed = vSpeed;
+			}
+		}
+	}
 }
 
 CStudioModel::~CStudioModel()
 {
 	glDeleteTextures(GetTextureHeader()->numtextures, m_Textures.data());
 	m_Textures.clear();
+}
+
+TextureUVConfig CStudioModel::GetTextureUVConfig(const int iIndex) const
+{
+	if (iIndex < 0 || static_cast<size_t>(iIndex) >= m_TextureUVConfigs.size())
+	{
+		return {};
+	}
+	return m_TextureUVConfigs[static_cast<size_t>(iIndex)];
+}
+
+void CStudioModel::SetTextureUVScroll(const int iIndex, const float flUSpeed, const float flVSpeed)
+{
+	if (iIndex < 0 || static_cast<size_t>(iIndex) >= m_TextureUVConfigs.size())
+	{
+		return;
+	}
+	m_TextureUVConfigs[static_cast<size_t>(iIndex)].flUScrollSpeed = flUSpeed;
+	m_TextureUVConfigs[static_cast<size_t>(iIndex)].flVScrollSpeed = flVSpeed;
 }
 
 mstudioanim_t* CStudioModel::GetAnim(mstudioseqdesc_t* pseqdesc) const

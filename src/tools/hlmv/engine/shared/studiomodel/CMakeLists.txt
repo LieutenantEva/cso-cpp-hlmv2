@@ -8,6 +8,8 @@ target_sources(${TARGET_NAME}
 		BC7Encoder.h
 		CStudioModel.cpp
 		CStudioModel.h
+		CStudioModelConfig.cpp
+		CStudioModelConfig.h
 		DDS.cpp
 		DDS.h
 		studio.h
