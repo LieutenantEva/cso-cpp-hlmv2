@@ -1,5 +1,9 @@
 # Changelog
 
+### V1.02
+
+* Add uncompressed DDS texture support (thanks @tryanotherusername).
+
 ### V1.01
 
 * Fix crashes due to smaller studiomodel limits.
