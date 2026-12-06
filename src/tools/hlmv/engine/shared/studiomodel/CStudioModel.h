@@ -17,6 +17,7 @@
 #include "graphics/OpenGL.h"
 
 #include "studio.h"
+#include "CStudioModelConfig.h"
 
 namespace studiomdl
 {
@@ -239,6 +240,11 @@ public:
 	*/
 	void ReuploadTexture( mstudiotexture_t* ptexture );
 
+	const CStudioModelConfig& GetConfig() const { return m_Config; }
+
+	TextureUVConfig GetTextureUVConfig( const int iIndex ) const;
+	void SetTextureUVScroll( const int iIndex, const float flUSpeed, const float flVSpeed );
+
 	std::vector<mstudiobone_t*> GetRootBones()
 	{
 		std::vector<mstudiobone_t*> bones;
@@ -267,6 +273,9 @@ private:
 	std::vector<GLuint> m_Textures;
 
 	std::unique_ptr<v2026::StudioModelData> m_pV2026Data;
+
+	CStudioModelConfig m_Config;
+	std::vector<TextureUVConfig> m_TextureUVConfigs;
 
 private:
 	void OnV2026TextureReplaced( const int iIndex );

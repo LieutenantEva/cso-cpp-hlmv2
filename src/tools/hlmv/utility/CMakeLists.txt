@@ -12,6 +12,8 @@ target_sources(${TARGET_NAME}
 		Color.h
 		IOUtils.cpp
 		IOUtils.h
+		Json.cpp
+		Json.h
 		mathlib.cpp
 		mathlib.h
 		PlatUtils.cpp

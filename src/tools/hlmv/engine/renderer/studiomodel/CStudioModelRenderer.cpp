@@ -1,7 +1,9 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include <algorithm>
+#include <cmath>
 
+#include "shared/CWorldTime.h"
 #include "shared/Logging.h"
 
 #include "cvar/CCVar.h"
@@ -31,6 +33,77 @@ DEFINE_COLOR_CVAR( , r_wireframecolor, 255, 0, 0, "Wireframe overlay color", cva
 
 namespace studiomdl
 {
+namespace
+{
+struct MeshMaterialState
+{
+	GLuint textureId = 0;
+	bool bAdditive = false;
+	float uOffset = 0.0f;
+	float vOffset = 0.0f;
+	float modR = 1.0f;
+	float modG = 1.0f;
+	float modB = 1.0f;
+	float modA = 1.0f;
+};
+
+MeshMaterialState ResolveMeshMaterialState(
+	const CStudioModel* pModel,
+	const int rawTexIndex,
+	const mstudiotexture_t& texture,
+	const int iSequence,
+	const float flFrame)
+{
+	MeshMaterialState state;
+	state.bAdditive = (texture.flags & STUDIO_NF_ADDITIVE) != 0 ||
+		CStudioModelConfig::IsAdditiveTextureName(texture.name);
+
+	if (!pModel)
+		return state;
+
+	const auto& config = pModel->GetConfig();
+	const int resolvedIndex = config.ResolveTextureIndex(rawTexIndex);
+	state.textureId = pModel->GetTextureId(resolvedIndex);
+
+	const float currentTime = static_cast<float>(WorldTime.GetCurrentTime());
+
+	bool sprAdditive = false;
+	const GLuint sprTexId = config.GetBoundSpriteTextureId(rawTexIndex, iSequence, flFrame, currentTime, sprAdditive);
+	if (sprTexId != 0)
+	{
+		state.textureId = sprTexId;
+		if (sprAdditive)
+			state.bAdditive = true;
+	}
+
+	const TextureUVConfig uvCfg = pModel->GetTextureUVConfig(rawTexIndex);
+	float uSpeed = uvCfg.flUScrollSpeed;
+	float vSpeed = uvCfg.flVScrollSpeed;
+	bool uvAdditive = false;
+
+	if (config.GetUVScroll(rawTexIndex, texture.name, iSequence, uSpeed, vSpeed, uvAdditive))
+	{
+		// Override with per-texture UI values if user modified them, or keep JSON sequence speed
+		if (uvCfg.flUScrollSpeed != 0.0f || uvCfg.flVScrollSpeed != 0.0f)
+		{
+			uSpeed = uvCfg.flUScrollSpeed;
+			vSpeed = uvCfg.flVScrollSpeed;
+		}
+		if (uvAdditive)
+			state.bAdditive = true;
+	}
+
+	if (uSpeed != 0.0f)
+		state.uOffset = std::fmod(currentTime * uSpeed, 1.0f);
+	if (vSpeed != 0.0f)
+		state.vOffset = std::fmod(currentTime * vSpeed, 1.0f);
+
+	config.GetColorModulation(rawTexIndex, iSequence, currentTime, state.modR, state.modG, state.modB, state.modA);
+
+	return state;
+}
+} // namespace
+
 CStudioModelRenderer::CStudioModelRenderer()
 {
 }
@@ -1093,22 +1166,30 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 		auto pmesh = pMeshes[ j ].pMesh;
 		auto ptricmds = ( short * ) ( ( byte * ) m_pStudioHdr + pmesh->triindex );
 
-		const mstudiotexture_t& texture = pTextures[ pSkinRef[ pmesh->skinref ] ];
+		const int rawTexIndex = pSkinRef[ pmesh->skinref ];
+		const mstudiotexture_t& texture = pTextures[ rawTexIndex ];
+
+		const MeshMaterialState matState = ResolveMeshMaterialState(
+			m_pRenderInfo->pModel,
+			rawTexIndex,
+			texture,
+			m_pRenderInfo->iSequence,
+			m_pRenderInfo->flFrame );
 
 		const auto s = 1.0 / ( float ) texture.width;
 		const auto t = 1.0 / ( float ) texture.height;
 
-		if( texture.flags & STUDIO_NF_ADDITIVE )
+		if( matState.bAdditive )
 			glDepthMask( GL_FALSE );
 		else
 			glDepthMask( GL_TRUE );
 
-		if( texture.flags & STUDIO_NF_ADDITIVE )
+		if( matState.bAdditive )
 		{
 			glEnable( GL_BLEND );
 			glBlendFunc( GL_SRC_ALPHA, GL_ONE );
 		}
-		else if( m_pRenderInfo->flTransparency < 1.0f )
+		else if( m_pRenderInfo->flTransparency * matState.modA < 1.0f )
 		{
 			glEnable( GL_BLEND );
 			glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
@@ -1124,7 +1205,12 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 
 		if( !bWireframe )
 		{
-			glBindTexture( GL_TEXTURE_2D, m_pRenderInfo->pModel->GetTextureId( pSkinRef[ pmesh->skinref ] ) );
+			glBindTexture( GL_TEXTURE_2D, matState.textureId );
+			if( matState.uOffset != 0.0f || matState.vOffset != 0.0f )
+			{
+				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
+				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+			}
 		}
 
 		int i;
@@ -1151,21 +1237,21 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 					{
 						const auto& c = m_chrome[ptricmds[1]];
 
-						glTexCoord2f(c[0], c[1]);
+						glTexCoord2f(c[0] + matState.uOffset, c[1] + matState.vOffset);
 					}
 					else
 					{
-						glTexCoord2f( ptricmds[ 2 ] * s, ptricmds[ 3 ] * t );
+						glTexCoord2f( ptricmds[ 2 ] * s + matState.uOffset, ptricmds[ 3 ] * t + matState.vOffset );
 					}
 
-					if( texture.flags & STUDIO_NF_ADDITIVE )
+					if( matState.bAdditive )
 					{
-						glColor4f( 1.0f, 1.0f, 1.0f, m_pRenderInfo->flTransparency );
+						glColor4f( matState.modR, matState.modG, matState.modB, m_pRenderInfo->flTransparency * matState.modA );
 					}
 					else
 					{
 						const glm::vec3& lightVec = m_pvlightvalues[ ptricmds[ 1 ] ];
-						glColor4f( lightVec[ 0 ], lightVec[ 1 ], lightVec[ 2 ], m_pRenderInfo->flTransparency );
+						glColor4f( lightVec[ 0 ] * matState.modR, lightVec[ 1 ] * matState.modG, lightVec[ 2 ] * matState.modB, m_pRenderInfo->flTransparency * matState.modA );
 					}
 				}
 
@@ -1288,17 +1374,24 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 			}
 		}
 
-		if( texture.flags & STUDIO_NF_ADDITIVE )
+		const MeshMaterialState matState = ResolveMeshMaterialState(
+			m_pRenderInfo->pModel,
+			draw.texture,
+			texture,
+			m_pRenderInfo->iSequence,
+			m_pRenderInfo->flFrame );
+
+		if( matState.bAdditive )
 			glDepthMask( GL_FALSE );
 		else
 			glDepthMask( GL_TRUE );
 
-		if( texture.flags & STUDIO_NF_ADDITIVE )
+		if( matState.bAdditive )
 		{
 			glEnable( GL_BLEND );
 			glBlendFunc( GL_SRC_ALPHA, GL_ONE );
 		}
-		else if( m_pRenderInfo->flTransparency < 1.0f )
+		else if( m_pRenderInfo->flTransparency * matState.modA < 1.0f )
 		{
 			glEnable( GL_BLEND );
 			glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
@@ -1314,7 +1407,12 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 
 		if( !bWireframe )
 		{
-			glBindTexture( GL_TEXTURE_2D, m_pRenderInfo->pModel->GetTextureId( draw.texture ) );
+			glBindTexture( GL_TEXTURE_2D, matState.textureId );
+			if( matState.uOffset != 0.0f || matState.vOffset != 0.0f )
+			{
+				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
+				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+			}
 		}
 
 		glBegin( GL_TRIANGLES );
@@ -1329,22 +1427,22 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 				{
 					const auto& c = skinned.chrome[ vertexIndex ];
 
-					glTexCoord2f( c[ 0 ], c[ 1 ] );
+					glTexCoord2f( c[ 0 ] + matState.uOffset, c[ 1 ] + matState.vOffset );
 				}
 				else
 				{
 					//Version 2026 texture coordinates are already normalized, v = 0 is the top row (the first row uploaded)
-					glTexCoord2f( mesh.vertices[ vertexIndex ].uv.x, mesh.vertices[ vertexIndex ].uv.y );
+					glTexCoord2f( mesh.vertices[ vertexIndex ].uv.x + matState.uOffset, mesh.vertices[ vertexIndex ].uv.y + matState.vOffset );
 				}
 
-				if( draw.flags & STUDIO_NF_ADDITIVE )
+				if( matState.bAdditive )
 				{
-					glColor4f( 1.0f, 1.0f, 1.0f, m_pRenderInfo->flTransparency );
+					glColor4f( matState.modR, matState.modG, matState.modB, m_pRenderInfo->flTransparency * matState.modA );
 				}
 				else
 				{
 					const glm::vec3& lightVec = skinned.light[ vertexIndex ];
-					glColor4f( lightVec[ 0 ], lightVec[ 1 ], lightVec[ 2 ], m_pRenderInfo->flTransparency );
+					glColor4f( lightVec[ 0 ] * matState.modR, lightVec[ 1 ] * matState.modG, lightVec[ 2 ] * matState.modB, m_pRenderInfo->flTransparency * matState.modA );
 				}
 			}
 
