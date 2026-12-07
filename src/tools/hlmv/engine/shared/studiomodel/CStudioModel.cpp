@@ -259,11 +259,13 @@ std::vector<byte> ResampleRGBA(const std::vector<byte>& in, const int inWidth, c
 
 /**
 *	Uploads a version 2026 texture. The alpha channel only means something for masked textures (it is what the alpha test uses),
-*	everywhere else it is forced opaque so it can't interfere with blending.
+*	everywhere else it is forced opaque so it can't interfere with blending, unless bKeepAlpha is set ("$" textures
+*	replaced by a TGA: the game uploads the TGA with its alpha, which "$xa" / "$xba" names blend with).
 */
-void UploadRGBAImage(std::vector<byte> rgba, int width, int height, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2)
+void UploadRGBAImage(std::vector<byte> rgba, int width, int height, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2,
+	const bool bKeepAlpha = false)
 {
-	if (!(flags & STUDIO_NF_MASKED))
+	if (!(flags & STUDIO_NF_MASKED) && !bKeepAlpha)
 	{
 		for (size_t i = 3; i < rgba.size(); i += 4)
 		{
@@ -381,6 +383,32 @@ std::string FindExternalTextureFile(const std::string& modelFilePath, const std:
 	return {};
 }
 
+/**
+*	Finds the replacement image of a "$" texture. Mod_LoadStudioTextures (hw.dll 0x18096B610) builds
+*	"<folder of the model>/<texture name>" with the last three characters replaced by "tga", and
+*	load_mdl_texture_file (0x18096CEC0) tries that name with ".dds" first, then the TGA. If one exists it replaces the
+*	image stored in the model. The archives hold 160 such files, all TGA (e.g. models/$0a_ef_sfboomerang6_smoke.tga,
+*	a fully transparent 16x16 that hides that mesh), so only TGA is looked for: next to the model, then as
+*	models/<name> in the game search order.
+*/
+std::string FindDollarTextureFile(const std::string& modelFilePath, const std::string& textureName)
+{
+	if (textureName.size() < 4 || textureName[0] != '$')
+		return {};
+
+	const std::string tgaName = textureName.substr(0, textureName.size() - 3) + "tga";
+
+	std::error_code error;
+
+	if (const auto local = std::filesystem::u8path(modelFilePath).parent_path() / std::filesystem::u8path(tgaName);
+		std::filesystem::is_regular_file(local, error))
+	{
+		return local.u8string();
+	}
+
+	return ResolveGameFile(modelFilePath, "models/" + tgaName);
+}
+
 void UploadV2026Textures(const v2026::StudioModelData& data, const studiohdr_t& hdr, std::vector<GLuint>& textures, const bool bFilterTextures, const bool bPowerOf2)
 {
 	for (size_t i = 0; i < data.textures.size(); ++i)
@@ -494,7 +522,30 @@ void CStudioModel::LoadExternalTextures()
 		std::strncpy(name, pTextures[i].name, sizeof(pTextures[i].name));
 
 		if (!ParseExternalTextureSize(name, external.uvWidth, external.uvHeight))
+		{
+			//"$" names without "#": a TGA next to the model replaces the image, and its size becomes the texture's
+			//size (load_mdl_texture_file stores it in the texture's width/height, which scale the coordinates).
+			const std::string dollarFile = FindDollarTextureFile(m_FileName, name);
+
+			if (dollarFile.empty())
+				continue;
+
+			if (!LoadExternalImage(dollarFile, external.width, external.height, external.rgba))
+			{
+				Warning("Texture \"%s\": could not load \"%s\"\n", name, dollarFile.c_str());
+				external = {};
+				continue;
+			}
+
+			external.uvWidth = external.width;
+			external.uvHeight = external.height;
+			external.bKeepAlpha = true;
+
+			Message("Texture \"%s\": replaced by \"%s\" (%dx%d)\n", name, dollarFile.c_str(), external.width, external.height);
+
+			UploadExternalTexture(i, pTextures[i].flags);
 			continue;
+		}
 
 		const std::string fileName = FindExternalTextureFile(m_FileName, name);
 
@@ -524,7 +575,7 @@ void CStudioModel::UploadExternalTexture(const int iIndex, const int flags)
 	const auto& external = m_ExternalTextures[static_cast<size_t>(iIndex)];
 
 	UploadRGBAImage(external.rgba, external.width, external.height, flags, m_Textures[static_cast<size_t>(iIndex)],
-		r_filtertextures.GetBool(), r_powerof2textures.GetBool());
+		r_filtertextures.GetBool(), r_powerof2textures.GetBool(), external.bKeepAlpha);
 }
 
 void CStudioModel::GetTextureUVSize(const int iIndex, int& iWidth, int& iHeight) const

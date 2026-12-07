@@ -191,6 +191,33 @@ MeshMaterialState ResolveMeshMaterialState(
 }
 
 /**
+*	The client's per-bodypart UV scroll (CModelRenderInfo::pBodyPartUVScroll, from <model>_client.json).
+*	client.dll sub_1814EEF60 runs before each bodypart is drawn: SetUVScroll(0, 0), then for the view model
+*	SetUVScroll(table[bodypart]) (ISharedDataMgr vfunc +2096). StudioDrawPoints_gpumesh then gives every mesh of that
+*	bodypart the offset frac(realtime) * speed / 255, except meshes whose texture flags have bit 2 (chrome).
+*	A texture with a scroll of its own in the viewer (model JSON uvScroll, Textures panel) keeps that one.
+*/
+void ApplyBodyPartUVScroll(MeshMaterialState& state, const CModelRenderInfo& info, const int iBodyPart, const int textureFlags)
+{
+	if (!info.pBodyPartUVScroll || iBodyPart < 0 || iBodyPart >= MAX_UVSCROLL_BODYPARTS || (textureFlags & STUDIO_NF_CHROME))
+		return;
+
+	if (state.uOffset != 0.0f || state.vOffset != 0.0f)
+		return;
+
+	const BodyPartUVScroll& scroll = info.pBodyPartUVScroll[iBodyPart];
+
+	if (scroll.iU == 0 && scroll.iV == 0)
+		return;
+
+	const double flTime = WorldTime.GetCurrentTime();
+	const float flFraction = static_cast<float>(flTime - std::floor(flTime));
+
+	state.uOffset = static_cast<float>(scroll.iU) / 255.0f * flFraction;
+	state.vOffset = static_cast<float>(scroll.iV) / 255.0f * flFraction;
+}
+
+/**
 *	Sort key for a texture: blended "$" names are drawn after opaque meshes, like STUDIO_NF_ADDITIVE ones
 *	(the engine's transparent-pass split).
 */
@@ -1364,6 +1391,7 @@ void CStudioModelRenderer::SetupModel( int bodypart )
 		bodypart = 0;
 	}
 
+	m_iBodyPart = bodypart;
 	m_pModel = m_pRenderInfo->pModel->GetModelByBodyPart( m_pRenderInfo->iBodygroup, bodypart );
 }
 
@@ -1468,12 +1496,14 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 		const int rawTexIndex = pSkinRef[ pmesh->skinref ];
 		const mstudiotexture_t& texture = pTextures[ rawTexIndex ];
 
-		const MeshMaterialState matState = ResolveMeshMaterialState(
+		MeshMaterialState matState = ResolveMeshMaterialState(
 			m_pRenderInfo->pModel,
 			rawTexIndex,
 			texture,
 			m_pRenderInfo->iSequence,
 			m_pRenderInfo->flFrame );
+
+		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
 
 		//"#WWWHHH" textures: the coordinates are in texels of the size in the name (the model stores a 4x1 placeholder).
 		int uvWidth, uvHeight;
@@ -1671,12 +1701,14 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 			}
 		}
 
-		const MeshMaterialState matState = ResolveMeshMaterialState(
+		MeshMaterialState matState = ResolveMeshMaterialState(
 			m_pRenderInfo->pModel,
 			draw.texture,
 			texture,
 			m_pRenderInfo->iSequence,
 			m_pRenderInfo->flFrame );
+
+		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
 
 		const float flAlpha = m_pRenderInfo->flTransparency * matState.modA;
 

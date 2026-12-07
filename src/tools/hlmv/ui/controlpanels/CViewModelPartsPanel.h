@@ -16,9 +16,11 @@ class CStudioModelEntity;
 namespace hlmv
 {
 /**
-*	View model parts: the extra models the game draws with some view models (client.dll ViewModelParts), loaded from
-*	<model>_viewmodelparts.json or viewmodelparts/ next to the viewer. Lets the user pick each part's game state,
-*	sequence, skin, body and frame rate, add or remove parts and save the json.
+*	"Client" tab: what the game sets up in client.dll code instead of game data, from <model>_client.json (next to the
+*	model, or client/ next to the viewer). View model parts: the extra models the game draws with some view models
+*	(client.dll ViewModelParts); the user picks each part's game state, sequence, skin, body and frame rate, adds or
+*	removes parts. Bodypart UV scroll: the per-bodypart texture scroll speeds weapons set when deployed.
+*	Save JSON writes both.
 */
 class CViewModelPartsPanel final : public CBaseControlPanel
 {
@@ -40,6 +42,12 @@ private:
 	void UpdatePartControls();
 
 	void UpdateInfo();
+
+	//Bodypart UV scroll: fills the bodypart list from the main model, then the speed controls.
+	void RefreshScrollBodyParts();
+	void UpdateScrollControls();
+	void OnScrollBodyPartChanged( wxCommandEvent& event );
+	void OnScrollSpeedChanged( wxSpinEvent& event );
 
 	//The user changed a record field: the part leaves its named state.
 	void OnFieldChanged();
@@ -79,6 +87,11 @@ private:
 	wxStaticText* m_pNote;
 	wxButton* m_pReload;
 	wxButton* m_pSave;
+
+	wxChoice* m_pScrollBodyPart;
+	wxSpinCtrl* m_pScrollU;
+	wxSpinCtrl* m_pScrollV;
+	wxStaticText* m_pScrollInfo;
 
 	bool m_bUpdating = false;	//Set while the controls are filled in, so their events are ignored.
 

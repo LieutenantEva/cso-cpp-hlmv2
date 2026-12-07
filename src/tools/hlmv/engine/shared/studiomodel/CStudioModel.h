@@ -290,13 +290,15 @@ private:
 
 	/**
 	*	A texture whose name has "#WWWHHH": its texture coordinate size, and the image from models/texture if found.
+	*	Also a "$" texture replaced by a TGA next to the model (the TGA's size is then the coordinate size).
 	*/
 	struct ExternalTexture
 	{
-		int uvWidth = 0;	//!< 0 = not a "#" texture
+		int uvWidth = 0;	//!< 0 = not an external texture
 		int uvHeight = 0;
 		int width = 0;		//!< Size of the loaded image, 0 = not loaded
 		int height = 0;
+		bool bKeepAlpha = false;	//!< "$" replacement: upload with the image's alpha.
 		std::vector<uint8_t> rgba;
 	};
 

@@ -168,6 +168,7 @@ private:
 	studiohdr_t* m_pTextureHdr = nullptr;
 
 	mstudiomodel_t* m_pModel = nullptr;
+	int m_iBodyPart = 0;	//!< Bodypart of m_pModel, for the client's per-bodypart UV scroll.
 
 	IStudioModelRendererListener* m_pListener = nullptr;
 

@@ -26,6 +26,7 @@ extern studiomdl::IStudioModelRenderer* g_pStudioMdlRenderer;
 void CStudioModelEntity::OnDestroy()
 {
 	m_ViewModelParts.clear();
+	m_BodyPartUVScroll = {};
 
 	//TODO: once models are managed by a cache, don't do this
 	delete m_pModel;
@@ -79,6 +80,10 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	}
 
 	renderInfo.iMouth = GetMouth();
+
+	//The client's per-bodypart UV scroll; parts below copy it, as they are drawn with the view entity.
+	if( HasBodyPartUVScroll() )
+		renderInfo.pBodyPartUVScroll = m_BodyPartUVScroll.data();
 
 	g_pStudioMdlRenderer->DrawModel( &renderInfo, flags );
 
@@ -299,7 +304,7 @@ void WriteViewModelPartState( std::ostream& stream, const CStudioModelEntity::Vi
 }
 }
 
-std::string CStudioModelEntity::GetDefaultViewModelPartsFile() const
+std::string CStudioModelEntity::GetDefaultClientConfigFile() const
 {
 	if( !m_pModel )
 		return {};
@@ -307,17 +312,55 @@ std::string CStudioModelEntity::GetDefaultViewModelPartsFile() const
 	const auto modelPath = std::filesystem::u8path( m_pModel->GetFileName() );
 
 	auto jsonPath = modelPath;
-	jsonPath.replace_filename( modelPath.stem().u8string() + "_viewmodelparts.json" );
+	jsonPath.replace_filename( modelPath.stem().u8string() + "_client.json" );
 
 	return jsonPath.u8string();
 }
 
-void CStudioModelEntity::LoadViewModelParts()
+studiomdl::BodyPartUVScroll CStudioModelEntity::GetBodyPartUVScroll( int iBodyPart ) const
+{
+	if( iBodyPart < 0 || iBodyPart >= studiomdl::MAX_UVSCROLL_BODYPARTS )
+		return {};
+
+	return m_BodyPartUVScroll[ iBodyPart ];
+}
+
+const std::string& CStudioModelEntity::GetBodyPartUVScrollNote( int iBodyPart ) const
+{
+	static const std::string EMPTY;
+
+	if( iBodyPart < 0 || iBodyPart >= studiomdl::MAX_UVSCROLL_BODYPARTS )
+		return EMPTY;
+
+	return m_BodyPartUVScrollNotes[ iBodyPart ];
+}
+
+void CStudioModelEntity::SetBodyPartUVScroll( int iBodyPart, int iU, int iV )
+{
+	if( iBodyPart < 0 || iBodyPart >= studiomdl::MAX_UVSCROLL_BODYPARTS )
+		return;
+
+	m_BodyPartUVScroll[ iBodyPart ].iU = iU;
+	m_BodyPartUVScroll[ iBodyPart ].iV = iV;
+}
+
+bool CStudioModelEntity::HasBodyPartUVScroll() const
+{
+	return std::any_of( m_BodyPartUVScroll.begin(), m_BodyPartUVScroll.end(),
+		[]( const studiomdl::BodyPartUVScroll& scroll ) { return scroll.iU != 0 || scroll.iV != 0; } );
+}
+
+void CStudioModelEntity::LoadClientConfig()
 {
 	m_ViewModelParts.clear();
-	m_ViewModelPartsFile.clear();
-	m_ViewModelPartsWeapon.clear();
-	m_ViewModelPartsSource.clear();
+	m_BodyPartUVScroll = {};
+
+	for( auto& note : m_BodyPartUVScrollNotes )
+		note.clear();
+
+	m_ClientConfigFile.clear();
+	m_ClientConfigWeapon.clear();
+	m_ClientConfigSource.clear();
 
 	if( !m_pModel )
 		return;
@@ -325,15 +368,17 @@ void CStudioModelEntity::LoadViewModelParts()
 	const std::string& modelFileName = m_pModel->GetFileName();
 
 	const auto modelPath = std::filesystem::u8path( modelFileName );
+	const std::string stem = modelPath.stem().u8string();
 
 	std::error_code error;
 
-	//Next to the model first, then viewmodelparts/ in the game tree or next to the viewer (the extracted configs).
-	std::string jsonFile = GetDefaultViewModelPartsFile();
+	//<model>_client.json next to the model first, then client/ in the game tree or next to the viewer (the extracted
+	//configs).
+	std::string jsonFile = GetDefaultClientConfigFile();
 
 	if( !std::filesystem::is_regular_file( std::filesystem::u8path( jsonFile ), error ) )
 	{
-		jsonFile = studiomdl::ResolveGameFile( modelFileName, "viewmodelparts/" + modelPath.stem().u8string() + "_viewmodelparts.json" );
+		jsonFile = studiomdl::ResolveGameFile( modelFileName, "client/" + stem + "_client.json" );
 
 		if( jsonFile.empty() )
 			return;
@@ -358,19 +403,47 @@ void CStudioModelEntity::LoadViewModelParts()
 		return;
 	}
 
-	if( !root.IsObject() || !root.HasKey( "parts" ) || !root.Get( "parts" ).IsArray() )
+	if( !root.IsObject() )
 	{
-		Warning( "'%s': expected an object with a \"parts\" array\n", jsonFile.c_str() );
+		Warning( "'%s': expected an object\n", jsonFile.c_str() );
 		return;
 	}
 
-	m_ViewModelPartsFile = jsonFile;
-	m_ViewModelPartsWeapon = root.GetString( "weapon" );
-	m_ViewModelPartsSource = root.GetString( "source" );
+	m_ClientConfigFile = jsonFile;
+	m_ClientConfigWeapon = root.GetString( "weapon" );
+	m_ClientConfigSource = root.GetString( "source" );
+
+	//"uvScroll": [ { "bodypart": 2, "u": 255, "v": 0, "note": "..." } ], speeds in 1/255 texture per second.
+	if( root.HasKey( "uvScroll" ) && root.Get( "uvScroll" ).IsArray() )
+	{
+		for( const auto& item : root.Get( "uvScroll" ).AsArray() )
+		{
+			if( !item.IsObject() )
+				continue;
+
+			const int iBodyPart = item.GetInt( "bodypart", -1 );
+
+			if( iBodyPart < 0 || iBodyPart >= studiomdl::MAX_UVSCROLL_BODYPARTS )
+			{
+				Warning( "'%s': uvScroll bodypart %d is outside 0-%d\n", jsonFile.c_str(), iBodyPart, studiomdl::MAX_UVSCROLL_BODYPARTS - 1 );
+				continue;
+			}
+
+			m_BodyPartUVScroll[ iBodyPart ].iU = item.GetInt( "u", 0 );
+			m_BodyPartUVScroll[ iBodyPart ].iV = item.GetInt( "v", 0 );
+			m_BodyPartUVScrollNotes[ iBodyPart ] = item.GetString( "note" );
+		}
+
+		if( HasBodyPartUVScroll() )
+			Message( "Loaded bodypart UV scroll from '%s'\n", jsonFile.c_str() );
+	}
+
+	if( !root.HasKey( "viewModelParts" ) || !root.Get( "viewModelParts" ).IsArray() )
+		return;
 
 	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
 
-	for( const auto& item : root.Get( "parts" ).AsArray() )
+	for( const auto& item : root.Get( "viewModelParts" ).AsArray() )
 	{
 		if( !item.IsObject() )
 			continue;
@@ -539,19 +612,42 @@ void CStudioModelEntity::RestartViewModelPart( size_t uiIndex )
 		m_ViewModelParts[ uiIndex ].flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
 }
 
-bool CStudioModelEntity::SaveViewModelParts( const std::string& fileName, std::string* pOutError ) const
+bool CStudioModelEntity::SaveClientConfig( const std::string& fileName, std::string* pOutError ) const
 {
 	std::ostringstream stream;
 
 	stream << "{\n";
 
-	if( !m_ViewModelPartsWeapon.empty() )
-		stream << "  \"weapon\": " << JsonEscape( m_ViewModelPartsWeapon ) << ",\n";
+	if( !m_ClientConfigWeapon.empty() )
+		stream << "  \"weapon\": " << JsonEscape( m_ClientConfigWeapon ) << ",\n";
 
-	if( !m_ViewModelPartsSource.empty() )
-		stream << "  \"source\": " << JsonEscape( m_ViewModelPartsSource ) << ",\n";
+	if( !m_ClientConfigSource.empty() )
+		stream << "  \"source\": " << JsonEscape( m_ClientConfigSource ) << ",\n";
 
-	stream << "  \"parts\": [";
+	stream << "  \"uvScroll\": [";
+
+	bool bFirstScroll = true;
+
+	for( int i = 0; i < studiomdl::MAX_UVSCROLL_BODYPARTS; ++i )
+	{
+		const auto& scroll = m_BodyPartUVScroll[ i ];
+
+		if( scroll.iU == 0 && scroll.iV == 0 )
+			continue;
+
+		stream << ( bFirstScroll ? "\n" : ",\n" ) << "    { \"bodypart\": " << i << ", \"u\": " << scroll.iU << ", \"v\": " << scroll.iV;
+
+		if( !m_BodyPartUVScrollNotes[ i ].empty() )
+			stream << ", \"note\": " << JsonEscape( m_BodyPartUVScrollNotes[ i ] );
+
+		stream << " }";
+
+		bFirstScroll = false;
+	}
+
+	stream << ( bFirstScroll ? "],\n" : "\n  ],\n" );
+
+	stream << "  \"viewModelParts\": [";
 
 	for( size_t i = 0; i < m_ViewModelParts.size(); ++i )
 	{
@@ -596,7 +692,7 @@ bool CStudioModelEntity::SaveViewModelParts( const std::string& fileName, std::s
 		stream << "\n    }";
 	}
 
-	stream << "\n  ]\n}\n";
+	stream << ( m_ViewModelParts.empty() ? "]\n}\n" : "\n  ]\n}\n" );
 
 	std::ofstream file( std::filesystem::u8path( fileName ), std::ios::out | std::ios::binary | std::ios::trunc );
 
@@ -812,7 +908,7 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 	//TODO: release old model.
 	m_pModel = pModel;
 
-	LoadViewModelParts();
+	LoadClientConfig();
 
 	//TODO: reinit entity settings
 }

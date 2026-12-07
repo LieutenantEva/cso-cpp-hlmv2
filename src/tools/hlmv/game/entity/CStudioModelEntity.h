@@ -1,11 +1,13 @@
 #ifndef GAME_CSTUDIOMODELENTITY_H
 #define GAME_CSTUDIOMODELENTITY_H
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "shared/studiomodel/CStudioModel.h"
+#include "shared/renderer/studiomodel/CModelRenderInfo.h"
 
 #include "game/CAnimEvent.h"
 #include "game/Events.h"
@@ -110,8 +112,8 @@ public:
 	/**
 	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts slots,
 	*	or the view entity's own parts fields, e.g. models/v_roboarm_parts.mdl). The game picks them in client code per
-	*	weapon, so the viewer reads them from <model file name>_viewmodelparts.json next to the model, or from
-	*	viewmodelparts/ next to the viewer (the configs extracted from client.dll).
+	*	weapon, so the viewer reads them from "viewModelParts" in <model file name>_client.json next to the model, or
+	*	in client/ next to the viewer (the configs extracted from client.dll).
 	*/
 	struct ViewModelPart
 	{
@@ -128,14 +130,31 @@ public:
 		float flStartTime = 0;		//!< Anim start time (record +24): set when the state or sequence changes.
 	};
 
+	/**
+	*	UV scroll speed of one bodypart of the view model (the client's ISharedDataMgr bodypart table).
+	*/
+	struct BodyPartScroll
+	{
+		studiomdl::BodyPartUVScroll speed;	//!< 1/255 texture per second.
+		std::string note;
+	};
+
 private:
 	std::vector<ViewModelPart> m_ViewModelParts;
 
-	std::string m_ViewModelPartsFile;	//!< The json the parts came from, empty if none.
-	std::string m_ViewModelPartsWeapon;	//!< "weapon" and "source" of that json, for display.
-	std::string m_ViewModelPartsSource;
+	std::array<studiomdl::BodyPartUVScroll, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartUVScroll{};
+	std::array<std::string, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartUVScrollNotes;
 
-	void LoadViewModelParts();
+	std::string m_ClientConfigFile;		//!< The json the client configs came from, empty if none.
+	std::string m_ClientConfigWeapon;	//!< "weapon" and "source" of that json, for display.
+	std::string m_ClientConfigSource;
+
+	/**
+	*	Reads <model file name>_client.json: the settings the game makes in client.dll code rather than in game data,
+	*	"viewModelParts" and "uvScroll". Looked for next to the model, then in client/ (game tree or next to the
+	*	viewer).
+	*/
+	void LoadClientConfig();
 
 	float GetViewModelPartFrame( const ViewModelPart& part, int& iSequence ) const;
 
@@ -145,14 +164,26 @@ public:
 	std::vector<ViewModelPart>& GetViewModelParts() { return m_ViewModelParts; }
 	const std::vector<ViewModelPart>& GetViewModelParts() const { return m_ViewModelParts; }
 
-	const std::string& GetViewModelPartsFile() const { return m_ViewModelPartsFile; }
-	const std::string& GetViewModelPartsWeapon() const { return m_ViewModelPartsWeapon; }
-	const std::string& GetViewModelPartsSource() const { return m_ViewModelPartsSource; }
+	/**
+	*	Scroll speed of a bodypart (0 to MAX_UVSCROLL_BODYPARTS - 1), and its note from the json.
+	*/
+	studiomdl::BodyPartUVScroll GetBodyPartUVScroll( int iBodyPart ) const;
+	const std::string& GetBodyPartUVScrollNote( int iBodyPart ) const;
+	void SetBodyPartUVScroll( int iBodyPart, int iU, int iV );
 
 	/**
-	*	Reloads the parts from the json (next to the model, then viewmodelparts/).
+	*	Whether any bodypart scrolls.
 	*/
-	void ReloadViewModelParts() { LoadViewModelParts(); }
+	bool HasBodyPartUVScroll() const;
+
+	const std::string& GetClientConfigFile() const { return m_ClientConfigFile; }
+	const std::string& GetClientConfigWeapon() const { return m_ClientConfigWeapon; }
+	const std::string& GetClientConfigSource() const { return m_ClientConfigSource; }
+
+	/**
+	*	Reloads the client configs from the json.
+	*/
+	void ReloadClientConfig() { LoadClientConfig(); }
 
 	/**
 	*	Loads a model as a new part. modelName is a file path or a game path ("models/v_x_parts.mdl").
@@ -173,15 +204,15 @@ public:
 	void RestartViewModelPart( size_t uiIndex );
 
 	/**
-	*	Writes the parts as <model file name>_viewmodelparts.json (or the given file).
+	*	Writes the view model parts and bodypart UV scroll as <model file name>_client.json (or the given file).
 	*	@return Whether the file was written.
 	*/
-	bool SaveViewModelParts( const std::string& fileName, std::string* pOutError = nullptr ) const;
+	bool SaveClientConfig( const std::string& fileName, std::string* pOutError = nullptr ) const;
 
 	/**
-	*	The json file name the viewer looks for first: next to the model.
+	*	The json file name the viewer looks for first: <model file name>_client.json next to the model.
 	*/
-	std::string GetDefaultViewModelPartsFile() const;
+	std::string GetDefaultClientConfigFile() const;
 
 	/**
 	*	Gets the part's current frame and sequence for drawing (and the panel's frame display).
