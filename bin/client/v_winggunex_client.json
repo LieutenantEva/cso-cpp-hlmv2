@@ -1,0 +1,18 @@
+{
+  "weapon": "winggunex (CWingGunEx)",
+  "source": "client.dll x64 sub_180DEC270, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/winggunex_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0), (3, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "uvScroll": [
+    {
+      "bodypart": 2,
+      "u": 255,
+      "v": 0,
+      "note": "bodypart \"gold\": $0b_winggunex_gold.bmp"
+    },
+    {
+      "bodypart": 3,
+      "u": 255,
+      "v": 0,
+      "note": "bodypart \"laser\": $0b_winggunex_laser01.bmp, $0b_winggunex_laser02.bmp"
+    }
+  ]
+}

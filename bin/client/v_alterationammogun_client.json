@@ -1,0 +1,99 @@
+{
+  "weapon": "alterationammogun (weapon id 577)",
+  "source": "client.dll: precache sub_1807BE730; ISharedDataMgr::ViewModelParts slot 0 lambda sub_180E7D7B0, slot 1 sub_180E7CAB0, C-mode shot sub_180E7D130, holster clears both (sub_180E7D4B0)",
+  "viewModelParts": [
+    {
+      "slot": 0,
+      "model": "models/v_alterationammogun_parts01.mdl",
+      "note": "Ammo gauge: client sets sequence 0 with frame rate 0 and frame = 66 / max clip * clip.",
+      "states": [
+        {
+          "name": "Ammo gauge (full)",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 66,
+          "frameRate": 0,
+          "note": "Frame 66 = full clip; frame rate 0 holds the frame."
+        },
+        {
+          "name": "Ammo gauge (half)",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 33,
+          "frameRate": 0,
+          "note": "Frame 33 = half clip."
+        },
+        {
+          "name": "Ammo gauge (empty)",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 0,
+          "note": "Frame 0 = empty clip."
+        },
+        {
+          "name": "C-mode shot",
+          "sequence": "shootC",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 1 for 1 s after a C-mode shot (sub_180E7D730), then the gauge again."
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "model": "models/v_alterationammogun_parts02.mdl",
+      "note": "Mode change: 0 idle, 1 change_start (0.5 s), 2 change_idle, 3 change_end (1 s), 4 shootC (1 s, sub_180E7D8B0).",
+      "states": [
+        {
+          "name": "Idle",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0
+        },
+        {
+          "name": "Change start",
+          "sequence": "change_start",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "0.5 s, weapons/alterationammogun_change_start.wav, then Changed idle."
+        },
+        {
+          "name": "Changed idle",
+          "sequence": "change_idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0
+        },
+        {
+          "name": "Change end",
+          "sequence": "change_end",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "1 s, weapons/alterationammogun_change_end.wav, then Idle."
+        },
+        {
+          "name": "C-mode shot",
+          "sequence": "shootC",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "1 s after a C-mode shot."
+        }
+      ]
+    }
+  ]
+}

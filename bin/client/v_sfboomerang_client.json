@@ -1,0 +1,49 @@
+{
+  "weapon": "sfboomerang (CKnifeHelperSFBoomerang, CKnifeHelperSFBoomerang4)",
+  "source": "client.dll: CKnifeHelperSFBoomerang* vfunc +312 returns the parts model; deploy lambda sub_180A12E60 (ISharedDataMgr::ViewModelParts slot 0) copies the view model's skin and sets the sequence; state changes in sub_180A11280; holster clears the slot (sub_180A12E20/E40)",
+  "viewModelParts": [
+    {
+      "slot": 0,
+      "model": "models/v_sfboomerang_parts.mdl",
+      "note": "Skin follows the view model's skin (mode A = skin 0, mode B = skin 1).",
+      "states": [
+        {
+          "name": "Mode A idle",
+          "sequence": "idleA",
+          "body": 0,
+          "skin": "main",
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 0 when the view model's skin is 0."
+        },
+        {
+          "name": "A to B",
+          "sequence": "changeAB",
+          "body": 0,
+          "skin": "main",
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 1 when the gauge reaches 100."
+        },
+        {
+          "name": "Mode B idle",
+          "sequence": "idleB",
+          "body": 0,
+          "skin": "main",
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 2 when the view model's skin is not 0."
+        },
+        {
+          "name": "B to A",
+          "sequence": "changeBA",
+          "body": 0,
+          "skin": "main",
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 3 when the view model's skin goes back to 0."
+        }
+      ]
+    }
+  ]
+}

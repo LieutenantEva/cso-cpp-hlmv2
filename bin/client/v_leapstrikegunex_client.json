@@ -1,0 +1,48 @@
+{
+  "weapon": "leapstrikegunex (weapon id 609)",
+  "source": "client.dll: CLeapStrikeGunEX precache sub_180A86AC0; parts model chosen by weapon id in sub_1812BA8D0; deploy sub_1812BA800, update sub_1812BA9D0",
+  "viewModelParts": [
+    {
+      "slot": 0,
+      "model": "models/v_leapstrikegunex_parts.mdl",
+      "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot.",
+      "states": [
+        {
+          "name": "Idle",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0
+        },
+        {
+          "name": "Charge start",
+          "sequence": "change_start",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 1 while the gauge rises; weapons/leapstrikegun*_change_start.wav."
+        },
+        {
+          "name": "Charged",
+          "sequence": "change",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 2 when the gauge reaches 100."
+        },
+        {
+          "name": "Change end",
+          "sequence": "change_end",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 3 when the gauge drops to 0 from charged; then Idle."
+        }
+      ]
+    }
+  ]
+}

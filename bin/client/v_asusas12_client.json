@@ -1,0 +1,18 @@
+{
+  "weapon": "asusas12 (CASUSAS12)",
+  "source": "client.dll x64 sub_1807D82C0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/asusas12_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (1, 765, 0), (2, 765, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "uvScroll": [
+    {
+      "bodypart": 1,
+      "u": 765,
+      "v": 0,
+      "note": "bodypart \"weapon\": $0b_asusas12_effect_blue_v.bmp"
+    },
+    {
+      "bodypart": 2,
+      "u": 765,
+      "v": 0,
+      "note": "bodypart \"weapon\": $20_asusas12_v.bmp"
+    }
+  ]
+}

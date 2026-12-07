@@ -1,0 +1,48 @@
+{
+  "weapon": "linkattacksg",
+  "source": "client.dll: CLinkAttackSG precache sub_180AA2EE0, deploy vfunc +1152 sub_180AA3950, update vfunc +1168 sub_180AA39C0",
+  "viewModelParts": [
+    {
+      "slot": 0,
+      "model": "models/v_linkattacksg_parts.mdl",
+      "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot. Skin = 1 while the weapon holds charges.",
+      "states": [
+        {
+          "name": "Idle",
+          "sequence": "idle",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0
+        },
+        {
+          "name": "Change start",
+          "sequence": "change_start",
+          "body": 0,
+          "skin": 1,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Charges > 0: sequence 1, skin 1; weapons/linkattacksg_change_start.wav."
+        },
+        {
+          "name": "Charged",
+          "sequence": "change",
+          "body": 0,
+          "skin": 1,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Sequence 2, skin 1, 0.7 s after Change start."
+        },
+        {
+          "name": "Change end",
+          "sequence": "change_end",
+          "body": 0,
+          "skin": 0,
+          "frame": 0,
+          "frameRate": 1.0,
+          "note": "Charges back to 0: sequence 3, skin 0; weapons/linkattacksg_change_end.wav."
+        }
+      ]
+    }
+  ]
+}

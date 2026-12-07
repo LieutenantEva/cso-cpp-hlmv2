@@ -1,0 +1,12 @@
+{
+  "weapon": "lockongun (CLockOnGun)",
+  "source": "client.dll x64 sub_1812BC820, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm) sub_180C21410 calls it: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "uvScroll": [
+    {
+      "bodypart": 2,
+      "u": 255,
+      "v": 0,
+      "note": "bodypart \"weapon\": $0b_lockongun_lcd.bmp"
+    }
+  ]
+}
