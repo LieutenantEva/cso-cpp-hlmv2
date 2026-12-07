@@ -11,6 +11,7 @@
 #include <wx/glcanvas.h>
 
 #include <glm/vec3.hpp>
+#include <glm/mat4x4.hpp>
 
 #include "graphics/Constants.h"
 #include "graphics/CCamera.h"
@@ -74,6 +75,11 @@ private:
 	/**
 	*	Applies the current camera settings to the scene.
 	*/
+	/**
+	*	Camera matrix of the current camera, including the simulated first person view angles.
+	*/
+	glm::mat4x4 GetViewMatrix() const;
+
 	void ApplyCameraToScene();
 
 	void MouseEvents( wxMouseEvent& event );
@@ -113,6 +119,12 @@ private:
 
 	//Used for rotation and translation.
 	graphics::CCamera m_OldCamera;
+
+	//Simulated first person view angles when the mouse button went down.
+	glm::vec3 m_vecOldFPViewAngles{ 0 };
+
+	//Degrees of simulated view turn per pixel dragged.
+	static constexpr float FP_MOUSE_LOOK_SCALE = 0.3f;
 
 	//Old mouse coordinates.
 	glm::vec2 m_vecOldCoords;

@@ -1,3 +1,5 @@
+#include <glm/gtx/transform.hpp>
+
 #include "shared/Utility.h"
 
 #include "shared/studiomodel/CStudioModel.h"
@@ -173,6 +175,18 @@ void CHLMVState::SetUseWeaponOrigin( const bool bUse )
 	pCurrentCamera = bUse ? &weaponOriginCamera : &camera;
 
 	pCurrentFOV = bUse ? &flFPFOV : &flFOV;
+}
+
+glm::mat4 CHLMVState::GetFPViewRotation() const
+{
+	if( !UsingFPViewAngles() )
+		return glm::mat4( 1 );
+
+	//Same order and directions as the studio renderer's glRotatef calls, which match the game's view matrix.
+	//The view model's pitch is negated twice in game (V_CalcGunAngle, then R_StudioSetUpTransform), so it turns exactly with the view.
+	return glm::rotate( glm::radians( fpViewAngles[ 1 ] ), glm::vec3{ 0, 0, 1 } )
+		* glm::rotate( glm::radians( fpViewAngles[ 0 ] ), glm::vec3{ 0, 1, 0 } )
+		* glm::rotate( glm::radians( fpViewAngles[ 2 ] ), glm::vec3{ 1, 0, 0 } );
 }
 
 bool CHLMVState::DumpModelInfo( const char* const pszFilename )

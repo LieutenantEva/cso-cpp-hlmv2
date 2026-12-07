@@ -9,6 +9,7 @@
 
 class wxButton;
 class wxSpinCtrlDouble;
+class wxSpinDoubleEvent;
 
 namespace ui
 {
@@ -96,6 +97,19 @@ private:
 
 	void OnAlignOnGround(wxCommandEvent& event);
 
+	void OnFPViewAnglesToggled( wxCommandEvent& event );
+
+	void OnFPViewAngleChanged( wxSpinDoubleEvent& event );
+
+	void OnFPViewAnglesReset( wxCommandEvent& event );
+
+	void ViewUpdated() override;
+
+	/**
+	*	Shows the state's simulated view angles in the spin controls.
+	*/
+	void UpdateFPViewAnglesUI();
+
 	void HandleCVar( cvar::CCVar& cvar, const char* pszOldValue, float flOldValue ) override final;
 
 private:
@@ -113,6 +127,11 @@ private:
 
 	wxButton* m_pCenterOnOriginButton;
 	wxButton* m_pAlignOnGroundButton;
+
+	//First person view angles simulator
+	wxCheckBox* m_pFPViewAnglesEnabled;
+	wxSpinCtrlDouble* m_pFPViewAngles[ 3 ];	//Pitch, yaw, roll
+	wxButton* m_pFPViewAnglesReset;
 
 private:
 	CModelDisplayPanel( const CModelDisplayPanel& ) = delete;

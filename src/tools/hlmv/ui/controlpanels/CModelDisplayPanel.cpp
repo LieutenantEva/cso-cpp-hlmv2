@@ -1,8 +1,10 @@
 #include <cfloat>
+#include <cmath>
 
 #include <wx/button.h>
 #include <wx/spinctrl.h>
 #include <wx/gbsizer.h>
+#include <wx/statbox.h>
 
 #include "../CModelViewerApp.h"
 
@@ -97,6 +99,47 @@ CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* cons
 	m_pAlignOnGroundButton = new wxButton(pElemParent, wxID_ANY, "Align On Ground");
 	m_pAlignOnGroundButton->Bind(wxEVT_BUTTON, &CModelDisplayPanel::OnAlignOnGround, this);
 
+	//First person view angles simulator
+	auto pFPViewAnglesSizer = new wxStaticBoxSizer( wxVERTICAL, pElemParent, "First Person View Angles" );
+
+	{
+		wxWindow* const pBox = pFPViewAnglesSizer->GetStaticBox();
+
+		m_pFPViewAnglesEnabled = new wxCheckBox( pBox, wxID_ANY, "Simulate (Weapon Origin view)" );
+		m_pFPViewAnglesEnabled->SetToolTip(
+			"Turns the camera and the view model together like the game does:\n"
+			"the model stays in place while environment map chrome and lighting change.\n"
+			"Use the Weapon Origin view and drag with the left mouse button to look around." );
+		m_pFPViewAnglesEnabled->Bind( wxEVT_CHECKBOX, &CModelDisplayPanel::OnFPViewAnglesToggled, this );
+
+		static const char* const ANGLE_NAMES[ 3 ] = { "Pitch:", "Yaw:", "Roll:" };
+		static const double ANGLE_LIMITS[ 3 ] = { 89, 180, 180 };
+
+		auto pAnglesSizer = new wxFlexGridSizer( 2, wxSize( 5, 2 ) );
+
+		for( size_t uiIndex = 0; uiIndex < 3; ++uiIndex )
+		{
+			//Pitch stops at the game's limit, yaw and roll wrap around.
+			const long style = wxSP_ARROW_KEYS | ( uiIndex == 0 ? 0 : wxSP_WRAP );
+
+			m_pFPViewAngles[ uiIndex ] = new wxSpinCtrlDouble( pBox, wxID_ANY, "0", wxDefaultPosition, wxSize( 80, -1 ), style,
+															   -ANGLE_LIMITS[ uiIndex ], ANGLE_LIMITS[ uiIndex ], 0, 1 );
+			m_pFPViewAngles[ uiIndex ]->SetDigits( 1 );
+			m_pFPViewAngles[ uiIndex ]->Bind( wxEVT_SPINCTRLDOUBLE, &CModelDisplayPanel::OnFPViewAngleChanged, this );
+
+			pAnglesSizer->Add( new wxStaticText( pBox, wxID_ANY, ANGLE_NAMES[ uiIndex ] ), wxSizerFlags().CenterVertical() );
+			pAnglesSizer->Add( m_pFPViewAngles[ uiIndex ] );
+		}
+
+		m_pFPViewAnglesReset = new wxButton( pBox, wxID_ANY, "Reset" );
+		m_pFPViewAnglesReset->SetToolTip( "Set pitch, yaw and roll back to 0" );
+		m_pFPViewAnglesReset->Bind( wxEVT_BUTTON, &CModelDisplayPanel::OnFPViewAnglesReset, this );
+
+		pFPViewAnglesSizer->Add( m_pFPViewAnglesEnabled, wxSizerFlags().Expand() );
+		pFPViewAnglesSizer->Add( pAnglesSizer, wxSizerFlags().Border( wxTOP, 2 ) );
+		pFPViewAnglesSizer->Add( m_pFPViewAnglesReset, wxSizerFlags().Expand().Border( wxTOP, 2 ) );
+	}
+
 	//Layout
 	auto pSizer = new wxBoxSizer( wxHORIZONTAL );
 
@@ -140,6 +183,10 @@ CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* cons
 
 		pSizer->Add(buttonsSizer);
 	}
+
+	pSizer->Add( pFPViewAnglesSizer, wxSizerFlags().Border( wxLEFT ) );
+
+	UpdateFPViewAnglesUI();
 
 	GetMainSizer()->Add( pSizer );
 
@@ -386,6 +433,59 @@ void CModelDisplayPanel::OnFOVChanged( wxCommandEvent& event )
 void CModelDisplayPanel::OnFOVFPChanged( wxCommandEvent& event )
 {
 	m_pHLMV->GetState()->flFPFOV = m_pFPFOV->GetValue();
+}
+
+void CModelDisplayPanel::OnFPViewAnglesToggled( wxCommandEvent& event )
+{
+	m_pHLMV->GetState()->fpViewAnglesEnabled = m_pFPViewAnglesEnabled->GetValue();
+
+	UpdateFPViewAnglesUI();
+}
+
+void CModelDisplayPanel::OnFPViewAngleChanged( wxSpinDoubleEvent& event )
+{
+	auto& angles = m_pHLMV->GetState()->fpViewAngles;
+
+	for( size_t uiIndex = 0; uiIndex < 3; ++uiIndex )
+	{
+		angles[ uiIndex ] = static_cast<float>( m_pFPViewAngles[ uiIndex ]->GetValue() );
+	}
+}
+
+void CModelDisplayPanel::OnFPViewAnglesReset( wxCommandEvent& event )
+{
+	m_pHLMV->GetState()->fpViewAngles = glm::vec3( 0 );
+
+	UpdateFPViewAnglesUI();
+}
+
+void CModelDisplayPanel::ViewUpdated()
+{
+	//Mouse look changes the angles from the 3D view.
+	UpdateFPViewAnglesUI();
+}
+
+void CModelDisplayPanel::UpdateFPViewAnglesUI()
+{
+	auto pState = m_pHLMV->GetState();
+
+	if( m_pFPViewAnglesEnabled->GetValue() != pState->fpViewAnglesEnabled )
+		m_pFPViewAnglesEnabled->SetValue( pState->fpViewAnglesEnabled );
+
+	for( size_t uiIndex = 0; uiIndex < 3; ++uiIndex )
+	{
+		auto pCtrl = m_pFPViewAngles[ uiIndex ];
+
+		//Only touch controls whose value changed, so typing in one isn't interrupted every frame.
+		if( std::abs( pCtrl->GetValue() - pState->fpViewAngles[ uiIndex ] ) > 0.05 )
+			pCtrl->SetValue( pState->fpViewAngles[ uiIndex ] );
+
+		if( pCtrl->IsEnabled() != pState->fpViewAnglesEnabled )
+			pCtrl->Enable( pState->fpViewAnglesEnabled );
+	}
+
+	if( m_pFPViewAnglesReset->IsEnabled() != pState->fpViewAnglesEnabled )
+		m_pFPViewAnglesReset->Enable( pState->fpViewAnglesEnabled );
 }
 
 void CModelDisplayPanel::OnCenterOnOrigin(wxCommandEvent& event)

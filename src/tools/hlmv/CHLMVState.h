@@ -5,6 +5,7 @@
 #include <memory>
 
 #include <glm/vec3.hpp>
+#include <glm/mat4x4.hpp>
 
 #include "shared/Platform.h"
 #include "graphics/OpenGL.h"
@@ -57,6 +58,17 @@ public:
 
 	void SetUseWeaponOrigin( const bool bUse );
 
+	/**
+	*	Whether the first person view angles simulator applies: weapon origin view with the simulator turned on.
+	*/
+	bool UsingFPViewAngles() const { return useWeaponOrigin && fpViewAnglesEnabled; }
+
+	/**
+	*	Rotation of the simulated in-game view: yaw about Z, pitch about Y, roll about X, as the game builds it.
+	*	Identity when the simulator does not apply.
+	*/
+	glm::mat4 GetFPViewRotation() const;
+
 	bool DumpModelInfo( const char* const pszFilename );
 
 public:
@@ -76,6 +88,17 @@ public:
 	*	First person FOV
 	*/
 	float flFPFOV;
+
+	/**
+	*	First person view angles simulator: the camera and the view model turn together like they do in game,
+	*	so the model stays in place on screen while world space effects (environment maps, lighting) change.
+	*/
+	bool fpViewAnglesEnabled = false;
+
+	/**
+	*	Simulated in-game view angles: pitch (positive looks down), yaw, roll; in degrees.
+	*/
+	glm::vec3 fpViewAngles{ 0 };
 
 private:
 	bool useWeaponOrigin;

@@ -1,3 +1,4 @@
+#include <cmath>
 #include <memory>
 
 #include <glm/mat4x4.hpp>
@@ -28,6 +29,47 @@
 #include "controlpanels/CTexturesPanel.h"
 
 #include "C3DView.h"
+
+namespace
+{
+/**
+*	Rotation the studio renderer applies for entity angles: yaw about Z, pitch about Y, roll about X.
+*/
+glm::mat4 AnglesToRotation( const glm::vec3& angles )
+{
+	return glm::rotate( glm::radians( angles[ 1 ] ), glm::vec3{ 0, 0, 1 } )
+		* glm::rotate( glm::radians( angles[ 0 ] ), glm::vec3{ 0, 1, 0 } )
+		* glm::rotate( glm::radians( angles[ 2 ] ), glm::vec3{ 1, 0, 0 } );
+}
+
+/**
+*	Inverse of AnglesToRotation. The rotation's columns are the turned X, Y and Z axes:
+*	X = ( cp cy, cp sy, -sp ), and the Z components of Y and Z are cp sr and cp cr.
+*/
+glm::vec3 RotationToAngles( const glm::mat3& rotation )
+{
+	const float sp = glm::clamp( -rotation[ 0 ][ 2 ], -1.0f, 1.0f );
+
+	glm::vec3 angles;
+
+	angles[ 0 ] = glm::degrees( std::asin( sp ) );
+
+	if( std::abs( sp ) < 0.99999f )
+	{
+		angles[ 1 ] = glm::degrees( std::atan2( rotation[ 0 ][ 1 ], rotation[ 0 ][ 0 ] ) );
+		angles[ 2 ] = glm::degrees( std::atan2( rotation[ 1 ][ 2 ], rotation[ 2 ][ 2 ] ) );
+	}
+	else
+	{
+		//Looking straight up or down: yaw and roll turn about the same axis, so put it all in yaw.
+		//The Y axis is then ( -sy, cy, 0 ).
+		angles[ 1 ] = glm::degrees( std::atan2( -rotation[ 1 ][ 0 ], rotation[ 1 ][ 1 ] ) );
+		angles[ 2 ] = 0;
+	}
+
+	return angles;
+}
+}
 
 //TODO: remove
 extern studiomdl::IStudioModelRenderer* g_pStudioMdlRenderer;
@@ -241,14 +283,13 @@ void C3DView::DrawScene()
 	}
 }
 
-void C3DView::ApplyCameraToScene()
+glm::mat4x4 C3DView::GetViewMatrix() const
 {
-	auto pCamera = m_pHLMV->GetState()->GetCurrentCamera();
+	auto pState = m_pHLMV->GetState();
+	auto pCamera = pState->GetCurrentCamera();
 
 	const auto& vecOrigin = pCamera->GetOrigin();
 	const auto vecAngles = pCamera->GetViewDirection();
-
-	const glm::mat4x4 identity = Mat4x4ModelView();
 
 	auto mat = Mat4x4ModelView();
 
@@ -259,6 +300,19 @@ void C3DView::ApplyCameraToScene()
 	mat *= glm::rotate( glm::radians( vecAngles[ 0 ] ), glm::vec3{ 0, 1, 0 } );
 
 	mat *= glm::rotate( glm::radians( vecAngles[ 1 ] ), glm::vec3{ 0, 0, 1 } );
+
+	//The weapon origin camera looks down +X with +Z up, the game's view at angles 0. Simulated view angles turn it the way the game does.
+	if( pState->UsingFPViewAngles() )
+	{
+		mat *= glm::transpose( pState->GetFPViewRotation() );
+	}
+
+	return mat;
+}
+
+void C3DView::ApplyCameraToScene()
+{
+	const auto mat = GetViewMatrix();
 
 	glLoadMatrixf( glm::value_ptr( mat ) );
 }
@@ -276,6 +330,9 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 	{
 		flags = static_cast<CBaseControlPanel*>( pControlPanels->GetPage( iPage ) )->GetAllowedMouseOperations();
 	}
+
+	//With the first person view angles simulator, dragging that would rotate the model turns the simulated view instead.
+	const bool bFPMouseLook = ( flags & MOUSEOPF_ROTATE ) != 0 && m_pHLMV->GetState()->UsingFPViewAngles();
 
 	//Disable translation and rotation when weapon origin view mode is enabled.
 	if( m_pHLMV->GetState()->UsingWeaponOrigin() )
@@ -297,6 +354,7 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 		{
 			m_OldCamera.SetOrigin( pCamera->GetOrigin() );
 			m_OldCamera.SetViewDirection( pCamera->GetViewDirection() );
+			m_vecOldFPViewAngles = m_pHLMV->GetState()->fpViewAngles;
 		}
 		else
 		{
@@ -414,6 +472,16 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 
 						pCamera->SetOrigin(origin);
 					}
+				}
+				else if( bFPMouseLook )
+				{
+					//Mouse look as in game: moving right turns right (yaw goes down), moving down looks down (pitch goes up).
+					auto& angles = m_pHLMV->GetState()->fpViewAngles;
+
+					angles = m_vecOldFPViewAngles;
+
+					angles[ 0 ] = clamp( angles[ 0 ] + static_cast<float>( event.GetY() - m_vecOldCoords.y ) * FP_MOUSE_LOOK_SCALE, -89.0f, 89.0f );
+					angles[ 1 ] = std::remainder( angles[ 1 ] - static_cast<float>( event.GetX() - m_vecOldCoords.x ) * FP_MOUSE_LOOK_SCALE, 360.0f );
 				}
 				else
 				{
@@ -719,17 +787,7 @@ void C3DView::DrawModel()
 		glEnd();
 	}
 
-	const auto vecAngles = m_pHLMV->GetState()->GetCurrentCamera()->GetViewDirection();
-
-	auto mat = Mat4x4ModelView();
-
-	mat *= glm::translate( -m_pHLMV->GetState()->GetCurrentCamera()->GetOrigin() );
-
-	mat *= glm::rotate( glm::radians( vecAngles[ 2 ] ), glm::vec3{ 1, 0, 0 } );
-
-	mat *= glm::rotate( glm::radians( vecAngles[ 0 ] ), glm::vec3{ 0, 1, 0 } );
-
-	mat *= glm::rotate( glm::radians( vecAngles[ 1 ] ), glm::vec3{ 0, 0, 1 } );
+	const auto mat = GetViewMatrix();
 
 	const auto vecAbsOrigin = glm::inverse( mat )[ 3 ];
 	
@@ -749,12 +807,30 @@ void C3DView::DrawModel()
 	//We're using the up vector here since the in-game look can only be matched if chrome is rotated.
 	AngleVectors( angViewerDir, nullptr, nullptr, &vecViewerRight );
 
+	//Simulated view angles turn the camera, the view model and the viewer's right vector together, as in game.
+	//Chrome then stays put on the model, while world space environment maps and lighting change.
+	const bool bFPViewAngles = m_pHLMV->GetState()->UsingFPViewAngles();
+	const glm::mat3 fpViewRotation( m_pHLMV->GetState()->GetFPViewRotation() );
+
 	//Invert it so it points down instead of up. This allows chrome to match the in-game look.
-	g_pStudioMdlRenderer->SetViewerRight( -vecViewerRight );
+	g_pStudioMdlRenderer->SetViewerRight( fpViewRotation * -vecViewerRight );
 
 	const unsigned int uiOldPolys = g_pStudioMdlRenderer->GetDrawnPolygonsCount();
 
 	auto pEntity = m_pHLMV->GetState()->GetEntity();
+
+	//The entity's own transform, restored after drawing so the simulator never changes the model's settings.
+	glm::vec3 vecSavedOrigin, vecSavedAngles;
+
+	if( pEntity && bFPViewAngles )
+	{
+		vecSavedOrigin = pEntity->GetOrigin();
+		vecSavedAngles = pEntity->GetAngles();
+
+		//The camera turns about its origin, the world origin turned by the same rotation; the model turns with it.
+		pEntity->SetOrigin( fpViewRotation * vecSavedOrigin );
+		pEntity->SetAngles( RotationToAngles( fpViewRotation * glm::mat3( AnglesToRotation( vecSavedAngles ) ) ) );
+	}
 
 	if( pEntity )
 	{
@@ -803,6 +879,12 @@ void C3DView::DrawModel()
 		}
 
 		pEntity->Draw( flags );
+
+		if( bFPViewAngles )
+		{
+			pEntity->SetOrigin( vecSavedOrigin );
+			pEntity->SetAngles( vecSavedAngles );
+		}
 	}
 
 	//
