@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #include "shared/CWorldTime.h"
 #include "shared/Logging.h"
@@ -1073,8 +1074,29 @@ void CStudioModelRenderer::SetUpBones()
 
 	glm::mat3x4 bonematrix;
 
+	const bool bMerge = m_pRenderInfo->bMergeBones;
+
 	for( int i = 0; i < m_pStudioHdr->numbones; i++ )
 	{
+		//client.dll StudioMergeBones (CGameStudioModelRenderer vtable +88, sub_1814F2CC0): a bone with the name of a
+		//cached bone (case insensitive) copies its transform.
+		if( bMerge )
+		{
+			int iCached = 0;
+
+			for( ; iCached < m_iCachedBones; ++iCached )
+			{
+				if( !_strnicmp( pbones[ i ].name, m_szCachedBoneNames[ iCached ], sizeof( m_szCachedBoneNames[ iCached ] ) ) )
+					break;
+			}
+
+			if( iCached < m_iCachedBones )
+			{
+				m_bonetransform[ i ] = m_cachedbonetransform[ iCached ];
+				continue;
+			}
+		}
+
 		QuaternionMatrix( q[ i ], bonematrix );
 
 		bonematrix[ 0 ][ 3 ] = pos[ i ][ 0 ];
@@ -1088,6 +1110,20 @@ void CStudioModelRenderer::SetUpBones()
 		else
 		{
 			R_ConcatTransforms( m_bonetransform[ pbones[ i ].parent ], bonematrix, m_bonetransform[ i ] );
+		}
+	}
+
+	//client.dll StudioSaveBones (vtable +80, sub_1814F3B30): keep this model's bone names and transforms for the
+	//models merged onto it.
+	if( !bMerge )
+	{
+		m_iCachedBones = std::min( m_pStudioHdr->numbones, static_cast<int>( MAXSTUDIOBONES ) );
+
+		for( int i = 0; i < m_iCachedBones; ++i )
+		{
+			strncpy( m_szCachedBoneNames[ i ], pbones[ i ].name, sizeof( m_szCachedBoneNames[ i ] ) - 1 );
+			m_szCachedBoneNames[ i ][ sizeof( m_szCachedBoneNames[ i ] ) - 1 ] = '\0';
+			m_cachedbonetransform[ i ] = m_bonetransform[ i ];
 		}
 	}
 }

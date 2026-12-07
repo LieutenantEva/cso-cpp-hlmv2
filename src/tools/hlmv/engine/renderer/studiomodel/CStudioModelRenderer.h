@@ -190,6 +190,11 @@ private:
 
 	glm::mat3x4		m_bonetransform[ MAXSTUDIOBONES ];	// bone transformation matrix
 
+	// Bones of the last model drawn without CModelRenderInfo::bMergeBones (the client's StudioSaveBones cache).
+	int				m_iCachedBones = 0;
+	char			m_szCachedBoneNames[ MAXSTUDIOBONES ][ 32 ];
+	glm::mat3x4		m_cachedbonetransform[ MAXSTUDIOBONES ];
+
 	vec_t			m_Adj[ MAXSTUDIOCONTROLLERS ];		//This used to be a vec4, but it really needs to be this.
 
 	int				m_ambientlight;						// ambient world light

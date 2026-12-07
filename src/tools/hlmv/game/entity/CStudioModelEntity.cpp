@@ -83,13 +83,16 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	g_pStudioMdlRenderer->DrawModel( &renderInfo, flags );
 
 	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin
-	//(client.dll sub_1814F0310 draws them with the view entity after the main model).
+	//(client.dll sub_1814F0310 draws them with the view entity after the main model). Their bones are merged by name
+	//onto the main model's bones (StudioMergeBones), so a part bone named like a main model bone follows it.
 	for( const auto& part : m_ViewModelParts )
 	{
 		if( !part.bEnabled )
 			continue;
 
 		studiomdl::CModelRenderInfo partInfo = renderInfo;
+
+		partInfo.bMergeBones = true;
 
 		partInfo.pModel = part.pModel.get();
 		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );

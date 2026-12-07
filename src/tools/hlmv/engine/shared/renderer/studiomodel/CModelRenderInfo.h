@@ -38,6 +38,13 @@ struct CModelRenderInfo
 
 	byte iController[ 4 ];
 	byte iMouth;
+
+	/**
+	*	Merge bones like the client's StudioMergeBones: a bone whose name matches a bone of the last model drawn without
+	*	this flag takes that bone's transform, the others are animated from this model's own sequence.
+	*	Used for view model parts, which have the main view model's origin and angles.
+	*/
+	bool bMergeBones = false;
 };
 }
 
