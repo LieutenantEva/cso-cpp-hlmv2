@@ -19,8 +19,10 @@
 *	rt, up, dn transpose; bk vertical flip; lf anti-transpose; ft horizontal flip.
 *	Faces rt, bk, lf, ft, up, dn go to GL +X, +Y, -X, -Y, +Z, -Z (the engine's Z-up world axes).
 *
-*	The legacy forward shader (mdlrender.fs, CSO_ENV) then draws (lit diffuse + addBright) * cube(R),
+*	The legacy forward shader (mdlrender.fs, CSO_ENV) then draws (diffuse * vertex colour + addBright) * cube(R),
 *	with R = reflect(position - eye, normal) in world space and R.z negated. mulBright is uploaded but unused.
+*	"$" names (so every "$20@NNN" texture) are fullbright: the vertex colour is the render colour (CSO_FULL_DLIGHT |
+*	CSO_FINAL_WHITE); only leading "@" names without a "$" prefix are lit.
 */
 
 namespace studiomdl

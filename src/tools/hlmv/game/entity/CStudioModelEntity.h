@@ -1,6 +1,7 @@
 #ifndef GAME_CSTUDIOMODELENTITY_H
 #define GAME_CSTUDIOMODELENTITY_H
 
+#include <memory>
 #include <vector>
 
 #include "shared/studiomodel/CStudioModel.h"
@@ -88,6 +89,31 @@ private:
 	float	m_flAnimTime		= 0;				//Time when the frame was set.
 
 	StudioLoopingMode m_LoopingMode = StudioLoopingMode::AlwaysLoop;
+
+	/**
+	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts, e.g.
+	*	models/v_roboarm_parts.mdl). The game picks them in client code per weapon, so the viewer reads them from
+	*	<model file name>_viewmodelparts.json next to the model.
+	*/
+	struct ViewModelPart
+	{
+		std::unique_ptr<studiomdl::CStudioModel> pModel;
+		int iSequence = 0;			//!< -1: the main model's sequence and frame.
+		int iBodygroup = 0;
+		int iSkin = 0;
+		float flFrameRate = 1.0f;	//!< Only for a fixed sequence.
+	};
+
+	std::vector<ViewModelPart> m_ViewModelParts;
+
+	float m_flPartsStartTime = 0;	//!< When the main sequence was set; fixed part sequences play from here.
+
+	void LoadViewModelParts();
+
+	float GetViewModelPartFrame( const ViewModelPart& part, int& iSequence ) const;
+
+public:
+	size_t GetViewModelPartCount() const { return m_ViewModelParts.size(); }
 
 public:
 	/**

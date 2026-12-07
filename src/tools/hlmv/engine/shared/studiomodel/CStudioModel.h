@@ -245,6 +245,17 @@ public:
 	TextureUVConfig GetTextureUVConfig( const int iIndex ) const;
 	void SetTextureUVScroll( const int iIndex, const float flUSpeed, const float flVSpeed );
 
+	/**
+	*	@brief Size the texture coordinates of a texture are measured in. A name with "#WWWHHH" (e.g. "#512512CSO_Girl_Hand.bmp")
+	*		sets it, as the engine does; the model only stores a 4x1 placeholder for these. Otherwise the record's width and height.
+	*/
+	void GetTextureUVSize( const int iIndex, int& iWidth, int& iHeight ) const;
+
+	/**
+	*	@brief Whether the image of a "#" texture was loaded from models/texture (replacing the placeholder stored in the model).
+	*/
+	bool IsExternalTextureLoaded( const int iIndex ) const;
+
 	std::vector<mstudiobone_t*> GetRootBones()
 	{
 		std::vector<mstudiobone_t*> bones;
@@ -277,8 +288,25 @@ private:
 	CStudioModelConfig m_Config;
 	std::vector<TextureUVConfig> m_TextureUVConfigs;
 
+	/**
+	*	A texture whose name has "#WWWHHH": its texture coordinate size, and the image from models/texture if found.
+	*/
+	struct ExternalTexture
+	{
+		int uvWidth = 0;	//!< 0 = not a "#" texture
+		int uvHeight = 0;
+		int width = 0;		//!< Size of the loaded image, 0 = not loaded
+		int height = 0;
+		std::vector<uint8_t> rgba;
+	};
+
+	std::vector<ExternalTexture> m_ExternalTextures;
+
 private:
 	void OnV2026TextureReplaced( const int iIndex );
+
+	void LoadExternalTextures();
+	void UploadExternalTexture( const int iIndex, const int flags );
 
 	CStudioModel( const CStudioModel& ) = delete;
 	CStudioModel& operator=( const CStudioModel& ) = delete;

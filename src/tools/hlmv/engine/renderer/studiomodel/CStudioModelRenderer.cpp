@@ -45,7 +45,7 @@ struct MeshMaterialState
 	bool bForceNoCull = false;	//!< "$" name with b1 bit 0 clear, or common.json CullMode Off: drawn two-sided.
 	GLenum cullFace = 0;		//!< common.json CullMode Front/Back: face to cull, 0 = keep the current one.
 	bool bNoAlphaTest = false;	//!< common.json BlendMode Opaque.
-	bool bUnlit = false;		//!< Blended meshes are drawn without model lighting (engine Flag_NoLighting).
+	bool bUnlit = false;		//!< Drawn without model lighting: "$" names (fullbright) and blended meshes.
 	GLuint envCubeTexture = 0;	//!< Environment map ("$xx@NNN" names), 0 = none.
 	float uOffset = 0.0f;
 	float vOffset = 0.0f;
@@ -80,7 +80,11 @@ MeshMaterialState ResolveMeshMaterialState(
 		state.blend = nameState.blend;
 		state.bDepthWrite = nameState.bDepthWrite;
 		state.bForceNoCull = !nameState.bCull;
-		state.bUnlit = nameState.IsBlended();
+		//Fullbright: StudioDrawPoints_gpumesh (0x1809ACBF0) passes 1 as the second argument of the mesh setup
+		//sub_180C0A0B0 for every "$" name, which forces CSO_FULL_DLIGHT | CSO_FINAL_WHITE (render flags 0x22): the
+		//vertex colour is the render colour, no shading. This includes the "$20@NNN" environment-map textures.
+		//Only dword_182B012F4 (0 unless the client sets it) turns it off.
+		state.bUnlit = true;
 	}
 	else if (texture.flags & STUDIO_NF_ADDITIVE)
 	{
@@ -170,10 +174,15 @@ MeshMaterialState ResolveMeshMaterialState(
 			SetAdditiveFromConfig(state);
 	}
 
+	//UV scroll as hw.dll applies the studio API's SetUVScroll(u, v) (engine_studio_api slot 52, sub_1809A83A0):
+	//StudioDrawPoints_gpumesh adds frac(realtime) * speed to the texture coordinates (texOffset.xy of mdlrender.vs),
+	//speed = value / 255. The offset restarts every second, so only whole speeds scroll without a jump.
+	const float timeFraction = currentTime - std::floor(currentTime);
+
 	if (uSpeed != 0.0f)
-		state.uOffset = std::fmod(currentTime * uSpeed, 1.0f);
+		state.uOffset = timeFraction * uSpeed;
 	if (vSpeed != 0.0f)
-		state.vOffset = std::fmod(currentTime * vSpeed, 1.0f);
+		state.vOffset = timeFraction * vSpeed;
 
 	config.GetColorModulation(rawTexIndex, iSequence, currentTime, state.modR, state.modG, state.modB, state.modA);
 
@@ -267,7 +276,8 @@ void RestoreMeshState(const MeshMaterialState& state, const CullState& cull)
 }
 
 /**
-*	Environment map on texture unit 1: (lit diffuse) * cube(R), the CSO_ENV path of the game's mdlrender.fs
+*	Environment map on texture unit 1: (diffuse * vertex colour) * cube(R), the CSO_ENV path of the game's mdlrender.fs
+*	(the vertex colour is white for the usual "$20@NNN" names, which are fullbright)
 *	(addBright is 0 in every retail @NNN.txt, so the "+ addBright" term is left out).
 *	Fixed function reflection texgen gives R in eye space; the texture matrix takes it to world space and negates Z
 *	like the game's vertex shader. Each vertex needs a glNormal in the space of the current modelview.
@@ -1429,8 +1439,12 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 			m_pRenderInfo->iSequence,
 			m_pRenderInfo->flFrame );
 
-		const auto s = 1.0 / ( float ) texture.width;
-		const auto t = 1.0 / ( float ) texture.height;
+		//"#WWWHHH" textures: the coordinates are in texels of the size in the name (the model stores a 4x1 placeholder).
+		int uvWidth, uvHeight;
+		m_pRenderInfo->pModel->GetTextureUVSize( rawTexIndex, uvWidth, uvHeight );
+
+		const auto s = 1.0 / ( float ) uvWidth;
+		const auto t = 1.0 / ( float ) uvHeight;
 
 		const float flAlpha = m_pRenderInfo->flTransparency * matState.modA;
 

@@ -1,9 +1,19 @@
+#include <algorithm>
+#include <exception>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
 #include <glm/geometric.hpp>
 
 #include "shared/Logging.h"
 #include "shared/CWorldTime.h"
+#include "shared/Platform.h"
 
 #include "shared/studiomodel/CStudioModel.h"
+#include "shared/studiomodel/StudioEnvMap.h"
+
+#include "utility/Json.h"
 
 #include "shared/renderer/studiomodel/IStudioModelRenderer.h"
 
@@ -14,6 +24,8 @@ extern studiomdl::IStudioModelRenderer* g_pStudioMdlRenderer;
 
 void CStudioModelEntity::OnDestroy()
 {
+	m_ViewModelParts.clear();
+
 	//TODO: once models are managed by a cache, don't do this
 	delete m_pModel;
 
@@ -68,6 +80,176 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	renderInfo.iMouth = GetMouth();
 
 	g_pStudioMdlRenderer->DrawModel( &renderInfo, flags );
+
+	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin.
+	for( const auto& part : m_ViewModelParts )
+	{
+		studiomdl::CModelRenderInfo partInfo = renderInfo;
+
+		partInfo.pModel = part.pModel.get();
+		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );
+		partInfo.iBodygroup = part.iBodygroup;
+		partInfo.iSkin = part.iSkin;
+
+		g_pStudioMdlRenderer->DrawModel( &partInfo, flags );
+	}
+}
+
+float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int& iSequence ) const
+{
+	const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
+
+	if( pHdr->numseq <= 0 )
+	{
+		iSequence = 0;
+		return 0;
+	}
+
+	if( part.iSequence < 0 )
+	{
+		//Follow the main model: same sequence index and frame, limited to what the part has.
+		iSequence = std::min( m_iSequence, pHdr->numseq - 1 );
+
+		const mstudioseqdesc_t* const pseqdesc = pHdr->GetSequence( iSequence );
+
+		return std::min( GetFrame(), static_cast<float>( std::max( 0, pseqdesc->numframes - 1 ) ) );
+	}
+
+	iSequence = std::min( part.iSequence, pHdr->numseq - 1 );
+
+	const mstudioseqdesc_t* const pseqdesc = pHdr->GetSequence( iSequence );
+
+	if( pseqdesc->numframes <= 1 )
+		return 0;
+
+	//Like the game's part record (start time +24, frame rate +20): frames since the sequence was set.
+	const float flLast = static_cast<float>( pseqdesc->numframes - 1 );
+	const float flFrame = std::max( 0.0f, static_cast<float>( WorldTime.GetCurrentTime() - m_flPartsStartTime ) ) * pseqdesc->fps * part.flFrameRate;
+
+	if( pseqdesc->flags & STUDIO_LOOPING )
+		return flFrame - static_cast<int>( flFrame / flLast ) * flLast;
+
+	return std::min( flFrame, flLast );
+}
+
+void CStudioModelEntity::LoadViewModelParts()
+{
+	m_ViewModelParts.clear();
+
+	if( !m_pModel )
+		return;
+
+	const std::string& modelFileName = m_pModel->GetFileName();
+
+	const auto modelPath = std::filesystem::u8path( modelFileName );
+
+	auto jsonPath = modelPath;
+	jsonPath.replace_filename( modelPath.stem().u8string() + "_viewmodelparts.json" );
+
+	std::error_code error;
+
+	if( !std::filesystem::is_regular_file( jsonPath, error ) )
+		return;
+
+	std::ifstream file( jsonPath, std::ios::in | std::ios::binary );
+
+	if( !file.is_open() )
+		return;
+
+	std::ostringstream content;
+	content << file.rdbuf();
+
+	util::JsonValue root;
+	std::string parseError;
+
+	if( !util::JsonValue::Parse( content.str(), root, &parseError ) )
+	{
+		Warning( "Failed to parse '%s': %s\n", jsonPath.u8string().c_str(), parseError.c_str() );
+		return;
+	}
+
+	if( !root.IsObject() || !root.HasKey( "parts" ) || !root.Get( "parts" ).IsArray() )
+	{
+		Warning( "'%s': expected an object with a \"parts\" array\n", jsonPath.u8string().c_str() );
+		return;
+	}
+
+	for( const auto& item : root.Get( "parts" ).AsArray() )
+	{
+		if( !item.IsObject() )
+			continue;
+
+		const std::string partName = item.GetString( "model" );
+
+		if( partName.empty() )
+			continue;
+
+		//Next to the model first, then as a game path ("models/v_x_parts.mdl" or "v_x_parts.mdl" below models/).
+		std::string partFile;
+
+		if( const auto local = modelPath.parent_path() / std::filesystem::u8path( partName ); std::filesystem::is_regular_file( local, error ) )
+			partFile = local.u8string();
+		else if( partFile = studiomdl::ResolveGameFile( modelFileName, partName ); partFile.empty() )
+			partFile = studiomdl::ResolveGameFile( modelFileName, "models/" + partName );
+
+		if( partFile.empty() )
+		{
+			Warning( "View model part '%s' not found\n", partName.c_str() );
+			continue;
+		}
+
+		ViewModelPart part;
+
+		try
+		{
+			part.pModel = studiomdl::LoadStudioModel( partFile.c_str() );
+		}
+		catch( const std::exception& e )
+		{
+			Warning( "View model part '%s': %s\n", partFile.c_str(), e.what() );
+			continue;
+		}
+
+		//"sequence": index or name (the parts models have animations of their own); -1 follows the main model.
+		part.iSequence = 0;
+
+		if( item.HasKey( "sequence" ) )
+		{
+			const auto& sequence = item.Get( "sequence" );
+
+			if( sequence.IsString() )
+			{
+				const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
+
+				part.iSequence = -2;
+
+				for( int i = 0; i < pHdr->numseq; ++i )
+				{
+					if( !strcasecmp( pHdr->GetSequence( i )->label, sequence.AsString().c_str() ) )
+					{
+						part.iSequence = i;
+						break;
+					}
+				}
+
+				if( part.iSequence == -2 )
+				{
+					Warning( "View model part '%s': no sequence \"%s\", using 0\n", partFile.c_str(), sequence.AsString().c_str() );
+					part.iSequence = 0;
+				}
+			}
+			else
+				part.iSequence = sequence.AsInt( 0 );
+		}
+
+		part.iBodygroup = item.GetInt( "body", 0 );
+		part.iSkin = item.GetInt( "skin", 0 );
+		part.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+
+		Message( "Loaded view model part '%s'\n", partFile.c_str() );
+
+		m_ViewModelParts.emplace_back( std::move( part ) );
+	}
 }
 
 float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
@@ -262,6 +444,10 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 	//TODO: release old model.
 	m_pModel = pModel;
 
+	m_flPartsStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+
+	LoadViewModelParts();
+
 	//TODO: reinit entity settings
 }
 
@@ -280,6 +466,8 @@ int CStudioModelEntity::SetSequence( const int iSequence )
 	m_iSequence = iSequence;
 	m_flFrame = 0;
 	m_flLastEventCheck = 0;
+
+	m_flPartsStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
 
 	return m_iSequence;
 }

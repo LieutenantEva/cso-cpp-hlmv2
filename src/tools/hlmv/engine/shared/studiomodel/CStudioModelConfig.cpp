@@ -729,9 +729,12 @@ bool CStudioModelConfig::LoadFromModelPath(const std::string& modelFilePath, con
 *	StudioSetupSkin 0x1809A3D70 with the skin's texture index:
 *	- only a "sequence" record whose index is the current sequence binds the sprite; without one the skin keeps
 *	  its own texture (no record means no binding, also when "sequence" is missing);
-*	- startFrame <= 0 means 0, endFrame <= 0 means the sprite's frame count;
+*	- startFrame <= 0 means 0, endFrame <= 0 means the sprite's last frame index (numframes - 1, stored by
+*	  sub_18042E780 when the sprite is loaded);
 *	- isSyncFrame: frame = max(0, modelFrame - offsetFrame) + startFrame (frameRate unused). isLoop: a frame
-*	  >= endFrame becomes (int)frame % endFrame + startFrame; otherwise it is clamped to endFrame;
+*	  >= endFrame becomes (int)frame % endFrame + startFrame; otherwise it is clamped to endFrame, so a sprite
+*	  shorter than the sequence holds its last frame (e.g. v_divinespearex attack sprites: 10 frames, 26 frame
+*	  sequence);
 *	- time driven: frame += dt * sprFPS * frameRate, at least startFrame, and a frame >= endFrame becomes
 *	  (int)frame % endFrame + startFrame, so it cycles [startFrame, endFrame) (isLoop and offsetFrame unused).
 *	  The engine accumulates dt per slot; the viewer computes the steady cycle from the current time;
@@ -760,8 +763,14 @@ GLuint CStudioModelConfig::GetBoundSpriteTextureId(int texIndex, int iSequence, 
 		if (!pMatchedSeq)
 			continue;
 
+		//Without endFrame the engine uses the sprite's last frame index: sub_18042E780 stores numframes - 1 when it
+		//loads the sprite (0x18042E85A dec ecx). A non-looped synced sprite therefore holds its last frame.
 		const int startF = std::max(0, pMatchedSeq->startFrame);
-		const int endF = pMatchedSeq->endFrame > 0 ? pMatchedSeq->endFrame : entry.pSprite->numframes;
+		const int endF = pMatchedSeq->endFrame > 0 ? pMatchedSeq->endFrame : entry.pSprite->numframes - 1;
+
+		//A one frame sprite gives an end of 0 (the engine would divide by it); just show the start frame.
+		if (endF <= 0)
+			return GetSpriteFrameTextureId(entry.pSprite, startF);
 
 		float frame = 0.0f;
 		if (pMatchedSeq->isSyncFrame)

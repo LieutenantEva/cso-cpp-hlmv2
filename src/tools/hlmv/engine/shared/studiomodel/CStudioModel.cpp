@@ -2,6 +2,7 @@
 #include <cassert>
 #include <cctype>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <iomanip>
 #include <memory>
@@ -21,6 +22,7 @@
 #include "graphics/Palette.h"
 
 #include "CStudioModel.h"
+#include "StudioEnvMap.h"
 #include "StudioIce.h"
 #include "StudioV2026.h"
 
@@ -259,12 +261,8 @@ std::vector<byte> ResampleRGBA(const std::vector<byte>& in, const int inWidth, c
 *	Uploads a version 2026 texture. The alpha channel only means something for masked textures (it is what the alpha test uses),
 *	everywhere else it is forced opaque so it can't interfere with blending.
 */
-void UploadV2026Texture(const v2026::Texture& texture, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2)
+void UploadRGBAImage(std::vector<byte> rgba, int width, int height, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2)
 {
-	std::vector<byte> rgba = texture.rgba;
-	int width = texture.width;
-	int height = texture.height;
-
 	if (!(flags & STUDIO_NF_MASKED))
 	{
 		for (size_t i = 3; i < rgba.size(); i += 4)
@@ -283,6 +281,104 @@ void UploadV2026Texture(const v2026::Texture& texture, const int flags, const GL
 	}
 
 	UploadRGBATexture(width, height, rgba.data(), name, bFilterTextures);
+}
+
+void UploadV2026Texture(const v2026::Texture& texture, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2)
+{
+	UploadRGBAImage(texture.rgba, texture.width, texture.height, flags, name, bFilterTextures, bPowerOf2);
+}
+
+/**
+*	"#WWWHHH" in a texture name, as Mod_LoadStudioTextures (hw.dll 0x18096B610) reads it: the first '#' anywhere in the
+*	name, then three digits of width and three of height (100 * d1 + 10 * d2 + d3). Such a texture is loaded from
+*	"models/texture/<name>" (load_mdl_common_texture 0x18096C9A0) instead of the data in the model.
+*/
+bool ParseExternalTextureSize(const char* pszName, int& iWidth, int& iHeight)
+{
+	const char* pszHash = std::strchr(pszName, '#');
+
+	if (!pszHash)
+		return false;
+
+	int digits[6];
+
+	for (int i = 0; i < 6; ++i)
+	{
+		const char c = pszHash[1 + i];
+
+		if (c < '0' || c > '9')
+			return false;
+
+		digits[i] = c - '0';
+	}
+
+	iWidth = 100 * digits[0] + 10 * digits[1] + digits[2];
+	iHeight = 100 * digits[3] + 10 * digits[4] + digits[5];
+
+	return iWidth > 0 && iHeight > 0;
+}
+
+/**
+*	Loads a BMP or TGA image. Names without a known extension (a few retail files have none) are tried as both.
+*/
+bool LoadExternalImage(const std::string& fileName, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba)
+{
+	std::string extension = std::filesystem::u8path(fileName).extension().u8string();
+	std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+	if (extension != ".tga" && graphics::bmpfile::LoadBMPFileRGBA(fileName.c_str(), iWidth, iHeight, rgba))
+		return true;
+
+	if (extension != ".bmp")
+	{
+		TgaImage image;
+
+		if (LoadTga(fileName, image))
+		{
+			iWidth = image.width;
+			iHeight = image.height;
+			rgba = std::move(image.rgba);
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+*	Finds the file of a "#" texture: models/texture/<name> searched like the game's other files (see ResolveGameFile),
+*	also texture/<name> next to the model for loose sample folders. load_mdl_common_texture rewrites the extension of
+*	"$" names to .tga and, for a missing .dds, tries the other extensions; the same is done here.
+*/
+std::string FindExternalTextureFile(const std::string& modelFilePath, const std::string& textureName)
+{
+	std::vector<std::string> names{textureName};
+
+	const auto dot = textureName.find_last_of('.');
+	const std::string stem = dot != std::string::npos ? textureName.substr(0, dot) : textureName;
+	std::string extension = dot != std::string::npos ? textureName.substr(dot) : std::string{};
+	std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+	if (textureName[0] == '$' && extension != ".dds" && textureName.size() > 3)
+		names[0] = textureName.substr(0, textureName.size() - 3) + "tga";
+	else if (extension == ".dds")
+	{
+		names.push_back(stem + ".bmp");
+		names.push_back(stem + ".tga");
+	}
+
+	for (const auto& name : names)
+	{
+		for (const char* pszDir : {"models/texture/", "texture/"})
+		{
+			std::string path = ResolveGameFile(modelFilePath, pszDir + name);
+
+			if (!path.empty())
+				return path;
+		}
+	}
+
+	return {};
 }
 
 void UploadV2026Textures(const v2026::StudioModelData& data, const studiohdr_t& hdr, std::vector<GLuint>& textures, const bool bFilterTextures, const bool bPowerOf2)
@@ -371,6 +467,93 @@ CStudioModel::CStudioModel(std::string&& fileName, studio_ptr<studiohdr_t>&& pSt
 			}
 		}
 	}
+
+	LoadExternalTextures();
+}
+
+void CStudioModel::LoadExternalTextures()
+{
+	//Version 2026 textures are true colour data of their own.
+	if (IsV2026())
+		return;
+
+	const studiohdr_t* const pTexHdr = GetTextureHeader();
+
+	if (!pTexHdr || pTexHdr->numtextures <= 0)
+		return;
+
+	m_ExternalTextures.resize(static_cast<size_t>(pTexHdr->numtextures));
+
+	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+
+	for (int i = 0; i < pTexHdr->numtextures; ++i)
+	{
+		auto& external = m_ExternalTextures[static_cast<size_t>(i)];
+
+		char name[sizeof(pTextures[i].name) + 1]{};
+		std::strncpy(name, pTextures[i].name, sizeof(pTextures[i].name));
+
+		if (!ParseExternalTextureSize(name, external.uvWidth, external.uvHeight))
+			continue;
+
+		const std::string fileName = FindExternalTextureFile(m_FileName, name);
+
+		if (fileName.empty())
+		{
+			//The engine binds no texture in this case.
+			Warning("Texture \"%s\": models/texture/%s not found, showing the placeholder stored in the model\n", name, name);
+			continue;
+		}
+
+		if (!LoadExternalImage(fileName, external.width, external.height, external.rgba))
+		{
+			Warning("Texture \"%s\": could not load \"%s\"\n", name, fileName.c_str());
+			external.width = external.height = 0;
+			external.rgba.clear();
+			continue;
+		}
+
+		Message("Texture \"%s\": loaded \"%s\" (%dx%d)\n", name, fileName.c_str(), external.width, external.height);
+
+		UploadExternalTexture(i, pTextures[i].flags);
+	}
+}
+
+void CStudioModel::UploadExternalTexture(const int iIndex, const int flags)
+{
+	const auto& external = m_ExternalTextures[static_cast<size_t>(iIndex)];
+
+	UploadRGBAImage(external.rgba, external.width, external.height, flags, m_Textures[static_cast<size_t>(iIndex)],
+		r_filtertextures.GetBool(), r_powerof2textures.GetBool());
+}
+
+void CStudioModel::GetTextureUVSize(const int iIndex, int& iWidth, int& iHeight) const
+{
+	iWidth = 1;
+	iHeight = 1;
+
+	const studiohdr_t* const pTexHdr = GetTextureHeader();
+
+	if (!pTexHdr || iIndex < 0 || iIndex >= pTexHdr->numtextures)
+		return;
+
+	if (static_cast<size_t>(iIndex) < m_ExternalTextures.size() && m_ExternalTextures[static_cast<size_t>(iIndex)].uvWidth > 0)
+	{
+		iWidth = m_ExternalTextures[static_cast<size_t>(iIndex)].uvWidth;
+		iHeight = m_ExternalTextures[static_cast<size_t>(iIndex)].uvHeight;
+		return;
+	}
+
+	const mstudiotexture_t* const pTexture = pTexHdr->GetTexture(iIndex);
+
+	iWidth = std::max(1, pTexture->width);
+	iHeight = std::max(1, pTexture->height);
+}
+
+bool CStudioModel::IsExternalTextureLoaded(const int iIndex) const
+{
+	return iIndex >= 0 && static_cast<size_t>(iIndex) < m_ExternalTextures.size()
+		&& !m_ExternalTextures[static_cast<size_t>(iIndex)].rgba.empty();
 }
 
 CStudioModel::~CStudioModel()
@@ -736,6 +919,13 @@ void CStudioModel::ReuploadTexture(mstudiotexture_t* ptexture)
 	if (IsV2026())
 	{
 		UploadV2026Texture(m_pV2026Data->textures[iIndex], ptexture->flags, textureId, r_filtertextures.GetBool(), r_powerof2textures.GetBool());
+		return;
+	}
+
+	//"#" textures show the image from models/texture, not the placeholder in the model.
+	if (IsExternalTextureLoaded(iIndex))
+	{
+		UploadExternalTexture(iIndex, ptexture->flags);
 		return;
 	}
 

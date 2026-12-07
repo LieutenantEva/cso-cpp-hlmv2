@@ -595,8 +595,12 @@ void C3DView::DrawTexture( const int iXOffset, const int iYOffset, const int iWi
 
 		const mstudiotexture_t& texture = ptextures[ iTexture ];
 
-		float w = ( float ) texture.width * flTextureScale;
-		float h = ( float ) texture.height * flTextureScale;
+		//"#WWWHHH" textures are shown at the size in their name, which is also what their UVs are measured in.
+		int uvWidth, uvHeight;
+		pModel->GetTextureUVSize( iTexture, uvWidth, uvHeight );
+
+		float w = ( float ) uvWidth * flTextureScale;
+		float h = ( float ) uvHeight * flTextureScale;
 
 		glMatrixMode( GL_MODELVIEW );
 		glPushMatrix();
