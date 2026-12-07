@@ -491,19 +491,30 @@ std::string CStudioModelConfig::ResolveResourcePath(const std::string& modelFile
 	if (rel.is_absolute() && std::filesystem::exists(rel))
 		return rel.string();
 
-	std::filesystem::path dir = std::filesystem::path(modelFilePath).parent_path();
+	//The model's folder and its parents (e.g. the game root above models/), also under the mod folders
+	//(lstrike/common/, ...), then the viewer's own folder.
+	return ResolveGameFile(modelFilePath, relativePath);
+}
 
-	// Check relative to model directory first, then walk up parent directories (e.g. game root above models/)
-	for (int depth = 0; depth < 6 && !dir.empty(); ++depth)
-	{
-		std::filesystem::path candidate = dir / rel;
-		if (std::filesystem::exists(candidate))
-			return candidate.string();
+/**
+*	The model's JSON (bindSpr, bindTex, fadeTex, colorTex). The game keeps it as models/<model name>.json
+*	(lstrike/common/models/v_radiant.json in tbl_00000.pak). Next to the model first, then models/<name>.json
+*	searched like the game's other files, which includes models/ next to the viewer.
+*/
+static std::filesystem::path FindModelJson(const std::string& modelFilePath)
+{
+	std::filesystem::path jsonPath = std::filesystem::u8path(modelFilePath);
+	jsonPath.replace_extension(".json");
 
-		if (dir == dir.root_path())
-			break;
-		dir = dir.parent_path();
-	}
+	std::error_code error;
+
+	if (std::filesystem::is_regular_file(jsonPath, error))
+		return jsonPath;
+
+	const std::string fileName = jsonPath.filename().u8string();
+
+	if (const auto gamePath = ResolveGameFile(modelFilePath, "models/" + fileName); !gamePath.empty())
+		return std::filesystem::u8path(gamePath);
 
 	return {};
 }
@@ -519,10 +530,9 @@ bool CStudioModelConfig::LoadFromModelPath(const std::string& modelFilePath, con
 	LoadMaterialOverrides(modelFilePath, pTextureHdr);
 	LoadEnvMaps(modelFilePath, pTextureHdr);
 
-	std::filesystem::path jsonPath = std::filesystem::path(modelFilePath);
-	jsonPath.replace_extension(".json");
+	const std::filesystem::path jsonPath = FindModelJson(modelFilePath);
 
-	if (!std::filesystem::exists(jsonPath))
+	if (jsonPath.empty())
 		return false;
 
 	std::ifstream file(jsonPath, std::ios::in | std::ios::binary);
