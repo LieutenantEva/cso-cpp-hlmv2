@@ -106,14 +106,56 @@ MaterialBlendMode ParseMaterialBlendMode(const std::string& value)
 }
 
 /**
-*	Parsed common.json files, keyed by path. Every model of a game install shares one file, so it is read once.
-*	The map is keyed by the lowercase "OriginalTexture" value.
+*	Splits a path at '/' and '\' into lowercase components.
 */
-using MaterialOverrideMap = std::unordered_map<std::string, MaterialOverride>;
-
-const MaterialOverrideMap& GetCommonMaterials(const std::string& jsonPath)
+std::vector<std::string> SplitPathLower(const std::string& path)
 {
-	static std::unordered_map<std::string, MaterialOverrideMap> cache;
+	std::vector<std::string> components;
+	std::string current;
+
+	for (const char c : path)
+	{
+		if (c == '/' || c == '\\')
+		{
+			if (!current.empty())
+				components.push_back(ToLower(current));
+			current.clear();
+		}
+		else
+			current += c;
+	}
+
+	if (!current.empty())
+		components.push_back(ToLower(current));
+
+	return components;
+}
+
+/**
+*	The overrides of one model in common.json. "OriginalTexture" is "<model path>.mdl/<texture name>".
+*/
+struct CommonMaterialModel
+{
+	std::vector<std::string> pathComponents;	//!< Lowercase, e.g. { "models", "zs_deadmall", "dd_caferef.mdl" }.
+	std::unordered_map<std::string, MaterialOverride> textures;	//!< Keyed by lowercase texture name.
+};
+
+/**
+*	A parsed common.json, grouped by lowercase model file name. Entries that don't name a .mdl (gfx/tattoo/...)
+*	are not for studio models and are skipped.
+*/
+struct CommonMaterials
+{
+	std::unordered_map<std::string, std::vector<CommonMaterialModel>> modelsByFileName;
+	size_t count = 0;
+};
+
+/**
+*	Parsed common.json files, keyed by path. Every model shares one file, so it is read once.
+*/
+const CommonMaterials& GetCommonMaterials(const std::string& jsonPath)
+{
+	static std::unordered_map<std::string, CommonMaterials> cache;
 
 	if (auto it = cache.find(jsonPath); it != cache.end())
 		return it->second;
@@ -155,13 +197,96 @@ const MaterialOverrideMap& GetCommonMaterials(const std::string& jsonPath)
 		entry.cull = ParseMaterialCullMode(item.GetString("CullMode"));
 		entry.blend = ParseMaterialBlendMode(item.GetString("BlendMode"));
 
-		if (entry.cull != MaterialCullMode::Unset || entry.blend != MaterialBlendMode::Unset)
-			materials[ToLower(original)] = entry;
+		if (entry.cull == MaterialCullMode::Unset && entry.blend == MaterialBlendMode::Unset)
+			continue;
+
+		//Split "<model path>.mdl/<texture name>"; the texture name itself never contains ".mdl/".
+		const std::string lower = ToLower(original);
+		const size_t mdlEnd = lower.rfind(".mdl/");
+		if (mdlEnd == std::string::npos)
+			continue;
+
+		std::vector<std::string> modelPath = SplitPathLower(lower.substr(0, mdlEnd + 4));
+		const std::string textureName = lower.substr(mdlEnd + 5);
+		if (modelPath.empty() || textureName.empty())
+			continue;
+
+		auto& candidates = materials.modelsByFileName[modelPath.back()];
+
+		auto model = std::find_if(candidates.begin(), candidates.end(),
+			[&](const CommonMaterialModel& candidate) { return candidate.pathComponents == modelPath; });
+
+		if (model == candidates.end())
+		{
+			candidates.push_back({ std::move(modelPath), {} });
+			model = candidates.end() - 1;
+		}
+
+		model->textures[textureName] = entry;
+		++materials.count;
 	}
 
-	Message("Loaded %zu material overrides from '%s'\n", materials.size(), jsonPath.c_str());
+	Message("Loaded %zu model material overrides from '%s'\n", materials.count, jsonPath.c_str());
 
 	return materials;
+}
+
+/**
+*	Finds the common.json entry of a loaded model, comparing paths one component at a time from the end:
+*	- default: the loaded path ends with the entry's whole model path ("models/zs_deadmall/dd_caferef.mdl"),
+*	  i.e. the model is in the game's folder layout;
+*	- fallback: the loaded model's own location, matched by its file name (and as many parent folders as agree),
+*	  so a model copied anywhere still gets its entry. The entry matching the most components wins.
+*	@param bOutFallback Set to whether the fallback was used.
+*/
+const CommonMaterialModel* FindCommonMaterialModel(const CommonMaterials& materials, const std::string& modelFilePath, bool& bOutFallback)
+{
+	bOutFallback = false;
+
+	const std::vector<std::string> loadedPath = SplitPathLower(modelFilePath);
+	if (loadedPath.empty())
+		return nullptr;
+
+	const auto it = materials.modelsByFileName.find(loadedPath.back());
+	if (it == materials.modelsByFileName.end())
+		return nullptr;
+
+	const auto countMatched = [&](const CommonMaterialModel& candidate)
+	{
+		size_t matched = 0;
+
+		while (matched < candidate.pathComponents.size() && matched < loadedPath.size()
+			&& candidate.pathComponents[candidate.pathComponents.size() - 1 - matched] == loadedPath[loadedPath.size() - 1 - matched])
+		{
+			++matched;
+		}
+
+		return matched;
+	};
+
+	//Default: the full path from the json key.
+	for (const auto& candidate : it->second)
+	{
+		if (countMatched(candidate) == candidate.pathComponents.size())
+			return &candidate;
+	}
+
+	//Fallback: the loaded model's location; the file name always matches here.
+	const CommonMaterialModel* pBest = nullptr;
+	size_t bestMatched = 0;
+
+	for (const auto& candidate : it->second)
+	{
+		if (const size_t matched = countMatched(candidate); matched > bestMatched)
+		{
+			bestMatched = matched;
+			pBest = &candidate;
+		}
+	}
+
+	bOutFallback = pBest != nullptr;
+
+	return pBest;
 }
 } // namespace
 
@@ -267,44 +392,6 @@ MaterialOverride CStudioModelConfig::GetMaterialOverride(int texIndex) const
 	return m_MaterialOverrides[texIndex];
 }
 
-std::string CStudioModelConfig::GetMaterialModelKey(const std::string& modelFilePath)
-{
-	const std::filesystem::path path(modelFilePath);
-
-	std::vector<std::string> components;
-	for (const auto& part : path)
-		components.push_back(part.string());
-
-	//Take the path from the last "models" directory on; without one, assume the model is directly in models/.
-	size_t start = components.size();
-	for (size_t i = components.size(); i-- > 1;)
-	{
-		if (EqualsIgnoreCase(components[i - 1], "models"))
-		{
-			start = i - 1;
-			break;
-		}
-	}
-
-	std::string key;
-
-	if (start == components.size())
-	{
-		key = "models/" + path.filename().string();
-	}
-	else
-	{
-		for (size_t i = start; i < components.size(); ++i)
-		{
-			if (!key.empty())
-				key += '/';
-			key += components[i];
-		}
-	}
-
-	return ToLower(key);
-}
-
 void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath, const studiohdr_t* pTextureHdr)
 {
 	m_MaterialOverrides.clear();
@@ -319,12 +406,24 @@ void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath,
 	if (error || !std::filesystem::is_regular_file(jsonPath, error))
 		return;
 
-	const MaterialOverrideMap& materials = GetCommonMaterials(jsonPath.lexically_normal().string());
+	const CommonMaterials& materials = GetCommonMaterials(jsonPath.lexically_normal().string());
 
-	if (materials.empty())
+	//"<model path>/<texture>" entries: the json path by default, the loaded model's own location as fallback.
+	bool bFallback = false;
+	const CommonMaterialModel* pModelMaterials = FindCommonMaterialModel(materials, modelFilePath, bFallback);
+
+	if (!pModelMaterials)
 		return;
 
-	const std::string modelKey = GetMaterialModelKey(modelFilePath);
+	if (bFallback)
+	{
+		std::string jsonModelPath;
+		for (const auto& component : pModelMaterials->pathComponents)
+			jsonModelPath += (jsonModelPath.empty() ? "" : "/") + component;
+
+		Message("Material overrides: model is not in the game layout, matched \"%s\" by its file name\n", jsonModelPath.c_str());
+	}
+
 	const mstudiotexture_t* pTextures = pTextureHdr->GetTextures();
 
 	bool bAny = false;
@@ -334,7 +433,7 @@ void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath,
 	{
 		const std::string name(pTextures[i].name, strnlen(pTextures[i].name, sizeof(pTextures[i].name)));
 
-		if (auto it = materials.find(modelKey + '/' + ToLower(name)); it != materials.end())
+		if (auto it = pModelMaterials->textures.find(ToLower(name)); it != pModelMaterials->textures.end())
 		{
 			overrides[i] = it->second;
 			bAny = true;

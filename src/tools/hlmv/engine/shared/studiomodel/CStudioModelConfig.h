@@ -203,11 +203,6 @@ public:
 
 	bool HasEnvMaps() const { return !m_EnvMaps.empty(); }
 
-	/**
-	*	Builds the common.json key "models/<path>.mdl" for a model file: the path from the last "models" directory on.
-	*/
-	static std::string GetMaterialModelKey(const std::string& modelFilePath);
-
 private:
 	std::string ResolveResourcePath(const std::string& modelFilePath, const std::string& relativePath) const;
 
