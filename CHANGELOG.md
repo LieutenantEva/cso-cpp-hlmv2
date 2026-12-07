@@ -1,5 +1,13 @@
 # Changelog
 
+### Unreleased
+
+#### CSO MDL versions 20 and 21
+
+* The model viewer can open "IDST version 20" and "IDST version 21" models (Counter-Strike Online). These are version 10 models whose texture pixels + palettes and vertex positions are ICE encrypted (key set 0 for version 20, key set 1 for version 21).
+* They are decrypted when loaded, as the game does, and then handled like version 10 models. Saving writes a plain version 10 file.
+* The format is documented in `src/tools/hlmv/engine/shared/studiomodel/StudioIce.h`.
+
 ### V1.02
 
 * Add uncompressed DDS texture support (thanks @tryanotherusername).

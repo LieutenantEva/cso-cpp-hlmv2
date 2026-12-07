@@ -7,6 +7,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <type_traits>
 
 #include "shared/Platform.h"
 #include "shared/Logging.h"
@@ -20,6 +21,7 @@
 #include "graphics/Palette.h"
 
 #include "CStudioModel.h"
+#include "StudioIce.h"
 #include "StudioV2026.h"
 
 #include "graphics/BMPFile.h"
@@ -782,10 +784,12 @@ studio_ptr<T> LoadStudioHeader(const char* const pszFilename, const bool bAllowS
 		throw StudioModelInvalidFormat(std::string{"File \""} + pszFilename + "\": Expected a main studio model file, got a sequence file");
 	}
 
-	if (pStudioHdr->version != STUDIO_VERSION && pStudioHdr->version != STUDIO_VERSION_V2026)
+	if (pStudioHdr->version != STUDIO_VERSION && pStudioHdr->version != STUDIO_VERSION_V2026 && !IsEncryptedStudioVersion(pStudioHdr->version))
 	{
 		throw StudioModelVersionDiffers(std::string{"File \""} + pszFilename + "\": version differs: expected \"" +
-			std::to_string(STUDIO_VERSION) + "\", got \"" + std::to_string(pStudioHdr->version) + "\"",
+			std::to_string(STUDIO_VERSION) + "\", \"" + std::to_string(STUDIO_VERSION_ICE_KEY0) + "\", \"" +
+			std::to_string(STUDIO_VERSION_ICE_KEY1) + "\" or \"" + std::to_string(STUDIO_VERSION_V2026) + "\", got \"" +
+			std::to_string(pStudioHdr->version) + "\"",
 			pStudioHdr->version);
 	}
 
@@ -794,6 +798,30 @@ studio_ptr<T> LoadStudioHeader(const char* const pszFilename, const bool bAllowS
 	{
 		throw StudioModelException(std::string{"File \""} + pszFilename + "\": length does not match file size: expected \""
 			+ std::to_string(size) + "\", got \"" + std::to_string(pStudioHdr->length) + "\"");
+	}
+
+	//Versions 20 and 21 are version 10 models with encrypted textures and vertices. Decrypt them here so the rest of the program
+	//only ever sees version 10 data (hw.dll does the same). Sequence group files have nothing encrypted.
+	if (IsEncryptedStudioVersion(pStudioHdr->version))
+	{
+		const int iOriginalVersion = pStudioHdr->version;
+
+		if constexpr (std::is_same_v<T, studiohdr_t>)
+		{
+			if (!strncmp(reinterpret_cast<const char*>(&pStudioHdr->id), STUDIOMDL_HDR_ID, 4))
+			{
+				const int iSkipped = DecryptStudioHeader(*pStudioHdr, size);
+
+				if (iSkipped > 0)
+				{
+					Warning("%s: %d encrypted region(s) lie outside the file and were not decrypted\n", pszFilename, iSkipped);
+				}
+			}
+		}
+
+		pStudioHdr->version = STUDIO_VERSION;
+
+		Message("%s: decrypted version %d model (loaded as version %d)\n", pszFilename, iOriginalVersion, STUDIO_VERSION);
 	}
 
 	buffer.release();

@@ -44,6 +44,8 @@ enum
 	MAXSTUDIOPIVOTS					= 256,
 	MAXSTUDIOCONTROLLERS			= 32,
 	STUDIO_VERSION					= 10,
+	STUDIO_VERSION_ICE_KEY0			= 20,	// Counter-Strike Online, version 10 layout with ICE encrypted data (key set 0), see StudioIce.h
+	STUDIO_VERSION_ICE_KEY1			= 21,	// Counter-Strike Online, version 10 layout with ICE encrypted data (key set 1), see StudioIce.h
 	STUDIO_VERSION_V2026			= 2026,	// Counter-Strike Online format, see StudioV2026.h
 
 	/**

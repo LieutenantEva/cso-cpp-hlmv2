@@ -13,5 +13,7 @@ target_sources(${TARGET_NAME}
 		DDS.cpp
 		DDS.h
 		studio.h
+		StudioIce.cpp
+		StudioIce.h
 		StudioV2026.cpp
 		StudioV2026.h)
