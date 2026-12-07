@@ -2,6 +2,7 @@
 #define GAME_CSTUDIOMODELENTITY_H
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "shared/studiomodel/CStudioModel.h"
@@ -90,23 +91,49 @@ private:
 
 	StudioLoopingMode m_LoopingMode = StudioLoopingMode::AlwaysLoop;
 
+public:
 	/**
-	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts, e.g.
-	*	models/v_roboarm_parts.mdl). The game picks them in client code per weapon, so the viewer reads them from
-	*	<model file name>_viewmodelparts.json next to the model.
+	*	One game state of a view model part: what the client code puts in the part record
+	*	(sequence +4, body +8, skin +12, start frame +16, frame rate +20).
+	*/
+	struct ViewModelPartState
+	{
+		std::string name;
+		std::string note;
+		int iSequence = 0;			//!< -1: the main model's sequence and frame.
+		int iBodygroup = 0;
+		int iSkin = 0;				//!< -1: the main model's skin (sfboomerang parts copy it).
+		float flFrame = 0;			//!< Start frame.
+		float flFrameRate = 1.0f;	//!< 0 holds flFrame (alteration ammogun gauge).
+	};
+
+	/**
+	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts slots,
+	*	or the view entity's own parts fields, e.g. models/v_roboarm_parts.mdl). The game picks them in client code per
+	*	weapon, so the viewer reads them from <model file name>_viewmodelparts.json next to the model, or from
+	*	viewmodelparts/ next to the viewer (the configs extracted from client.dll).
 	*/
 	struct ViewModelPart
 	{
 		std::unique_ptr<studiomdl::CStudioModel> pModel;
-		int iSequence = 0;			//!< -1: the main model's sequence and frame.
-		int iBodygroup = 0;
-		int iSkin = 0;
-		float flFrameRate = 1.0f;	//!< Only for a fixed sequence.
+		std::string modelName;		//!< As written in the json ("models/v_x_parts.mdl").
+		std::string note;
+		int iSlot = 0;				//!< The game's slot (0 or 1); informational.
+		bool bEnabled = true;
+
+		ViewModelPartState current;					//!< What is drawn.
+		std::vector<ViewModelPartState> states;		//!< Named game states from the json, may be empty.
+		int iState = -1;							//!< Index in states, -1 = custom.
+
+		float flStartTime = 0;		//!< Anim start time (record +24): set when the state or sequence changes.
 	};
 
+private:
 	std::vector<ViewModelPart> m_ViewModelParts;
 
-	float m_flPartsStartTime = 0;	//!< When the main sequence was set; fixed part sequences play from here.
+	std::string m_ViewModelPartsFile;	//!< The json the parts came from, empty if none.
+	std::string m_ViewModelPartsWeapon;	//!< "weapon" and "source" of that json, for display.
+	std::string m_ViewModelPartsSource;
 
 	void LoadViewModelParts();
 
@@ -114,6 +141,55 @@ private:
 
 public:
 	size_t GetViewModelPartCount() const { return m_ViewModelParts.size(); }
+
+	std::vector<ViewModelPart>& GetViewModelParts() { return m_ViewModelParts; }
+	const std::vector<ViewModelPart>& GetViewModelParts() const { return m_ViewModelParts; }
+
+	const std::string& GetViewModelPartsFile() const { return m_ViewModelPartsFile; }
+	const std::string& GetViewModelPartsWeapon() const { return m_ViewModelPartsWeapon; }
+	const std::string& GetViewModelPartsSource() const { return m_ViewModelPartsSource; }
+
+	/**
+	*	Reloads the parts from the json (next to the model, then viewmodelparts/).
+	*/
+	void ReloadViewModelParts() { LoadViewModelParts(); }
+
+	/**
+	*	Loads a model as a new part. modelName is a file path or a game path ("models/v_x_parts.mdl").
+	*	@return Whether the model was found and loaded.
+	*/
+	bool AddViewModelPart( const std::string& modelName );
+
+	void RemoveViewModelPart( size_t uiIndex );
+
+	/**
+	*	Applies states[ iState ] to the part and restarts its animation; -1 keeps the current values as a custom state.
+	*/
+	void SetViewModelPartState( size_t uiIndex, int iState );
+
+	/**
+	*	Restarts the part's animation (the game sets the start time whenever it changes the record).
+	*/
+	void RestartViewModelPart( size_t uiIndex );
+
+	/**
+	*	Writes the parts as <model file name>_viewmodelparts.json (or the given file).
+	*	@return Whether the file was written.
+	*/
+	bool SaveViewModelParts( const std::string& fileName, std::string* pOutError = nullptr ) const;
+
+	/**
+	*	The json file name the viewer looks for first: next to the model.
+	*/
+	std::string GetDefaultViewModelPartsFile() const;
+
+	/**
+	*	Gets the part's current frame and sequence for drawing (and the panel's frame display).
+	*/
+	float GetViewModelPartFrame( size_t uiIndex, int& iSequence ) const
+	{
+		return GetViewModelPartFrame( m_ViewModelParts[ uiIndex ], iSequence );
+	}
 
 public:
 	/**

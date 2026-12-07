@@ -26,6 +26,7 @@ class CAttachmentsPanel;
 class CHitboxesPanel;
 class CTexturesPanel;
 class CSequencesPanel;
+class CViewModelPartsPanel;
 
 class CMainPanel final : public wxPanel, public studiomdl::IStudioModelRendererListener
 {
@@ -50,6 +51,7 @@ public:
 	CAttachmentsPanel*		GetAttachmentsPanel() { return m_pAttachments; }
 	CTexturesPanel*			GetTexturesPanel() { return m_pTextures; }
 	CSequencesPanel*		GetSequencesPanel() { return m_pSequencesPanel; }
+	CViewModelPartsPanel*	GetViewModelPartsPanel() { return m_pViewModelParts; }
 
 	void SaveWindowSettings();
 
@@ -141,6 +143,7 @@ private:
 	CHitboxesPanel*			m_pHitboxes;
 	CTexturesPanel*			m_pTextures;
 	CSequencesPanel*		m_pSequencesPanel;
+	CViewModelPartsPanel*	m_pViewModelParts;
 
 private:
 	CMainPanel( const CMainPanel& ) = delete;

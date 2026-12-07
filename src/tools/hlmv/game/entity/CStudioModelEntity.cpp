@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstdio>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -81,15 +82,19 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 	g_pStudioMdlRenderer->DrawModel( &renderInfo, flags );
 
-	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin.
+	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin
+	//(client.dll sub_1814F0310 draws them with the view entity after the main model).
 	for( const auto& part : m_ViewModelParts )
 	{
+		if( !part.bEnabled )
+			continue;
+
 		studiomdl::CModelRenderInfo partInfo = renderInfo;
 
 		partInfo.pModel = part.pModel.get();
 		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );
-		partInfo.iBodygroup = part.iBodygroup;
-		partInfo.iSkin = part.iSkin;
+		partInfo.iBodygroup = part.current.iBodygroup;
+		partInfo.iSkin = part.current.iSkin < 0 ? GetSkin() : part.current.iSkin;
 
 		g_pStudioMdlRenderer->DrawModel( &partInfo, flags );
 	}
@@ -105,7 +110,7 @@ float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int&
 		return 0;
 	}
 
-	if( part.iSequence < 0 )
+	if( part.current.iSequence < 0 )
 	{
 		//Follow the main model: same sequence index and frame, limited to what the part has.
 		iSequence = std::min( m_iSequence, pHdr->numseq - 1 );
@@ -115,16 +120,17 @@ float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int&
 		return std::min( GetFrame(), static_cast<float>( std::max( 0, pseqdesc->numframes - 1 ) ) );
 	}
 
-	iSequence = std::min( part.iSequence, pHdr->numseq - 1 );
+	iSequence = std::min( part.current.iSequence, pHdr->numseq - 1 );
 
 	const mstudioseqdesc_t* const pseqdesc = pHdr->GetSequence( iSequence );
 
 	if( pseqdesc->numframes <= 1 )
 		return 0;
 
-	//Like the game's part record (start time +24, frame rate +20): frames since the sequence was set.
+	//Like the game's part record: start frame +16, frame rate +20, start time +24.
 	const float flLast = static_cast<float>( pseqdesc->numframes - 1 );
-	const float flFrame = std::max( 0.0f, static_cast<float>( WorldTime.GetCurrentTime() - m_flPartsStartTime ) ) * pseqdesc->fps * part.flFrameRate;
+	const float flElapsed = std::max( 0.0f, static_cast<float>( WorldTime.GetCurrentTime() - part.flStartTime ) );
+	const float flFrame = std::max( 0.0f, part.current.flFrame + flElapsed * pseqdesc->fps * part.current.flFrameRate );
 
 	if( pseqdesc->flags & STUDIO_LOOPING )
 		return flFrame - static_cast<int>( flFrame / flLast ) * flLast;
@@ -132,9 +138,183 @@ float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int&
 	return std::min( flFrame, flLast );
 }
 
+namespace
+{
+/**
+*	Finds a part model: a path relative to the main model first, then a game path ("models/v_x_parts.mdl", or
+*	"v_x_parts.mdl" below models/).
+*/
+std::string ResolveViewModelPartFile( const std::string& modelFileName, const std::string& partName )
+{
+	std::error_code error;
+
+	const auto partPath = std::filesystem::u8path( partName );
+
+	if( partPath.is_absolute() )
+		return std::filesystem::is_regular_file( partPath, error ) ? partPath.u8string() : std::string();
+
+	const auto modelPath = std::filesystem::u8path( modelFileName );
+
+	if( const auto local = modelPath.parent_path() / partPath; std::filesystem::is_regular_file( local, error ) )
+		return local.u8string();
+
+	//"models/v_x_parts.mdl" next to a model that is itself in models/.
+	if( const auto local = modelPath.parent_path() / partPath.filename(); std::filesystem::is_regular_file( local, error ) )
+		return local.u8string();
+
+	if( auto file = studiomdl::ResolveGameFile( modelFileName, partName ); !file.empty() )
+		return file;
+
+	return studiomdl::ResolveGameFile( modelFileName, "models/" + partName );
+}
+
+int FindSequenceByName( const studiohdr_t* pHdr, const std::string& name )
+{
+	for( int i = 0; i < pHdr->numseq; ++i )
+	{
+		if( !strcasecmp( pHdr->GetSequence( i )->label, name.c_str() ) )
+			return i;
+	}
+
+	return -2;
+}
+
+/**
+*	Reads the record fields of a part or state object; keys that are missing keep their value in state.
+*	"sequence": index or name, -1 follows the main model. "skin": index or "main" (the main model's skin).
+*/
+void ParseViewModelPartState( const util::JsonValue& item, const studiohdr_t* pHdr, const std::string& partFile,
+	CStudioModelEntity::ViewModelPartState& state )
+{
+	if( item.HasKey( "name" ) )
+		state.name = item.GetString( "name" );
+
+	if( item.HasKey( "note" ) )
+		state.note = item.GetString( "note" );
+
+	if( item.HasKey( "sequence" ) )
+	{
+		const auto& sequence = item.Get( "sequence" );
+
+		if( sequence.IsString() )
+		{
+			state.iSequence = FindSequenceByName( pHdr, sequence.AsString() );
+
+			if( state.iSequence == -2 )
+			{
+				Warning( "View model part '%s': no sequence \"%s\", using 0\n", partFile.c_str(), sequence.AsString().c_str() );
+				state.iSequence = 0;
+			}
+		}
+		else
+			state.iSequence = sequence.AsInt( 0 );
+	}
+
+	if( item.HasKey( "body" ) )
+		state.iBodygroup = item.GetInt( "body", 0 );
+
+	if( item.HasKey( "skin" ) )
+	{
+		const auto& skin = item.Get( "skin" );
+
+		if( skin.IsString() )
+			state.iSkin = !strcasecmp( skin.AsString().c_str(), "main" ) ? -1 : 0;
+		else
+			state.iSkin = skin.AsInt( 0 );
+	}
+
+	if( item.HasKey( "frame" ) )
+		state.flFrame = item.GetFloat( "frame", 0.0f );
+
+	if( item.HasKey( "frameRate" ) )
+		state.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+}
+
+std::string JsonEscape( const std::string& value )
+{
+	std::string result;
+	result.reserve( value.size() + 2 );
+
+	result += '"';
+
+	for( const char c : value )
+	{
+		switch( c )
+		{
+		case '"': result += "\\\""; break;
+		case '\\': result += "\\\\"; break;
+		case '\n': result += "\\n"; break;
+		case '\r': result += "\\r"; break;
+		case '\t': result += "\\t"; break;
+		default:
+			if( static_cast<unsigned char>( c ) < 0x20 )
+			{
+				char szBuffer[ 8 ];
+				std::snprintf( szBuffer, sizeof( szBuffer ), "\\u%04x", c );
+				result += szBuffer;
+			}
+			else
+				result += c;
+			break;
+		}
+	}
+
+	result += '"';
+
+	return result;
+}
+
+std::string JsonNumber( const float flValue )
+{
+	char szBuffer[ 32 ];
+	std::snprintf( szBuffer, sizeof( szBuffer ), "%g", flValue );
+	return szBuffer;
+}
+
+void WriteViewModelPartState( std::ostream& stream, const CStudioModelEntity::ViewModelPartState& state,
+	const studiohdr_t* pHdr, const bool bWithName )
+{
+	if( bWithName )
+		stream << "\"name\": " << JsonEscape( state.name ) << ", ";
+
+	if( state.iSequence >= 0 && state.iSequence < pHdr->numseq )
+		stream << "\"sequence\": " << JsonEscape( pHdr->GetSequence( state.iSequence )->label );
+	else
+		stream << "\"sequence\": " << state.iSequence;
+
+	stream << ", \"body\": " << state.iBodygroup;
+
+	if( state.iSkin < 0 )
+		stream << ", \"skin\": \"main\"";
+	else
+		stream << ", \"skin\": " << state.iSkin;
+
+	stream << ", \"frame\": " << JsonNumber( state.flFrame ) << ", \"frameRate\": " << JsonNumber( state.flFrameRate );
+
+	if( bWithName && !state.note.empty() )
+		stream << ", \"note\": " << JsonEscape( state.note );
+}
+}
+
+std::string CStudioModelEntity::GetDefaultViewModelPartsFile() const
+{
+	if( !m_pModel )
+		return {};
+
+	const auto modelPath = std::filesystem::u8path( m_pModel->GetFileName() );
+
+	auto jsonPath = modelPath;
+	jsonPath.replace_filename( modelPath.stem().u8string() + "_viewmodelparts.json" );
+
+	return jsonPath.u8string();
+}
+
 void CStudioModelEntity::LoadViewModelParts()
 {
 	m_ViewModelParts.clear();
+	m_ViewModelPartsFile.clear();
+	m_ViewModelPartsWeapon.clear();
+	m_ViewModelPartsSource.clear();
 
 	if( !m_pModel )
 		return;
@@ -143,13 +323,20 @@ void CStudioModelEntity::LoadViewModelParts()
 
 	const auto modelPath = std::filesystem::u8path( modelFileName );
 
-	auto jsonPath = modelPath;
-	jsonPath.replace_filename( modelPath.stem().u8string() + "_viewmodelparts.json" );
-
 	std::error_code error;
 
-	if( !std::filesystem::is_regular_file( jsonPath, error ) )
-		return;
+	//Next to the model first, then viewmodelparts/ in the game tree or next to the viewer (the extracted configs).
+	std::string jsonFile = GetDefaultViewModelPartsFile();
+
+	if( !std::filesystem::is_regular_file( std::filesystem::u8path( jsonFile ), error ) )
+	{
+		jsonFile = studiomdl::ResolveGameFile( modelFileName, "viewmodelparts/" + modelPath.stem().u8string() + "_viewmodelparts.json" );
+
+		if( jsonFile.empty() )
+			return;
+	}
+
+	const auto jsonPath = std::filesystem::u8path( jsonFile );
 
 	std::ifstream file( jsonPath, std::ios::in | std::ios::binary );
 
@@ -164,15 +351,21 @@ void CStudioModelEntity::LoadViewModelParts()
 
 	if( !util::JsonValue::Parse( content.str(), root, &parseError ) )
 	{
-		Warning( "Failed to parse '%s': %s\n", jsonPath.u8string().c_str(), parseError.c_str() );
+		Warning( "Failed to parse '%s': %s\n", jsonFile.c_str(), parseError.c_str() );
 		return;
 	}
 
 	if( !root.IsObject() || !root.HasKey( "parts" ) || !root.Get( "parts" ).IsArray() )
 	{
-		Warning( "'%s': expected an object with a \"parts\" array\n", jsonPath.u8string().c_str() );
+		Warning( "'%s': expected an object with a \"parts\" array\n", jsonFile.c_str() );
 		return;
 	}
+
+	m_ViewModelPartsFile = jsonFile;
+	m_ViewModelPartsWeapon = root.GetString( "weapon" );
+	m_ViewModelPartsSource = root.GetString( "source" );
+
+	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
 
 	for( const auto& item : root.Get( "parts" ).AsArray() )
 	{
@@ -184,13 +377,7 @@ void CStudioModelEntity::LoadViewModelParts()
 		if( partName.empty() )
 			continue;
 
-		//Next to the model first, then as a game path ("models/v_x_parts.mdl" or "v_x_parts.mdl" below models/).
-		std::string partFile;
-
-		if( const auto local = modelPath.parent_path() / std::filesystem::u8path( partName ); std::filesystem::is_regular_file( local, error ) )
-			partFile = local.u8string();
-		else if( partFile = studiomdl::ResolveGameFile( modelFileName, partName ); partFile.empty() )
-			partFile = studiomdl::ResolveGameFile( modelFileName, "models/" + partName );
+		const std::string partFile = ResolveViewModelPartFile( modelFileName, partName );
 
 		if( partFile.empty() )
 		{
@@ -210,46 +397,224 @@ void CStudioModelEntity::LoadViewModelParts()
 			continue;
 		}
 
-		//"sequence": index or name (the parts models have animations of their own); -1 follows the main model.
-		part.iSequence = 0;
+		const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
 
-		if( item.HasKey( "sequence" ) )
+		part.modelName = partName;
+		part.note = item.GetString( "note" );
+		part.iSlot = item.GetInt( "slot", static_cast<int>( m_ViewModelParts.size() ) );
+		part.bEnabled = item.GetBool( "enabled", true );
+
+		//Part-level fields are the custom state (and the only one in the old format).
+		ParseViewModelPartState( item, pHdr, partFile, part.current );
+		part.current.name.clear();
+		part.current.note.clear();
+
+		if( item.HasKey( "states" ) && item.Get( "states" ).IsArray() )
 		{
-			const auto& sequence = item.Get( "sequence" );
-
-			if( sequence.IsString() )
+			for( const auto& stateItem : item.Get( "states" ).AsArray() )
 			{
-				const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
+				if( !stateItem.IsObject() )
+					continue;
 
-				part.iSequence = -2;
+				ViewModelPartState state;
+				ParseViewModelPartState( stateItem, pHdr, partFile, state );
 
-				for( int i = 0; i < pHdr->numseq; ++i )
-				{
-					if( !strcasecmp( pHdr->GetSequence( i )->label, sequence.AsString().c_str() ) )
-					{
-						part.iSequence = i;
-						break;
-					}
-				}
+				if( state.name.empty() )
+					state.name = "State " + std::to_string( part.states.size() );
 
-				if( part.iSequence == -2 )
-				{
-					Warning( "View model part '%s': no sequence \"%s\", using 0\n", partFile.c_str(), sequence.AsString().c_str() );
-					part.iSequence = 0;
-				}
+				part.states.emplace_back( std::move( state ) );
 			}
-			else
-				part.iSequence = sequence.AsInt( 0 );
 		}
 
-		part.iBodygroup = item.GetInt( "body", 0 );
-		part.iSkin = item.GetInt( "skin", 0 );
-		part.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+		//"state": index or name of the state to start in; without it, the first state unless the part sets a sequence.
+		if( !part.states.empty() )
+		{
+			int iState = item.HasKey( "sequence" ) ? -1 : 0;
+
+			if( item.HasKey( "state" ) )
+			{
+				const auto& stateKey = item.Get( "state" );
+
+				if( stateKey.IsString() )
+				{
+					for( size_t i = 0; i < part.states.size(); ++i )
+					{
+						if( !strcasecmp( part.states[ i ].name.c_str(), stateKey.AsString().c_str() ) )
+						{
+							iState = static_cast<int>( i );
+							break;
+						}
+					}
+				}
+				else
+					iState = stateKey.AsInt( -1 );
+			}
+
+			if( iState >= 0 && static_cast<size_t>( iState ) < part.states.size() )
+			{
+				part.iState = iState;
+				part.current = part.states[ iState ];
+			}
+		}
+
+		part.flStartTime = flNow;
 
 		Message( "Loaded view model part '%s'\n", partFile.c_str() );
 
 		m_ViewModelParts.emplace_back( std::move( part ) );
 	}
+}
+
+bool CStudioModelEntity::AddViewModelPart( const std::string& modelName )
+{
+	if( !m_pModel || modelName.empty() )
+		return false;
+
+	const std::string partFile = ResolveViewModelPartFile( m_pModel->GetFileName(), modelName );
+
+	if( partFile.empty() )
+	{
+		Warning( "View model part '%s' not found\n", modelName.c_str() );
+		return false;
+	}
+
+	ViewModelPart part;
+
+	try
+	{
+		part.pModel = studiomdl::LoadStudioModel( partFile.c_str() );
+	}
+	catch( const std::exception& e )
+	{
+		Warning( "View model part '%s': %s\n", partFile.c_str(), e.what() );
+		return false;
+	}
+
+	//Store a game path when the part is in a models folder, so the json works from either place.
+	const auto partPath = std::filesystem::u8path( partFile );
+
+	if( !strcasecmp( partPath.parent_path().filename().u8string().c_str(), "models" ) )
+		part.modelName = "models/" + partPath.filename().u8string();
+	else
+		part.modelName = partPath.filename().u8string();
+
+	part.iSlot = static_cast<int>( m_ViewModelParts.size() );
+	part.flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+
+	m_ViewModelParts.emplace_back( std::move( part ) );
+
+	return true;
+}
+
+void CStudioModelEntity::RemoveViewModelPart( size_t uiIndex )
+{
+	if( uiIndex < m_ViewModelParts.size() )
+		m_ViewModelParts.erase( m_ViewModelParts.begin() + uiIndex );
+}
+
+void CStudioModelEntity::SetViewModelPartState( size_t uiIndex, int iState )
+{
+	if( uiIndex >= m_ViewModelParts.size() )
+		return;
+
+	auto& part = m_ViewModelParts[ uiIndex ];
+
+	if( iState >= 0 && static_cast<size_t>( iState ) < part.states.size() )
+	{
+		part.iState = iState;
+		part.current = part.states[ iState ];
+	}
+	else
+		part.iState = -1;
+
+	RestartViewModelPart( uiIndex );
+}
+
+void CStudioModelEntity::RestartViewModelPart( size_t uiIndex )
+{
+	if( uiIndex < m_ViewModelParts.size() )
+		m_ViewModelParts[ uiIndex ].flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+}
+
+bool CStudioModelEntity::SaveViewModelParts( const std::string& fileName, std::string* pOutError ) const
+{
+	std::ostringstream stream;
+
+	stream << "{\n";
+
+	if( !m_ViewModelPartsWeapon.empty() )
+		stream << "  \"weapon\": " << JsonEscape( m_ViewModelPartsWeapon ) << ",\n";
+
+	if( !m_ViewModelPartsSource.empty() )
+		stream << "  \"source\": " << JsonEscape( m_ViewModelPartsSource ) << ",\n";
+
+	stream << "  \"parts\": [";
+
+	for( size_t i = 0; i < m_ViewModelParts.size(); ++i )
+	{
+		const auto& part = m_ViewModelParts[ i ];
+		const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
+
+		stream << ( i > 0 ? ",\n" : "\n" ) << "    {\n";
+		stream << "      \"slot\": " << part.iSlot << ",\n";
+		stream << "      \"model\": " << JsonEscape( part.modelName ) << ",\n";
+
+		if( !part.note.empty() )
+			stream << "      \"note\": " << JsonEscape( part.note ) << ",\n";
+
+		if( !part.bEnabled )
+			stream << "      \"enabled\": false,\n";
+
+		if( part.iState >= 0 )
+		{
+			//The state is the start-up value; part-level fields would override it.
+			stream << "      \"state\": " << JsonEscape( part.states[ part.iState ].name );
+		}
+		else
+		{
+			stream << "      ";
+			WriteViewModelPartState( stream, part.current, pHdr, false );
+		}
+
+		if( !part.states.empty() )
+		{
+			stream << ",\n      \"states\": [";
+
+			for( size_t s = 0; s < part.states.size(); ++s )
+			{
+				stream << ( s > 0 ? ",\n" : "\n" ) << "        { ";
+				WriteViewModelPartState( stream, part.states[ s ], pHdr, true );
+				stream << " }";
+			}
+
+			stream << "\n      ]";
+		}
+
+		stream << "\n    }";
+	}
+
+	stream << "\n  ]\n}\n";
+
+	std::ofstream file( std::filesystem::u8path( fileName ), std::ios::out | std::ios::binary | std::ios::trunc );
+
+	if( !file.is_open() )
+	{
+		if( pOutError )
+			*pOutError = "could not open the file for writing";
+		return false;
+	}
+
+	const std::string text = stream.str();
+	file.write( text.data(), static_cast<std::streamsize>( text.size() ) );
+
+	if( !file )
+	{
+		if( pOutError )
+			*pOutError = "write failed";
+		return false;
+	}
+
+	return true;
 }
 
 float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
@@ -444,8 +809,6 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 	//TODO: release old model.
 	m_pModel = pModel;
 
-	m_flPartsStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
-
 	LoadViewModelParts();
 
 	//TODO: reinit entity settings
@@ -467,7 +830,9 @@ int CStudioModelEntity::SetSequence( const int iSequence )
 	m_flFrame = 0;
 	m_flLastEventCheck = 0;
 
-	m_flPartsStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+	//The game changes a part's record together with the main animation (e.g. change_start), so restart them here.
+	for( size_t i = 0; i < m_ViewModelParts.size(); ++i )
+		RestartViewModelPart( i );
 
 	return m_iSequence;
 }

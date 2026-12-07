@@ -19,4 +19,6 @@ target_sources(${TARGET_NAME}
 		CSequencesPanel.cpp
 		CSequencesPanel.h
 		CTexturesPanel.cpp
-		CTexturesPanel.h)
+		CTexturesPanel.h
+		CViewModelPartsPanel.cpp
+		CViewModelPartsPanel.h)

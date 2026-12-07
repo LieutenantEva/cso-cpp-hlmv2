@@ -14,6 +14,7 @@
 #include "controlpanels/CTexturesPanel.h"
 #include "controlpanels/CSequencesPanel.h"
 #include "controlpanels/CGlobalFlagsPanel.h"
+#include "controlpanels/CViewModelPartsPanel.h"
 
 #include "shared/studiomodel/CStudioModel.h"
 #include "shared/renderer/studiomodel/IStudioModelRenderer.h"
@@ -93,7 +94,9 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	m_pSequencesPanel = new CSequencesPanel( m_pControlPanels, m_pHLMV );
 
-	CBaseControlPanel* const panels[] = 
+	m_pViewModelParts = new CViewModelPartsPanel( m_pControlPanels, m_pHLMV );
+
+	CBaseControlPanel* const panels[] =
 	{
 		m_pModelDisplay,
 		m_pModelData,
@@ -103,7 +106,8 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		m_pAttachments,
 		m_pHitboxes,
 		m_pTextures,
-		m_pSequencesPanel
+		m_pSequencesPanel,
+		m_pViewModelParts
 	};
 
 	for( auto& pPanel : panels )
