@@ -28,7 +28,7 @@ const int CHOICE_WIDTH = 170;
 }
 
 CViewModelPartsPanel::CViewModelPartsPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
-	: CBaseControlPanel( pParent, "Client", pHLMV )
+	: CBaseControlPanel( pParent, "Client Data", pHLMV )
 {
 	wxWindow* const pElemParent = GetElementParent();
 
@@ -665,7 +665,7 @@ void CViewModelPartsPanel::OnAdd( wxCommandEvent& event )
 
 	if( !pEntity->AddViewModelPart( dlg.GetPath().ToUTF8().data() ) )
 	{
-		wxMessageBox( "Could not load the model as a view model part.", "Client", wxOK | wxICON_ERROR, this );
+		wxMessageBox( "Could not load the model as a view model part.", "Client Data", wxOK | wxICON_ERROR, this );
 		return;
 	}
 
@@ -714,7 +714,7 @@ void CViewModelPartsPanel::OnSave( wxCommandEvent& event )
 
 	if( !pEntity->SaveClientConfig( dlg.GetPath().ToUTF8().data(), &error ) )
 	{
-		wxMessageBox( "Could not save the client config: " + wxString::FromUTF8( error ), "Client", wxOK | wxICON_ERROR, this );
+		wxMessageBox( "Could not save the client config: " + wxString::FromUTF8( error ), "Client Data", wxOK | wxICON_ERROR, this );
 		return;
 	}
 

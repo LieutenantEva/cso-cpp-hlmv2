@@ -23,6 +23,7 @@ CModelDataPanel::CModelDataPanel(wxWindow* pParent, CModelViewerApp* const pHLMV
 		value = new wxSpinCtrlDouble(elemParent, wxID_ANY, "0", wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS);
 		value->SetRange(-DBL_MAX, DBL_MAX);
 		value->SetDigits(6);
+		SetNumberControlWidth(value);
 		value->Bind(wxEVT_SPINCTRLDOUBLE, &CModelDataPanel::OnOriginChanged, this);
 	}
 
@@ -36,6 +37,7 @@ CModelDataPanel::CModelDataPanel(wxWindow* pParent, CModelViewerApp* const pHLMV
 
 	m_pMeshScale->SetRange(DBL_MIN, DBL_MAX);
 	m_pMeshScale->SetDigits(2);
+	SetNumberControlWidth(m_pMeshScale, 90);
 
 	m_pBonesScale = new wxSpinCtrlDouble(elemParent, wxID_ANY, "1.0");
 	m_pBonesScaleButton = new wxButton(elemParent, wxID_ANY, "Scale Bones");
@@ -43,6 +45,7 @@ CModelDataPanel::CModelDataPanel(wxWindow* pParent, CModelViewerApp* const pHLMV
 
 	m_pBonesScale->SetRange(DBL_MIN, DBL_MAX);
 	m_pBonesScale->SetDigits(2);
+	SetNumberControlWidth(m_pBonesScale, 90);
 
 	//Layout
 	auto sizer = new wxGridBagSizer(1, 1);

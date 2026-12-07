@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -1153,6 +1154,210 @@ studio_ptr<T> LoadStudioHeader(const char* const pszFilename, const bool bAllowS
 
 	return studio_ptr<T>(pStudioHdr);
 }
+
+bool ReadWholeFile(const std::filesystem::path& fileName, std::vector<byte>& data)
+{
+	std::ifstream file(fileName, std::ios::binary | std::ios::ate);
+
+	if (!file)
+	{
+		return false;
+	}
+
+	const auto size = static_cast<std::streamoff>(file.tellg());
+
+	if (size < 0)
+	{
+		return false;
+	}
+
+	data.resize(static_cast<size_t>(size));
+	file.seekg(0);
+
+	return size == 0 || static_cast<bool>(file.read(reinterpret_cast<char*>(data.data()), size));
+}
+
+/**
+*	Lays out one CSO "<model>N.seq" file the way hw.dll's Mod_MergeSeqGroups (0x180933D70) does.
+*	File layout: int numseq; int seqindex; then the events and pivots of each sequence in order, then the animations,
+*	then numseq mstudioseqdesc_t at seqindex (the end of the file). The indices stored in the records are those of the
+*	model the file was split from, so the engine recomputes them: events then pivots of each sequence follow the 8 byte
+*	header, the first animation follows them, and each next animation starts where the stored animindex difference says.
+*	@param data File contents.
+*	@param uiBase Offset the file will have in the merged buffer.
+*	@param sequences Receives the relocated sequence records.
+*	@return Empty string on success, otherwise why the file was rejected.
+*/
+std::string RelocateSeqFile(const std::vector<byte>& data, const size_t uiBase, const int numbones, std::vector<mstudioseqdesc_t>& sequences)
+{
+	if (data.size() < 8)
+	{
+		return "file is too small";
+	}
+
+	int numseq, seqindex;
+	memcpy(&numseq, data.data(), sizeof(int));
+	memcpy(&seqindex, data.data() + sizeof(int), sizeof(int));
+
+	if (numseq <= 0 || seqindex < 8 || static_cast<size_t>(seqindex) + static_cast<size_t>(numseq) * sizeof(mstudioseqdesc_t) != data.size())
+	{
+		return "header (" + std::to_string(numseq) + " sequences at " + std::to_string(seqindex) + ") does not match the file size";
+	}
+
+	sequences.resize(static_cast<size_t>(numseq));
+	memcpy(sequences.data(), data.data() + seqindex, sequences.size() * sizeof(mstudioseqdesc_t));
+
+	const int64_t end = seqindex;
+	int64_t pos = 8;
+
+	for (auto& seq : sequences)
+	{
+		if (seq.numevents < 0 || seq.numpivots < 0)
+		{
+			return "invalid event or pivot count";
+		}
+
+		seq.eventindex = static_cast<int>(uiBase + pos);
+		pos += static_cast<int64_t>(seq.numevents) * sizeof(mstudioevent_t);
+		seq.pivotindex = static_cast<int>(uiBase + pos);
+		pos += static_cast<int64_t>(seq.numpivots) * sizeof(mstudiopivot_t);
+
+		if (pos > end)
+		{
+			return "events and pivots run past the sequence records";
+		}
+	}
+
+	for (size_t i = 0; i < sequences.size(); ++i)
+	{
+		const int64_t animStart = pos;
+
+		if (i + 1 < sequences.size())
+		{
+			pos += static_cast<int64_t>(sequences[i + 1].animindex) - sequences[i].animindex;
+		}
+		else
+		{
+			pos = end;
+		}
+
+		auto& seq = sequences[i];
+
+		if (pos < animStart || pos > end || seq.numblends < 0 ||
+			animStart + static_cast<int64_t>(seq.numblends) * numbones * static_cast<int64_t>(sizeof(mstudioanim_t)) > pos)
+		{
+			return "animation " + std::to_string(i) + " lies outside the file";
+		}
+
+		//Everything ends up in the main file, so group 0 reads the animation relative to the header.
+		seq.animindex = static_cast<int>(uiBase + animStart);
+		seq.seqgroup = 0;
+	}
+
+	return {};
+}
+
+/**
+*	CSO keeps the animations of player models in extra files next to the model: "<model>1.seq", "<model>2.seq", ...
+*	hw.dll's Mod_LoadModel (0x180936AD0) opens them in order until one is missing and merges them into the header.
+*	The merged buffer here is: the whole model file, then the data of each .seq file, then every sequence record.
+*/
+void MergeSeqFiles(studio_ptr<studiohdr_t>& header, const std::filesystem::path& baseFileName)
+{
+	struct SeqFile
+	{
+		std::vector<byte> data;
+		size_t uiOffset = 0;	//!< Offset in the merged buffer.
+		std::vector<mstudioseqdesc_t> sequences;
+	};
+
+	std::vector<SeqFile> files;
+
+	const auto Align4 = [](const size_t value) { return (value + 3) & ~static_cast<size_t>(3); };
+
+	const size_t uiOriginalLength = static_cast<size_t>(header->length);
+	size_t uiLength = uiOriginalLength;
+	size_t uiNewSequences = 0;
+
+	for (int i = 1; i <= 256; ++i)
+	{
+		auto fileName = baseFileName;
+		fileName += std::to_string(i) + ".seq";
+
+		SeqFile file;
+
+		if (!ReadWholeFile(fileName, file.data))
+		{
+			break;
+		}
+
+		//Each file starts 4 byte aligned so its events and pivots are too (version 2026 validation requires it).
+		file.uiOffset = Align4(uiLength);
+
+		const auto error = RelocateSeqFile(file.data, file.uiOffset, header->numbones, file.sequences);
+
+		if (!error.empty())
+		{
+			Warning("%s: %s; this and later .seq files are not loaded\n", fileName.u8string().c_str(), error.c_str());
+			break;
+		}
+
+		//Only the data before the records is kept; the records are written together at the end.
+		int seqindex;
+		memcpy(&seqindex, file.data.data() + sizeof(int), sizeof(int));
+		file.data.resize(static_cast<size_t>(seqindex));
+
+		uiLength = file.uiOffset + file.data.size();
+		uiNewSequences += file.sequences.size();
+		files.emplace_back(std::move(file));
+	}
+
+	if (files.empty())
+	{
+		return;
+	}
+
+	const size_t uiOldSequences = static_cast<size_t>(header->numseq);
+	const size_t uiSeqIndex = Align4(uiLength);
+	const size_t uiTotal = uiSeqIndex + (uiOldSequences + uiNewSequences) * sizeof(mstudioseqdesc_t);
+
+	if (uiTotal > static_cast<size_t>(std::numeric_limits<int>::max()))
+	{
+		Warning("%s: the .seq files make the model too large; they are not loaded\n", baseFileName.u8string().c_str());
+		return;
+	}
+
+	auto buffer = std::make_unique<byte[]>(uiTotal);
+	memset(buffer.get(), 0, uiTotal);
+	memcpy(buffer.get(), header->GetData(), uiOriginalLength);
+
+	for (const auto& file : files)
+	{
+		memcpy(buffer.get() + file.uiOffset, file.data.data(), file.data.size());
+	}
+
+	auto pSequences = reinterpret_cast<mstudioseqdesc_t*>(buffer.get() + uiSeqIndex);
+
+	memcpy(pSequences, header->GetData() + header->seqindex, uiOldSequences * sizeof(mstudioseqdesc_t));
+	pSequences += uiOldSequences;
+
+	for (const auto& file : files)
+	{
+		memcpy(pSequences, file.sequences.data(), file.sequences.size() * sizeof(mstudioseqdesc_t));
+		pSequences += file.sequences.size();
+	}
+
+	auto pNewHeader = reinterpret_cast<studiohdr_t*>(buffer.release());
+
+	pNewHeader->numseq = static_cast<int>(uiOldSequences + uiNewSequences);
+	pNewHeader->seqindex = static_cast<int>(uiSeqIndex);
+	pNewHeader->length = static_cast<int>(uiTotal);
+
+	header.reset(pNewHeader);
+
+	Message("%s: merged %zu sequence(s) from %zu .seq file(s) (%zu -> %d sequences)\n",
+		baseFileName.u8string().c_str(), uiNewSequences, files.size(), uiOldSequences, pNewHeader->numseq);
+}
 }
 
 std::unique_ptr<CStudioModel> LoadStudioModel(const char* const pszFilename)
@@ -1179,6 +1384,13 @@ std::unique_ptr<CStudioModel> LoadStudioModel(const char* const pszFilename)
 		}
 
 		throw StudioModelIsNotMainHeader(message);
+	}
+
+	//CSO player models keep most of their sequences in "<model>N.seq" files. hw.dll merges them before the version
+	//specific loading, so version 2026 files use the same records (merged before the version 2026 parse below).
+	if ((mainHeader->version == STUDIO_VERSION || mainHeader->version == STUDIO_VERSION_V2026) && !bIsDol)
+	{
+		MergeSeqFiles(mainHeader, baseFileName);
 	}
 
 	//Version 2026 models keep their original data. The v2026 specific parts are parsed here, and version 10 style records

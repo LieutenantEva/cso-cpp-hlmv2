@@ -467,21 +467,31 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 
 	const bool fixShadowZFighting = (flags & renderer::DrawFlag::FIX_SHADOW_Z_FIGHTING) != 0;
 
-	if( !( flags & renderer::DrawFlag::NODRAW ) )
+	if( !( flags & renderer::DrawFlag::NODRAW ) && m_pRenderInfo->flTransparency > 0.0f )
 	{
+		//Solid meshes of all bodyparts first, then the blended ones, as hw.dll's transparent pass split does.
+		m_MeshPass = MeshPass::Solid;
+
 		for( int i = 0; i < m_pStudioHdr->numbodyparts; i++ )
 		{
 			SetupModel( i );
-			if (m_pRenderInfo->flTransparency > 0.0f)
-			{
-				uiDrawnPolys += DrawPoints(false);
+			uiDrawnPolys += DrawPoints(false);
 
-				if (flags & renderer::DrawFlag::DRAW_SHADOWS)
-				{
-					uiDrawnPolys += DrawShadows(fixShadowZFighting, false);
-				}
+			if (flags & renderer::DrawFlag::DRAW_SHADOWS)
+			{
+				uiDrawnPolys += DrawShadows(fixShadowZFighting, false);
 			}
 		}
+
+		m_MeshPass = MeshPass::Transparent;
+
+		for( int i = 0; i < m_pStudioHdr->numbodyparts; i++ )
+		{
+			SetupModel( i );
+			uiDrawnPolys += DrawPoints(false);
+		}
+
+		m_MeshPass = MeshPass::All;
 	}
 
 	if( flags & renderer::DrawFlag::WIREFRAME_OVERLAY )
@@ -1418,6 +1428,22 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 	if( m_pRenderInfo->iSkin != 0 && m_pRenderInfo->iSkin < m_pTextureHdr->numskinfamilies )
 		pskinref += ( m_pRenderInfo->iSkin * m_pTextureHdr->numskinref );
 
+	//Nothing blended here: skip the vertex transform and lighting. The solid pass always transforms the vertices since
+	//DrawShadows uses them right after.
+	if( m_MeshPass == MeshPass::Transparent )
+	{
+		bool bAnyInPass = false;
+
+		for( int j = 0; j < m_pModel->nummesh && !bAnyInPass; j++ )
+		{
+			const int texture = pskinref[ pmesh[ j ].skinref ];
+			bAnyInPass = IsMeshInPass( GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] ) );
+		}
+
+		if( !bAnyInPass )
+			return 0;
+	}
+
 	for( int i = 0; i < m_pModel->numverts; i++ )
 	{
 		VectorTransform( pstudioverts[ i ], m_bonetransform[ pvertbone[ i ] ], m_pxformverts[ i ] );
@@ -1490,6 +1516,9 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 
 	for( int j = 0; j < m_pModel->nummesh; j++ )
 	{
+		if( !IsMeshInPass( pMeshes[ j ].flags ) )
+			continue;
+
 		auto pmesh = pMeshes[ j ].pMesh;
 		auto ptricmds = ( short * ) ( ( byte * ) m_pStudioHdr + pmesh->triindex );
 
@@ -1624,8 +1653,6 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 		return 0;
 	}
 
-	SkinV2026Model( *pV2026Model );
-
 	const auto ptexture = m_pTextureHdr->GetTextures();
 	auto pskinref = m_pTextureHdr->GetSkins();
 
@@ -1648,10 +1675,17 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 		for( const auto& sub : pV2026Model->meshes[ i ].subMeshes )
 		{
 			const int texture = pskinref[ sub.skinref ];
+			const int sortFlags = GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] );
 
-			draws.push_back( { i, &sub, texture, ptexture[ texture ].flags, GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] ) } );
+			if( IsMeshInPass( sortFlags ) )
+				draws.push_back( { i, &sub, texture, ptexture[ texture ].flags, sortFlags } );
 		}
 	}
+
+	if( draws.empty() )
+		return 0;
+
+	SkinV2026Model( *pV2026Model );
 
 	//Same ordering as for version 10 models: masked before solid before additive.
 	std::stable_sort( draws.begin(), draws.end(), []( const Draw& lhs, const Draw& rhs )

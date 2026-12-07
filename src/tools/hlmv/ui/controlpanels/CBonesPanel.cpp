@@ -78,13 +78,15 @@ CBonesPanel::CBonesPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		{
 			auto boneInfoTextSizer = new wxGridBagSizer(1, 1);
 
-			boneInfoTextSizer->Add(m_pBoneName, wxGBPosition(0, 0), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_pParentBone, wxGBPosition(1, 0), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_pBoneFlags, wxGBPosition(2, 0), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_Position, wxGBPosition(0, 1), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_pPositionScale, wxGBPosition(1, 1), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_pRotation, wxGBPosition(2, 1), wxGBSpan(1, 1), wxEXPAND);
-			boneInfoTextSizer->Add(m_pRotationScale, wxGBPosition(3, 1), wxGBSpan(1, 1), wxEXPAND);
+			//One column: the page is too wide for two columns of 200 pixels next to the bone controller info.
+			wxWindow* const boneInfoTexts[] = {m_pBoneName, m_pParentBone, m_pBoneFlags, m_Position, m_pPositionScale, m_pRotation, m_pRotationScale};
+
+			int iRow = 0;
+
+			for (auto pText : boneInfoTexts)
+			{
+				boneInfoTextSizer->Add(pText, wxGBPosition(iRow++, 0), wxGBSpan(1, 1), wxEXPAND);
+			}
 
 			pBoneInfoSizer->Add(boneInfoTextSizer, wxGBPosition(0, 0), wxGBSpan(4, 1), wxEXPAND);
 		}
@@ -116,12 +118,14 @@ CBonesPanel::CBonesPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		{
 			auto infoTextSizer = new wxGridBagSizer(1, 1);
 
-			infoTextSizer->Add(m_pControllerBone, wxGBPosition(0, 0), wxGBSpan(1, 1), wxEXPAND);
-			infoTextSizer->Add(m_pType, wxGBPosition(1, 0), wxGBSpan(1, 1), wxEXPAND);
-			infoTextSizer->Add(m_pStart, wxGBPosition(2, 0), wxGBSpan(1, 1), wxEXPAND);
-			infoTextSizer->Add(m_pEnd, wxGBPosition(3, 0), wxGBSpan(1, 1), wxEXPAND);
-			infoTextSizer->Add(m_pRest, wxGBPosition(0, 1), wxGBSpan(1, 1), wxEXPAND);
-			infoTextSizer->Add(m_pIndex, wxGBPosition(1, 1), wxGBSpan(1, 1), wxEXPAND);
+			wxWindow* const infoTexts[] = {m_pControllerBone, m_pType, m_pStart, m_pEnd, m_pRest, m_pIndex};
+
+			int iRow = 0;
+
+			for (auto pText : infoTexts)
+			{
+				infoTextSizer->Add(pText, wxGBPosition(iRow++, 0), wxGBSpan(1, 1), wxEXPAND);
+			}
 
 			pInfoSizer->Add(infoTextSizer, wxGBPosition(0, 0), wxGBSpan(5, 1), wxEXPAND);
 		}

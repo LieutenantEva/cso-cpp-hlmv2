@@ -40,17 +40,19 @@ CHitboxesPanel::CHitboxesPanel(wxWindow* pParent, CModelViewerApp* const pHLMV)
 		m_pMins[i] = new wxSpinCtrlDouble(m_pHitboxInfo, wxID_ANY);
 		m_pMins[i]->SetRange(-DBL_MAX, DBL_MAX);
 		m_pMins[i]->SetDigits(6);
+		SetNumberControlWidth(m_pMins[i]);
 		m_pMins[i]->Bind(wxEVT_SPINCTRLDOUBLE, &CHitboxesPanel::OnMinsChanged, this);
 
 		m_pMaxs[i] = new wxSpinCtrlDouble(m_pHitboxInfo, wxID_ANY);
 		m_pMaxs[i]->SetRange(-DBL_MAX, DBL_MAX);
 		m_pMaxs[i]->SetDigits(6);
+		SetNumberControlWidth(m_pMaxs[i]);
 		m_pMaxs[i]->Bind(wxEVT_SPINCTRLDOUBLE, &CHitboxesPanel::OnMaxsChanged, this);
 	}
 
 	m_pQCString = new wxTextCtrl(m_pHitboxInfo, wxID_ANY);
 
-	m_pQCString->SetMinSize({500, wxDefaultSize.GetHeight()});
+	m_pQCString->SetMinSize({360, wxDefaultSize.GetHeight()});
 
 	m_pQCString->SetEditable(false);
 

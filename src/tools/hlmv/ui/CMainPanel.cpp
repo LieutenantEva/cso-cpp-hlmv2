@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <memory>
 
 #include <wx/gbsizer.h>
+#include <wx/settings.h>
 #include <wx/collpane.h>
 
 #include "C3DView.h"
@@ -152,10 +154,20 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	this->SetSizer( pSizer );
 
-	//Force the control panel to be a little bigger than it gets laid out to be
-	//so it doesn't create vertical scroll bars
+	//Make the control panel tall enough for the tallest page, plus the horizontal scroll bar a page shows when it is
+	//wider than the window, so no page is cut off at the bottom.
+	int iPageHeight = 0;
+
+	for( auto pPanel : panels )
+	{
+		iPageHeight = std::max( iPageHeight, pPanel->GetSizer()->GetMinSize().GetHeight() );
+	}
+
+	iPageHeight += wxSystemSettings::GetMetric( wxSYS_HSCROLL_Y, this );
+
 	auto controlPanelSize = m_pControlPanel->GetMinSize();
-	controlPanelSize.SetHeight(140);
+	controlPanelSize.SetHeight( std::max( { 140, m_pMainControlBar->GetBestSize().GetHeight(),
+		m_pControlPanels->CalcSizeFromPage( wxSize( 0, iPageHeight ) ).GetHeight() } ) + 4 );
 	m_pControlPanel->SetMinClientSize(controlPanelSize);
 
 	InitializeUI();

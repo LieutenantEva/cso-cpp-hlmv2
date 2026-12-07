@@ -170,6 +170,33 @@ private:
 	mstudiomodel_t* m_pModel = nullptr;
 	int m_iBodyPart = 0;	//!< Bodypart of m_pModel, for the client's per-bodypart UV scroll.
 
+	/**
+	*	Meshes drawn by DrawPoints. hw.dll draws a model twice: first the solid meshes of every bodypart, then the
+	*	blended ones (transparent pass flag dword_183B3DC28, mesh filter 0x1809AAF50; R_DrawViewModel in 0x180940A70).
+	*	So a blended mesh is never painted over by a solid bodypart that comes after it.
+	*/
+	enum class MeshPass
+	{
+		All,
+		Solid,
+		Transparent
+	};
+
+	MeshPass m_MeshPass = MeshPass::All;
+
+	/**
+	*	@param sortFlags Flags from GetMeshSortFlags: STUDIO_NF_ADDITIVE marks the meshes of the transparent pass.
+	*/
+	bool IsMeshInPass( const int sortFlags ) const
+	{
+		switch( m_MeshPass )
+		{
+		case MeshPass::Solid:		return ( sortFlags & STUDIO_NF_ADDITIVE ) == 0;
+		case MeshPass::Transparent:	return ( sortFlags & STUDIO_NF_ADDITIVE ) != 0;
+		default:					return true;
+		}
+	}
+
 	IStudioModelRendererListener* m_pListener = nullptr;
 
 	/**

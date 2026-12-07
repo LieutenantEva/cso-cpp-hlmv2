@@ -38,6 +38,7 @@ CAttachmentsPanel::CAttachmentsPanel( wxWindow* pParent, CModelViewerApp* const 
 		m_pOrigin[i] = new wxSpinCtrlDouble(m_pAttachmentInfo, wxID_ANY);
 		m_pOrigin[i]->SetRange(-DBL_MAX, DBL_MAX);
 		m_pOrigin[i]->SetDigits(6);
+		SetNumberControlWidth(m_pOrigin[i]);
 		m_pOrigin[i]->Bind(wxEVT_SPINCTRLDOUBLE, &CAttachmentsPanel::OnOriginChanged, this);
 	}
 

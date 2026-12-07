@@ -63,6 +63,15 @@ protected:
 	*/
 	wxSizer* GetMainSizer() { return m_pMainSizer; }
 
+	/**
+	*	Gives a number control a fixed minimum width. Spin controls size themselves to fit the longest number in their range,
+	*	which for a range of +-DBL_MAX is over 300 digits and makes the whole page scroll sideways.
+	*/
+	static void SetNumberControlWidth( wxWindow* pControl, const int iWidth = 120 )
+	{
+		pControl->SetMinSize( wxSize( iWidth, wxDefaultCoord ) );
+	}
+
 protected:
 	CModelViewerApp* const m_pHLMV;
 
