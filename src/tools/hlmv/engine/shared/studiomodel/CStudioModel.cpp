@@ -4,7 +4,9 @@
 #include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iomanip>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -28,6 +30,7 @@
 
 #include "graphics/BMPFile.h"
 
+#include "BC7.h"
 #include "BC7Encoder.h"
 #include "DDS.h"
 
@@ -321,12 +324,53 @@ bool ParseExternalTextureSize(const char* pszName, int& iWidth, int& iHeight)
 }
 
 /**
-*	Loads a BMP or TGA image. Names without a known extension (a few retail files have none) are tried as both.
+*	Loads a DDS file (BC7 or uncompressed RGB(A), see dds::Parse): its top mip as RGBA8.
+*/
+bool LoadDDSImage(const std::string& fileName, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba)
+{
+	std::ifstream file(std::filesystem::u8path(fileName), std::ios::binary);
+
+	if (!file)
+		return false;
+
+	const std::vector<uint8_t> contents{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+
+	dds::Image image;
+	std::string error;
+
+	if (!dds::Parse(contents.data(), contents.size(), image, error))
+		return false;
+
+	if (image.isBC7)
+	{
+		if (bc7::DecodeImage(image.data.data(), dds::BC7LevelSize(image.width, image.height, 0), image.width, image.height, rgba) < 0)
+			return false;
+	}
+	else
+	{
+		rgba = std::move(image.data);
+	}
+
+	iWidth = image.width;
+	iHeight = image.height;
+	return true;
+}
+
+/**
+*	Loads a BMP, TGA or DDS image. Names without a known extension (a few retail files have none) are tried as all of them.
 */
 bool LoadExternalImage(const std::string& fileName, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba)
 {
 	std::string extension = std::filesystem::u8path(fileName).extension().u8string();
 	std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+	const bool bKnownExtension = extension == ".bmp" || extension == ".tga" || extension == ".dds";
+
+	if ((extension == ".dds" || !bKnownExtension) && LoadDDSImage(fileName, iWidth, iHeight, rgba))
+		return true;
+
+	if (extension == ".dds")
+		return false;
 
 	if (extension != ".tga" && graphics::bmpfile::LoadBMPFileRGBA(fileName.c_str(), iWidth, iHeight, rgba))
 		return true;
@@ -351,9 +395,15 @@ bool LoadExternalImage(const std::string& fileName, int& iWidth, int& iHeight, s
 *	Finds the file of a "#" texture: models/texture/<name> searched like the game's other files (see ResolveGameFile),
 *	also texture/<name> next to the model for loose sample folders. load_mdl_common_texture rewrites the extension of
 *	"$" names to .tga and, for a missing .dds, tries the other extensions; the same is done here.
+*	The viewer looks in the model's own folder first (not something the game does): <name>, then <name> without its
+*	"#WWWHHH" (e.g. CSO_Girl_Hand_long.bmp for #512512CSO_Girl_Hand_long.dds), so a hand texture can simply be put next
+*	to the model.
 */
 std::string FindExternalTextureFile(const std::string& modelFilePath, const std::string& textureName)
 {
+	if (textureName.empty())
+		return {};
+
 	std::vector<std::string> names{textureName};
 
 	const auto dot = textureName.find_last_of('.');
@@ -367,6 +417,28 @@ std::string FindExternalTextureFile(const std::string& modelFilePath, const std:
 	{
 		names.push_back(stem + ".bmp");
 		names.push_back(stem + ".tga");
+	}
+
+	const auto modelDir = std::filesystem::u8path(modelFilePath).parent_path();
+
+	if (!modelFilePath.empty())
+	{
+		std::error_code error;
+
+		for (const auto& name : names)
+		{
+			std::vector<std::string> localNames{name};
+
+			//The name after "#WWWHHH" (ParseExternalTextureSize accepted those 6 digits).
+			if (const auto hash = name.find('#'); hash != std::string::npos && name.size() > hash + 7)
+				localNames.push_back(name.substr(0, hash) + name.substr(hash + 7));
+
+			for (const auto& localName : localNames)
+			{
+				if (const auto local = modelDir / std::filesystem::u8path(localName); std::filesystem::is_regular_file(local, error))
+					return local.u8string();
+			}
+		}
 	}
 
 	for (const auto& name : names)
@@ -501,9 +573,10 @@ CStudioModel::CStudioModel(std::string&& fileName, studio_ptr<studiohdr_t>&& pSt
 
 void CStudioModel::LoadExternalTextures()
 {
-	//Version 2026 textures are true colour data of their own.
-	if (IsV2026())
-		return;
+	//Version 2026 textures are true colour data of their own, except "#WWWHHH" ones (hand textures): those are 4x1
+	//placeholders like in the older versions, and the image comes from models/texture. Their texture coordinates are
+	//normalized, so only the image is replaced.
+	const bool bV2026 = IsV2026();
 
 	const studiohdr_t* const pTexHdr = GetTextureHeader();
 
@@ -523,6 +596,11 @@ void CStudioModel::LoadExternalTextures()
 
 		if (!ParseExternalTextureSize(name, external.uvWidth, external.uvHeight))
 		{
+			external = {};
+
+			if (bV2026)
+				continue;
+
 			//"$" names without "#": a TGA next to the model replaces the image, and its size becomes the texture's
 			//size (load_mdl_texture_file stores it in the texture's width/height, which scale the coordinates).
 			const std::string dollarFile = FindDollarTextureFile(m_FileName, name);
@@ -552,7 +630,7 @@ void CStudioModel::LoadExternalTextures()
 		if (fileName.empty())
 		{
 			//The engine binds no texture in this case.
-			Warning("Texture \"%s\": models/texture/%s not found, showing the placeholder stored in the model\n", name, name);
+			Warning("Texture \"%s\": not found next to the model or in models/texture, showing the placeholder stored in the model\n", name);
 			continue;
 		}
 
@@ -882,6 +960,12 @@ void CStudioModel::OnV2026TextureReplaced(const int iIndex)
 	pRecord->width = texture.width;
 	pRecord->height = texture.height;
 
+	//An imported image replaces the one loaded from models/texture for a "#" texture.
+	if (static_cast<size_t>(iIndex) < m_ExternalTextures.size())
+	{
+		m_ExternalTextures[static_cast<size_t>(iIndex)] = {};
+	}
+
 	ReuploadTexture(pRecord);
 }
 
@@ -967,16 +1051,16 @@ void CStudioModel::ReuploadTexture(mstudiotexture_t* ptexture)
 
 	GLuint textureId = m_Textures[iIndex];
 
-	if (IsV2026())
-	{
-		UploadV2026Texture(m_pV2026Data->textures[iIndex], ptexture->flags, textureId, r_filtertextures.GetBool(), r_powerof2textures.GetBool());
-		return;
-	}
-
 	//"#" textures show the image from models/texture, not the placeholder in the model.
 	if (IsExternalTextureLoaded(iIndex))
 	{
 		UploadExternalTexture(iIndex, ptexture->flags);
+		return;
+	}
+
+	if (IsV2026())
+	{
+		UploadV2026Texture(m_pV2026Data->textures[iIndex], ptexture->flags, textureId, r_filtertextures.GetBool(), r_powerof2textures.GetBool());
 		return;
 	}
 

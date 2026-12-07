@@ -694,7 +694,8 @@ void C3DView::DrawTexture( const int iXOffset, const int iYOffset, const int iWi
 
 						for( const auto& uv : uvs )
 						{
-							glVertex2f( x + uv.x * texture.width * flTextureScale, y + uv.y * texture.height * flTextureScale );
+							//w and h: the size the texture is shown at ("#WWWHHH" placeholders at the size in their name).
+							glVertex2f( x + uv.x * w, y + uv.y * h );
 						}
 
 						glEnd();
