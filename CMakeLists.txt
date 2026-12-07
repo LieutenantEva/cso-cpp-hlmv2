@@ -26,6 +26,10 @@ set(EXTERNAL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external)
 set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
 set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
+# OpenAL Soft 1.23.1 asks for CMake < 3.5, which CMake 4 no longer accepts. Older CMake versions ignore this variable.
+if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
+	set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+endif()
 add_subdirectory(${EXTERNAL_DIR}/OpenAL)
 
 # wxWidgets configuration

@@ -85,11 +85,15 @@ target_link_options(${TARGET_NAME}
 
 target_sources(${TARGET_NAME}
 	PRIVATE
-		$<$<CXX_COMPILER_ID:MSVC>:hlmv.rc>
 		CHLMVState.cpp
 		CHLMVState.h
 		Credits.cpp
 		Credits.h)
+
+# Not a generator expression: CMake 4 refuses $<CXX_COMPILER_ID> in source lists
+if(MSVC)
+	target_sources(${TARGET_NAME} PRIVATE hlmv.rc)
+endif()
 
 add_subdirectory(core)
 add_subdirectory(cvar)
