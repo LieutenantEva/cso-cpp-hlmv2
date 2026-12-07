@@ -108,9 +108,11 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 		partInfo.bMergeBones = true;
 
-		//The overrides are indexed by the main model's textures.
-		partInfo.pTextureOverrides = nullptr;
-		partInfo.iNumTextureOverrides = 0;
+		//The part's own overrides (the main model's paint id in the part's paint table), indexed by its textures.
+		const auto& overrides = part.textureOverrides.overrides;
+
+		partInfo.pTextureOverrides = overrides.empty() ? nullptr : overrides.data();
+		partInfo.iNumTextureOverrides = static_cast<int>( overrides.size() );
 
 		partInfo.pModel = part.pModel.get();
 		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );
@@ -550,6 +552,8 @@ void CStudioModelEntity::LoadClientConfig()
 
 		Message( "Loaded view model part '%s'\n", partFile.c_str() );
 
+		LoadViewModelPartPaintConfig( part );
+
 		m_ViewModelParts.emplace_back( std::move( part ) );
 	}
 }
@@ -590,9 +594,20 @@ bool CStudioModelEntity::AddViewModelPart( const std::string& modelName )
 	part.iSlot = static_cast<int>( m_ViewModelParts.size() );
 	part.flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
 
+	LoadViewModelPartPaintConfig( part );
+	RebuildViewModelPartOverrides( part );
+
 	m_ViewModelParts.emplace_back( std::move( part ) );
 
 	return true;
+}
+
+void CStudioModelEntity::ReloadClientConfig()
+{
+	LoadClientConfig();
+
+	for( auto& part : m_ViewModelParts )
+		RebuildViewModelPartOverrides( part );
 }
 
 void CStudioModelEntity::RemoveViewModelPart( size_t uiIndex )

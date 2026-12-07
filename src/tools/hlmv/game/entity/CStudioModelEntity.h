@@ -95,6 +95,44 @@ private:
 
 public:
 	/**
+	*	One texture of a weapon paint: the model texture index and the image that replaces it
+	*	(resource/WeaponPaint/WeaponPaint_Texture.csv: model file name, texture index, paint item id, file).
+	*/
+	struct WeaponPaintTexture
+	{
+		int iIndex = -1;
+		std::string file;		//!< Game path, e.g. "resource/WeaponPaint/texture/ak47_redlight_v.bmp".
+		std::string resolved;	//!< File found when the paint was applied, empty if not found.
+	};
+
+	struct WeaponPaint
+	{
+		int iId = 0;			//!< Paint item id (Item.csv), the entity's paint field (+796) in game.
+		std::string name;		//!< Item.csv name, e.g. "WeaponPaint1".
+		std::string title;		//!< Display name from the game's localization (UTF-8), may be empty.
+		std::vector<WeaponPaintTexture> textures;
+	};
+
+	/**
+	*	Texture overrides of a view model part and the textures they own (freed with it).
+	*/
+	struct PartTextureOverrides
+	{
+		std::vector<studiomdl::TextureOverride> overrides;	//!< By raw texture index of the part, empty if none.
+		std::vector<GLuint> textures;
+		std::vector<GLuint> cubeTextures;
+
+		PartTextureOverrides() = default;
+		PartTextureOverrides( PartTextureOverrides&& other ) noexcept { *this = std::move( other ); }
+		PartTextureOverrides& operator=( PartTextureOverrides&& other ) noexcept;
+		PartTextureOverrides( const PartTextureOverrides& ) = delete;
+		PartTextureOverrides& operator=( const PartTextureOverrides& ) = delete;
+		~PartTextureOverrides() { Free(); }
+
+		void Free();
+	};
+
+	/**
 	*	One game state of a view model part: what the client code puts in the part record
 	*	(sequence +4, body +8, skin +12, start frame +16, frame rate +20).
 	*/
@@ -128,6 +166,12 @@ public:
 		int iState = -1;							//!< Index in states, -1 = custom.
 
 		float flStartTime = 0;		//!< Anim start time (record +24): set when the state or sequence changes.
+
+		//The part's own <model file name>_weaponpaint.json, used with the main model's paint id: the part is drawn
+		//with the view entity (its paint field, +796) and the paint table is keyed by the drawn model's file name.
+		std::vector<WeaponPaint> paints;
+		std::string paintFile;
+		PartTextureOverrides textureOverrides;
 	};
 
 	/**
@@ -181,9 +225,9 @@ public:
 	const std::string& GetClientConfigSource() const { return m_ClientConfigSource; }
 
 	/**
-	*	Reloads the client configs from the json.
+	*	Reloads the client configs from the json; the parts get the applied weapon paint.
 	*/
-	void ReloadClientConfig() { LoadClientConfig(); }
+	void ReloadClientConfig();
 
 	/**
 	*	Loads a model as a new part. modelName is a file path or a game path ("models/v_x_parts.mdl").
@@ -215,25 +259,6 @@ public:
 	std::string GetDefaultClientConfigFile() const;
 
 public:
-	/**
-	*	One texture of a weapon paint: the model texture index and the image that replaces it
-	*	(resource/WeaponPaint/WeaponPaint_Texture.csv: model file name, texture index, paint item id, file).
-	*/
-	struct WeaponPaintTexture
-	{
-		int iIndex = -1;
-		std::string file;		//!< Game path, e.g. "resource/WeaponPaint/texture/ak47_redlight_v.bmp".
-		std::string resolved;	//!< File found when the paint was applied, empty if not found.
-	};
-
-	struct WeaponPaint
-	{
-		int iId = 0;			//!< Paint item id (Item.csv), the entity's paint field (+796) in game.
-		std::string name;		//!< Item.csv name, e.g. "WeaponPaint1".
-		std::string title;		//!< Display name from the game's localization (UTF-8), may be empty.
-		std::vector<WeaponPaintTexture> textures;
-	};
-
 	/**
 	*	A record of hw.dll's hand texture table (off_18175B0F0): the model texture it replaces and the suffix of the
 	*	replacement in gfx/tattoo; a texture of height matchHeight gets coordinate size width x height.
@@ -311,6 +336,16 @@ private:
 
 	void ApplyWeaponPaint();
 	void ApplyCharacterHands();
+
+	/**
+	*	Reads the part's <model file name>_weaponpaint.json, looked up like the main model's.
+	*/
+	void LoadViewModelPartPaintConfig( ViewModelPart& part );
+
+	/**
+	*	Builds the part's texture overrides from the main model's applied paint.
+	*/
+	void RebuildViewModelPartOverrides( ViewModelPart& part );
 
 public:
 	const std::vector<WeaponPaint>& GetWeaponPaints() const { return m_WeaponPaints; }

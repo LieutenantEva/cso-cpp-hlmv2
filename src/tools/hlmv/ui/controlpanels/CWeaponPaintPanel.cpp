@@ -123,28 +123,58 @@ void CWeaponPaintPanel::UpdateInfo()
 
 	m_pConfigFile->SetLabelText( "Config: " + wxString::FromUTF8( pEntity->GetWeaponPaintFile().c_str() ) );
 
-	wxString text;
+	const int iPaint = pEntity->GetWeaponPaint();
 
-	const studiohdr_t* const pTexHdr = pEntity->GetModel() ? pEntity->GetModel()->GetTextureHeader() : nullptr;
-
-	for( const auto& paint : pEntity->GetWeaponPaints() )
+	//The applied paint's textures of one model: "index name <- image (resolved file)".
+	auto listTextures = [ = ]( const studiomdl::CStudioModel* pModel, const std::vector<CStudioModelEntity::WeaponPaint>& paints )
 	{
-		if( paint.iId != pEntity->GetWeaponPaint() )
-			continue;
+		wxString text;
 
-		for( const auto& texture : paint.textures )
+		const studiohdr_t* const pTexHdr = pModel ? pModel->GetTextureHeader() : nullptr;
+
+		for( const auto& paint : paints )
 		{
-			wxString modelTexture = "?";
+			if( paint.iId != iPaint )
+				continue;
 
-			if( pTexHdr && texture.iIndex >= 0 && texture.iIndex < pTexHdr->numtextures )
-				modelTexture = pTexHdr->GetTexture( texture.iIndex )->name;
+			for( const auto& texture : paint.textures )
+			{
+				wxString modelTexture = "?";
 
-			const auto slash = texture.file.find_last_of( "/\\" );
-			const std::string baseName = slash != std::string::npos ? texture.file.substr( slash + 1 ) : texture.file;
+				if( pTexHdr && texture.iIndex >= 0 && texture.iIndex < pTexHdr->numtextures )
+					modelTexture = pTexHdr->GetTexture( texture.iIndex )->name;
 
-			text += wxString::Format( "%d %s <- %s", texture.iIndex, modelTexture, wxString::FromUTF8( baseName.c_str() ) );
-			text += texture.resolved.empty() ? "  [not found]\n" : "  (" + wxString::FromUTF8( texture.resolved.c_str() ) + ")\n";
+				const auto slash = texture.file.find_last_of( "/\\" );
+				const std::string baseName = slash != std::string::npos ? texture.file.substr( slash + 1 ) : texture.file;
+
+				text += wxString::Format( "%d %s <- %s", texture.iIndex, modelTexture, wxString::FromUTF8( baseName.c_str() ) );
+				text += texture.resolved.empty() ? "  [not found]\n" : "  (" + wxString::FromUTF8( texture.resolved.c_str() ) + ")\n";
+			}
 		}
+
+		return text;
+	};
+
+	wxString text = listTextures( pEntity->GetModel(), pEntity->GetWeaponPaints() );
+
+	//View model parts are painted from their own <part>_weaponpaint.json with the same paint id.
+	for( const auto& part : pEntity->GetViewModelParts() )
+	{
+		if( iPaint == 0 )
+			break;
+
+		text += "\nPart " + wxString::FromUTF8( part.modelName.c_str() ) + ": ";
+
+		if( part.paintFile.empty() )
+		{
+			text += "no <part>_weaponpaint.json\n";
+			continue;
+		}
+
+		const wxString partText = listTextures( part.pModel.get(), part.paints );
+
+		text += wxString::FromUTF8( part.paintFile.c_str() ) + "\n";
+		text += partText.empty() ? wxString( "not in this paint\n" ) : partText;
 	}
 
 	m_pTextures->SetValue( text );

@@ -205,14 +205,10 @@ std::string FindWeaponPaintFile( const std::string& modelFileName, const std::st
 
 	return studiomdl::ResolveGameFile( modelFileName, file );
 }
-}
 
-std::string CStudioModelEntity::GetDefaultWeaponPaintFile() const
+std::string DefaultWeaponPaintFile( const std::string& modelFileName )
 {
-	if( !m_pModel )
-		return {};
-
-	const auto modelPath = std::filesystem::u8path( m_pModel->GetFileName() );
+	const auto modelPath = std::filesystem::u8path( modelFileName );
 
 	auto jsonPath = modelPath;
 	jsonPath.replace_filename( modelPath.stem().u8string() + "_weaponpaint.json" );
@@ -220,45 +216,43 @@ std::string CStudioModelEntity::GetDefaultWeaponPaintFile() const
 	return jsonPath.u8string();
 }
 
-void CStudioModelEntity::LoadWeaponPaintConfig()
+/**
+*	Reads <model file name>_weaponpaint.json: next to the model, then weaponpaint/ in the game tree or next to the viewer.
+*	@return Whether a json was read; jsonFile is where.
+*/
+bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioModelEntity::WeaponPaint>& paints, std::string& jsonFile )
 {
-	m_WeaponPaints.clear();
-	m_WeaponPaintFile.clear();
-	m_iWeaponPaint = 0;
+	paints.clear();
+	jsonFile.clear();
 
-	if( !m_pModel )
-		return;
-
-	const std::string& modelFileName = m_pModel->GetFileName();
 	const std::string stem = std::filesystem::u8path( modelFileName ).stem().u8string();
 
 	std::error_code error;
 
-	//<model>_weaponpaint.json next to the model first, then weaponpaint/ in the game tree or next to the viewer.
-	std::string jsonFile = GetDefaultWeaponPaintFile();
+	std::string file = DefaultWeaponPaintFile( modelFileName );
 
-	if( !std::filesystem::is_regular_file( std::filesystem::u8path( jsonFile ), error ) )
+	if( !std::filesystem::is_regular_file( std::filesystem::u8path( file ), error ) )
 	{
-		jsonFile = studiomdl::ResolveGameFile( modelFileName, "weaponpaint/" + stem + "_weaponpaint.json" );
+		file = studiomdl::ResolveGameFile( modelFileName, "weaponpaint/" + stem + "_weaponpaint.json" );
 
-		if( jsonFile.empty() )
-			return;
+		if( file.empty() )
+			return false;
 	}
 
 	util::JsonValue root;
 
-	if( !ReadJsonFile( jsonFile, root ) )
-		return;
+	if( !ReadJsonFile( file, root ) )
+		return false;
 
 	if( !root.HasKey( "paints" ) || !root.Get( "paints" ).IsArray() )
-		return;
+		return false;
 
 	for( const auto& item : root.Get( "paints" ).AsArray() )
 	{
 		if( !item.IsObject() )
 			continue;
 
-		WeaponPaint paint;
+		CStudioModelEntity::WeaponPaint paint;
 
 		paint.iId = item.GetInt( "id" );
 		paint.name = item.GetString( "name" );
@@ -271,7 +265,7 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 				if( !texture.IsObject() )
 					continue;
 
-				WeaponPaintTexture paintTexture;
+				CStudioModelEntity::WeaponPaintTexture paintTexture;
 
 				paintTexture.iIndex = texture.GetInt( "index", -1 );
 				paintTexture.file = texture.GetString( "file" );
@@ -282,12 +276,159 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 		}
 
 		if( paint.iId != 0 && !paint.textures.empty() )
-			m_WeaponPaints.push_back( std::move( paint ) );
+			paints.push_back( std::move( paint ) );
 	}
 
-	m_WeaponPaintFile = jsonFile;
+	jsonFile = file;
 
-	Message( "Loaded %u weapon paints from '%s'\n", static_cast<unsigned int>( m_WeaponPaints.size() ), jsonFile.c_str() );
+	Message( "Loaded %u weapon paints from '%s'\n", static_cast<unsigned int>( paints.size() ), file.c_str() );
+
+	return true;
+}
+
+/**
+*	Puts paint iId of paints into overrides (sized to the model's textures); the textures and cube maps it creates are
+*	added to textures and cubeTextures.
+*/
+void BuildWeaponPaintOverrides( const studiomdl::CStudioModel& model, std::vector<CStudioModelEntity::WeaponPaint>& paints, const int iId,
+	std::vector<studiomdl::TextureOverride>& overrides, std::vector<GLuint>& textures, std::vector<GLuint>& cubeTextures )
+{
+	for( auto& paint : paints )
+	{
+		for( auto& texture : paint.textures )
+			texture.resolved.clear();
+	}
+
+	if( iId == 0 )
+		return;
+
+	auto it = std::find_if( paints.begin(), paints.end(), [ = ]( const CStudioModelEntity::WeaponPaint& paint ) { return paint.iId == iId; } );
+
+	if( it == paints.end() )
+		return;
+
+	const std::string& modelFileName = model.GetFileName();
+	const studiohdr_t* const pTexHdr = model.GetTextureHeader();
+
+	if( !pTexHdr || pTexHdr->numtextures <= 0 )
+		return;
+
+	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+
+	if( overrides.size() < static_cast<size_t>( pTexHdr->numtextures ) )
+		overrides.resize( static_cast<size_t>( pTexHdr->numtextures ) );
+
+	const std::string modelName = std::filesystem::u8path( modelFileName ).filename().u8string();
+
+	//Token id -> cube map, so textures of one paint sharing a token share the cube map.
+	std::vector<std::pair<int, GLuint>> cubes;
+
+	for( auto& texture : it->textures )
+	{
+		if( texture.iIndex < 0 || texture.iIndex >= pTexHdr->numtextures )
+		{
+			Warning( "Weapon paint %d (%s): texture %d is not in the model (%d textures)\n", it->iId, modelName.c_str(), texture.iIndex, pTexHdr->numtextures );
+			continue;
+		}
+
+		const std::string fileName = FindWeaponPaintFile( modelFileName, texture.file );
+
+		if( fileName.empty() )
+		{
+			Warning( "Weapon paint %d (%s): \"%s\" not found\n", it->iId, modelName.c_str(), texture.file.c_str() );
+			continue;
+		}
+
+		int iWidth = 0, iHeight = 0;
+		std::vector<uint8_t> rgba;
+
+		if( !studiomdl::LoadTextureImageFile( fileName, iWidth, iHeight, rgba ) )
+		{
+			Warning( "Weapon paint %d (%s): could not load \"%s\"\n", it->iId, modelName.c_str(), fileName.c_str() );
+			continue;
+		}
+
+		//TGA paints keep their alpha (the "$xa" ones blend with it); BMPs have none.
+		const bool bKeepAlpha = ToLower( std::filesystem::u8path( fileName ).extension().u8string() ) == ".tga";
+
+		const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ texture.iIndex ].flags, bKeepAlpha );
+
+		if( textureId == 0 )
+			continue;
+
+		textures.push_back( textureId );
+
+		auto& textureOverride = overrides[ static_cast<size_t>( texture.iIndex ) ];
+
+		textureOverride.textureId = textureId;
+
+		//"$" anywhere in the name: its state replaces the model texture's (sub_1806FBE00).
+		const studiomdl::TextureNameState nameState = studiomdl::CStudioModelConfig::DecodeTextureNameAnywhere( texture.file.c_str() );
+
+		if( nameState.bPrefixed )
+		{
+			textureOverride.bNameState = true;
+			textureOverride.nameState = nameState;
+		}
+
+		//The environment map belongs to the image: the paint's "@NN" token, or none.
+		textureOverride.bEnvMap = true;
+
+		if( const int tokenId = studiomdl::GetEnvMapTokenIdAnywhere( texture.file.c_str() ); tokenId >= 0 )
+		{
+			auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
+
+			if( cube == cubes.end() )
+			{
+				GLuint cubeTexture = 0;
+				studiomdl::EnvMapMaterial material;
+
+				if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
+				{
+					cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
+
+					if( cubeTexture != 0 )
+						cubeTextures.push_back( cubeTexture );
+				}
+
+				cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
+			}
+
+			textureOverride.envCubeTexture = cube->second;
+		}
+
+		texture.resolved = fileName;
+
+		Message( "Weapon paint %d: %s texture %d \"%s\" -> \"%s\" (%dx%d)\n", it->iId, modelName.c_str(), texture.iIndex, pTextures[ texture.iIndex ].name, fileName.c_str(), iWidth, iHeight );
+	}
+}
+
+bool HasAnyOverride( const std::vector<studiomdl::TextureOverride>& overrides )
+{
+	return std::any_of( overrides.begin(), overrides.end(),
+		[]( const studiomdl::TextureOverride& o ) { return o.textureId != 0 || o.bNameState || o.bEnvMap || o.uvWidth > 0; } );
+}
+}
+
+std::string CStudioModelEntity::GetDefaultWeaponPaintFile() const
+{
+	if( !m_pModel )
+		return {};
+
+	return DefaultWeaponPaintFile( m_pModel->GetFileName() );
+}
+
+void CStudioModelEntity::LoadWeaponPaintConfig()
+{
+	m_WeaponPaints.clear();
+	m_WeaponPaintFile.clear();
+	m_iWeaponPaint = 0;
+
+	if( !m_pModel )
+		return;
+
+	if( !ReadWeaponPaints( m_pModel->GetFileName(), m_WeaponPaints, m_WeaponPaintFile ) )
+		return;
 
 	//Keep the paint the user picked last if this model has it too.
 	if( g_iLastWeaponPaint != 0 )
@@ -302,6 +443,9 @@ void CStudioModelEntity::ReloadWeaponPaintConfig()
 	const int iPaint = m_iWeaponPaint;
 
 	LoadWeaponPaintConfig();
+
+	for( auto& part : m_ViewModelParts )
+		LoadViewModelPartPaintConfig( part );
 
 	if( std::any_of( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ = ]( const WeaponPaint& paint ) { return paint.iId == iPaint; } ) )
 		m_iWeaponPaint = iPaint;
@@ -361,6 +505,10 @@ void CStudioModelEntity::RebuildTextureOverrides()
 {
 	FreeTextureOverrides();
 
+	//View model parts get the same paint from their own tables (and are cleared when there is no model).
+	for( auto& part : m_ViewModelParts )
+		RebuildViewModelPartOverrides( part );
+
 	if( !m_pModel )
 		return;
 
@@ -379,114 +527,68 @@ void CStudioModelEntity::RebuildTextureOverrides()
 	ApplyWeaponPaint();
 	ApplyCharacterHands();
 
-	const bool bAny = std::any_of( m_TextureOverrides.begin(), m_TextureOverrides.end(),
-		[]( const studiomdl::TextureOverride& o ) { return o.textureId != 0 || o.bNameState || o.bEnvMap || o.uvWidth > 0; } );
-
-	if( !bAny )
+	if( !HasAnyOverride( m_TextureOverrides ) )
 		m_TextureOverrides.clear();
 }
 
 void CStudioModelEntity::ApplyWeaponPaint()
 {
-	for( auto& paint : m_WeaponPaints )
-	{
-		for( auto& texture : paint.textures )
-			texture.resolved.clear();
-	}
+	BuildWeaponPaintOverrides( *m_pModel, m_WeaponPaints, m_iWeaponPaint, m_TextureOverrides, m_OverrideTextures, m_OverrideCubeTextures );
+}
 
-	if( m_iWeaponPaint == 0 )
+void CStudioModelEntity::LoadViewModelPartPaintConfig( ViewModelPart& part )
+{
+	part.paints.clear();
+	part.paintFile.clear();
+
+	if( part.pModel )
+		ReadWeaponPaints( part.pModel->GetFileName(), part.paints, part.paintFile );
+}
+
+void CStudioModelEntity::RebuildViewModelPartOverrides( ViewModelPart& part )
+{
+	part.textureOverrides.Free();
+
+	if( !part.pModel )
 		return;
 
-	auto it = std::find_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ this ]( const WeaponPaint& paint ) { return paint.iId == m_iWeaponPaint; } );
+	auto& set = part.textureOverrides;
 
-	if( it == m_WeaponPaints.end() )
-		return;
+	BuildWeaponPaintOverrides( *part.pModel, part.paints, m_iWeaponPaint, set.overrides, set.textures, set.cubeTextures );
 
-	const std::string& modelFileName = m_pModel->GetFileName();
-	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
-	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+	if( !HasAnyOverride( set.overrides ) )
+		set.overrides.clear();
+}
 
-	//Token id -> cube map, so textures of one paint sharing a token share the cube map.
-	std::vector<std::pair<int, GLuint>> cubes;
-
-	for( auto& texture : it->textures )
+CStudioModelEntity::PartTextureOverrides& CStudioModelEntity::PartTextureOverrides::operator=( PartTextureOverrides&& other ) noexcept
+{
+	if( this != &other )
 	{
-		if( texture.iIndex < 0 || texture.iIndex >= pTexHdr->numtextures )
-		{
-			Warning( "Weapon paint %d: texture %d is not in the model (%d textures)\n", it->iId, texture.iIndex, pTexHdr->numtextures );
-			continue;
-		}
+		Free();
 
-		const std::string fileName = FindWeaponPaintFile( modelFileName, texture.file );
+		overrides = std::move( other.overrides );
+		textures = std::move( other.textures );
+		cubeTextures = std::move( other.cubeTextures );
 
-		if( fileName.empty() )
-		{
-			Warning( "Weapon paint %d: \"%s\" not found\n", it->iId, texture.file.c_str() );
-			continue;
-		}
-
-		int iWidth = 0, iHeight = 0;
-		std::vector<uint8_t> rgba;
-
-		if( !studiomdl::LoadTextureImageFile( fileName, iWidth, iHeight, rgba ) )
-		{
-			Warning( "Weapon paint %d: could not load \"%s\"\n", it->iId, fileName.c_str() );
-			continue;
-		}
-
-		//TGA paints keep their alpha (the "$xa" ones blend with it); BMPs have none.
-		const bool bKeepAlpha = ToLower( std::filesystem::u8path( fileName ).extension().u8string() ) == ".tga";
-
-		const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ texture.iIndex ].flags, bKeepAlpha );
-
-		if( textureId == 0 )
-			continue;
-
-		m_OverrideTextures.push_back( textureId );
-
-		auto& textureOverride = m_TextureOverrides[ static_cast<size_t>( texture.iIndex ) ];
-
-		textureOverride.textureId = textureId;
-
-		//"$" anywhere in the name: its state replaces the model texture's (sub_1806FBE00).
-		const studiomdl::TextureNameState nameState = studiomdl::CStudioModelConfig::DecodeTextureNameAnywhere( texture.file.c_str() );
-
-		if( nameState.bPrefixed )
-		{
-			textureOverride.bNameState = true;
-			textureOverride.nameState = nameState;
-		}
-
-		//The environment map belongs to the image: the paint's "@NN" token, or none.
-		textureOverride.bEnvMap = true;
-
-		if( const int tokenId = studiomdl::GetEnvMapTokenIdAnywhere( texture.file.c_str() ); tokenId >= 0 )
-		{
-			auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
-
-			if( cube == cubes.end() )
-			{
-				GLuint cubeTexture = 0;
-				studiomdl::EnvMapMaterial material;
-
-				if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
-				{
-					cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
-
-					if( cubeTexture != 0 )
-						m_OverrideCubeTextures.push_back( cubeTexture );
-				}
-
-				cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
-			}
-
-			textureOverride.envCubeTexture = cube->second;
-		}
-
-		texture.resolved = fileName;
-
-		Message( "Weapon paint %d: texture %d \"%s\" -> \"%s\" (%dx%d)\n", it->iId, texture.iIndex, pTextures[ texture.iIndex ].name, fileName.c_str(), iWidth, iHeight );
+		other.overrides.clear();
+		other.textures.clear();
+		other.cubeTextures.clear();
 	}
+
+	return *this;
+}
+
+void CStudioModelEntity::PartTextureOverrides::Free()
+{
+	if( !textures.empty() )
+		glDeleteTextures( static_cast<GLsizei>( textures.size() ), textures.data() );
+
+	if( !cubeTextures.empty() )
+		glDeleteTextures( static_cast<GLsizei>( cubeTextures.size() ), cubeTextures.data() );
+
+	textures.clear();
+	cubeTextures.clear();
+	overrides.clear();
 }
 
 void CStudioModelEntity::ApplyCharacterHands()
