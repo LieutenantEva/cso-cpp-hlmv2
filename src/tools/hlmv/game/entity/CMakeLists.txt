@@ -14,6 +14,7 @@ target_sources(${TARGET_NAME}
 		CSpriteEntity.h
 		CStudioModelEntity.cpp
 		CStudioModelEntity.h
+		CStudioModelEntitySkins.cpp
 		EHandle.cpp
 		EHandle.h
 		EntityConstants.h)

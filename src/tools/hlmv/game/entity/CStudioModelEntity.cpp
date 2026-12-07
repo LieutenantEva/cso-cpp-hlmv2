@@ -28,6 +28,8 @@ void CStudioModelEntity::OnDestroy()
 	m_ViewModelParts.clear();
 	m_BodyPartUVScroll = {};
 
+	FreeTextureOverrides();
+
 	//TODO: once models are managed by a cache, don't do this
 	delete m_pModel;
 
@@ -85,6 +87,13 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	if( HasBodyPartUVScroll() )
 		renderInfo.pBodyPartUVScroll = m_BodyPartUVScroll.data();
 
+	//Weapon paint and character hands.
+	if( !m_TextureOverrides.empty() )
+	{
+		renderInfo.pTextureOverrides = m_TextureOverrides.data();
+		renderInfo.iNumTextureOverrides = static_cast<int>( m_TextureOverrides.size() );
+	}
+
 	g_pStudioMdlRenderer->DrawModel( &renderInfo, flags );
 
 	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin
@@ -98,6 +107,10 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 		studiomdl::CModelRenderInfo partInfo = renderInfo;
 
 		partInfo.bMergeBones = true;
+
+		//The overrides are indexed by the main model's textures.
+		partInfo.pTextureOverrides = nullptr;
+		partInfo.iNumTextureOverrides = 0;
 
 		partInfo.pModel = part.pModel.get();
 		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );
@@ -909,6 +922,9 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 	m_pModel = pModel;
 
 	LoadClientConfig();
+
+	LoadWeaponPaintConfig();
+	RebuildTextureOverrides();
 
 	//TODO: reinit entity settings
 }

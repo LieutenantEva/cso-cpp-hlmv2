@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -480,6 +481,19 @@ TextureNameState CStudioModelConfig::DecodeTextureName(const char* pszTexName)
 	}
 
 	return state;
+}
+
+TextureNameState CStudioModelConfig::DecodeTextureNameAnywhere(const char* pszName)
+{
+	if (!pszName)
+		return {};
+
+	const char* const pszDollar = std::strchr(pszName, '$');
+
+	if (!pszDollar || std::strlen(pszDollar) <= 4)
+		return {};
+
+	return DecodeTextureName(pszDollar);
 }
 
 std::string CStudioModelConfig::ResolveResourcePath(const std::string& modelFilePath, const std::string& relativePath) const

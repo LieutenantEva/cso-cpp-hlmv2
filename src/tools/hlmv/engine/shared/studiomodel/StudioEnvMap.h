@@ -32,6 +32,13 @@ namespace studiomdl
 */
 int GetEnvMapTokenId( const char* pszTexName );
 
+/**
+*	The environment-map id of a weapon paint file name: hw.dll (sub_1806FB330) takes the first '@' anywhere in the
+*	name and, if more than 4 characters follow, the two digits at '@' + 2 and '@' + 3 ("..._$20@004_x.bmp" = 4).
+*	@return 0..99, or -1.
+*/
+int GetEnvMapTokenIdAnywhere( const char* pszName );
+
 struct EnvMapMaterial
 {
 	int envIndex = -1;		//!< Row in shader/env.txt.

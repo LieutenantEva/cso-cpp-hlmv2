@@ -17,6 +17,8 @@
 #include "controlpanels/CSequencesPanel.h"
 #include "controlpanels/CGlobalFlagsPanel.h"
 #include "controlpanels/CViewModelPartsPanel.h"
+#include "controlpanels/CWeaponPaintPanel.h"
+#include "controlpanels/CCharacterHandsPanel.h"
 
 #include "shared/studiomodel/CStudioModel.h"
 #include "shared/renderer/studiomodel/IStudioModelRenderer.h"
@@ -98,6 +100,10 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	m_pViewModelParts = new CViewModelPartsPanel( m_pControlPanels, m_pHLMV );
 
+	m_pWeaponPaint = new CWeaponPaintPanel( m_pControlPanels, m_pHLMV );
+
+	m_pCharacterHands = new CCharacterHandsPanel( m_pControlPanels, m_pHLMV );
+
 	CBaseControlPanel* const panels[] =
 	{
 		m_pModelDisplay,
@@ -109,7 +115,9 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		m_pHitboxes,
 		m_pTextures,
 		m_pSequencesPanel,
-		m_pViewModelParts
+		m_pViewModelParts,
+		m_pWeaponPaint,
+		m_pCharacterHands
 	};
 
 	for( auto& pPanel : panels )

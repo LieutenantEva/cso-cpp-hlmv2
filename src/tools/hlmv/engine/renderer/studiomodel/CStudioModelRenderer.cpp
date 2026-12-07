@@ -64,16 +64,32 @@ void SetAdditiveFromConfig(MeshMaterialState& state)
 	state.bUnlit = true;
 }
 
+/**
+*	The entity's override of a texture (weapon paint, character hands), or null.
+*/
+const TextureOverride* GetTextureOverride(const CModelRenderInfo& info, const int rawTexIndex)
+{
+	if (!info.pTextureOverrides || rawTexIndex < 0 || rawTexIndex >= info.iNumTextureOverrides)
+		return nullptr;
+
+	return &info.pTextureOverrides[rawTexIndex];
+}
+
 MeshMaterialState ResolveMeshMaterialState(
 	const CStudioModel* pModel,
 	const int rawTexIndex,
 	const mstudiotexture_t& texture,
 	const int iSequence,
-	const float flFrame)
+	const float flFrame,
+	const TextureOverride* pOverride = nullptr)
 {
 	MeshMaterialState state;
 
-	const TextureNameState nameState = CStudioModelConfig::DecodeTextureName(texture.name);
+	//A weapon paint whose file name has a "$" state uses that state (hw.dll sub_1806FBE00 sets byte_182B01304/5 from the
+	//paint name, and the mesh draw prefers them to the model texture's).
+	const TextureNameState nameState = pOverride && pOverride->bNameState
+		? pOverride->nameState
+		: CStudioModelConfig::DecodeTextureName(texture.name);
 
 	if (nameState.bPrefixed)
 	{
@@ -101,7 +117,12 @@ MeshMaterialState ResolveMeshMaterialState(
 
 	//Chrome meshes keep their own texture coordinates and get no environment map.
 	if (!(texture.flags & STUDIO_NF_CHROME))
-		state.envCubeTexture = config.GetEnvMap(rawTexIndex).cubeTexture;
+	{
+		//A paint's "@NN" token gives the paint image its own environment map (sub_1806FB330 -> sub_180C0BE20).
+		state.envCubeTexture = pOverride && pOverride->bEnvMap
+			? pOverride->envCubeTexture
+			: config.GetEnvMap(rawTexIndex).cubeTexture;
+	}
 
 	//common.json Materials: applied by the engine after the name state (Material::Bind runs inside the mesh draw).
 	const MaterialOverride material = config.GetMaterialOverride(rawTexIndex);
@@ -150,6 +171,10 @@ MeshMaterialState ResolveMeshMaterialState(
 
 	const int resolvedIndex = config.ResolveTextureIndex(rawTexIndex);
 	state.textureId = pModel->GetTextureId(resolvedIndex);
+
+	//Character hands and weapon paint bind their image instead of the skin texture (StudioSetupSkin sub_1809A3D70).
+	if (pOverride && pOverride->textureId != 0)
+		state.textureId = pOverride->textureId;
 
 	const float currentTime = static_cast<float>(WorldTime.GetCurrentTime());
 
@@ -221,11 +246,15 @@ void ApplyBodyPartUVScroll(MeshMaterialState& state, const CModelRenderInfo& inf
 *	Sort key for a texture: blended "$" names are drawn after opaque meshes, like STUDIO_NF_ADDITIVE ones
 *	(the engine's transparent-pass split).
 */
-int GetMeshSortFlags(const CStudioModel* pModel, const int rawTexIndex, const mstudiotexture_t& texture)
+int GetMeshSortFlags(const CStudioModel* pModel, const int rawTexIndex, const mstudiotexture_t& texture, const TextureOverride* pOverride = nullptr)
 {
 	int flags = texture.flags;
 
-	if (CStudioModelConfig::DecodeTextureName(texture.name).IsBlended())
+	const TextureNameState nameState = pOverride && pOverride->bNameState
+		? pOverride->nameState
+		: CStudioModelConfig::DecodeTextureName(texture.name);
+
+	if (nameState.IsBlended())
 		flags |= STUDIO_NF_ADDITIVE;
 
 	//common.json Translucent/Additive materials go to the transparent pass as well.
@@ -1437,7 +1466,7 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 		for( int j = 0; j < m_pModel->nummesh && !bAnyInPass; j++ )
 		{
 			const int texture = pskinref[ pmesh[ j ].skinref ];
-			bAnyInPass = IsMeshInPass( GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] ) );
+			bAnyInPass = IsMeshInPass( GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ], GetTextureOverride( *m_pRenderInfo, texture ) ) );
 		}
 
 		if( !bAnyInPass )
@@ -1449,8 +1478,13 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 		VectorTransform( pstudioverts[ i ], m_bonetransform[ pvertbone[ i ] ], m_pxformverts[ i ] );
 	}
 
-	//Environment maps need the normals in model space, indexed like the light values.
-	if( m_pRenderInfo->pModel->GetConfig().HasEnvMaps() )
+	//Environment maps need the normals in model space, indexed like the light values. A weapon paint can bring one.
+	bool bEnvMaps = m_pRenderInfo->pModel->GetConfig().HasEnvMaps();
+
+	for( int i = 0; !bEnvMaps && i < m_pRenderInfo->iNumTextureOverrides; ++i )
+		bEnvMaps = m_pRenderInfo->pTextureOverrides[ i ].bEnvMap && m_pRenderInfo->pTextureOverrides[ i ].envCubeTexture != 0;
+
+	if( bEnvMaps )
 	{
 		for( int i = 0; i < m_pModel->numnorms; i++ )
 		{
@@ -1471,7 +1505,7 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 
 		meshes[ j ].pMesh = &pmesh[ j ];
 		//Only used for sorting.
-		meshes[ j ].flags = GetMeshSortFlags( m_pRenderInfo->pModel, pskinref[ pmesh[ j ].skinref ], ptexture[ pskinref[ pmesh[ j ].skinref ] ] );
+		meshes[ j ].flags = GetMeshSortFlags( m_pRenderInfo->pModel, pskinref[ pmesh[ j ].skinref ], ptexture[ pskinref[ pmesh[ j ].skinref ] ], GetTextureOverride( *m_pRenderInfo, pskinref[ pmesh[ j ].skinref ] ) );
 
 		for( int i = 0; i < pmesh[ j ].numnorms; i++, ++lv, ++pstudionorms, pnormbone++ )
 		{
@@ -1525,18 +1559,28 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 		const int rawTexIndex = pSkinRef[ pmesh->skinref ];
 		const mstudiotexture_t& texture = pTextures[ rawTexIndex ];
 
+		const TextureOverride* const pOverride = GetTextureOverride( *m_pRenderInfo, rawTexIndex );
+
 		MeshMaterialState matState = ResolveMeshMaterialState(
 			m_pRenderInfo->pModel,
 			rawTexIndex,
 			texture,
 			m_pRenderInfo->iSequence,
-			m_pRenderInfo->flFrame );
+			m_pRenderInfo->flFrame,
+			pOverride );
 
 		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
 
 		//"#WWWHHH" textures: the coordinates are in texels of the size in the name (the model stores a 4x1 placeholder).
 		int uvWidth, uvHeight;
 		m_pRenderInfo->pModel->GetTextureUVSize( rawTexIndex, uvWidth, uvHeight );
+
+		//A character hand texture can change that size (StudioDrawPoints_gpumesh: 1 / hand table size, sub_180B7E4D0).
+		if( pOverride && pOverride->uvWidth > 0 && pOverride->uvHeight > 0 )
+		{
+			uvWidth = pOverride->uvWidth;
+			uvHeight = pOverride->uvHeight;
+		}
 
 		const auto s = 1.0 / ( float ) uvWidth;
 		const auto t = 1.0 / ( float ) uvHeight;
@@ -1675,7 +1719,7 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 		for( const auto& sub : pV2026Model->meshes[ i ].subMeshes )
 		{
 			const int texture = pskinref[ sub.skinref ];
-			const int sortFlags = GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] );
+			const int sortFlags = GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ], GetTextureOverride( *m_pRenderInfo, texture ) );
 
 			if( IsMeshInPass( sortFlags ) )
 				draws.push_back( { i, &sub, texture, ptexture[ texture ].flags, sortFlags } );
@@ -1735,12 +1779,14 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 			}
 		}
 
+		//Version 2026 coordinates are normalized, so a hand texture's coordinate size does not apply.
 		MeshMaterialState matState = ResolveMeshMaterialState(
 			m_pRenderInfo->pModel,
 			draw.texture,
 			texture,
 			m_pRenderInfo->iSequence,
-			m_pRenderInfo->flFrame );
+			m_pRenderInfo->flFrame,
+			GetTextureOverride( *m_pRenderInfo, draw.texture ) );
 
 		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
 

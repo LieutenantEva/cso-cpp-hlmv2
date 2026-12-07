@@ -537,6 +537,26 @@ size_t UploadTextures(studiohdr_t& textureHdr, std::vector<GLuint>& textures, co
 }
 }
 
+bool LoadTextureImageFile(const std::string& fileName, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba)
+{
+	return LoadExternalImage(fileName, iWidth, iHeight, rgba);
+}
+
+GLuint CreateTextureFromRGBA(const std::vector<uint8_t>& rgba, const int iWidth, const int iHeight, const int flags, const bool bKeepAlpha)
+{
+	if (iWidth <= 0 || iHeight <= 0 || rgba.size() < static_cast<size_t>(iWidth) * iHeight * 4)
+		return 0;
+
+	GLuint name = 0;
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glGenTextures(1, &name);
+
+	UploadRGBAImage(rgba, iWidth, iHeight, flags, name, r_filtertextures.GetBool(), r_powerof2textures.GetBool(), bKeepAlpha);
+
+	return name;
+}
+
 CStudioModel::CStudioModel(std::string&& fileName, studio_ptr<studiohdr_t>&& pStudioHdr, studio_ptr<studiohdr_t>&& pTextureHdr,
 	std::vector<studio_ptr<studioseqhdr_t>>&& sequenceHeaders, std::vector<GLuint>&& textures,
 	std::unique_ptr<v2026::StudioModelData>&& v2026Data)

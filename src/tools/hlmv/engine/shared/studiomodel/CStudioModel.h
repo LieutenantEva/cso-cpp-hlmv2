@@ -314,6 +314,18 @@ private:
 	CStudioModel& operator=( const CStudioModel& ) = delete;
 };
 
+/**
+*	Loads a BMP, TGA or DDS image as RGBA (names without a known extension are tried as all of them).
+*/
+bool LoadTextureImageFile( const std::string& fileName, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba );
+
+/**
+*	Creates a texture from an RGBA image the way model textures are uploaded (r_filtertextures, r_powerof2textures).
+*	The alpha is kept for masked textures (flags) or if bKeepAlpha is set, otherwise it is made opaque.
+*	@return The texture; the caller deletes it.
+*/
+GLuint CreateTextureFromRGBA( const std::vector<uint8_t>& rgba, const int iWidth, const int iHeight, const int flags, const bool bKeepAlpha );
+
 void ScaleMeshes( CStudioModel* pStudioModel, const float flScale );
 void ScaleBones( CStudioModel* pStudioModel, const float flScale );
 

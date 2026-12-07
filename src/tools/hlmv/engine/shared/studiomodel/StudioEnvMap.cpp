@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -116,6 +117,22 @@ int GetEnvMapTokenId( const char* pszTexName )
 		return -1;
 
 	return id;
+}
+
+int GetEnvMapTokenIdAnywhere( const char* pszName )
+{
+	if( !pszName )
+		return -1;
+
+	const char* const pszAt = std::strchr( pszName, '@' );
+
+	if( !pszAt || std::strlen( pszAt ) <= 4 )
+		return -1;
+
+	if( pszAt[ 2 ] < '0' || pszAt[ 2 ] > '9' || pszAt[ 3 ] < '0' || pszAt[ 3 ] > '9' )
+		return -1;
+
+	return 10 * ( pszAt[ 2 ] - '0' ) + ( pszAt[ 3 ] - '0' );
 }
 
 std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath )
@@ -277,17 +294,62 @@ bool LoadTga( const std::string& fileName, TgaImage& image )
 	const int bits = data[ 16 ];
 	const int descriptor = data[ 17 ];
 
-	const bool bRle = imageType == 10 || imageType == 11;
-	const bool bGrey = imageType == 3 || imageType == 11;
+	const int colorMapStart = data[ 3 ] | ( data[ 4 ] << 8 );
 
-	if( ( imageType != 2 && imageType != 3 && imageType != 10 && imageType != 11 ) || width <= 0 || height <= 0 )
+	const bool bRle = imageType == 9 || imageType == 10 || imageType == 11;
+	const bool bGrey = imageType == 3 || imageType == 11;
+	//Colour-mapped: 8 bit indices into a palette (most gfx/tattoo hand textures).
+	const bool bMapped = imageType == 1 || imageType == 9;
+
+	if( ( imageType != 1 && imageType != 2 && imageType != 3 && imageType != 9 && imageType != 10 && imageType != 11 ) || width <= 0 || height <= 0 )
 		return false;
 
-	if( bGrey ? bits != 8 : ( bits != 24 && bits != 32 ) )
+	if( bMapped )
+	{
+		if( !colorMapType || bits != 8 || colorMapLength <= 0
+			|| ( colorMapEntryBits != 15 && colorMapEntryBits != 16 && colorMapEntryBits != 24 && colorMapEntryBits != 32 ) )
+			return false;
+	}
+	else if( bGrey ? bits != 8 : ( bits != 24 && bits != 32 ) )
 		return false;
 
 	const size_t pixelSize = static_cast<size_t>( bits / 8 );
-	size_t offset = 18 + idLength + ( colorMapType ? ( colorMapLength * colorMapEntryBits + 7 ) / 8 : 0 );
+	const size_t paletteOffset = 18 + idLength;
+	const size_t paletteEntrySize = static_cast<size_t>( ( colorMapEntryBits + 7 ) / 8 );
+	size_t offset = paletteOffset + ( colorMapType ? colorMapLength * paletteEntrySize : 0 );
+
+	if( offset > data.size() )
+		return false;
+
+	//Palette as RGBA.
+	std::vector<std::uint8_t> palette;
+
+	if( bMapped )
+	{
+		palette.resize( static_cast<size_t>( colorMapLength ) * 4 );
+
+		for( int i = 0; i < colorMapLength; ++i )
+		{
+			const std::uint8_t* pEntry = &data[ paletteOffset + i * paletteEntrySize ];
+			std::uint8_t* pColor = &palette[ static_cast<size_t>( i ) * 4 ];
+
+			if( paletteEntrySize == 2 )
+			{
+				const int value = pEntry[ 0 ] | ( pEntry[ 1 ] << 8 );
+				pColor[ 0 ] = static_cast<std::uint8_t>( ( ( value >> 10 ) & 0x1F ) * 255 / 31 );
+				pColor[ 1 ] = static_cast<std::uint8_t>( ( ( value >> 5 ) & 0x1F ) * 255 / 31 );
+				pColor[ 2 ] = static_cast<std::uint8_t>( ( value & 0x1F ) * 255 / 31 );
+				pColor[ 3 ] = 255;
+			}
+			else
+			{
+				pColor[ 0 ] = pEntry[ 2 ];
+				pColor[ 1 ] = pEntry[ 1 ];
+				pColor[ 2 ] = pEntry[ 0 ];
+				pColor[ 3 ] = paletteEntrySize == 4 ? pEntry[ 3 ] : 255;
+			}
+		}
+	}
 
 	const size_t pixelCount = static_cast<size_t>( width ) * height;
 
@@ -336,7 +398,7 @@ bool LoadTga( const std::string& fileName, TgaImage& image )
 
 	image.width = width;
 	image.height = height;
-	image.bHasAlpha = bits == 32;
+	image.bHasAlpha = bMapped ? colorMapEntryBits == 32 : bits == 32;
 	image.rgba.resize( pixelCount * 4 );
 
 	//Bit 5 of the descriptor set = top-left origin, else rows are stored bottom up.
@@ -351,7 +413,16 @@ bool LoadTga( const std::string& fileName, TgaImage& image )
 			const std::uint8_t* pSource = &pixels[ ( static_cast<size_t>( sourceRow ) * width + x ) * pixelSize ];
 			std::uint8_t* pDest = &image.rgba[ ( static_cast<size_t>( y ) * width + x ) * 4 ];
 
-			if( bGrey )
+			if( bMapped )
+			{
+				const int index = pSource[ 0 ] - colorMapStart;
+
+				if( index >= 0 && index < colorMapLength )
+					std::copy_n( &palette[ static_cast<size_t>( index ) * 4 ], 4, pDest );
+				else
+					pDest[ 0 ] = pDest[ 1 ] = pDest[ 2 ] = 0, pDest[ 3 ] = 255;
+			}
+			else if( bGrey )
 			{
 				pDest[ 0 ] = pDest[ 1 ] = pDest[ 2 ] = pSource[ 0 ];
 				pDest[ 3 ] = 255;

@@ -1,0 +1,626 @@
+/**
+*	@file
+*
+*	Weapon paint and character hands of a studio model entity: textures the game replaces at draw time.
+*
+*	Weapon paint (hw.dll WeaponPaintItemTable): resource/WeaponPaint/WeaponPaint_Texture.csv maps (model file name,
+*	texture index, paint item id) to an image. StudioSetupSkin (sub_1809A3D70) asks the table with the entity's paint
+*	field (+796) for every texture it binds (sub_18054FF80 -> sub_1806FBB00 -> sub_1806FB640 -> sub_1806FB330); the
+*	image is bound instead of the skin texture, with the model texture's coordinate size. A "$" in the paint file name
+*	sets the render state, an "@NN" token an environment map. The viewer reads the rows of one model from
+*	<model file name>_weaponpaint.json.
+*
+*	Character hands (hw.dll sub_180B7C4F0, view model only): a texture named like one of the 5 records of the hand table
+*	(after a leading "#WWWHHH", compared in lower case without extension) is replaced by
+*	gfx/tattoo/<resource>_<record file>, where <resource> is the player's character or tattoo in gfx/tattoo/tattoo.cso.
+*	If that file is missing the other 4 records are tried. A texture whose height is the record's iMatchHeight gets the
+*	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from
+*	character_hands.json and lets the user pick the character.
+*/
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+#include "shared/Logging.h"
+
+#include "shared/studiomodel/CStudioModel.h"
+#include "shared/studiomodel/StudioEnvMap.h"
+
+#include "utility/Json.h"
+
+#include "CStudioModelEntity.h"
+
+namespace
+{
+CStudioModelEntity::CharacterHandsTable g_CharacterHandsTable;
+bool g_bCharacterHandsTableLoaded = false;
+
+std::string g_CharacterHands;		//The selected character or tattoo, shared by every model.
+int g_iLastWeaponPaint = 0;			//The last paint the user applied, applied again to the next model that has it.
+
+std::string ToLower( std::string value )
+{
+	std::transform( value.begin(), value.end(), value.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+	return value;
+}
+
+bool ReadJsonFile( const std::string& fileName, util::JsonValue& root )
+{
+	std::ifstream file( std::filesystem::u8path( fileName ), std::ios::in | std::ios::binary );
+
+	if( !file.is_open() )
+		return false;
+
+	std::ostringstream content;
+	content << file.rdbuf();
+
+	std::string error;
+
+	if( !util::JsonValue::Parse( content.str(), root, &error ) )
+	{
+		Warning( "Failed to parse '%s': %s\n", fileName.c_str(), error.c_str() );
+		return false;
+	}
+
+	if( !root.IsObject() )
+	{
+		Warning( "'%s': expected an object\n", fileName.c_str() );
+		return false;
+	}
+
+	return true;
+}
+
+/**
+*	sub_180B7BFD0: equal up to the last '.' of each name.
+*/
+bool EqualWithoutExtension( const std::string& lhs, const std::string& rhs )
+{
+	const auto lhsDot = lhs.find_last_of( '.' );
+	const auto rhsDot = rhs.find_last_of( '.' );
+
+	return lhs.substr( 0, lhsDot ) == rhs.substr( 0, rhsDot );
+}
+
+std::string ReplaceExtension( const std::string& fileName, const char* pszExtension )
+{
+	const auto dot = fileName.find_last_of( '.' );
+	return ( dot != std::string::npos ? fileName.substr( 0, dot ) : fileName ) + pszExtension;
+}
+
+void LoadCharacterHandsTable( const std::string& modelFileName )
+{
+	g_CharacterHandsTable = {};
+
+	//The panels ask before any model is loaded: only a lookup from a model (its folders) is final unless it found the file.
+	g_bCharacterHandsTableLoaded = !modelFileName.empty();
+
+	std::string fileName;
+
+	if( !modelFileName.empty() )
+		fileName = studiomdl::ResolveGameFile( modelFileName, "character_hands.json" );
+
+	if( fileName.empty() )
+	{
+		std::error_code error;
+		const auto local = std::filesystem::current_path( error ) / "character_hands.json";
+
+		if( !error && std::filesystem::is_regular_file( local, error ) )
+			fileName = local.u8string();
+	}
+
+	if( fileName.empty() )
+		return;
+
+	util::JsonValue root;
+
+	if( !ReadJsonFile( fileName, root ) )
+		return;
+
+	auto& table = g_CharacterHandsTable;
+
+	if( root.HasKey( "handTextures" ) && root.Get( "handTextures" ).IsArray() )
+	{
+		for( const auto& item : root.Get( "handTextures" ).AsArray() )
+		{
+			if( !item.IsObject() )
+				continue;
+
+			CStudioModelEntity::HandTextureType type;
+
+			type.type = item.GetString( "type" );
+			type.file = item.GetString( "file" );
+			type.texture = ToLower( item.GetString( "texture" ) );
+			type.iMatchHeight = item.GetInt( "matchHeight" );
+			type.iWidth = item.GetInt( "width" );
+			type.iHeight = item.GetInt( "height" );
+
+			if( item.HasKey( "offset" ) && item.Get( "offset" ).IsArray() && item.Get( "offset" ).AsArray().size() >= 2 )
+			{
+				type.iOffsetX = item.Get( "offset" ).AsArray()[ 0 ].AsInt();
+				type.iOffsetY = item.Get( "offset" ).AsArray()[ 1 ].AsInt();
+			}
+
+			if( !type.file.empty() && !type.texture.empty() )
+				table.types.push_back( std::move( type ) );
+		}
+	}
+
+	for( const char* pszKey : { "characters", "tattoos" } )
+	{
+		if( !root.HasKey( pszKey ) || !root.Get( pszKey ).IsArray() )
+			continue;
+
+		for( const auto& item : root.Get( pszKey ).AsArray() )
+		{
+			if( !item.IsObject() )
+				continue;
+
+			CStudioModelEntity::CharacterHands entry;
+
+			entry.iId = item.GetInt( "id" );
+			entry.resource = item.GetString( "resource" );
+			entry.name = item.GetString( "name" );
+			entry.title = item.GetString( "title" );
+			entry.bTattooAble = item.GetBool( "tattooAble" );
+
+			if( item.HasKey( "files" ) && item.Get( "files" ).IsArray() )
+			{
+				for( const auto& file : item.Get( "files" ).AsArray() )
+				{
+					if( file.IsString() )
+						entry.files.push_back( file.AsString() );
+				}
+			}
+
+			if( !entry.resource.empty() )
+				table.entries.push_back( std::move( entry ) );
+		}
+	}
+
+	table.file = fileName;
+	g_bCharacterHandsTableLoaded = true;
+
+	Message( "Loaded character hands from '%s' (%u hand textures, %u characters and tattoos)\n", fileName.c_str(),
+		static_cast<unsigned int>( table.types.size() ), static_cast<unsigned int>( table.entries.size() ) );
+}
+
+/**
+*	A weapon paint image: next to the model by its file name (loose folders), then the game path in the game tree.
+*/
+std::string FindWeaponPaintFile( const std::string& modelFileName, const std::string& file )
+{
+	std::error_code error;
+
+	const auto filePath = std::filesystem::u8path( file );
+
+	if( const auto local = std::filesystem::u8path( modelFileName ).parent_path() / filePath.filename();
+		std::filesystem::is_regular_file( local, error ) )
+	{
+		return local.u8string();
+	}
+
+	return studiomdl::ResolveGameFile( modelFileName, file );
+}
+}
+
+std::string CStudioModelEntity::GetDefaultWeaponPaintFile() const
+{
+	if( !m_pModel )
+		return {};
+
+	const auto modelPath = std::filesystem::u8path( m_pModel->GetFileName() );
+
+	auto jsonPath = modelPath;
+	jsonPath.replace_filename( modelPath.stem().u8string() + "_weaponpaint.json" );
+
+	return jsonPath.u8string();
+}
+
+void CStudioModelEntity::LoadWeaponPaintConfig()
+{
+	m_WeaponPaints.clear();
+	m_WeaponPaintFile.clear();
+	m_iWeaponPaint = 0;
+
+	if( !m_pModel )
+		return;
+
+	const std::string& modelFileName = m_pModel->GetFileName();
+	const std::string stem = std::filesystem::u8path( modelFileName ).stem().u8string();
+
+	std::error_code error;
+
+	//<model>_weaponpaint.json next to the model first, then weaponpaint/ in the game tree or next to the viewer.
+	std::string jsonFile = GetDefaultWeaponPaintFile();
+
+	if( !std::filesystem::is_regular_file( std::filesystem::u8path( jsonFile ), error ) )
+	{
+		jsonFile = studiomdl::ResolveGameFile( modelFileName, "weaponpaint/" + stem + "_weaponpaint.json" );
+
+		if( jsonFile.empty() )
+			return;
+	}
+
+	util::JsonValue root;
+
+	if( !ReadJsonFile( jsonFile, root ) )
+		return;
+
+	if( !root.HasKey( "paints" ) || !root.Get( "paints" ).IsArray() )
+		return;
+
+	for( const auto& item : root.Get( "paints" ).AsArray() )
+	{
+		if( !item.IsObject() )
+			continue;
+
+		WeaponPaint paint;
+
+		paint.iId = item.GetInt( "id" );
+		paint.name = item.GetString( "name" );
+		paint.title = item.GetString( "title" );
+
+		if( item.HasKey( "textures" ) && item.Get( "textures" ).IsArray() )
+		{
+			for( const auto& texture : item.Get( "textures" ).AsArray() )
+			{
+				if( !texture.IsObject() )
+					continue;
+
+				WeaponPaintTexture paintTexture;
+
+				paintTexture.iIndex = texture.GetInt( "index", -1 );
+				paintTexture.file = texture.GetString( "file" );
+
+				if( paintTexture.iIndex >= 0 && !paintTexture.file.empty() )
+					paint.textures.push_back( std::move( paintTexture ) );
+			}
+		}
+
+		if( paint.iId != 0 && !paint.textures.empty() )
+			m_WeaponPaints.push_back( std::move( paint ) );
+	}
+
+	m_WeaponPaintFile = jsonFile;
+
+	Message( "Loaded %u weapon paints from '%s'\n", static_cast<unsigned int>( m_WeaponPaints.size() ), jsonFile.c_str() );
+
+	//Keep the paint the user picked last if this model has it too.
+	if( g_iLastWeaponPaint != 0 )
+	{
+		if( std::any_of( m_WeaponPaints.begin(), m_WeaponPaints.end(), []( const WeaponPaint& paint ) { return paint.iId == g_iLastWeaponPaint; } ) )
+			m_iWeaponPaint = g_iLastWeaponPaint;
+	}
+}
+
+void CStudioModelEntity::ReloadWeaponPaintConfig()
+{
+	const int iPaint = m_iWeaponPaint;
+
+	LoadWeaponPaintConfig();
+
+	if( std::any_of( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ = ]( const WeaponPaint& paint ) { return paint.iId == iPaint; } ) )
+		m_iWeaponPaint = iPaint;
+
+	RebuildTextureOverrides();
+}
+
+void CStudioModelEntity::SetWeaponPaint( int iId )
+{
+	m_iWeaponPaint = iId;
+	g_iLastWeaponPaint = iId;
+
+	RebuildTextureOverrides();
+}
+
+const CStudioModelEntity::CharacterHandsTable& CStudioModelEntity::GetCharacterHandsTable()
+{
+	if( !g_bCharacterHandsTableLoaded )
+		LoadCharacterHandsTable( {} );
+
+	return g_CharacterHandsTable;
+}
+
+void CStudioModelEntity::ReloadCharacterHandsTable()
+{
+	LoadCharacterHandsTable( m_pModel ? m_pModel->GetFileName() : std::string{} );
+	RebuildTextureOverrides();
+}
+
+const std::string& CStudioModelEntity::GetCharacterHands()
+{
+	return g_CharacterHands;
+}
+
+void CStudioModelEntity::SetCharacterHands( const std::string& resource )
+{
+	g_CharacterHands = resource;
+
+	RebuildTextureOverrides();
+}
+
+void CStudioModelEntity::FreeTextureOverrides()
+{
+	if( !m_OverrideTextures.empty() )
+		glDeleteTextures( static_cast<GLsizei>( m_OverrideTextures.size() ), m_OverrideTextures.data() );
+
+	if( !m_OverrideCubeTextures.empty() )
+		glDeleteTextures( static_cast<GLsizei>( m_OverrideCubeTextures.size() ), m_OverrideCubeTextures.data() );
+
+	m_OverrideTextures.clear();
+	m_OverrideCubeTextures.clear();
+	m_TextureOverrides.clear();
+	m_HandMatches.clear();
+}
+
+void CStudioModelEntity::RebuildTextureOverrides()
+{
+	FreeTextureOverrides();
+
+	if( !m_pModel )
+		return;
+
+	//The first model decides where character_hands.json comes from (its folders, then next to the viewer).
+	if( !g_bCharacterHandsTableLoaded )
+		LoadCharacterHandsTable( m_pModel->GetFileName() );
+
+	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
+
+	if( !pTexHdr || pTexHdr->numtextures <= 0 )
+		return;
+
+	m_TextureOverrides.resize( static_cast<size_t>( pTexHdr->numtextures ) );
+
+	//StudioSetupSkin tries the hand textures before the weapon paint (sub_180B7E400, then sub_180553310), so hands win.
+	ApplyWeaponPaint();
+	ApplyCharacterHands();
+
+	const bool bAny = std::any_of( m_TextureOverrides.begin(), m_TextureOverrides.end(),
+		[]( const studiomdl::TextureOverride& o ) { return o.textureId != 0 || o.bNameState || o.bEnvMap || o.uvWidth > 0; } );
+
+	if( !bAny )
+		m_TextureOverrides.clear();
+}
+
+void CStudioModelEntity::ApplyWeaponPaint()
+{
+	for( auto& paint : m_WeaponPaints )
+	{
+		for( auto& texture : paint.textures )
+			texture.resolved.clear();
+	}
+
+	if( m_iWeaponPaint == 0 )
+		return;
+
+	auto it = std::find_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ this ]( const WeaponPaint& paint ) { return paint.iId == m_iWeaponPaint; } );
+
+	if( it == m_WeaponPaints.end() )
+		return;
+
+	const std::string& modelFileName = m_pModel->GetFileName();
+	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
+	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+
+	//Token id -> cube map, so textures of one paint sharing a token share the cube map.
+	std::vector<std::pair<int, GLuint>> cubes;
+
+	for( auto& texture : it->textures )
+	{
+		if( texture.iIndex < 0 || texture.iIndex >= pTexHdr->numtextures )
+		{
+			Warning( "Weapon paint %d: texture %d is not in the model (%d textures)\n", it->iId, texture.iIndex, pTexHdr->numtextures );
+			continue;
+		}
+
+		const std::string fileName = FindWeaponPaintFile( modelFileName, texture.file );
+
+		if( fileName.empty() )
+		{
+			Warning( "Weapon paint %d: \"%s\" not found\n", it->iId, texture.file.c_str() );
+			continue;
+		}
+
+		int iWidth = 0, iHeight = 0;
+		std::vector<uint8_t> rgba;
+
+		if( !studiomdl::LoadTextureImageFile( fileName, iWidth, iHeight, rgba ) )
+		{
+			Warning( "Weapon paint %d: could not load \"%s\"\n", it->iId, fileName.c_str() );
+			continue;
+		}
+
+		//TGA paints keep their alpha (the "$xa" ones blend with it); BMPs have none.
+		const bool bKeepAlpha = ToLower( std::filesystem::u8path( fileName ).extension().u8string() ) == ".tga";
+
+		const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ texture.iIndex ].flags, bKeepAlpha );
+
+		if( textureId == 0 )
+			continue;
+
+		m_OverrideTextures.push_back( textureId );
+
+		auto& textureOverride = m_TextureOverrides[ static_cast<size_t>( texture.iIndex ) ];
+
+		textureOverride.textureId = textureId;
+
+		//"$" anywhere in the name: its state replaces the model texture's (sub_1806FBE00).
+		const studiomdl::TextureNameState nameState = studiomdl::CStudioModelConfig::DecodeTextureNameAnywhere( texture.file.c_str() );
+
+		if( nameState.bPrefixed )
+		{
+			textureOverride.bNameState = true;
+			textureOverride.nameState = nameState;
+		}
+
+		//The environment map belongs to the image: the paint's "@NN" token, or none.
+		textureOverride.bEnvMap = true;
+
+		if( const int tokenId = studiomdl::GetEnvMapTokenIdAnywhere( texture.file.c_str() ); tokenId >= 0 )
+		{
+			auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
+
+			if( cube == cubes.end() )
+			{
+				GLuint cubeTexture = 0;
+				studiomdl::EnvMapMaterial material;
+
+				if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
+				{
+					cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
+
+					if( cubeTexture != 0 )
+						m_OverrideCubeTextures.push_back( cubeTexture );
+				}
+
+				cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
+			}
+
+			textureOverride.envCubeTexture = cube->second;
+		}
+
+		texture.resolved = fileName;
+
+		Message( "Weapon paint %d: texture %d \"%s\" -> \"%s\" (%dx%d)\n", it->iId, texture.iIndex, pTextures[ texture.iIndex ].name, fileName.c_str(), iWidth, iHeight );
+	}
+}
+
+void CStudioModelEntity::ApplyCharacterHands()
+{
+	if( g_CharacterHands.empty() )
+		return;
+
+	const std::string& modelFileName = m_pModel->GetFileName();
+
+	if( !g_bCharacterHandsTableLoaded )
+		LoadCharacterHandsTable( modelFileName );
+
+	const auto& table = g_CharacterHandsTable;
+
+	auto entry = std::find_if( table.entries.begin(), table.entries.end(),
+		[ resource = ToLower( g_CharacterHands ) ]( const CharacterHands& hands ) { return ToLower( hands.resource ) == resource; } );
+
+	if( entry == table.entries.end() || table.types.empty() )
+		return;
+
+	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
+	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+
+	for( int i = 0; i < pTexHdr->numtextures; ++i )
+	{
+		//The name is copied in lower case (sub_180267A50); "#WWWHHH" is skipped when the name starts with it.
+		std::string name = ToLower( std::string( pTextures[ i ].name, strnlen( pTextures[ i ].name, sizeof( pTextures[ i ].name ) ) ) );
+
+		if( name.empty() )
+			continue;
+
+		if( name[ 0 ] == '#' )
+		{
+			if( name.size() <= 7 )
+				continue;
+
+			name = name.substr( 7 );
+		}
+
+		int iType = -1;
+
+		for( size_t type = 0; type < table.types.size(); ++type )
+		{
+			if( EqualWithoutExtension( name, table.types[ type ].texture ) )
+			{
+				iType = static_cast<int>( type );
+				break;
+			}
+		}
+
+		if( iType < 0 )
+			continue;
+
+		HandTextureMatch match;
+		match.iTexture = i;
+		match.iType = iType;
+
+		int iWidth = 0, iHeight = 0;
+		std::vector<uint8_t> rgba;
+
+		//The matched record first, then the others in table order (sub_180B7CCC0 for each).
+		std::vector<int> order{ iType };
+
+		for( int type = 0; type < static_cast<int>( table.types.size() ); ++type )
+		{
+			if( type != iType )
+				order.push_back( type );
+		}
+
+		for( const int type : order )
+		{
+			const auto& record = table.types[ static_cast<size_t>( type ) ];
+			const std::string gamePath = "gfx/tattoo/" + entry->resource + "_" + record.file;
+
+			//Characters (tattooAble 0) try a DDS of the record's size first (sub_180B7CDC0), then the TGA.
+			if( !entry->bTattooAble )
+			{
+				if( const auto ddsFile = studiomdl::ResolveGameFile( modelFileName, ReplaceExtension( gamePath, ".dds" ) ); !ddsFile.empty() )
+				{
+					if( studiomdl::LoadTextureImageFile( ddsFile, iWidth, iHeight, rgba ) && iWidth == record.iWidth && iHeight == record.iHeight )
+					{
+						match.iUsedType = type;
+						match.resolved = ddsFile;
+						break;
+					}
+
+					Warning( "Tattoo: %s is %dx%d, expected %dx%d; using tga\n", ddsFile.c_str(), iWidth, iHeight, record.iWidth, record.iHeight );
+				}
+			}
+
+			if( const auto file = studiomdl::ResolveGameFile( modelFileName, gamePath ); !file.empty()
+				&& studiomdl::LoadTextureImageFile( file, iWidth, iHeight, rgba ) )
+			{
+				match.iUsedType = type;
+				match.resolved = file;
+				break;
+			}
+		}
+
+		if( match.iUsedType >= 0 )
+		{
+			const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ i ].flags, false );
+
+			if( textureId != 0 )
+			{
+				m_OverrideTextures.push_back( textureId );
+
+				auto& textureOverride = m_TextureOverrides[ static_cast<size_t>( i ) ];
+
+				textureOverride = {};
+				textureOverride.textureId = textureId;
+
+				//The texture height selects the record's coordinate size (sub_180B7C4F0 compares texture +72).
+				int iUVWidth, iUVHeight;
+				m_pModel->GetTextureUVSize( i, iUVWidth, iUVHeight );
+
+				const auto& record = table.types[ static_cast<size_t>( iType ) ];
+
+				if( record.iMatchHeight == iUVHeight && record.iWidth > 0 && record.iHeight > 0 )
+				{
+					textureOverride.uvWidth = record.iWidth;
+					textureOverride.uvHeight = record.iHeight;
+					match.bSizeChanged = true;
+				}
+
+				Message( "Character hands \"%s\": texture %d \"%s\" -> \"%s\" (%dx%d)%s\n", entry->resource.c_str(), i, pTextures[ i ].name,
+					match.resolved.c_str(), iWidth, iHeight, match.bSizeChanged ? ", coordinates scaled to the hand table size" : "" );
+			}
+		}
+		else
+		{
+			Warning( "Character hands \"%s\": no gfx/tattoo file for texture \"%s\"\n", entry->resource.c_str(), pTextures[ i ].name );
+		}
+
+		m_HandMatches.push_back( std::move( match ) );
+	}
+}

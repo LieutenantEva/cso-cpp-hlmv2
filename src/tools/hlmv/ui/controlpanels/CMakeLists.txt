@@ -21,4 +21,8 @@ target_sources(${TARGET_NAME}
 		CTexturesPanel.cpp
 		CTexturesPanel.h
 		CViewModelPartsPanel.cpp
-		CViewModelPartsPanel.h)
+		CViewModelPartsPanel.h
+		CWeaponPaintPanel.cpp
+		CWeaponPaintPanel.h
+		CCharacterHandsPanel.cpp
+		CCharacterHandsPanel.h)

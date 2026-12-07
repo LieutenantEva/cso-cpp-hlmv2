@@ -167,6 +167,23 @@ struct TextureUVConfig
 	float flVScrollSpeed = 0.0f;
 };
 
+/**
+*	What an entity draws instead of one texture of its model: a weapon paint (hw.dll WeaponPaintItemTable,
+*	sub_1806FB330) or a character / tattoo hand texture (sub_180B7C4F0). Indexed by the raw texture index.
+*/
+struct TextureOverride
+{
+	GLuint textureId = 0;		//!< Image to bind instead of the model's, 0 = keep the model's.
+	int uvWidth = 0;			//!< Size the texture coordinates are divided by, 0 = keep the model's.
+	int uvHeight = 0;
+
+	bool bNameState = false;	//!< The paint file name has a "$" state: it replaces the one of the model texture name.
+	TextureNameState nameState;
+
+	bool bEnvMap = false;		//!< Replaces the model texture's environment map (envCubeTexture 0 = none).
+	GLuint envCubeTexture = 0;
+};
+
 class CStudioModelConfig final
 {
 public:
@@ -190,6 +207,12 @@ public:
 
 	static bool IsAdditiveTextureName(const char* pszTexName);
 	static TextureNameState DecodeTextureName(const char* pszTexName);
+
+	/**
+	*	The "$" state of a weapon paint file name: hw.dll (sub_1806FBE00) looks for the first '$' anywhere in the name
+	*	and, if at least 4 characters follow it, reads the state bytes after it (e.g. "weaponpaintgoldtiger_$20@004_x.bmp").
+	*/
+	static TextureNameState DecodeTextureNameAnywhere(const char* pszName);
 
 	/**
 	*	@return The common.json material override for a texture, or an unset override.

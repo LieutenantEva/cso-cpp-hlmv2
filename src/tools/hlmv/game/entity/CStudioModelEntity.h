@@ -214,6 +214,140 @@ public:
 	*/
 	std::string GetDefaultClientConfigFile() const;
 
+public:
+	/**
+	*	One texture of a weapon paint: the model texture index and the image that replaces it
+	*	(resource/WeaponPaint/WeaponPaint_Texture.csv: model file name, texture index, paint item id, file).
+	*/
+	struct WeaponPaintTexture
+	{
+		int iIndex = -1;
+		std::string file;		//!< Game path, e.g. "resource/WeaponPaint/texture/ak47_redlight_v.bmp".
+		std::string resolved;	//!< File found when the paint was applied, empty if not found.
+	};
+
+	struct WeaponPaint
+	{
+		int iId = 0;			//!< Paint item id (Item.csv), the entity's paint field (+796) in game.
+		std::string name;		//!< Item.csv name, e.g. "WeaponPaint1".
+		std::string title;		//!< Display name from the game's localization (UTF-8), may be empty.
+		std::vector<WeaponPaintTexture> textures;
+	};
+
+	/**
+	*	A record of hw.dll's hand texture table (off_18175B0F0): the model texture it replaces and the suffix of the
+	*	replacement in gfx/tattoo; a texture of height matchHeight gets coordinate size width x height.
+	*/
+	struct HandTextureType
+	{
+		std::string type;		//!< "MaleLong"
+		std::string file;		//!< "MaleLong.tga"
+		std::string texture;	//!< "cso_highq_hand__long_512.bmp"
+		int iMatchHeight = 0;
+		int iWidth = 0;
+		int iHeight = 0;
+		int iOffsetX = 0;
+		int iOffsetY = 0;
+	};
+
+	/**
+	*	A row of gfx/tattoo/tattoo.cso: characters (negative id) and tattoo items have their own hand textures,
+	*	gfx/tattoo/<resource>_<type file>.
+	*/
+	struct CharacterHands
+	{
+		int iId = 0;
+		std::string resource;
+		std::string name;
+		std::string title;
+		bool bTattooAble = false;
+		std::vector<std::string> files;	//!< Types found in the archives (informational).
+	};
+
+	/**
+	*	character_hands.json, shared by all models.
+	*/
+	struct CharacterHandsTable
+	{
+		std::string file;		//!< Where it was read from, empty if not found.
+		std::vector<HandTextureType> types;
+		std::vector<CharacterHands> entries;	//!< Characters, then tattoos.
+	};
+
+	/**
+	*	A model texture the hand table matched, and what was applied to it.
+	*/
+	struct HandTextureMatch
+	{
+		int iTexture = -1;
+		int iType = -1;			//!< Matched record.
+		int iUsedType = -1;		//!< Record whose file was found (the game tries the others if the matched one is missing), -1 = none.
+		std::string resolved;
+		bool bSizeChanged = false;	//!< Texture height was the record's iMatchHeight: coordinates use its size.
+	};
+
+private:
+	std::vector<WeaponPaint> m_WeaponPaints;
+	std::string m_WeaponPaintFile;
+	int m_iWeaponPaint = 0;		//!< Applied paint id, 0 = none.
+
+	std::vector<HandTextureMatch> m_HandMatches;
+
+	std::vector<studiomdl::TextureOverride> m_TextureOverrides;
+	std::vector<GLuint> m_OverrideTextures;		//!< Owned textures and cube maps of the overrides.
+	std::vector<GLuint> m_OverrideCubeTextures;
+
+	/**
+	*	Reads <model file name>_weaponpaint.json: next to the model, then weaponpaint/ in the game tree or next to the viewer.
+	*/
+	void LoadWeaponPaintConfig();
+
+	void FreeTextureOverrides();
+
+	/**
+	*	Builds the texture overrides from the applied paint and the selected character hands.
+	*/
+	void RebuildTextureOverrides();
+
+	void ApplyWeaponPaint();
+	void ApplyCharacterHands();
+
+public:
+	const std::vector<WeaponPaint>& GetWeaponPaints() const { return m_WeaponPaints; }
+	const std::string& GetWeaponPaintFile() const { return m_WeaponPaintFile; }
+
+	int GetWeaponPaint() const { return m_iWeaponPaint; }
+
+	/**
+	*	Applies a paint by id (0 = none). The choice is kept for the next model that has the same paint.
+	*/
+	void SetWeaponPaint( int iId );
+
+	void ReloadWeaponPaintConfig();
+
+	/**
+	*	The json file name the viewer looks for first: <model file name>_weaponpaint.json next to the model.
+	*/
+	std::string GetDefaultWeaponPaintFile() const;
+
+	/**
+	*	character_hands.json: loaded once, from the model's folder or a parent folder, else next to the viewer.
+	*/
+	static const CharacterHandsTable& GetCharacterHandsTable();
+
+	/**
+	*	Reads character_hands.json again, looked up from this entity's model.
+	*/
+	void ReloadCharacterHandsTable();
+
+	/**
+	*	The selected character or tattoo (resource name, empty = none), shared by every model.
+	*/
+	static const std::string& GetCharacterHands();
+	void SetCharacterHands( const std::string& resource );
+
+	const std::vector<HandTextureMatch>& GetHandTextureMatches() const { return m_HandMatches; }
+
 	/**
 	*	Gets the part's current frame and sequence for drawing (and the panel's frame display).
 	*/

@@ -1,0 +1,183 @@
+#include <wx/sizer.h>
+#include <wx/gbsizer.h>
+#include <wx/listbox.h>
+#include <wx/stattext.h>
+#include <wx/textctrl.h>
+#include <wx/button.h>
+
+#include "shared/studiomodel/CStudioModel.h"
+#include "game/entity/CStudioModelEntity.h"
+
+#include "../CModelViewerApp.h"
+#include "../../CHLMVState.h"
+
+#include "CWeaponPaintPanel.h"
+
+namespace hlmv
+{
+CWeaponPaintPanel::CWeaponPaintPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
+	: CBaseControlPanel( pParent, "Weapon Paint", pHLMV )
+{
+	wxWindow* const pElemParent = GetElementParent();
+
+	m_pPaints = new wxListBox( pElemParent, wxID_ANY, wxDefaultPosition, wxSize( 320, 150 ) );
+	m_pPaints->Bind( wxEVT_LISTBOX, &CWeaponPaintPanel::OnPaintSelected, this );
+
+	m_pConfigFile = new wxStaticText( pElemParent, wxID_ANY, "Config: none", wxDefaultPosition, wxSize( 480, wxDefaultSize.GetY() ),
+		wxST_ELLIPSIZE_MIDDLE );
+
+	m_pTextures = new wxTextCtrl( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 480, 110 ),
+		wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP );
+
+	m_pReload = new wxButton( pElemParent, wxID_ANY, "Reload" );
+	m_pReload->Bind( wxEVT_BUTTON, &CWeaponPaintPanel::OnReload, this );
+
+	auto sizer = new wxBoxSizer( wxHORIZONTAL );
+
+	{
+		auto listSizer = new wxBoxSizer( wxVERTICAL );
+		listSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Paint (item id, name):" ) );
+		listSizer->Add( m_pPaints, wxSizerFlags().Expand() );
+		sizer->Add( listSizer );
+	}
+
+	sizer->AddSpacer( 10 );
+
+	{
+		auto infoSizer = new wxGridBagSizer( 2, 4 );
+
+		infoSizer->Add( m_pReload, wxGBPosition( 0, 0 ), wxDefaultSpan );
+		infoSizer->Add( m_pConfigFile, wxGBPosition( 1, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
+		infoSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Textures of the selected paint:" ), wxGBPosition( 2, 0 ), wxGBSpan( 1, 2 ) );
+		infoSizer->Add( m_pTextures, wxGBPosition( 3, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
+
+		sizer->Add( infoSizer );
+	}
+
+	GetMainSizer()->Add( sizer );
+}
+
+CWeaponPaintPanel::~CWeaponPaintPanel()
+{
+}
+
+CStudioModelEntity* CWeaponPaintPanel::GetEntity() const
+{
+	return m_pHLMV->GetState()->GetEntity();
+}
+
+void CWeaponPaintPanel::InitializeUI()
+{
+	RefreshList();
+}
+
+void CWeaponPaintPanel::RefreshList()
+{
+	m_bUpdating = true;
+
+	m_pPaints->Clear();
+
+	auto pEntity = GetEntity();
+
+	m_pPaints->Append( "None (model textures)" );
+
+	int iSelection = 0;
+
+	if( pEntity )
+	{
+		const auto& paints = pEntity->GetWeaponPaints();
+
+		for( size_t i = 0; i < paints.size(); ++i )
+		{
+			const auto& paint = paints[ i ];
+
+			wxString label = wxString::Format( "%d  %s", paint.iId, wxString::FromUTF8( paint.name.c_str() ) );
+
+			if( !paint.title.empty() )
+				label += "  (" + wxString::FromUTF8( paint.title.c_str() ) + ")";
+
+			m_pPaints->Append( label );
+
+			if( paint.iId == pEntity->GetWeaponPaint() )
+				iSelection = static_cast<int>( i ) + 1;
+		}
+	}
+
+	m_pPaints->SetSelection( iSelection );
+
+	m_bUpdating = false;
+
+	UpdateInfo();
+}
+
+void CWeaponPaintPanel::UpdateInfo()
+{
+	auto pEntity = GetEntity();
+
+	if( !pEntity || pEntity->GetWeaponPaintFile().empty() )
+	{
+		m_pConfigFile->SetLabelText( "Config: none (no <model>_weaponpaint.json next to the model or in weaponpaint\\)" );
+		m_pTextures->SetValue( wxEmptyString );
+		return;
+	}
+
+	m_pConfigFile->SetLabelText( "Config: " + wxString::FromUTF8( pEntity->GetWeaponPaintFile().c_str() ) );
+
+	wxString text;
+
+	const studiohdr_t* const pTexHdr = pEntity->GetModel() ? pEntity->GetModel()->GetTextureHeader() : nullptr;
+
+	for( const auto& paint : pEntity->GetWeaponPaints() )
+	{
+		if( paint.iId != pEntity->GetWeaponPaint() )
+			continue;
+
+		for( const auto& texture : paint.textures )
+		{
+			wxString modelTexture = "?";
+
+			if( pTexHdr && texture.iIndex >= 0 && texture.iIndex < pTexHdr->numtextures )
+				modelTexture = pTexHdr->GetTexture( texture.iIndex )->name;
+
+			const auto slash = texture.file.find_last_of( "/\\" );
+			const std::string baseName = slash != std::string::npos ? texture.file.substr( slash + 1 ) : texture.file;
+
+			text += wxString::Format( "%d %s <- %s", texture.iIndex, modelTexture, wxString::FromUTF8( baseName.c_str() ) );
+			text += texture.resolved.empty() ? "  [not found]\n" : "  (" + wxString::FromUTF8( texture.resolved.c_str() ) + ")\n";
+		}
+	}
+
+	m_pTextures->SetValue( text );
+}
+
+void CWeaponPaintPanel::OnPaintSelected( wxCommandEvent& )
+{
+	if( m_bUpdating )
+		return;
+
+	auto pEntity = GetEntity();
+
+	if( !pEntity )
+		return;
+
+	const int iSelection = m_pPaints->GetSelection();
+	const auto& paints = pEntity->GetWeaponPaints();
+
+	int iId = 0;
+
+	if( iSelection > 0 && static_cast<size_t>( iSelection ) <= paints.size() )
+		iId = paints[ static_cast<size_t>( iSelection - 1 ) ].iId;
+
+	pEntity->SetWeaponPaint( iId );
+
+	UpdateInfo();
+}
+
+void CWeaponPaintPanel::OnReload( wxCommandEvent& )
+{
+	if( auto pEntity = GetEntity() )
+		pEntity->ReloadWeaponPaintConfig();
+
+	RefreshList();
+}
+}

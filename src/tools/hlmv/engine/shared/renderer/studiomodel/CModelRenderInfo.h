@@ -14,6 +14,7 @@
 namespace studiomdl
 {
 class CStudioModel;
+struct TextureOverride;
 
 /**
 *	UV scroll speed of one bodypart, as the client sets it for the view model: ISharedDataMgr vfunc +2088
@@ -68,6 +69,13 @@ struct CModelRenderInfo
 	*	since the client draws them with the view entity.
 	*/
 	const BodyPartUVScroll* pBodyPartUVScroll = nullptr;
+
+	/**
+	*	iNumTextureOverrides overrides by raw texture index of pModel (weapon paint, character hands), or null.
+	*	Only for the model they were made for: view model parts get none.
+	*/
+	const TextureOverride* pTextureOverrides = nullptr;
+	int iNumTextureOverrides = 0;
 };
 }
 
