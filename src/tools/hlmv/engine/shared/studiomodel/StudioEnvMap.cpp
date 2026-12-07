@@ -42,14 +42,20 @@ constexpr EnvMapFallback ENV_FALLBACK[] =
 	{ 8, "crom", 1.0f },
 };
 
+/**
+*	Mod directories in the game's search order (FileSystem_Nar: PAK lstrike/common, then NAR fstrike, estrike,
+*	dstrike, cstrike, valve), so a file present in several of them resolves to the one the game uses
+*	(e.g. gfx/env/blue*.tga differs between dstrike and cstrike; the game uses dstrike's).
+*/
 const char* const GAME_DIR_PREFIXES[] =
 {
 	"",
-	"cstrike/",
-	"dstrike/",
-	"estrike/",
-	"fstrike/",
 	"lstrike/common/",
+	"fstrike/",
+	"estrike/",
+	"dstrike/",
+	"cstrike/",
+	"valve/",
 };
 
 bool ReadTextFile( const std::string& fileName, std::string& content )
@@ -135,6 +141,18 @@ std::string ResolveGameFile( const std::string& modelFilePath, const std::string
 			break;
 
 		dir = dir.parent_path();
+	}
+
+	//Fallback: the viewer's current directory (shader/ and gfx/env/ shipped next to the viewer).
+	if( const auto currentDir = std::filesystem::current_path( error ); !error )
+	{
+		for( const char* pszPrefix : GAME_DIR_PREFIXES )
+		{
+			const auto candidate = currentDir / ( std::string( pszPrefix ) + relativePath );
+
+			if( std::filesystem::is_regular_file( candidate, error ) )
+				return candidate.string();
+		}
 	}
 
 	return {};

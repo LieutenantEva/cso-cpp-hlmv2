@@ -40,7 +40,9 @@ struct EnvMapMaterial
 
 /**
 *	Resolves a game file for a model: tries the path relative to the model directory and each parent directory,
-*	also below the CSO mod directories (cstrike, dstrike, estrike, fstrike, lstrike/common).
+*	also below the CSO mod directories in the game's order (lstrike/common, fstrike, estrike, dstrike, cstrike, valve);
+*	then the same below the
+*	viewer's current directory.
 *	@return Full path, or an empty string.
 */
 std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath );
