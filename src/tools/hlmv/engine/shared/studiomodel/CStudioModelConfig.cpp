@@ -50,26 +50,23 @@ int FindTextureIndexByName(const studiohdr_t* pTextureHdr, const std::string& te
 	return -1;
 }
 
+/**
+*	Like the engine's sprite frame getter (hw.dll sub_18090B6D0): an index out of range selects frame 0,
+*	and a group frame yields no texture, so the skin keeps its own texture.
+*/
 GLuint GetSpriteFrameTextureId(const sprite::msprite_t* pSprite, int frameIndex)
 {
 	if (!pSprite || pSprite->numframes <= 0)
 		return 0;
 
-	if (frameIndex < 0)
+	if (frameIndex < 0 || frameIndex >= pSprite->numframes)
 		frameIndex = 0;
-	frameIndex %= pSprite->numframes;
 
 	const sprite::mspriteframedesc_t& framedesc = pSprite->frames[frameIndex];
-	if (framedesc.type == sprite::spriteframetype_t::SINGLE)
-	{
-		return framedesc.frameptr ? framedesc.frameptr->gl_texturenum : 0;
-	}
-
-	const auto* pGroup = reinterpret_cast<const sprite::mspritegroup_t*>(framedesc.frameptr);
-	if (!pGroup || pGroup->numframes <= 0)
+	if (framedesc.type != sprite::spriteframetype_t::SINGLE)
 		return 0;
 
-	return pGroup->frames[0] ? pGroup->frames[0]->gl_texturenum : 0;
+	return framedesc.frameptr ? framedesc.frameptr->gl_texturenum : 0;
 }
 
 std::string ToLower(std::string value)
@@ -727,23 +724,29 @@ bool CStudioModelConfig::LoadFromModelPath(const std::string& modelFilePath, con
 	return true;
 }
 
-GLuint CStudioModelConfig::GetBoundSpriteTextureId(int texIndex, int iSequence, float flModelFrame, float flCurrentTime, bool& bOutAdditive) const
+/*
+*	Follows the engine's CTexSpriteMgr (hw.dll x64): the per-frame tick sub_18042A8A0 (slot 32), called from
+*	StudioSetupSkin 0x1809A3D70 with the skin's texture index:
+*	- only a "sequence" record whose index is the current sequence binds the sprite; without one the skin keeps
+*	  its own texture (no record means no binding, also when "sequence" is missing);
+*	- startFrame <= 0 means 0, endFrame <= 0 means the sprite's frame count;
+*	- isSyncFrame: frame = max(0, modelFrame - offsetFrame) + startFrame (frameRate unused). isLoop: a frame
+*	  >= endFrame becomes (int)frame % endFrame + startFrame; otherwise it is clamped to endFrame;
+*	- time driven: frame += dt * sprFPS * frameRate, at least startFrame, and a frame >= endFrame becomes
+*	  (int)frame % endFrame + startFrame, so it cycles [startFrame, endFrame) (isLoop and offsetFrame unused).
+*	  The engine accumulates dt per slot; the viewer computes the steady cycle from the current time;
+*	- the frame index is truncated and handed to the sprite frame getter (out of range -> frame 0).
+*	The sprite frame only replaces the texture image: blending and material still come from the skin texture
+*	(the studio draw paths look the material up with the original texture id, dword_182B0131C).
+*/
+GLuint CStudioModelConfig::GetBoundSpriteTextureId(int texIndex, int iSequence, float flModelFrame, float flCurrentTime) const
 {
-	bOutAdditive = false;
 	for (const auto& entry : m_BindSprs)
 	{
 		if (entry.texIndex != texIndex || !entry.pSprite || entry.pSprite->numframes <= 0)
 			continue;
 
 		const BindSprSequenceConfig* pMatchedSeq = nullptr;
-		if (entry.sequences.empty())
-		{
-			// No sequence filter specified: animate across all sequences
-			const int totalFrames = entry.pSprite->numframes;
-			const int frame = static_cast<int>(std::floor(flCurrentTime * entry.sprFPS)) % totalFrames;
-			bOutAdditive = (entry.pSprite->texFormat == sprite::TexFormat::SPR_ADDITIVE);
-			return GetSpriteFrameTextureId(entry.pSprite, frame);
-		}
 
 		for (const auto& seq : entry.sequences)
 		{
@@ -757,34 +760,39 @@ GLuint CStudioModelConfig::GetBoundSpriteTextureId(int texIndex, int iSequence, 
 		if (!pMatchedSeq)
 			continue;
 
-		const int maxSprFrame = entry.pSprite->numframes - 1;
-		const int startF = std::clamp(pMatchedSeq->startFrame, 0, maxSprFrame);
-		const int endF = (pMatchedSeq->endFrame > startF) ? std::min(pMatchedSeq->endFrame, maxSprFrame) : maxSprFrame;
-		const int rangeCount = std::max(1, endF - startF + 1);
+		const int startF = std::max(0, pMatchedSeq->startFrame);
+		const int endF = pMatchedSeq->endFrame > 0 ? pMatchedSeq->endFrame : entry.pSprite->numframes;
 
-		float rawFrame = 0.0f;
+		float frame = 0.0f;
 		if (pMatchedSeq->isSyncFrame)
 		{
-			rawFrame = flModelFrame * pMatchedSeq->frameRate + static_cast<float>(pMatchedSeq->offsetFrame);
+			frame = std::max(0.0f, flModelFrame - static_cast<float>(pMatchedSeq->offsetFrame)) + static_cast<float>(startF);
+
+			if (pMatchedSeq->isLoop)
+			{
+				if (frame >= static_cast<float>(endF))
+					frame = static_cast<float>(static_cast<int>(frame) % endF + startF);
+			}
+			else
+			{
+				frame = std::min(frame, static_cast<float>(endF));
+			}
 		}
 		else
 		{
-			rawFrame = flCurrentTime * entry.sprFPS * pMatchedSeq->frameRate + static_cast<float>(pMatchedSeq->offsetFrame);
+			if (endF > startF)
+			{
+				const float progress = std::max(0.0f, flCurrentTime * entry.sprFPS * pMatchedSeq->frameRate);
+				frame = static_cast<float>(startF) + std::fmod(progress, static_cast<float>(endF - startF));
+			}
+			else
+			{
+				//Range is empty: the engine raises the frame to startFrame and wraps it once.
+				frame = static_cast<float>(startF % endF + startF);
+			}
 		}
 
-		int frameIndex = static_cast<int>(std::floor(rawFrame));
-		if (pMatchedSeq->isLoop || pMatchedSeq->endFrame == 0)
-		{
-			frameIndex = startF + ((frameIndex % rangeCount) + rangeCount) % rangeCount;
-		}
-		else
-		{
-			const int wrappedOffset = ((frameIndex % rangeCount) + rangeCount) % rangeCount;
-			frameIndex = std::clamp(startF + wrappedOffset, startF, endF);
-		}
-
-		bOutAdditive = (entry.pSprite->texFormat == sprite::TexFormat::SPR_ADDITIVE);
-		return GetSpriteFrameTextureId(entry.pSprite, frameIndex);
+		return GetSpriteFrameTextureId(entry.pSprite, static_cast<int>(frame));
 	}
 
 	return 0;

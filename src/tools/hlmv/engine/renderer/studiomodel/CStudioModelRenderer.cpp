@@ -148,14 +148,10 @@ MeshMaterialState ResolveMeshMaterialState(
 
 	const float currentTime = static_cast<float>(WorldTime.GetCurrentTime());
 
-	bool sprAdditive = false;
-	const GLuint sprTexId = config.GetBoundSpriteTextureId(rawTexIndex, iSequence, flFrame, currentTime, sprAdditive);
+	//bindSpr: the sprite frame replaces the image only; blend and material stay those of the skin texture.
+	const GLuint sprTexId = config.GetBoundSpriteTextureId(rawTexIndex, iSequence, flFrame, currentTime);
 	if (sprTexId != 0)
-	{
 		state.textureId = sprTexId;
-		if (sprAdditive)
-			SetAdditiveFromConfig(state);
-	}
 
 	const TextureUVConfig uvCfg = pModel->GetTextureUVConfig(rawTexIndex);
 	float uSpeed = uvCfg.flUScrollSpeed;

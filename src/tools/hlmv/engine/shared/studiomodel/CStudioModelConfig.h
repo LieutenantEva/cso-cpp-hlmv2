@@ -181,7 +181,7 @@ public:
 
 	bool HasConfig() const { return m_bLoaded; }
 
-	GLuint GetBoundSpriteTextureId(int texIndex, int iSequence, float flModelFrame, float flCurrentTime, bool& bOutAdditive) const;
+	GLuint GetBoundSpriteTextureId(int texIndex, int iSequence, float flModelFrame, float flCurrentTime) const;
 	int ResolveTextureIndex(int texIndex) const;
 	void GetColorModulation(int texIndex, int iSequence, float flCurrentTime, float& r, float& g, float& b, float& a) const;
 	bool GetUVScroll(int texIndex, const char* pszTexName, int iSequence, float& outUSpeed, float& outVSpeed, bool& bOutAdditive) const;
