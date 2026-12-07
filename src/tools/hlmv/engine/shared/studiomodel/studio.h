@@ -16,6 +16,9 @@
 #ifndef GAME_STUDIOMODEL_STUDIO_H
 #define GAME_STUDIOMODEL_STUDIO_H
 
+#include <cstdint>
+#include <cstring>
+
 #include "shared/Const.h"
 
 /*
@@ -479,8 +482,38 @@ enum
 // sequence flags
 enum
 {
-	STUDIO_LOOPING	= 0x0001
+	STUDIO_LOOPING	= 0x0001,
+
+	/**
+	*	CSO: the sequence's animation headers hold six uint32 offsets (24 bytes per bone) instead of six uint16 (12 bytes),
+	*	for animations with more than 64 KiB of data. hw.dll honours it in every panim += numbones step and in both
+	*	CalcBone* readers (hw doc studiomdl-rendering.md, "Animation stride").
+	*/
+	STUDIO_ANIM_OFFSET32 = 0x0002
 };
+
+/**
+*	@return How many mstudioanim_t one bone's animation header of this sequence spans (2 for STUDIO_ANIM_OFFSET32 sequences).
+*/
+inline int StudioAnimStride( const mstudioseqdesc_t& seq )
+{
+	return ( seq.flags & STUDIO_ANIM_OFFSET32 ) ? 2 : 1;
+}
+
+/**
+*	@return Offset of one channel's animation values, relative to the bone's animation header.
+*/
+inline uint32_t StudioAnimOffset( const mstudioanim_t* panim, const bool bWide, const int channel )
+{
+	if( bWide )
+	{
+		uint32_t offset;
+		memcpy( &offset, reinterpret_cast<const byte*>( panim ) + channel * sizeof( uint32_t ), sizeof( offset ) );
+		return offset;
+	}
+
+	return panim->offset[ channel ];
+}
 
 // bone flags
 enum

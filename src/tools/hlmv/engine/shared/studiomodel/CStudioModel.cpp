@@ -1264,7 +1264,7 @@ std::string RelocateSeqFile(const std::vector<byte>& data, const size_t uiBase, 
 		auto& seq = sequences[i];
 
 		if (pos < animStart || pos > end || seq.numblends < 0 ||
-			animStart + static_cast<int64_t>(seq.numblends) * numbones * static_cast<int64_t>(sizeof(mstudioanim_t)) > pos)
+			animStart + static_cast<int64_t>(seq.numblends) * numbones * StudioAnimStride(seq) * static_cast<int64_t>(sizeof(mstudioanim_t)) > pos)
 		{
 			return "animation " + std::to_string(i) + " lies outside the file";
 		}

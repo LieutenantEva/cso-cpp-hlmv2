@@ -986,6 +986,9 @@ void CStudioModelRenderer::SetUpBones()
 
 	const mstudioanim_t* panim = m_pRenderInfo->pModel->GetAnim( pseqdesc );
 
+	//One blend set is numbones animation headers; STUDIO_ANIM_OFFSET32 headers are two mstudioanim_t wide.
+	const int animStride = m_pStudioHdr->numbones * StudioAnimStride( *pseqdesc );
+
 	if (pseqdesc->numblends == 9)
 	{
 		const auto f = m_pRenderInfo->flFrame;
@@ -1008,22 +1011,22 @@ void CStudioModelRenderer::SetUpBones()
 
 				auto panim4 = panim;
 				if (pseqdesc->numblends > 4)
-					panim4 += 4 * m_pStudioHdr->numbones;
+					panim4 += 4 * animStride;
 				CalcRotations(pos, q, pseqdesc, panim4, f);
 
 				auto panim5 = panim;
 				if (pseqdesc->numblends > 5)
-					panim5 += 5 * m_pStudioHdr->numbones;
+					panim5 += 5 * animStride;
 				CalcRotations(pos2, q2, pseqdesc, panim5, f);
 
 				auto panim7 = panim;
 				if (pseqdesc->numblends > 7)
-					panim7 += 7 * m_pStudioHdr->numbones;
+					panim7 += 7 * animStride;
 				CalcRotations(pos3, q3, pseqdesc, panim7, f);
 
 				lastanim = panim;
 				if (pseqdesc->numblends > 8)
-					lastanim += 8 * m_pStudioHdr->numbones;
+					lastanim += 8 * animStride;
 			}
 			else
 			{
@@ -1031,22 +1034,22 @@ void CStudioModelRenderer::SetUpBones()
 
 				auto panim1 = panim;
 				if (pseqdesc->numblends > 1)
-					panim1 += m_pStudioHdr->numbones;
+					panim1 += animStride;
 				CalcRotations(pos, q, pseqdesc, panim1, f);
 
 				auto panim2 = panim;
 				if (pseqdesc->numblends > 2)
-					panim2 += 2 * m_pStudioHdr->numbones;
+					panim2 += 2 * animStride;
 				CalcRotations(pos2, q2, pseqdesc, panim2, f);
 
 				auto panim4 = panim;
 				if (pseqdesc->numblends > 4)
-					panim4 += 4 * m_pStudioHdr->numbones;
+					panim4 += 4 * animStride;
 				CalcRotations(pos3, q3, pseqdesc, panim4, f);
 
 				lastanim = panim;
 				if (pseqdesc->numblends > 5)
-					lastanim += 5 * m_pStudioHdr->numbones;
+					lastanim += 5 * animStride;
 			}
 		}
 		else
@@ -1061,17 +1064,17 @@ void CStudioModelRenderer::SetUpBones()
 
 				auto panim1 = panim;
 				if (pseqdesc->numblends > 1)
-					panim1 += m_pStudioHdr->numbones;
+					panim1 += animStride;
 				CalcRotations(pos2, q2, pseqdesc, panim1, f);
 
 				auto panim3 = panim;
 				if (pseqdesc->numblends > 3)
-					panim3 += 3 * m_pStudioHdr->numbones;
+					panim3 += 3 * animStride;
 				CalcRotations(pos3, q3, pseqdesc, panim3, f);
 
 				lastanim = panim;
 				if (pseqdesc->numblends > 4)
-					lastanim += 4 * m_pStudioHdr->numbones;
+					lastanim += 4 * animStride;
 			}
 			else
 			{
@@ -1079,22 +1082,22 @@ void CStudioModelRenderer::SetUpBones()
 
 				auto panim3 = panim;
 				if (pseqdesc->numblends > 3)
-					panim3 += 3 * m_pStudioHdr->numbones;
+					panim3 += 3 * animStride;
 				CalcRotations(pos, q, pseqdesc, panim3, f);
 
 				auto panim4 = panim;
 				if (pseqdesc->numblends > 4)
-					panim4 += 4 * m_pStudioHdr->numbones;
+					panim4 += 4 * animStride;
 				CalcRotations(pos2, q2, pseqdesc, panim4, f);
 
 				auto panim6 = panim;
 				if (pseqdesc->numblends > 6)
-					panim6 += 6 * m_pStudioHdr->numbones;
+					panim6 += 6 * animStride;
 				CalcRotations(pos3, q3, pseqdesc, panim6, f);
 
 				lastanim = panim;
 				if (pseqdesc->numblends > 7)
-					lastanim += 7 * m_pStudioHdr->numbones;
+					lastanim += 7 * animStride;
 			}
 		}
 
@@ -1113,7 +1116,7 @@ void CStudioModelRenderer::SetUpBones()
 
 		if (pseqdesc->numblends > 1)
 		{
-			panim += m_pStudioHdr->numbones;
+			panim += animStride;
 			CalcRotations(pos2, q2, pseqdesc, panim, m_pRenderInfo->flFrame);
 			float s = m_pRenderInfo->iBlender[0] / 255.0;
 
@@ -1121,10 +1124,10 @@ void CStudioModelRenderer::SetUpBones()
 
 			if (pseqdesc->numblends == 4)
 			{
-				panim += m_pStudioHdr->numbones;
+				panim += animStride;
 				CalcRotations(pos3, q3, pseqdesc, panim, m_pRenderInfo->flFrame);
 
-				panim += m_pStudioHdr->numbones;
+				panim += animStride;
 				CalcRotations(pos4, q4, pseqdesc, panim, m_pRenderInfo->flFrame);
 
 				s = m_pRenderInfo->iBlender[0] / 255.0;
@@ -1204,10 +1207,13 @@ void CStudioModelRenderer::CalcRotations( glm::vec3* pos, glm::vec4* q, const ms
 
 	auto pbone = m_pStudioHdr->GetBones();
 
-	for( int i = 0; i < m_pStudioHdr->numbones; i++, pbone++, panim++ )
+	const int stride = StudioAnimStride( *pseqdesc );
+	const bool bWide = stride != 1;
+
+	for( int i = 0; i < m_pStudioHdr->numbones; i++, pbone++, panim += stride )
 	{
-		CalcBoneQuaternion( frame, s, pbone, panim, q[ i ] );
-		CalcBonePosition( frame, s, pbone, panim, pos[ i ] );
+		CalcBoneQuaternion( frame, s, pbone, panim, bWide, q[ i ] );
+		CalcBonePosition( frame, s, pbone, panim, bWide, pos[ i ] );
 	}
 
 	if( pseqdesc->motiontype & STUDIO_X )
@@ -1267,19 +1273,21 @@ void CStudioModelRenderer::CalcBoneAdj()
 	}
 }
 
-void CStudioModelRenderer::CalcBoneQuaternion( const int frame, const float s, const mstudiobone_t* const pbone, const mstudioanim_t* const panim, glm::vec4& q )
+void CStudioModelRenderer::CalcBoneQuaternion( const int frame, const float s, const mstudiobone_t* const pbone, const mstudioanim_t* const panim, const bool bWide, glm::vec4& q )
 {
 	glm::vec3			angle1, angle2;
 
 	for( int j = 0; j < 3; j++ )
 	{
-		if( panim->offset[ j + 3 ] == 0 )
+		const uint32_t offset = StudioAnimOffset( panim, bWide, j + 3 );
+
+		if( offset == 0 )
 		{
 			angle2[ j ] = angle1[ j ] = pbone->value[ j + 3 ]; // default;
 		}
 		else
 		{
-			auto panimvalue = ( const mstudioanimvalue_t* ) ( ( const byte* ) panim + panim->offset[ j + 3 ] );
+			auto panimvalue = ( const mstudioanimvalue_t* ) ( ( const byte* ) panim + offset );
 			auto k = frame;
 			while( panimvalue->num.total <= k )
 			{
@@ -1340,14 +1348,17 @@ void CStudioModelRenderer::CalcBoneQuaternion( const int frame, const float s, c
 	}
 }
 
-void CStudioModelRenderer::CalcBonePosition( const int frame, const float s, const mstudiobone_t* const pbone, const mstudioanim_t* const panim, glm::vec3& pos )
+void CStudioModelRenderer::CalcBonePosition( const int frame, const float s, const mstudiobone_t* const pbone, const mstudioanim_t* const panim, const bool bWide, glm::vec3& pos )
 {
 	for( int j = 0; j < 3; j++ )
 	{
 		pos[ j ] = pbone->value[ j ]; // default;
-		if( panim->offset[ j ] != 0 )
+
+		const uint32_t offset = StudioAnimOffset( panim, bWide, j );
+
+		if( offset != 0 )
 		{
-			auto panimvalue = ( mstudioanimvalue_t * ) ( ( byte * ) panim + panim->offset[ j ] );
+			auto panimvalue = ( const mstudioanimvalue_t* ) ( ( const byte* ) panim + offset );
 
 			auto k = frame;
 			// find span of values that includes the frame we want

@@ -141,20 +141,22 @@ std::vector<glm::mat3x4> ComputeInverseBindPose( const byte* file, const size_t 
 
 /**
 *	Walks every run length encoded animation channel of one sequence blend set the way the renderer does,
-*	and checks that it never leaves the file.
+*	and checks that it never leaves the file. bWide: STUDIO_ANIM_OFFSET32 headers (six uint32 offsets, 24 bytes).
 */
-void ValidateAnimation( const byte* file, const size_t size, const int64_t base, const int numBones, const int numBlends, const int numFrames, const std::string& where )
+void ValidateAnimation( const byte* file, const size_t size, const int64_t base, const int numBones, const int numBlends, const int numFrames, const bool bWide, const std::string& where )
 {
-	CheckRange( size, base, static_cast<int64_t>( numBones ) * numBlends, 12, ( where + " animation headers" ).c_str() );
+	const size_t headerSize = bWide ? 24 : 12;
+
+	CheckRange( size, base, static_cast<int64_t>( numBones ) * numBlends, headerSize, ( where + " animation headers" ).c_str() );
 	RequireAligned( base, 2, where + " animation data" );
 
 	for( int64_t bone = 0; bone < static_cast<int64_t>( numBones ) * numBlends; ++bone )
 	{
-		const size_t headerOffset = static_cast<size_t>( base + bone * 12 );
+		const size_t headerOffset = static_cast<size_t>( base + bone * static_cast<int64_t>( headerSize ) );
 
 		for( int channel = 0; channel < 6; ++channel )
 		{
-			const uint16_t offset = Read<uint16_t>( file, headerOffset + channel * sizeof( uint16_t ) );
+			const uint32_t offset = bWide ? Read<uint32_t>( file, headerOffset + channel * sizeof( uint32_t ) ) : Read<uint16_t>( file, headerOffset + channel * sizeof( uint16_t ) );
 
 			if( offset == 0 )
 			{
@@ -322,7 +324,7 @@ void ValidateSharedTables( const byte* file, const size_t size, const studiohdr_
 		if( seq.seqgroup == 0 )
 		{
 			//GetAnim() adds the sequence group's legacy data offset
-			ValidateAnimation( file, size, static_cast<int64_t>( group0.unused2 ) + seq.animindex, numBones, seq.numblends, seq.numframes, where );
+			ValidateAnimation( file, size, static_cast<int64_t>( group0.unused2 ) + seq.animindex, numBones, seq.numblends, seq.numframes, ( seq.flags & STUDIO_ANIM_OFFSET32 ) != 0, where );
 		}
 	}
 }
