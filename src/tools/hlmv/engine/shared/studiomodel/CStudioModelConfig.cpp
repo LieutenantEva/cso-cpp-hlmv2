@@ -312,19 +312,14 @@ void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath,
 	if (!pTextureHdr || pTextureHdr->numtextures <= 0)
 		return;
 
-	std::string jsonPath;
+	//The game's lstrike/common/materials/common.json, copied to "materials" in the viewer's current directory.
+	std::error_code error;
+	const std::filesystem::path jsonPath = std::filesystem::current_path(error) / "materials" / "common.json";
 
-	for (const char* candidate : { "lstrike/common/materials/common.json", "common/materials/common.json" })
-	{
-		jsonPath = ResolveResourcePath(modelFilePath, candidate);
-		if (!jsonPath.empty())
-			break;
-	}
-
-	if (jsonPath.empty())
+	if (error || !std::filesystem::is_regular_file(jsonPath, error))
 		return;
 
-	const MaterialOverrideMap& materials = GetCommonMaterials(std::filesystem::path(jsonPath).lexically_normal().string());
+	const MaterialOverrideMap& materials = GetCommonMaterials(jsonPath.lexically_normal().string());
 
 	if (materials.empty())
 		return;

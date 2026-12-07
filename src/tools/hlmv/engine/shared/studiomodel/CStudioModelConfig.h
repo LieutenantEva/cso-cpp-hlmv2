@@ -123,7 +123,7 @@ struct TextureNameState
 };
 
 /**
-*	Per-texture overrides from the game's lstrike/common/materials/common.json "Materials" array
+*	Per-texture overrides from <current directory>/materials/common.json (the game's lstrike/common/materials/common.json), "Materials" array
 *	(key "OriginalTexture" = "<model path>/<texture name>"). Only the keys the classic renderer uses are kept.
 */
 enum class MaterialCullMode
