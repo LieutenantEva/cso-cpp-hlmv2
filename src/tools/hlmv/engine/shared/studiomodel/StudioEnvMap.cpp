@@ -1,0 +1,429 @@
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+
+#include "shared/Logging.h"
+
+#include "StudioEnvMap.h"
+
+namespace studiomdl
+{
+namespace
+{
+/**
+*	Cube face size used by hw.dll (sub_180BFE0E0 is called with 128).
+*/
+constexpr int ENV_CUBE_SIZE = 128;
+
+/**
+*	Values of the retail game files (shader/@NNN.txt and shader/env.txt in dstrike/estrike/lstrike), used when the
+*	files are not next to the model. Token id == env index in all of them.
+*/
+struct EnvMapFallback
+{
+	int id;
+	const char* cubeName;
+	float mulBright;
+};
+
+constexpr EnvMapFallback ENV_FALLBACK[] =
+{
+	{ 0, "env0", 1.0f },
+	{ 1, "office", 1.0f },
+	{ 2, "cx2", 1.5f },
+	{ 3, "cx3", 1.5f },
+	{ 4, "wm", 0.5f },
+	{ 5, "blue", 1.0f },
+	{ 6, "trophy_", 1.5f },
+	{ 7, "red", 1.0f },
+	{ 8, "crom", 1.0f },
+};
+
+const char* const GAME_DIR_PREFIXES[] =
+{
+	"",
+	"cstrike/",
+	"dstrike/",
+	"estrike/",
+	"fstrike/",
+	"lstrike/common/",
+};
+
+bool ReadTextFile( const std::string& fileName, std::string& content )
+{
+	std::ifstream file( fileName, std::ios::in | std::ios::binary );
+
+	if( !file.is_open() )
+		return false;
+
+	std::ostringstream ss;
+	ss << file.rdbuf();
+	content = ss.str();
+	return true;
+}
+
+/**
+*	Destination texel of source texel (row y, column x) for each face, in face order rt, bk, lf, ft, up, dn
+*	(jump table of sub_180BFE0E0).
+*/
+int CubeFaceDestIndex( const int face, const int y, const int x, const int n )
+{
+	switch( face )
+	{
+	case 1:	return ( n - 1 - y ) * n + x;				//bk: vertical flip
+	case 2:	return ( n - 1 - x ) * n + ( n - 1 - y );	//lf: anti-transpose
+	case 3:	return y * n + ( n - 1 - x );				//ft: horizontal flip
+	default: return x * n + y;							//rt, up, dn: transpose
+	}
+}
+}
+
+int GetEnvMapTokenId( const char* pszTexName )
+{
+	if( !pszTexName )
+		return -1;
+
+	const char* pszToken = nullptr;
+
+	if( pszTexName[ 0 ] == '@' )
+	{
+		pszToken = pszTexName;
+	}
+	else if( pszTexName[ 1 ] && pszTexName[ 2 ] && pszTexName[ 3 ] == '@' )
+	{
+		pszToken = pszTexName + 3;
+	}
+
+	if( !pszToken || !pszToken[ 1 ] || !pszToken[ 2 ] || !pszToken[ 3 ] )
+		return -1;
+
+	//"@00a" is treated as "@000".
+	if( pszToken[ 1 ] == '0' && pszToken[ 2 ] == '0' && pszToken[ 3 ] == 'a' )
+		return 0;
+
+	const int id = 10 * pszToken[ 2 ] + pszToken[ 3 ] - ( 10 * '0' + '0' );
+
+	if( id < 0 || id > 99 )
+		return -1;
+
+	return id;
+}
+
+std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath )
+{
+	if( modelFilePath.empty() || relativePath.empty() )
+		return {};
+
+	std::error_code error;
+
+	std::filesystem::path dir = std::filesystem::path( modelFilePath ).parent_path();
+
+	for( int depth = 0; depth < 8 && !dir.empty(); ++depth )
+	{
+		for( const char* pszPrefix : GAME_DIR_PREFIXES )
+		{
+			const auto candidate = dir / ( std::string( pszPrefix ) + relativePath );
+
+			if( std::filesystem::is_regular_file( candidate, error ) )
+				return candidate.string();
+		}
+
+		if( dir == dir.root_path() )
+			break;
+
+		dir = dir.parent_path();
+	}
+
+	return {};
+}
+
+bool LoadEnvMapMaterial( const std::string& modelFilePath, const int tokenId, EnvMapMaterial& material )
+{
+	material = {};
+
+	if( tokenId < 0 || tokenId > 99 )
+		return false;
+
+	char szName[ 32 ];
+	std::snprintf( szName, sizeof( szName ), "shader/@%03d.txt", tokenId );
+
+	std::string content;
+
+	if( const auto materialPath = ResolveGameFile( modelFilePath, szName ); !materialPath.empty() && ReadTextFile( materialPath, content ) )
+	{
+		std::istringstream stream( content );
+		std::string line;
+
+		int type = -1;
+
+		while( std::getline( stream, line ) )
+		{
+			std::istringstream lineStream( line );
+
+			std::string first;
+			if( !( lineStream >> first ) )
+				continue;
+
+			if( first == "type" )
+			{
+				lineStream >> type;
+				continue;
+			}
+
+			std::string key;
+			float value = 0;
+
+			if( !( lineStream >> key >> value ) )
+				continue;
+
+			if( key == "env" )
+				material.envIndex = static_cast<int>( value );
+			else if( key == "mulBright" )
+				material.mulBright = value;
+			else if( key == "addBright" )
+				material.addBright = value;
+		}
+
+		if( type != 0 )
+		{
+			Warning( "Environment map material \"%s\" has type %d, only type 0 is supported\n", materialPath.c_str(), type );
+			return false;
+		}
+
+		if( const auto envPath = ResolveGameFile( modelFilePath, "shader/env.txt" ); !envPath.empty() && ReadTextFile( envPath, content ) )
+		{
+			std::istringstream envStream( content );
+
+			while( std::getline( envStream, line ) )
+			{
+				std::istringstream lineStream( line );
+
+				int index;
+				std::string name;
+
+				if( ( lineStream >> index >> name ) && index == material.envIndex )
+				{
+					material.cubeName = name;
+					break;
+				}
+			}
+		}
+	}
+
+	if( material.cubeName.empty() )
+	{
+		const int envIndex = material.envIndex >= 0 ? material.envIndex : tokenId;
+
+		for( const auto& fallback : ENV_FALLBACK )
+		{
+			if( fallback.id == envIndex )
+			{
+				//Only take the brightness from the table if the material file was missing too.
+				if( material.envIndex < 0 )
+					material.mulBright = fallback.mulBright;
+
+				material.envIndex = envIndex;
+				material.cubeName = fallback.cubeName;
+				break;
+			}
+		}
+	}
+
+	return !material.cubeName.empty();
+}
+
+bool LoadTga( const std::string& fileName, TgaImage& image )
+{
+	image = {};
+
+	std::ifstream file( fileName, std::ios::in | std::ios::binary );
+
+	if( !file.is_open() )
+		return false;
+
+	const std::vector<std::uint8_t> data( ( std::istreambuf_iterator<char>( file ) ), std::istreambuf_iterator<char>() );
+
+	if( data.size() < 18 )
+		return false;
+
+	const int idLength = data[ 0 ];
+	const int colorMapType = data[ 1 ];
+	const int imageType = data[ 2 ];
+	const int colorMapLength = data[ 5 ] | ( data[ 6 ] << 8 );
+	const int colorMapEntryBits = data[ 7 ];
+	const int width = data[ 12 ] | ( data[ 13 ] << 8 );
+	const int height = data[ 14 ] | ( data[ 15 ] << 8 );
+	const int bits = data[ 16 ];
+	const int descriptor = data[ 17 ];
+
+	const bool bRle = imageType == 10 || imageType == 11;
+	const bool bGrey = imageType == 3 || imageType == 11;
+
+	if( ( imageType != 2 && imageType != 3 && imageType != 10 && imageType != 11 ) || width <= 0 || height <= 0 )
+		return false;
+
+	if( bGrey ? bits != 8 : ( bits != 24 && bits != 32 ) )
+		return false;
+
+	const size_t pixelSize = static_cast<size_t>( bits / 8 );
+	size_t offset = 18 + idLength + ( colorMapType ? ( colorMapLength * colorMapEntryBits + 7 ) / 8 : 0 );
+
+	const size_t pixelCount = static_cast<size_t>( width ) * height;
+
+	std::vector<std::uint8_t> pixels;
+	pixels.reserve( pixelCount * pixelSize );
+
+	if( bRle )
+	{
+		while( pixels.size() < pixelCount * pixelSize )
+		{
+			if( offset >= data.size() )
+				return false;
+
+			const int header = data[ offset++ ];
+			const size_t count = static_cast<size_t>( header & 0x7F ) + 1;
+
+			if( header & 0x80 )
+			{
+				if( offset + pixelSize > data.size() )
+					return false;
+
+				for( size_t i = 0; i < count; ++i )
+					pixels.insert( pixels.end(), data.begin() + offset, data.begin() + offset + pixelSize );
+
+				offset += pixelSize;
+			}
+			else
+			{
+				if( offset + count * pixelSize > data.size() )
+					return false;
+
+				pixels.insert( pixels.end(), data.begin() + offset, data.begin() + offset + count * pixelSize );
+				offset += count * pixelSize;
+			}
+		}
+
+		pixels.resize( pixelCount * pixelSize );
+	}
+	else
+	{
+		if( offset + pixelCount * pixelSize > data.size() )
+			return false;
+
+		pixels.assign( data.begin() + offset, data.begin() + offset + pixelCount * pixelSize );
+	}
+
+	image.width = width;
+	image.height = height;
+	image.bHasAlpha = bits == 32;
+	image.rgba.resize( pixelCount * 4 );
+
+	//Bit 5 of the descriptor set = top-left origin, else rows are stored bottom up.
+	const bool bTopDown = ( descriptor & 0x20 ) != 0;
+
+	for( int y = 0; y < height; ++y )
+	{
+		const int sourceRow = bTopDown ? y : height - 1 - y;
+
+		for( int x = 0; x < width; ++x )
+		{
+			const std::uint8_t* pSource = &pixels[ ( static_cast<size_t>( sourceRow ) * width + x ) * pixelSize ];
+			std::uint8_t* pDest = &image.rgba[ ( static_cast<size_t>( y ) * width + x ) * 4 ];
+
+			if( bGrey )
+			{
+				pDest[ 0 ] = pDest[ 1 ] = pDest[ 2 ] = pSource[ 0 ];
+				pDest[ 3 ] = 255;
+			}
+			else
+			{
+				pDest[ 0 ] = pSource[ 2 ];
+				pDest[ 1 ] = pSource[ 1 ];
+				pDest[ 2 ] = pSource[ 0 ];
+				pDest[ 3 ] = pixelSize == 4 ? pSource[ 3 ] : 255;
+			}
+		}
+	}
+
+	return true;
+}
+
+GLuint LoadEnvCubeMap( const std::string& modelFilePath, const std::string& cubeName )
+{
+	//Face order of the engine and the GL target each one is uploaded to.
+	static const char* const FACE_SUFFIXES[ 6 ] = { "rt", "bk", "lf", "ft", "up", "dn" };
+	static const GLenum FACE_TARGETS[ 6 ] =
+	{
+		GL_TEXTURE_CUBE_MAP_POSITIVE_X,
+		GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+		GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
+		GL_TEXTURE_CUBE_MAP_NEGATIVE_Y,
+		GL_TEXTURE_CUBE_MAP_POSITIVE_Z,
+		GL_TEXTURE_CUBE_MAP_NEGATIVE_Z
+	};
+
+	constexpr int n = ENV_CUBE_SIZE;
+
+	std::vector<std::uint8_t> faces[ 6 ];
+	bool bAllAlpha = true;
+
+	for( int face = 0; face < 6; ++face )
+	{
+		const auto fileName = ResolveGameFile( modelFilePath, "gfx/env/" + cubeName + FACE_SUFFIXES[ face ] + ".tga" );
+
+		TgaImage image;
+
+		if( fileName.empty() || !LoadTga( fileName, image ) )
+		{
+			Warning( "Environment map \"gfx/env/%s%s.tga\" not found or not a supported TGA\n", cubeName.c_str(), FACE_SUFFIXES[ face ] );
+			return 0;
+		}
+
+		bAllAlpha = bAllAlpha && image.bHasAlpha;
+
+		auto& dest = faces[ face ];
+		dest.resize( static_cast<size_t>( n ) * n * 4 );
+
+		for( int y = 0; y < n; ++y )
+		{
+			const int sourceY = y * image.height / n;
+
+			for( int x = 0; x < n; ++x )
+			{
+				const int sourceX = x * image.width / n;
+
+				std::memcpy(
+					&dest[ static_cast<size_t>( CubeFaceDestIndex( face, y, x, n ) ) * 4 ],
+					&image.rgba[ ( static_cast<size_t>( sourceY ) * image.width + sourceX ) * 4 ],
+					4 );
+			}
+		}
+	}
+
+	GLuint texture = 0;
+	glGenTextures( 1, &texture );
+
+	glBindTexture( GL_TEXTURE_CUBE_MAP, texture );
+
+	//All faces need the same internal format; the engine picks RGBA8 for 32 bit TGAs and RGB8 otherwise.
+	const GLint internalFormat = bAllAlpha ? GL_RGBA8 : GL_RGB8;
+
+	for( int face = 0; face < 6; ++face )
+	{
+		glTexImage2D( FACE_TARGETS[ face ], 0, internalFormat, n, n, 0, GL_RGBA, GL_UNSIGNED_BYTE, faces[ face ].data() );
+	}
+
+	glTexParameteri( GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
+	glTexParameteri( GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+	glTexParameteri( GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
+	glTexParameteri( GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
+	glTexParameteri( GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE );
+
+	glBindTexture( GL_TEXTURE_CUBE_MAP, 0 );
+
+	return texture;
+}
+}

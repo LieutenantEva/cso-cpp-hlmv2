@@ -10,6 +10,7 @@
 #include "shared/Logging.h"
 #include "shared/sprite/CSprite.h"
 #include "shared/studiomodel/studio.h"
+#include "shared/studiomodel/StudioEnvMap.h"
 #include "utility/Json.h"
 
 namespace studiomdl
@@ -70,6 +71,98 @@ GLuint GetSpriteFrameTextureId(const sprite::msprite_t* pSprite, int frameIndex)
 
 	return pGroup->frames[0] ? pGroup->frames[0]->gl_texturenum : 0;
 }
+
+std::string ToLower(std::string value)
+{
+	std::transform(value.begin(), value.end(), value.begin(),
+		[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+	return value;
+}
+
+MaterialCullMode ParseMaterialCullMode(const std::string& value)
+{
+	if (value == "Front")
+		return MaterialCullMode::Front;
+	if (value == "Back")
+		return MaterialCullMode::Back;
+	if (value == "Off")
+		return MaterialCullMode::Off;
+	return MaterialCullMode::Unset;
+}
+
+MaterialBlendMode ParseMaterialBlendMode(const std::string& value)
+{
+	if (value == "Opaque")
+		return MaterialBlendMode::Opaque;
+	if (value == "Masked")
+		return MaterialBlendMode::Masked;
+	if (value == "Translucent")
+		return MaterialBlendMode::Translucent;
+	if (value == "Additive")
+		return MaterialBlendMode::Additive;
+	if (value == "Modulate")
+		return MaterialBlendMode::Modulate;
+	return MaterialBlendMode::Unset;
+}
+
+/**
+*	Parsed common.json files, keyed by path. Every model of a game install shares one file, so it is read once.
+*	The map is keyed by the lowercase "OriginalTexture" value.
+*/
+using MaterialOverrideMap = std::unordered_map<std::string, MaterialOverride>;
+
+const MaterialOverrideMap& GetCommonMaterials(const std::string& jsonPath)
+{
+	static std::unordered_map<std::string, MaterialOverrideMap> cache;
+
+	if (auto it = cache.find(jsonPath); it != cache.end())
+		return it->second;
+
+	auto& materials = cache[jsonPath];
+
+	std::ifstream file(jsonPath, std::ios::in | std::ios::binary);
+	if (!file.is_open())
+		return materials;
+
+	std::ostringstream ss;
+	ss << file.rdbuf();
+	std::string content = ss.str();
+
+	if (content.size() >= 3 && content.compare(0, 3, "\xEF\xBB\xBF") == 0)
+		content.erase(0, 3);
+
+	util::JsonValue root;
+	std::string parseError;
+	if (!util::JsonValue::Parse(content, root, &parseError))
+	{
+		Warning("Failed to parse material JSON '%s': %s\n", jsonPath.c_str(), parseError.c_str());
+		return materials;
+	}
+
+	if (!root.IsObject() || !root.HasKey("Materials") || !root.Get("Materials").IsArray())
+		return materials;
+
+	for (const auto& item : root.Get("Materials").AsArray())
+	{
+		if (!item.IsObject())
+			continue;
+
+		const std::string original = item.GetString("OriginalTexture");
+		if (original.empty())
+			continue;
+
+		MaterialOverride entry;
+		entry.cull = ParseMaterialCullMode(item.GetString("CullMode"));
+		entry.blend = ParseMaterialBlendMode(item.GetString("BlendMode"));
+
+		if (entry.cull != MaterialCullMode::Unset || entry.blend != MaterialBlendMode::Unset)
+			materials[ToLower(original)] = entry;
+	}
+
+	Message("Loaded %zu material overrides from '%s'\n", materials.size(), jsonPath.c_str());
+
+	return materials;
+}
 } // namespace
 
 CStudioModelConfig::~CStudioModelConfig()
@@ -92,23 +185,210 @@ void CStudioModelConfig::Clear()
 	m_FadeTexs.clear();
 	m_ColorTexs.clear();
 	m_UVScrolls.clear();
+	m_MaterialOverrides.clear();
+
+	if (!m_EnvCubeTextures.empty())
+	{
+		glDeleteTextures(static_cast<GLsizei>(m_EnvCubeTextures.size()), m_EnvCubeTextures.data());
+		m_EnvCubeTextures.clear();
+	}
+	m_EnvMaps.clear();
+
 	m_bLoaded = false;
+}
+
+TextureEnvMap CStudioModelConfig::GetEnvMap(int texIndex) const
+{
+	if (texIndex < 0 || static_cast<size_t>(texIndex) >= m_EnvMaps.size())
+		return {};
+
+	return m_EnvMaps[texIndex];
+}
+
+void CStudioModelConfig::LoadEnvMaps(const std::string& modelFilePath, const studiohdr_t* pTextureHdr)
+{
+	if (!pTextureHdr || pTextureHdr->numtextures <= 0)
+		return;
+
+	const mstudiotexture_t* pTextures = pTextureHdr->GetTextures();
+
+	//Token id -> loaded map, so textures sharing a token share the cube map. A failed load is cached too.
+	std::unordered_map<int, TextureEnvMap> byToken;
+
+	std::vector<TextureEnvMap> envMaps(static_cast<size_t>(pTextureHdr->numtextures));
+	bool bAny = false;
+
+	for (int i = 0; i < pTextureHdr->numtextures; ++i)
+	{
+		const int tokenId = GetEnvMapTokenId(pTextures[i].name);
+
+		if (tokenId < 0)
+			continue;
+
+		auto it = byToken.find(tokenId);
+
+		if (it == byToken.end())
+		{
+			TextureEnvMap envMap;
+			EnvMapMaterial material;
+
+			if (LoadEnvMapMaterial(modelFilePath, tokenId, material))
+			{
+				envMap.cubeTexture = LoadEnvCubeMap(modelFilePath, material.cubeName);
+				envMap.addBright = material.addBright;
+
+				if (envMap.cubeTexture != 0)
+				{
+					m_EnvCubeTextures.push_back(envMap.cubeTexture);
+					Message("Environment map @%03d: cube \"%s\", addBright %.2f\n", tokenId, material.cubeName.c_str(), material.addBright);
+				}
+			}
+			else
+			{
+				Warning("Environment map token @%03d of texture \"%s\" is unknown\n", tokenId, pTextures[i].name);
+			}
+
+			it = byToken.emplace(tokenId, envMap).first;
+		}
+
+		envMaps[i] = it->second;
+		bAny = bAny || it->second.cubeTexture != 0;
+	}
+
+	if (bAny)
+		m_EnvMaps = std::move(envMaps);
+}
+
+MaterialOverride CStudioModelConfig::GetMaterialOverride(int texIndex) const
+{
+	if (texIndex < 0 || static_cast<size_t>(texIndex) >= m_MaterialOverrides.size())
+		return {};
+
+	return m_MaterialOverrides[texIndex];
+}
+
+std::string CStudioModelConfig::GetMaterialModelKey(const std::string& modelFilePath)
+{
+	const std::filesystem::path path(modelFilePath);
+
+	std::vector<std::string> components;
+	for (const auto& part : path)
+		components.push_back(part.string());
+
+	//Take the path from the last "models" directory on; without one, assume the model is directly in models/.
+	size_t start = components.size();
+	for (size_t i = components.size(); i-- > 1;)
+	{
+		if (EqualsIgnoreCase(components[i - 1], "models"))
+		{
+			start = i - 1;
+			break;
+		}
+	}
+
+	std::string key;
+
+	if (start == components.size())
+	{
+		key = "models/" + path.filename().string();
+	}
+	else
+	{
+		for (size_t i = start; i < components.size(); ++i)
+		{
+			if (!key.empty())
+				key += '/';
+			key += components[i];
+		}
+	}
+
+	return ToLower(key);
+}
+
+void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath, const studiohdr_t* pTextureHdr)
+{
+	m_MaterialOverrides.clear();
+
+	if (!pTextureHdr || pTextureHdr->numtextures <= 0)
+		return;
+
+	std::string jsonPath;
+
+	for (const char* candidate : { "lstrike/common/materials/common.json", "common/materials/common.json" })
+	{
+		jsonPath = ResolveResourcePath(modelFilePath, candidate);
+		if (!jsonPath.empty())
+			break;
+	}
+
+	if (jsonPath.empty())
+		return;
+
+	const MaterialOverrideMap& materials = GetCommonMaterials(std::filesystem::path(jsonPath).lexically_normal().string());
+
+	if (materials.empty())
+		return;
+
+	const std::string modelKey = GetMaterialModelKey(modelFilePath);
+	const mstudiotexture_t* pTextures = pTextureHdr->GetTextures();
+
+	bool bAny = false;
+	std::vector<MaterialOverride> overrides(static_cast<size_t>(pTextureHdr->numtextures));
+
+	for (int i = 0; i < pTextureHdr->numtextures; ++i)
+	{
+		const std::string name(pTextures[i].name, strnlen(pTextures[i].name, sizeof(pTextures[i].name)));
+
+		if (auto it = materials.find(modelKey + '/' + ToLower(name)); it != materials.end())
+		{
+			overrides[i] = it->second;
+			bAny = true;
+			Message("Material override for '%s': cull %d, blend %d\n", name.c_str(), static_cast<int>(it->second.cull), static_cast<int>(it->second.blend));
+		}
+	}
+
+	if (bAny)
+		m_MaterialOverrides = std::move(overrides);
 }
 
 bool CStudioModelConfig::IsAdditiveTextureName(const char* pszTexName)
 {
-	if (!pszTexName || !*pszTexName)
-		return false;
+	const TextureNameState state = DecodeTextureName(pszTexName);
+	return state.blend == TextureNameBlend::Additive || state.blend == TextureNameBlend::AdditiveAlpha;
+}
 
-	// CSO additive/glow texture prefix: "$0b_"
-	if (pszTexName[0] == '$' &&
-		(pszTexName[1] == '0') &&
-		(pszTexName[2] == 'b' || pszTexName[2] == 'B') &&
-		pszTexName[3] == '_')
+TextureNameState CStudioModelConfig::DecodeTextureName(const char* pszTexName)
+{
+	TextureNameState state;
+
+	if (!pszTexName || pszTexName[0] != '$' || pszTexName[1] == '\0' || pszTexName[2] == '\0')
+		return state;
+
+	state.bPrefixed = true;
+
+	// The engine tests the raw byte bits, so '0'..'3' give the four cull/depth combinations.
+	const auto b1 = static_cast<unsigned char>(pszTexName[1]);
+	state.bCull = (b1 & 1) != 0;
+	state.bDepthWrite = (b1 & 2) != 0;
+
+	switch (std::tolower(static_cast<unsigned char>(pszTexName[2])))
 	{
-		return true;
+	case 'a':
+		state.blend = TextureNameBlend::Alpha;
+		break;
+
+	case 'b':
+		state.blend = std::tolower(static_cast<unsigned char>(pszTexName[3])) == 'a'
+			? TextureNameBlend::AdditiveAlpha
+			: TextureNameBlend::Additive;
+		break;
+
+	default:
+		state.blend = TextureNameBlend::None;
+		break;
 	}
-	return false;
+
+	return state;
 }
 
 std::string CStudioModelConfig::ResolveResourcePath(const std::string& modelFilePath, const std::string& relativePath) const
@@ -143,6 +423,10 @@ bool CStudioModelConfig::LoadFromModelPath(const std::string& modelFilePath, con
 
 	if (modelFilePath.empty())
 		return false;
+
+	//Independent of the per-model JSON below.
+	LoadMaterialOverrides(modelFilePath, pTextureHdr);
+	LoadEnvMaps(modelFilePath, pTextureHdr);
 
 	std::filesystem::path jsonPath = std::filesystem::path(modelFilePath);
 	jsonPath.replace_extension(".json");

@@ -1,4 +1,6 @@
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/matrix.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -38,7 +40,13 @@ namespace
 struct MeshMaterialState
 {
 	GLuint textureId = 0;
-	bool bAdditive = false;
+	TextureNameBlend blend = TextureNameBlend::None;
+	bool bDepthWrite = true;
+	bool bForceNoCull = false;	//!< "$" name with b1 bit 0 clear, or common.json CullMode Off: drawn two-sided.
+	GLenum cullFace = 0;		//!< common.json CullMode Front/Back: face to cull, 0 = keep the current one.
+	bool bNoAlphaTest = false;	//!< common.json BlendMode Opaque.
+	bool bUnlit = false;		//!< Blended meshes are drawn without model lighting (engine Flag_NoLighting).
+	GLuint envCubeTexture = 0;	//!< Environment map ("$xx@NNN" names), 0 = none.
 	float uOffset = 0.0f;
 	float vOffset = 0.0f;
 	float modR = 1.0f;
@@ -46,6 +54,14 @@ struct MeshMaterialState
 	float modB = 1.0f;
 	float modA = 1.0f;
 };
+
+//Sprite bindings and UV scroll entries in the model's JSON can mark a texture additive.
+void SetAdditiveFromConfig(MeshMaterialState& state)
+{
+	state.blend = TextureNameBlend::AdditiveAlpha;
+	state.bDepthWrite = false;
+	state.bUnlit = true;
+}
 
 MeshMaterialState ResolveMeshMaterialState(
 	const CStudioModel* pModel,
@@ -55,13 +71,78 @@ MeshMaterialState ResolveMeshMaterialState(
 	const float flFrame)
 {
 	MeshMaterialState state;
-	state.bAdditive = (texture.flags & STUDIO_NF_ADDITIVE) != 0 ||
-		CStudioModelConfig::IsAdditiveTextureName(texture.name);
+
+	const TextureNameState nameState = CStudioModelConfig::DecodeTextureName(texture.name);
+
+	if (nameState.bPrefixed)
+	{
+		//The engine takes the whole state from the name and ignores STUDIO_NF_ADDITIVE for these textures.
+		state.blend = nameState.blend;
+		state.bDepthWrite = nameState.bDepthWrite;
+		state.bForceNoCull = !nameState.bCull;
+		state.bUnlit = nameState.IsBlended();
+	}
+	else if (texture.flags & STUDIO_NF_ADDITIVE)
+	{
+		state.blend = TextureNameBlend::AdditiveAlpha;
+		state.bDepthWrite = false;
+		state.bUnlit = true;
+	}
 
 	if (!pModel)
 		return state;
 
 	const auto& config = pModel->GetConfig();
+
+	//Chrome meshes keep their own texture coordinates and get no environment map.
+	if (!(texture.flags & STUDIO_NF_CHROME))
+		state.envCubeTexture = config.GetEnvMap(rawTexIndex).cubeTexture;
+
+	//common.json Materials: applied by the engine after the name state (Material::Bind runs inside the mesh draw).
+	const MaterialOverride material = config.GetMaterialOverride(rawTexIndex);
+
+	switch (material.blend)
+	{
+	case MaterialBlendMode::Opaque:
+		state.bNoAlphaTest = true;
+		state.bDepthWrite = true;
+		break;
+
+	case MaterialBlendMode::Translucent:
+		//Blend char '0'/'b' becomes 'a': alpha blending, drawn in the transparent pass.
+		state.blend = TextureNameBlend::Alpha;
+		state.bUnlit = true;
+		break;
+
+	case MaterialBlendMode::Additive:
+		//Sets the additive flag (Flag_AdditiveBlend) without changing the name's blend char, so lighting stays.
+		state.blend = TextureNameBlend::Additive;
+		break;
+
+	default:
+		break;
+	}
+
+	switch (material.cull)
+	{
+	case MaterialCullMode::Off:
+		state.bForceNoCull = true;
+		break;
+
+	case MaterialCullMode::Front:
+		state.bForceNoCull = false;
+		state.cullFace = GL_FRONT;
+		break;
+
+	case MaterialCullMode::Back:
+		state.bForceNoCull = false;
+		state.cullFace = GL_BACK;
+		break;
+
+	default:
+		break;
+	}
+
 	const int resolvedIndex = config.ResolveTextureIndex(rawTexIndex);
 	state.textureId = pModel->GetTextureId(resolvedIndex);
 
@@ -73,7 +154,7 @@ MeshMaterialState ResolveMeshMaterialState(
 	{
 		state.textureId = sprTexId;
 		if (sprAdditive)
-			state.bAdditive = true;
+			SetAdditiveFromConfig(state);
 	}
 
 	const TextureUVConfig uvCfg = pModel->GetTextureUVConfig(rawTexIndex);
@@ -90,7 +171,7 @@ MeshMaterialState ResolveMeshMaterialState(
 			vSpeed = uvCfg.flVScrollSpeed;
 		}
 		if (uvAdditive)
-			state.bAdditive = true;
+			SetAdditiveFromConfig(state);
 	}
 
 	if (uSpeed != 0.0f)
@@ -101,6 +182,159 @@ MeshMaterialState ResolveMeshMaterialState(
 	config.GetColorModulation(rawTexIndex, iSequence, currentTime, state.modR, state.modG, state.modB, state.modA);
 
 	return state;
+}
+
+/**
+*	Sort key for a texture: blended "$" names are drawn after opaque meshes, like STUDIO_NF_ADDITIVE ones
+*	(the engine's transparent-pass split).
+*/
+int GetMeshSortFlags(const CStudioModel* pModel, const int rawTexIndex, const mstudiotexture_t& texture)
+{
+	int flags = texture.flags;
+
+	if (CStudioModelConfig::DecodeTextureName(texture.name).IsBlended())
+		flags |= STUDIO_NF_ADDITIVE;
+
+	//common.json Translucent/Additive materials go to the transparent pass as well.
+	if (pModel && pModel->GetConfig().GetMaterialOverride(rawTexIndex).IsTransparent())
+		flags |= STUDIO_NF_ADDITIVE;
+
+	return flags;
+}
+
+/**
+*	Face culling as set up by the viewer before the model is drawn. Mesh state never turns culling on
+*	when the user turned it off.
+*/
+struct CullState
+{
+	GLboolean bEnabled = GL_FALSE;
+	GLint mode = GL_BACK;
+
+	static CullState Save()
+	{
+		CullState state;
+		state.bEnabled = glIsEnabled(GL_CULL_FACE);
+		glGetIntegerv(GL_CULL_FACE_MODE, &state.mode);
+		return state;
+	}
+};
+
+/**
+*	Sets blend, depth write and cull state for one mesh. The caller restores face culling with RestoreMeshState.
+*/
+void ApplyMeshState(const MeshMaterialState& state, const float alpha, const CullState& cull)
+{
+	glDepthMask(state.bDepthWrite ? GL_TRUE : GL_FALSE);
+
+	switch (state.blend)
+	{
+	case TextureNameBlend::Alpha:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+
+	case TextureNameBlend::Additive:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_ONE, GL_ONE);
+		break;
+
+	case TextureNameBlend::AdditiveAlpha:
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		break;
+
+	default:
+		if (alpha < 1.0f)
+		{
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		}
+		else
+			glDisable(GL_BLEND);
+		break;
+	}
+
+	if (state.bForceNoCull)
+		glDisable(GL_CULL_FACE);
+	else if (state.cullFace != 0 && cull.bEnabled)
+		glCullFace(state.cullFace);
+}
+
+void RestoreMeshState(const MeshMaterialState& state, const CullState& cull)
+{
+	if (state.bForceNoCull && cull.bEnabled)
+		glEnable(GL_CULL_FACE);
+
+	if (state.cullFace != 0 && cull.bEnabled)
+		glCullFace(static_cast<GLenum>(cull.mode));
+}
+
+/**
+*	Environment map on texture unit 1: (lit diffuse) * cube(R), the CSO_ENV path of the game's mdlrender.fs
+*	(addBright is 0 in every retail @NNN.txt, so the "+ addBright" term is left out).
+*	Fixed function reflection texgen gives R in eye space; the texture matrix takes it to world space and negates Z
+*	like the game's vertex shader. Each vertex needs a glNormal in the space of the current modelview.
+*/
+void BeginEnvMap(const GLuint cubeTexture, const glm::mat4& textureMatrix)
+{
+	glActiveTexture(GL_TEXTURE1);
+
+	glBindTexture(GL_TEXTURE_CUBE_MAP, cubeTexture);
+	glEnable(GL_TEXTURE_CUBE_MAP);
+	glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP);
+	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP);
+	glTexGeni(GL_R, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP);
+	glEnable(GL_TEXTURE_GEN_S);
+	glEnable(GL_TEXTURE_GEN_T);
+	glEnable(GL_TEXTURE_GEN_R);
+
+	glMatrixMode(GL_TEXTURE);
+	glLoadMatrixf(glm::value_ptr(textureMatrix));
+	glMatrixMode(GL_MODELVIEW);
+
+	glActiveTexture(GL_TEXTURE0);
+
+	//The model may be scaled; reflection needs unit normals.
+	glEnable(GL_NORMALIZE);
+}
+
+void EndEnvMap()
+{
+	glDisable(GL_NORMALIZE);
+
+	glActiveTexture(GL_TEXTURE1);
+
+	glMatrixMode(GL_TEXTURE);
+	glLoadIdentity();
+	glMatrixMode(GL_MODELVIEW);
+
+	glDisable(GL_TEXTURE_GEN_S);
+	glDisable(GL_TEXTURE_GEN_T);
+	glDisable(GL_TEXTURE_GEN_R);
+	glDisable(GL_TEXTURE_CUBE_MAP);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+
+	glActiveTexture(GL_TEXTURE0);
+}
+
+/**
+*	Vertex colour for a mesh. (ONE, ONE) ignores alpha, so the colour is scaled by it instead to keep the viewer's
+*	transparency setting working.
+*/
+void SetMeshVertexColor(const MeshMaterialState& state, const glm::vec3& light, const float alpha)
+{
+	glm::vec3 color{ state.modR, state.modG, state.modB };
+
+	if (!state.bUnlit)
+		color *= light;
+
+	if (state.blend == TextureNameBlend::Additive)
+		color *= alpha;
+
+	glColor4f(color.r, color.g, color.b, alpha);
 }
 } // namespace
 
@@ -157,6 +391,17 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 
 	if( m_pStudioHdr->numbodyparts == 0 )
 		return 0;
+
+	//The modelview holds only the camera here: its inverse rotation takes eye space directions to world space.
+	{
+		GLfloat view[ 16 ];
+		glGetFloatv( GL_MODELVIEW_MATRIX, view );
+
+		const glm::mat3 worldFromEye = glm::inverse( glm::mat3( glm::make_mat4( view ) ) );
+		const glm::mat3 flipZ( 1, 0, 0, 0, 1, 0, 0, 0, -1 );
+
+		m_envTextureMatrix = glm::mat4( flipZ * worldFromEye );
+	}
 
 	glPushMatrix();
 
@@ -1108,6 +1353,15 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 		VectorTransform( pstudioverts[ i ], m_bonetransform[ pvertbone[ i ] ], m_pxformverts[ i ] );
 	}
 
+	//Environment maps need the normals in model space, indexed like the light values.
+	if( m_pRenderInfo->pModel->GetConfig().HasEnvMaps() )
+	{
+		for( int i = 0; i < m_pModel->numnorms; i++ )
+		{
+			VectorRotate( pstudionorms[ i ], m_bonetransform[ pnormbone[ i ] ], m_xformnorms[ i ] );
+		}
+	}
+
 	SortedMesh_t meshes[ MAXSTUDIOMESHES ];
 
 	//
@@ -1120,7 +1374,8 @@ unsigned int CStudioModelRenderer::DrawPoints( const bool bWireframe )
 		int flags = ptexture[ pskinref[ pmesh[ j ].skinref ] ].flags;
 
 		meshes[ j ].pMesh = &pmesh[ j ];
-		meshes[ j ].flags = flags;
+		//Only used for sorting.
+		meshes[ j ].flags = GetMeshSortFlags( m_pRenderInfo->pModel, pskinref[ pmesh[ j ].skinref ], ptexture[ pskinref[ pmesh[ j ].skinref ] ] );
 
 		for( int i = 0; i < pmesh[ j ].numnorms; i++, ++lv, ++pstudionorms, pnormbone++ )
 		{
@@ -1161,6 +1416,8 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 	//Polygons may overlap, so make sure they can blend together. - Solokiller
 	glDepthFunc( GL_LEQUAL );
 
+	const CullState cullState = CullState::Save();
+
 	for( int j = 0; j < m_pModel->nummesh; j++ )
 	{
 		auto pmesh = pMeshes[ j ].pMesh;
@@ -1179,25 +1436,11 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 		const auto s = 1.0 / ( float ) texture.width;
 		const auto t = 1.0 / ( float ) texture.height;
 
-		if( matState.bAdditive )
-			glDepthMask( GL_FALSE );
-		else
-			glDepthMask( GL_TRUE );
+		const float flAlpha = m_pRenderInfo->flTransparency * matState.modA;
 
-		if( matState.bAdditive )
-		{
-			glEnable( GL_BLEND );
-			glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-		}
-		else if( m_pRenderInfo->flTransparency * matState.modA < 1.0f )
-		{
-			glEnable( GL_BLEND );
-			glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-		}
-		else
-			glDisable( GL_BLEND );
+		ApplyMeshState( matState, flAlpha, cullState );
 
-		if( texture.flags & STUDIO_NF_MASKED )
+		if( ( texture.flags & STUDIO_NF_MASKED ) && !matState.bNoAlphaTest )
 		{
 			glEnable( GL_ALPHA_TEST );
 			glAlphaFunc( GL_GREATER, 0.5f );
@@ -1212,6 +1455,11 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
 			}
 		}
+
+		const bool bEnvMap = !bWireframe && matState.envCubeTexture != 0;
+
+		if( bEnvMap )
+			BeginEnvMap( matState.envCubeTexture, m_envTextureMatrix );
 
 		int i;
 
@@ -1244,15 +1492,10 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 						glTexCoord2f( ptricmds[ 2 ] * s + matState.uOffset, ptricmds[ 3 ] * t + matState.vOffset );
 					}
 
-					if( matState.bAdditive )
-					{
-						glColor4f( matState.modR, matState.modG, matState.modB, m_pRenderInfo->flTransparency * matState.modA );
-					}
-					else
-					{
-						const glm::vec3& lightVec = m_pvlightvalues[ ptricmds[ 1 ] ];
-						glColor4f( lightVec[ 0 ] * matState.modR, lightVec[ 1 ] * matState.modG, lightVec[ 2 ] * matState.modB, m_pRenderInfo->flTransparency * matState.modA );
-					}
+					SetMeshVertexColor( matState, m_pvlightvalues[ ptricmds[ 1 ] ], flAlpha );
+
+					if( bEnvMap )
+						glNormal3fv( glm::value_ptr( m_xformnorms[ ptricmds[ 1 ] ] ) );
 				}
 
 				glVertex3fv( glm::value_ptr( m_pxformverts[ ptricmds[ 0 ] ] ) );
@@ -1260,8 +1503,13 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 			glEnd();
 		}
 
-		if( texture.flags & STUDIO_NF_MASKED )
+		if( bEnvMap )
+			EndEnvMap();
+
+		if( ( texture.flags & STUDIO_NF_MASKED ) && !matState.bNoAlphaTest )
 			glDisable( GL_ALPHA_TEST );
+
+		RestoreMeshState( matState, cullState );
 	}
 
 	return uiDrawnPolys;
@@ -1314,6 +1562,7 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 		const v2026::SubMesh* pSubMesh;
 		int texture;
 		int flags;
+		int sortFlags;
 	};
 
 	std::vector<Draw> draws;
@@ -1324,14 +1573,14 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 		{
 			const int texture = pskinref[ sub.skinref ];
 
-			draws.push_back( { i, &sub, texture, ptexture[ texture ].flags } );
+			draws.push_back( { i, &sub, texture, ptexture[ texture ].flags, GetMeshSortFlags( m_pRenderInfo->pModel, texture, ptexture[ texture ] ) } );
 		}
 	}
 
 	//Same ordering as for version 10 models: masked before solid before additive.
 	std::stable_sort( draws.begin(), draws.end(), []( const Draw& lhs, const Draw& rhs )
 		{
-			return CompareSortedMeshes( SortedMesh_t{ nullptr, lhs.flags }, SortedMesh_t{ nullptr, rhs.flags } );
+			return CompareSortedMeshes( SortedMesh_t{ nullptr, lhs.sortFlags }, SortedMesh_t{ nullptr, rhs.sortFlags } );
 		} );
 
 	if( bWireframe )
@@ -1344,6 +1593,8 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 
 	//Polygons may overlap, so make sure they can blend together.
 	glDepthFunc( GL_LEQUAL );
+
+	const CullState cullState = CullState::Save();
 
 	for( const auto& draw : draws )
 	{
@@ -1381,25 +1632,11 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 			m_pRenderInfo->iSequence,
 			m_pRenderInfo->flFrame );
 
-		if( matState.bAdditive )
-			glDepthMask( GL_FALSE );
-		else
-			glDepthMask( GL_TRUE );
+		const float flAlpha = m_pRenderInfo->flTransparency * matState.modA;
 
-		if( matState.bAdditive )
-		{
-			glEnable( GL_BLEND );
-			glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-		}
-		else if( m_pRenderInfo->flTransparency * matState.modA < 1.0f )
-		{
-			glEnable( GL_BLEND );
-			glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-		}
-		else
-			glDisable( GL_BLEND );
+		ApplyMeshState( matState, flAlpha, cullState );
 
-		if( texture.flags & STUDIO_NF_MASKED )
+		if( ( texture.flags & STUDIO_NF_MASKED ) && !matState.bNoAlphaTest )
 		{
 			glEnable( GL_ALPHA_TEST );
 			glAlphaFunc( GL_GREATER, 0.5f );
@@ -1414,6 +1651,11 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 				glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
 			}
 		}
+
+		const bool bEnvMap = !bWireframe && matState.envCubeTexture != 0;
+
+		if( bEnvMap )
+			BeginEnvMap( matState.envCubeTexture, m_envTextureMatrix );
 
 		glBegin( GL_TRIANGLES );
 
@@ -1435,15 +1677,11 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 					glTexCoord2f( mesh.vertices[ vertexIndex ].uv.x + matState.uOffset, mesh.vertices[ vertexIndex ].uv.y + matState.vOffset );
 				}
 
-				if( matState.bAdditive )
-				{
-					glColor4f( matState.modR, matState.modG, matState.modB, m_pRenderInfo->flTransparency * matState.modA );
-				}
-				else
-				{
-					const glm::vec3& lightVec = skinned.light[ vertexIndex ];
-					glColor4f( lightVec[ 0 ] * matState.modR, lightVec[ 1 ] * matState.modG, lightVec[ 2 ] * matState.modB, m_pRenderInfo->flTransparency * matState.modA );
-				}
+				SetMeshVertexColor( matState, skinned.light[ vertexIndex ], flAlpha );
+
+				//Version 2026 normals are already in model space.
+				if( bEnvMap )
+					glNormal3fv( glm::value_ptr( skinned.normals[ vertexIndex ] ) );
 			}
 
 			glVertex3fv( glm::value_ptr( skinned.positions[ vertexIndex ] ) );
@@ -1451,10 +1689,15 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 
 		glEnd();
 
+		if( bEnvMap )
+			EndEnvMap();
+
 		uiDrawnPolys += draw.pSubMesh->indexCount / 3;
 
-		if( texture.flags & STUDIO_NF_MASKED )
+		if( ( texture.flags & STUDIO_NF_MASKED ) && !matState.bNoAlphaTest )
 			glDisable( GL_ALPHA_TEST );
+
+		RestoreMeshState( matState, cullState );
 	}
 
 	glDepthMask( GL_TRUE );

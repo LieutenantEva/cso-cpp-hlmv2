@@ -98,6 +98,69 @@ struct UVScrollEntry
 	std::vector<UVScrollSequenceConfig> sequences;
 };
 
+/**
+*	Render state encoded in a CSO texture name of the form "$" b1 b2 [b3...], as decoded by the engine (hw.dll).
+*	b1 is read as a byte: bit 0 = face culling on, bit 1 = depth writes on. b2 selects the blend:
+*	'0' = none, 'a' = (SRC_ALPHA, ONE_MINUS_SRC_ALPHA), 'b' = (ONE, ONE), or (SRC_ALPHA, ONE) if b3 == 'a'.
+*	Only b1 in '0'..'3' and b2 in '0', 'a', 'b' occur in the game files.
+*/
+enum class TextureNameBlend
+{
+	None,
+	Alpha,			//!< SRC_ALPHA, ONE_MINUS_SRC_ALPHA
+	Additive,		//!< ONE, ONE
+	AdditiveAlpha	//!< SRC_ALPHA, ONE
+};
+
+struct TextureNameState
+{
+	bool bPrefixed = false;		//!< Name starts with '$' and has b1 and b2.
+	bool bCull = true;
+	bool bDepthWrite = true;
+	TextureNameBlend blend = TextureNameBlend::None;
+
+	bool IsBlended() const { return blend != TextureNameBlend::None; }
+};
+
+/**
+*	Per-texture overrides from the game's lstrike/common/materials/common.json "Materials" array
+*	(key "OriginalTexture" = "<model path>/<texture name>"). Only the keys the classic renderer uses are kept.
+*/
+enum class MaterialCullMode
+{
+	Unset,
+	Front,
+	Back,
+	Off
+};
+
+enum class MaterialBlendMode
+{
+	Unset,
+	Opaque,
+	Masked,		//!< Parsed, but the engine never reads it.
+	Translucent,
+	Additive,
+	Modulate	//!< Parsed, but the engine never reads it.
+};
+
+struct MaterialOverride
+{
+	MaterialCullMode cull = MaterialCullMode::Unset;
+	MaterialBlendMode blend = MaterialBlendMode::Unset;
+
+	bool IsTransparent() const { return blend == MaterialBlendMode::Translucent || blend == MaterialBlendMode::Additive; }
+};
+
+/**
+*	Environment map ("$xx@NNN" texture names) of one texture. See StudioEnvMap.h.
+*/
+struct TextureEnvMap
+{
+	GLuint cubeTexture = 0;	//!< 0 = no environment map.
+	float addBright = 0.0f;
+};
+
 struct TextureUVConfig
 {
 	float flUScrollSpeed = 0.0f;
@@ -126,12 +189,36 @@ public:
 	const std::vector<UVScrollEntry>& GetUVScrollEntries() const { return m_UVScrolls; }
 
 	static bool IsAdditiveTextureName(const char* pszTexName);
+	static TextureNameState DecodeTextureName(const char* pszTexName);
+
+	/**
+	*	@return The common.json material override for a texture, or an unset override.
+	*/
+	MaterialOverride GetMaterialOverride(int texIndex) const;
+
+	/**
+	*	@return The environment map of a texture; cubeTexture is 0 if it has none or its files were not found.
+	*/
+	TextureEnvMap GetEnvMap(int texIndex) const;
+
+	bool HasEnvMaps() const { return !m_EnvMaps.empty(); }
+
+	/**
+	*	Builds the common.json key "models/<path>.mdl" for a model file: the path from the last "models" directory on.
+	*/
+	static std::string GetMaterialModelKey(const std::string& modelFilePath);
 
 private:
 	std::string ResolveResourcePath(const std::string& modelFilePath, const std::string& relativePath) const;
 
+	void LoadMaterialOverrides(const std::string& modelFilePath, const studiohdr_t* pTextureHdr);
+	void LoadEnvMaps(const std::string& modelFilePath, const studiohdr_t* pTextureHdr);
+
 private:
 	bool m_bLoaded = false;
+	std::vector<MaterialOverride> m_MaterialOverrides;
+	std::vector<TextureEnvMap> m_EnvMaps;
+	std::vector<GLuint> m_EnvCubeTextures;	//!< Owned; one per distinct token.
 	std::vector<BindSprEntry> m_BindSprs;
 	std::vector<BindTexEntry> m_BindTexs;
 	std::vector<FadeTexEntry> m_FadeTexs;

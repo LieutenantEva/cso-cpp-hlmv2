@@ -13,6 +13,8 @@ target_sources(${TARGET_NAME}
 		DDS.cpp
 		DDS.h
 		studio.h
+		StudioEnvMap.cpp
+		StudioEnvMap.h
 		StudioIce.cpp
 		StudioIce.h
 		StudioV2026.cpp

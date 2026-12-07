@@ -8,6 +8,7 @@
 #include <glm/vec4.hpp>
 
 #include <glm/mat3x4.hpp>
+#include <glm/mat4x4.hpp>
 
 #include "utility/Color.h"
 
@@ -179,7 +180,10 @@ private:
 	std::vector<V2026SkinnedMesh> m_V2026Meshes;
 
 	glm::vec3		m_xformverts[ MAXSTUDIOVERTS ];		// transformed vertices
-	glm::vec3		m_xformnorms[MAXSTUDIOVERTS];
+	glm::vec3		m_xformnorms[MAXSTUDIOVERTS];		// normals in model space (normal display, environment maps)
+
+	// Texture matrix for environment maps: eye space reflection vector -> world space, Z negated (CSO_ENV shader).
+	glm::mat4		m_envTextureMatrix = glm::mat4( 1.0f );
 	glm::vec3		m_lightvalues[ MAXSTUDIOVERTS ];	// light surface normals
 	glm::vec3*		m_pxformverts;
 	glm::vec3*		m_pvlightvalues;
