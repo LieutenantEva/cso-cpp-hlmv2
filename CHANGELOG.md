@@ -1,5 +1,32 @@
 # Changelog
 
+### V2.2
+
+#### Game archives (`.nar` / `.pak`)
+
+* **CSO install as game configuration**: a base path that holds `Data` (`.nar` files) and `Data/Packer` (`.pak` files) is read directly. Game and mod directories are then not used; the new **Locale** field selects `lstrike/locale_<locale>` and `cstrike_<locale>.nar`; its list holds the locales the install has (the `lstrike/locale_<loc>` folders in the package indexes and the `cstrike_<loc>.nar` files), and any other value can be typed. Only the archive indexes are read when the configuration becomes active (0.2 s for a KR install, 130 packages and 6 NARs); files are read on demand and copied to `%TEMP%/CSOMV-archives/<install>`, so every loader keeps reading plain files.
+* **Game lookup order**, as hw.dll sets it up in FileSystem_Nar.dll: search folders `fixtrike`, [`lstrike/locale_<loc>`, `cstrike_<loc>`], `lstrike/common`, `fstrike`, `estrike`, `dstrike`, `cstrike`, `valve`, `resource`; packages before NARs in each, the first package (by file name) wins a duplicate; then the loose file under `Data`.
+* **Load Model from Game Archives** (File menu, Ctrl+G): lists the 72,821 files the game can see, filtered by type and by words of the path; Open loads a model with its `T.mdl`, sequence group and `.seq` files (each found with the game lookup, as Mod_LoadModel opens them), Extract saves any file. Previous/Next Model walk the models of the same archive folder.
+* **Load priority**: a model opened from the archives takes every related file from the archives only; a model opened from disk takes them from the folders around it first, then from the archives, then from the viewer's folder. Loose files inside the install's `Data` folder don't override the archives. `materials/common.json` comes from the archives when they are mounted.
+* **Readers**: `src/libs/csoarchive`, portable C++17 readers ported from the FileSystem_Nar.dll mirror (cso-cpp-filesystemnar), with an own SNOW 2.0 implementation. Checked byte for byte against the mirror on every retail entry (72,821 files, 17.8 GB) in x64 GCC and x86 MSVC builds; the Linux build (GCC 14) gives the same results on a subset. `csoarc` (built with the library on its own) lists, extracts and looks up files. Their bzip2 1.0.2 and zlib 1.2.11 sources are credited in the About box, with their licences in `licenses/bzip2` and `licenses/zlib`.
+
+#### Sound events
+
+* Animation events 5005, 5007, 5008, 5009, 5010 and 5012 now play sounds too, like 1004, 1008 and 5004, when their options name a `.wav` file; events of these ids with other options (numbers, sprite settings) are ignored. 5005 and 5012 write a volume before the path (`070weapons\x.wav`, `300weapons\cannonex_dragon_idle.wav`), read as client.dll's `HUD_StudioEvent` does: 5012 skips 3 digits and plays at `d0 + d1 × 0.1` (the third digit counts 0 in the game), at most 1, so `040` = 0.4, `070` = 0.7, `100` and up = 1; 5005 always skips 3 characters and plays at full volume (its volume is computed from the character codes, which always clamps to 1); 5010 plays at 0.2; 5004 plays its option as written, as in the game. The ids were found by scanning every model in the game archives: 8,431 sound events, all with one of these ids.
+* Sounds are found in the game archives when the active configuration is a CSO install.
+
+#### Weapon paints and character hands from the game tables
+
+* With a CSO install as configuration, the **Hands** tab's list is read from the game's own tables, no converter needed: `gfx/tattoo/tattoo.cso` (decrypted like hw.dll; plain `tattoo.csv` if missing), names from `resource/Item.csv`, titles from `resource/cso_<language>.txt` of the configured locale, and the available hand types from the archive index. Same result as `tools/gen_skin_configs.py` on the KR install (76 characters, 19 tattoos). Order: `character_hands.json` in the model's folders, then the game tables, then `character_hands.json` next to the viewer. Changing the configuration reads the table again.
+* The **Weapon Paint** tab reads the game's table the same way: `resource/WeaponPaint/WeaponPaint_Texture.csv` (the first row of a model, texture index and paint id is kept, like hw.dll), names from `resource/Item.csv`, titles from `resource/cso_<language>.txt`. Same result as `tools/gen_skin_configs.py` on the KR install (753 models, 1,676 model paints). Order: `<model file name>_weaponpaint.json` next to the model or in `weaponpaint/` of its folders, then the game tables, then `weaponpaint/` in the game tree or next to the viewer. The table is read once per configuration; **Reload** reads it again.
+
+#### Documentation and tools
+
+* **`tools/scan_client_dll.py`** and **[docs/client-dll-extraction.md](docs/client-dll-extraction.md)**: how to get the `bin/client/*_client.json` data from a `client.dll` yourself, and the tools it needs. The script reads the x64 `client.dll` without loading it: every `SetBodyPartUVScroll` call (tail calls included) with its bodypart, u and v, and the weapon classes from MSVC RTTI; every `*_parts.mdl` string and the functions and classes that load it. On the KR client it finds the same 11 calls and 12 parts models as `bin/client/README.md`, in about 8 seconds. The parts' states are still read by hand in a disassembler.
+* `README.md` has a **Game archives** section (setting up a CSO install, the Locale, the archive browser, the lookup order and load priority) and notes where materials, weapon paints and character hands come from with a CSO install.
+* [docs/game-configurations.md](docs/game-configurations.md) describes the CSO install mode: how a base path is recognised as an install, the Locale option and its language mapping, the game's lookup order, the archive cache and what is read from the archives.
+* [src/libs/csoarchive/README.md](src/libs/csoarchive/README.md) documents the readers and the `csoarc` tool.
+
 ### V2.0
 
 #### Game rendering fixes (checked against hw.dll)
