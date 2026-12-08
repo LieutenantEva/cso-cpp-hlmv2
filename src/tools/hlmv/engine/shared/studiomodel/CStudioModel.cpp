@@ -289,6 +289,26 @@ void UploadRGBAImage(std::vector<byte> rgba, int width, int height, const int fl
 	UploadRGBATexture(width, height, rgba.data(), name, bFilterTextures);
 }
 
+/**
+*	Uploads an image loaded from a file in place of a texture. As with the model's own textures, the cut out pixels of a
+*	masked one are made black, so that filtering does not bring their color (often a bright key color) into the edges.
+*/
+void UploadReplacementImage(std::vector<byte> rgba, const int width, const int height, const int flags, const GLuint name, const bool bKeepAlpha)
+{
+	if (flags & STUDIO_NF_MASKED)
+	{
+		for (size_t i = 0; i + 3 < rgba.size(); i += 4)
+		{
+			if (rgba[i + 3] == 0)
+			{
+				rgba[i] = rgba[i + 1] = rgba[i + 2] = 0;
+			}
+		}
+	}
+
+	UploadRGBAImage(std::move(rgba), width, height, flags, name, r_filtertextures.GetBool(), r_powerof2textures.GetBool(), bKeepAlpha);
+}
+
 void UploadV2026Texture(const v2026::Texture& texture, const int flags, const GLuint name, const bool bFilterTextures, const bool bPowerOf2)
 {
 	UploadRGBAImage(texture.rgba, texture.width, texture.height, flags, name, bFilterTextures, bPowerOf2);
@@ -373,7 +393,7 @@ bool LoadExternalImage(const std::string& fileName, int& iWidth, int& iHeight, s
 	if (extension == ".dds")
 		return false;
 
-	if (extension != ".tga" && graphics::bmpfile::LoadBMPFileRGBA(fileName.c_str(), iWidth, iHeight, rgba))
+	if (extension != ".tga" && graphics::bmpfile::LoadBMPFileRGBA(fileName.c_str(), iWidth, iHeight, rgba, nullptr, true))
 		return true;
 
 	if (extension != ".bmp")
@@ -552,7 +572,7 @@ GLuint CreateTextureFromRGBA(const std::vector<uint8_t>& rgba, const int iWidth,
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glGenTextures(1, &name);
 
-	UploadRGBAImage(rgba, iWidth, iHeight, flags, name, r_filtertextures.GetBool(), r_powerof2textures.GetBool(), bKeepAlpha);
+	UploadReplacementImage(rgba, iWidth, iHeight, flags, name, bKeepAlpha);
 
 	return name;
 }
@@ -673,8 +693,8 @@ void CStudioModel::UploadExternalTexture(const int iIndex, const int flags)
 {
 	const auto& external = m_ExternalTextures[static_cast<size_t>(iIndex)];
 
-	UploadRGBAImage(external.rgba, external.width, external.height, flags, m_Textures[static_cast<size_t>(iIndex)],
-		r_filtertextures.GetBool(), r_powerof2textures.GetBool(), external.bKeepAlpha);
+	UploadReplacementImage(external.rgba, external.width, external.height, flags, m_Textures[static_cast<size_t>(iIndex)],
+		external.bKeepAlpha);
 }
 
 void CStudioModel::GetTextureUVSize(const int iIndex, int& iWidth, int& iHeight) const

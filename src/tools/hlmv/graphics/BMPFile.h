@@ -87,9 +87,11 @@ bool SaveBMPFileRGBA( const char* const pszFilename, const int iWidth, const int
 *	@param[out] iHeight Height of the image.
 *	@param[out] rgba Receives iWidth * iHeight * 4 bytes, top row first.
 *	@param[out] pError If not null, receives a description of why the file could not be loaded.
+*	@param bMaskLastIndex 8 bit files only: give pixels with palette index 255, the transparent one of masked textures,
+*		an alpha of 0. Their color is kept.
 *	@return true on success, false otherwise.
 */
-bool LoadBMPFileRGBA( const char* const pszFilename, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba, std::string* pError = nullptr );
+bool LoadBMPFileRGBA( const char* const pszFilename, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba, std::string* pError = nullptr, const bool bMaskLastIndex = false );
 }
 }
 

@@ -178,7 +178,7 @@ bool SaveBMPFileRGBA( const char* const pszFilename, const int iWidth, const int
 
 	return bSuccess;
 }
-bool LoadBMPFileRGBA( const char* const pszFilename, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba, std::string* pError )
+bool LoadBMPFileRGBA( const char* const pszFilename, int& iWidth, int& iHeight, std::vector<uint8_t>& rgba, std::string* pError, const bool bMaskLastIndex )
 {
 	auto fail = [ & ]( const char* pszMessage )
 	{
@@ -354,7 +354,7 @@ bool LoadBMPFileRGBA( const char* const pszFilename, int& iWidth, int& iHeight, 
 					pDestination[ 0 ] = pDestination[ 1 ] = pDestination[ 2 ] = 0;
 				}
 
-				pDestination[ 3 ] = 255;
+				pDestination[ 3 ] = ( bMaskLastIndex && uiBitCount == 8 && uiIndex == 255 ) ? 0 : 255;
 			}
 			else if( uiBitCount == 24 )
 			{
