@@ -1,5 +1,15 @@
 # Changelog
 
+### V2.21
+
+#### Fixes
+
+* **Large CSO installs** are now mounted completely. The readers kept one stream open per archive and ran into the MSVC runtime's limit of 512 streams: an x86 NA install (608 packages) mounted 509 packages and no NARs. Archive files are now opened for each read.
+* **Cut-out pixels in replacement textures** stay transparent: palette index 255 of an 8-bit BMP loaded in place of a masked texture gets alpha 0 and is made black, so filtering doesn't bring the key color into the edges.
+* **Forearm-only tattoos** (images smaller than 512x512, such as `tiger` and `tttiger22`) are no longer stretched over the whole hand texture; they go on the bottom left of a 512x512 copy of the model's own skin. This differs from hw.dll, which pastes at the same position but uses the tattoo file itself as the image underneath.
+* **View model parts no longer turn white** while the Attachments, Bones or Hitboxes tab, the wireframe overlay or an `r_show*` overlay is on. The tab's selection is marked on the main model only, and its markers are drawn on top of the parts.
+* The QC strings of the **Attachments** and **Hitboxes** tabs accept bone 0.
+
 ### V2.2
 
 #### Game archives (`.nar` / `.pak`)
