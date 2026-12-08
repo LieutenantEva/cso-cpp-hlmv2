@@ -28,7 +28,7 @@ cmake --build build-csoarc
 csoarc list    <archive.nar|archive.pak> ...
 csoarc hash    <archive> ...                      FNV-1a 64 of every entry: "<hash> <size> <path>"
 csoarc extract <archive> <entry path> <output file>
-csoarc mount   <install root> [locale]            mounted archives and search folders
+csoarc mount   <install root> [locale]            mounted archives, search folders and the install's locales
 csoarc find    <install root> <locale|-> <name> ... which archive the game takes a file from
 csoarc get     <install root> <locale|-> <name> <output file>
 ```

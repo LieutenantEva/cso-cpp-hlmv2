@@ -7,8 +7,8 @@
 *	texture index, paint item id) to an image. StudioSetupSkin (sub_1809A3D70) asks the table with the entity's paint
 *	field (+796) for every texture it binds (sub_18054FF80 -> sub_1806FBB00 -> sub_1806FB640 -> sub_1806FB330); the
 *	image is bound instead of the skin texture, with the model texture's coordinate size. A "$" in the paint file name
-*	sets the render state, an "@NN" token an environment map. The viewer reads the rows of one model from
-*	<model file name>_weaponpaint.json.
+*	sets the render state, an "@NN" token an environment map. The viewer reads the rows of one model from the mounted
+*	CSO install's table (CSOGameTables.cpp) or from <model file name>_weaponpaint.json.
 *
 *	Character hands (hw.dll sub_180B7C4F0, view model only): a texture named like one of the 5 records of the hand table
 *	(after a leading "#WWWHHH", compared in lower case without extension) is replaced by
@@ -263,24 +263,102 @@ std::string DefaultWeaponPaintFile( const std::string& modelFileName )
 	return jsonPath.u8string();
 }
 
+cso::WeaponPaintTable g_WeaponPaintTable;
+std::string g_WeaponPaintTableMount;	//GetArchivesMountKey() when the table was read.
+bool g_bWeaponPaintTableLoaded = false;
+
 /**
-*	Reads <model file name>_weaponpaint.json: next to the model, then weaponpaint/ in the game tree or next to the viewer.
-*	@return Whether a json was read; jsonFile is where.
+*	The weapon paint table of the mounted CSO install, read once per mount (or again when bReload is set).
 */
-bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioModelEntity::WeaponPaint>& paints, std::string& jsonFile )
+const cso::WeaponPaintTable& GetWeaponPaintTable( const bool bReload )
+{
+	const std::string mount = GetArchivesMountKey();
+
+	if( bReload || !g_bWeaponPaintTableLoaded || g_WeaponPaintTableMount != mount )
+	{
+		g_WeaponPaintTable = {};
+		g_WeaponPaintTableMount = mount;
+		g_bWeaponPaintTableLoaded = true;
+
+		auto& archives = filesystem::CGameArchives::Instance();
+
+		if( archives.IsMounted() )
+		{
+			if( cso::LoadWeaponPaintTable( archives.GetArchives(), g_WeaponPaintTable ) )
+			{
+				Message( "Loaded weapon paints from the %s (%u models)\n", g_WeaponPaintTable.file.c_str(),
+					static_cast<unsigned int>( g_WeaponPaintTable.models.size() ) );
+			}
+			else
+				g_WeaponPaintTable = {};
+		}
+	}
+
+	return g_WeaponPaintTable;
+}
+
+/**
+*	Order: <model file name>_weaponpaint.json next to the model or in weaponpaint/ of the model's folders (lets a user
+*	try a table without the game), the mounted CSO install's resource/WeaponPaint/WeaponPaint_Texture.csv (with Item.csv
+*	and cso_<language>.txt), then weaponpaint/ in the game tree or beside the viewer (made by tools/gen_skin_configs.py,
+*	so it does not hide newer game tables).
+*	@return Whether paints were read; sourceFile is where.
+*/
+bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioModelEntity::WeaponPaint>& paints, std::string& sourceFile )
 {
 	paints.clear();
-	jsonFile.clear();
+	sourceFile.clear();
 
 	const std::string stem = std::filesystem::u8path( modelFileName ).stem().u8string();
+	const std::string jsonName = "weaponpaint/" + stem + "_weaponpaint.json";
 
 	std::error_code error;
 
 	std::string file = DefaultWeaponPaintFile( modelFileName );
 
 	if( !std::filesystem::is_regular_file( std::filesystem::u8path( file ), error ) )
+		file = studiomdl::ResolveLooseFileNearModel( modelFileName, jsonName );
+
+	if( file.empty() )
 	{
-		file = studiomdl::ResolveGameFile( modelFileName, "weaponpaint/" + stem + "_weaponpaint.json" );
+		const auto& table = GetWeaponPaintTable( false );
+
+		if( const auto pModelPaints = table.Find( modelFileName ) )
+		{
+			for( const auto& modelPaint : *pModelPaints )
+			{
+				CStudioModelEntity::WeaponPaint paint;
+
+				paint.iId = modelPaint.iId;
+				paint.name = modelPaint.name;
+				paint.title = modelPaint.title;
+
+				for( const auto& texture : modelPaint.textures )
+				{
+					CStudioModelEntity::WeaponPaintTexture paintTexture;
+
+					paintTexture.iIndex = texture.iIndex;
+					paintTexture.file = texture.file;
+
+					if( paintTexture.iIndex >= 0 && !paintTexture.file.empty() )
+						paint.textures.push_back( std::move( paintTexture ) );
+				}
+
+				if( paint.iId != 0 && !paint.textures.empty() )
+					paints.push_back( std::move( paint ) );
+			}
+
+			if( !paints.empty() )
+			{
+				sourceFile = table.file;
+
+				Message( "Loaded %u weapon paints of '%s' from the %s\n", static_cast<unsigned int>( paints.size() ), stem.c_str(), table.file.c_str() );
+
+				return true;
+			}
+		}
+
+		file = studiomdl::ResolveGameFile( modelFileName, jsonName );
 
 		if( file.empty() )
 			return false;
@@ -326,7 +404,7 @@ bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioMode
 			paints.push_back( std::move( paint ) );
 	}
 
-	jsonFile = file;
+	sourceFile = file;
 
 	Message( "Loaded %u weapon paints from '%s'\n", static_cast<unsigned int>( paints.size() ), file.c_str() );
 
@@ -488,6 +566,9 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 void CStudioModelEntity::ReloadWeaponPaintConfig()
 {
 	const int iPaint = m_iWeaponPaint;
+
+	//Read the install's table again too.
+	GetWeaponPaintTable( true );
 
 	LoadWeaponPaintConfig();
 

@@ -34,9 +34,9 @@ CGameConfigurationsPanel::CGameConfigurationsPanel( wxWindow* pParent, std::shar
 
 	m_pModDir = new wxTextCtrl( this, wxID_ANY );
 
-	m_pLocale = new wxTextCtrl( this, wxID_ANY );
+	m_pLocale = new wxComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_DROPDOWN );
 	m_pLocale->SetToolTip( "CSO installs: the locale of the archives, e.g. \"kr\" for Data/Packer lstrike/locale_kr and Data/cstrike_kr.nar. "
-		"Leave empty to use the common files only." );
+		"The list holds the locales found in the install's archives. Leave empty to use the common files only." );
 
 	m_pInstallInfo = new wxStaticText( this, wxID_ANY, wxEmptyString );
 
@@ -300,6 +300,29 @@ void CGameConfigurationsPanel::UpdateInstallState()
 	m_pGameDir->Enable( bEnabled && !bInstall );
 	m_pModDir->Enable( bEnabled && !bInstall );
 	m_pLocale->Enable( bInstall );
+
+	//The locales of the install, read again only when the root changes (it opens every package index).
+	const wxString root = bInstall ? m_pBasePath->GetPath() : wxString{};
+
+	if( root != m_LocalesRoot )
+	{
+		m_LocalesRoot = root;
+
+		const wxString value = m_pLocale->GetValue();
+
+		wxArrayString locales;
+
+		if( bInstall )
+		{
+			wxBusyCursor busy;
+
+			for( const auto& locale : filesystem::CGameArchives::ListLocales( root.utf8_str().data() ) )
+				locales.Add( wxString::FromUTF8( locale.c_str() ) );
+		}
+
+		m_pLocale->Set( locales );
+		m_pLocale->SetValue( value );
+	}
 
 	m_pInstallInfo->SetLabel( bInstall
 		? "CSO install: files come from the game's .nar / .pak archives, game and mod directories are not used."

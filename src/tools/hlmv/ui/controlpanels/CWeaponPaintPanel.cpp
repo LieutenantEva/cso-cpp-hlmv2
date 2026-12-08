@@ -116,7 +116,7 @@ void CWeaponPaintPanel::UpdateInfo()
 
 	if( !pEntity || pEntity->GetWeaponPaintFile().empty() )
 	{
-		m_pConfigFile->SetLabelText( "Config: none (no <model>_weaponpaint.json next to the model or in weaponpaint\\)" );
+		m_pConfigFile->SetLabelText( "Config: none (not in the install's paint table; no <model>_weaponpaint.json)" );
 		m_pTextures->SetValue( wxEmptyString );
 		return;
 	}
@@ -157,7 +157,7 @@ void CWeaponPaintPanel::UpdateInfo()
 
 	wxString text = listTextures( pEntity->GetModel(), pEntity->GetWeaponPaints() );
 
-	//View model parts are painted from their own <part>_weaponpaint.json with the same paint id.
+	//View model parts are painted from their own rows (or <part>_weaponpaint.json) with the same paint id.
 	for( const auto& part : pEntity->GetViewModelParts() )
 	{
 		if( iPaint == 0 )
@@ -167,7 +167,7 @@ void CWeaponPaintPanel::UpdateInfo()
 
 		if( part.paintFile.empty() )
 		{
-			text += "no <part>_weaponpaint.json\n";
+			text += "no weapon paints\n";
 			continue;
 		}
 

@@ -46,6 +46,10 @@ public:
     // true if dir (UTF-8) looks like a CSO install root: a "Data" folder with *.nar files or a "Packer" folder
     static bool IsInstallRoot(const std::string& dir);
 
+    // The locales an install root has, sorted, lowercase: "<loc>" of lstrike/locale_<loc>/ entries in the indices of
+    // Data/Packer/*.pak and of Data/cstrike_<loc>.nar files. Reads every package index (no file data).
+    static std::vector<std::string> ListLocales(const std::string& installRoot);
+
     // Mounts the archives of an install root. locale ("kr", "na", ...) may be empty. Returns false when nothing could be
     // mounted. Archives that fail to open are skipped and reported in Messages().
     bool Mount(const std::string& installRoot, const std::string& locale);

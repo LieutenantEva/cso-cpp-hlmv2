@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace csoarc
@@ -62,6 +63,45 @@ const std::vector<HandTextureType>& GetHandTextureTypes();
 *	@return Whether the tattoo table was found and had any row.
 */
 bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHandsTable& table );
+
+/**
+*	One texture of a weapon paint: the model texture index and the image that replaces it.
+*/
+struct WeaponPaintTexture
+{
+	int iIndex = -1;
+	std::string file;	//!< Game path, e.g. "resource/WeaponPaint/texture/ak47_redlight_v.bmp".
+};
+
+struct WeaponPaint
+{
+	int iId = 0;			//!< Paint item id (Item.csv).
+	std::string name;		//!< Item.csv name, e.g. "WeaponPaint1".
+	std::string title;		//!< Display name from the locale's cso_<language>.txt (UTF-8), may be empty.
+	std::vector<WeaponPaintTexture> textures;
+};
+
+struct WeaponPaintTable
+{
+	std::string file;	//!< Where it was read from, empty if not found.
+
+	//! Lowercase model file name ("v_ak47.mdl") -> its paints, by id.
+	std::unordered_map<std::string, std::vector<WeaponPaint>> models;
+
+	/**
+	*	The paints of a model, by its file name (any folder, any case); null if it has none.
+	*/
+	const std::vector<WeaponPaint>* Find( const std::string& modelFileName ) const;
+};
+
+/**
+*	Builds the weapon paint table of a mounted install, like gen_skin_configs.py:
+*	resource/WeaponPaint/WeaponPaint_Texture.csv (model file name, texture index, paint item id, file; the first row of
+*	a (model, index, paint) key is kept, as hw.dll sub_1806FD0F0), names and titles from resource/Item.csv and
+*	resource/cso_<language>.txt.
+*	@return Whether the table was found and had any row.
+*/
+bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTable& table );
 
 /**
 *	Decrypts a ".cso" table in place (hw.dll sub_180DB0420 -> sub_180DB0FB0: TEA, 32 rounds, 8-byte blocks) and drops

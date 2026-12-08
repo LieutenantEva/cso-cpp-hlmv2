@@ -1,6 +1,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <map>
+#include <set>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -251,6 +254,89 @@ const char* LanguageOfLocale( const std::string& locale )
 
 	return nullptr;
 }
+
+/**
+*	Item names and display titles: resource/Item.csv and resource/cso_<language>.txt of the install's locale.
+*/
+struct ItemNames
+{
+	std::unordered_map<int, std::vector<std::string>> byId;
+	std::unordered_map<std::string, std::vector<std::string>> classes;	//!< Lowercase class name -> first "Class" row.
+	std::unordered_map<std::string, std::string> titles;				//!< Lowercase "cso_item_name_<name>" -> title.
+	std::string languageFile;											//!< Empty if no title was read.
+
+	void Load( const csoarc::GameArchives& archives )
+	{
+		std::vector<std::uint8_t> data;
+
+		if( ReadGameFile( archives, "resource/Item.csv", data ) )
+		{
+			for( auto& row : ParseCsv( DecodeGameText( data.data(), data.size() ) ) )
+			{
+				if( row.size() < 6 || !IsSignedDigits( row[ 0 ] ) )
+					continue;
+
+				if( row[ 3 ] == "Class" )
+					classes.emplace( ToLower( row[ 2 ] ), row );
+
+				byId[ ToInt( row[ 0 ] ) ] = std::move( row );
+			}
+		}
+
+		if( const char* pszLanguage = LanguageOfLocale( ToLower( archives.Locale() ) ) )
+			languageFile = std::string( "resource/cso_" ) + pszLanguage + ".txt";
+
+		//Unknown locale or no such file: the first resource/cso_*.txt of the locale's folder.
+		if( ( languageFile.empty() || !archives.Exists( languageFile ) ) && !archives.Locale().empty() )
+		{
+			const std::string localePrefix = "lstrike/locale_" + ToLower( archives.Locale() ) + "/resource/cso_";
+			std::vector<std::string> languageFiles;
+
+			archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
+			{
+				const std::string path = ToLower( file.archivePath );
+
+				if( path.compare( 0, localePrefix.size(), localePrefix ) == 0
+					&& path.size() > 4 && path.compare( path.size() - 4, 4, ".txt" ) == 0 && path.find( '/', localePrefix.size() ) == std::string::npos )
+				{
+					languageFiles.push_back( "resource/" + path.substr( localePrefix.size() - 4 ) );
+				}
+			} );
+
+			if( !languageFiles.empty() )
+			{
+				std::sort( languageFiles.begin(), languageFiles.end() );
+				languageFile = languageFiles.front();
+			}
+		}
+
+		if( !languageFile.empty() && ReadGameFile( archives, languageFile, data ) )
+			titles = ParseLocalization( DecodeGameText( data.data(), data.size() ), "cso_item_name_" );
+
+		if( titles.empty() )
+			languageFile.clear();
+	}
+
+	const std::vector<std::string>* Find( int iId ) const
+	{
+		const auto it = byId.find( iId );
+		return it != byId.end() ? &it->second : nullptr;
+	}
+
+	std::string TitleOf( const std::vector<std::string>* pRow ) const
+	{
+		if( !pRow )
+			return {};
+
+		const auto it = titles.find( ToLower( "CSO_Item_Name_" + ( *pRow )[ 1 ] ) );
+		return it != titles.end() ? it->second : std::string{};
+	}
+
+	std::string Describe() const
+	{
+		return "resource/Item.csv" + ( languageFile.empty() ? std::string{} : ", " + languageFile );
+	}
+};
 }
 
 const std::vector<HandTextureType>& GetHandTextureTypes()
@@ -417,23 +503,14 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 
 	const auto tattooRows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
 
-	//Which gfx/tattoo/<resource>_<type>.tga/.dds exist, and the localization files of the locale.
+	//Which gfx/tattoo/<resource>_<type>.tga/.dds exist.
 	const auto& types = GetHandTextureTypes();
 
 	std::unordered_map<std::string, std::unordered_set<std::string>> tattooFiles;
-	std::vector<std::string> languageFiles;
-
-	const std::string localePrefix = archives.Locale().empty() ? std::string{} : "lstrike/locale_" + ToLower( archives.Locale() ) + "/resource/cso_";
 
 	archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
 	{
 		const std::string path = ToLower( file.archivePath );
-
-		if( !localePrefix.empty() && path.compare( 0, localePrefix.size(), localePrefix ) == 0
-			&& path.size() > 4 && path.compare( path.size() - 4, 4, ".txt" ) == 0 && path.find( '/', localePrefix.size() ) == std::string::npos )
-		{
-			languageFiles.push_back( "resource/" + path.substr( localePrefix.size() - 4 ) );
-		}
 
 		const auto dir = path.find( "gfx/tattoo/" );
 
@@ -464,48 +541,8 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 		}
 	} );
 
-	//Item names and titles.
-	std::unordered_map<int, std::vector<std::string>> itemsById;
-	std::unordered_map<std::string, std::vector<std::string>> itemClasses;
-
-	if( ReadGameFile( archives, "resource/Item.csv", data ) )
-	{
-		for( auto& row : ParseCsv( DecodeGameText( data.data(), data.size() ) ) )
-		{
-			if( row.size() < 6 || !IsSignedDigits( row[ 0 ] ) )
-				continue;
-
-			if( row[ 3 ] == "Class" )
-				itemClasses.emplace( ToLower( row[ 2 ] ), row );
-
-			itemsById[ ToInt( row[ 0 ] ) ] = std::move( row );
-		}
-	}
-
-	std::string languageFile;
-
-	if( const char* pszLanguage = LanguageOfLocale( ToLower( archives.Locale() ) ) )
-		languageFile = std::string( "resource/cso_" ) + pszLanguage + ".txt";
-
-	if( ( languageFile.empty() || !archives.Exists( languageFile ) ) && !languageFiles.empty() )
-	{
-		std::sort( languageFiles.begin(), languageFiles.end() );
-		languageFile = languageFiles.front();
-	}
-
-	std::unordered_map<std::string, std::string> titles;
-
-	if( !languageFile.empty() && ReadGameFile( archives, languageFile, data ) )
-		titles = ParseLocalization( DecodeGameText( data.data(), data.size() ), "cso_item_name_" );
-
-	auto titleOf = [ & ]( const std::vector<std::string>* pRow ) -> std::string
-	{
-		if( !pRow )
-			return {};
-
-		const auto it = titles.find( ToLower( "CSO_Item_Name_" + ( *pRow )[ 1 ] ) );
-		return it != titles.end() ? it->second : std::string{};
-	};
+	ItemNames items;
+	items.Load( archives );
 
 	std::vector<CharacterHands> characters, tattoos;
 
@@ -524,29 +561,28 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 
 		if( entry.iId > 0 )
 		{
-			if( const auto it = itemsById.find( entry.iId ); it != itemsById.end() )
-				pItem = &it->second;
+			pItem = items.Find( entry.iId );
 		}
 		else
 		{
 			std::string lower = ToLower( entry.resource );
-			auto it = itemClasses.find( lower );
+			auto it = items.classes.find( lower );
 
 			//Team variants ("...ct", "...tr") share the class of their base name.
-			if( it == itemClasses.end() && lower.size() >= 2
+			if( it == items.classes.end() && lower.size() >= 2
 				&& ( lower.compare( lower.size() - 2, 2, "ct" ) == 0 || lower.compare( lower.size() - 2, 2, "tr" ) == 0 ) )
 			{
-				it = itemClasses.find( lower.substr( 0, lower.size() - 2 ) );
+				it = items.classes.find( lower.substr( 0, lower.size() - 2 ) );
 			}
 
-			if( it != itemClasses.end() )
+			if( it != items.classes.end() )
 				pItem = &it->second;
 		}
 
 		if( pItem )
 		{
 			entry.name = ( *pItem )[ 1 ];
-			entry.title = titleOf( pItem );
+			entry.title = items.TitleOf( pItem );
 		}
 
 		if( const auto it = tattooFiles.find( ToLower( entry.resource ) ); it != tattooFiles.end() )
@@ -571,8 +607,91 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 	table.entries = std::move( characters );
 	table.entries.insert( table.entries.end(), std::make_move_iterator( tattoos.begin() ), std::make_move_iterator( tattoos.end() ) );
 
-	table.file = "game tables: " + tattooFile + ", resource/Item.csv" + ( titles.empty() ? std::string{} : ", " + languageFile );
+	table.file = "game tables: " + tattooFile + ", " + items.Describe();
 
 	return !table.entries.empty();
+}
+
+const std::vector<WeaponPaint>* WeaponPaintTable::Find( const std::string& modelFileName ) const
+{
+	const auto slash = modelFileName.find_last_of( "/\\" );
+	const auto it = models.find( ToLower( slash != std::string::npos ? modelFileName.substr( slash + 1 ) : modelFileName ) );
+
+	return it != models.end() ? &it->second : nullptr;
+}
+
+bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTable& table )
+{
+	table = {};
+
+	if( !archives.IsMounted() )
+		return false;
+
+	static const char WEAPON_PAINT_TABLE[] = "resource/WeaponPaint/WeaponPaint_Texture.csv";
+
+	std::vector<std::uint8_t> data;
+
+	if( !ReadGameFile( archives, WEAPON_PAINT_TABLE, data ) )
+		return false;
+
+	auto rows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
+
+	//The first row is the header.
+	if( !rows.empty() )
+		rows.erase( rows.begin() );
+
+	ItemNames items;
+	items.Load( archives );
+
+	//The game keys its table by (model file name, texture index, paint item id) (hw.dll sub_1806FD0F0); the first row
+	//of a key is kept. Per model: paint id -> textures in row order.
+	std::set<std::tuple<std::string, int, int>> seen;
+	std::unordered_map<std::string, std::map<int, std::vector<WeaponPaintTexture>>> models;
+
+	for( const auto& row : rows )
+	{
+		if( row.size() < 4 || !IsDigits( Trim( row[ 1 ] ) ) || !IsDigits( Trim( row[ 2 ] ) ) )
+			continue;
+
+		const std::string model = ToLower( Trim( row[ 0 ] ) );
+		const int iIndex = ToInt( Trim( row[ 1 ] ) );
+		const int iPaint = ToInt( Trim( row[ 2 ] ) );
+
+		if( !seen.emplace( model, iIndex, iPaint ).second )
+			continue;
+
+		WeaponPaintTexture texture;
+
+		texture.iIndex = iIndex;
+		texture.file = Trim( row[ 3 ] );
+
+		models[ model ][ iPaint ].push_back( std::move( texture ) );
+	}
+
+	for( auto& [ model, paints ] : models )
+	{
+		auto& entries = table.models[ model ];
+		entries.reserve( paints.size() );
+
+		for( auto& [ iPaint, textures ] : paints )
+		{
+			WeaponPaint paint;
+
+			paint.iId = iPaint;
+
+			if( const auto* pItem = items.Find( iPaint ) )
+			{
+				paint.name = ( *pItem )[ 1 ];
+				paint.title = items.TitleOf( pItem );
+			}
+
+			paint.textures = std::move( textures );
+			entries.push_back( std::move( paint ) );
+		}
+	}
+
+	table.file = std::string( "game tables: " ) + WEAPON_PAINT_TABLE + ", " + items.Describe();
+
+	return !table.models.empty();
 }
 }

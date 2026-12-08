@@ -62,7 +62,8 @@ private:
 	wxDirPickerCtrl* m_pBasePath;
 	wxTextCtrl* m_pGameDir;
 	wxTextCtrl* m_pModDir;
-	wxTextCtrl* m_pLocale;
+	wxComboBox* m_pLocale;			//The install's locales to pick from; any other value can be typed.
+	wxString m_LocalesRoot;			//Install root m_pLocale's list was read from.
 	wxStaticText* m_pInstallInfo;
 
 private:

@@ -27,6 +27,12 @@ public:
 	static bool IsInstallRoot( const std::string& szDir );
 
 	/**
+	*	The locales of an install root (UTF-8), sorted: the lstrike/locale_<loc> folders of its packages and its
+	*	cstrike_<loc>.nar files. Reads every package index.
+	*/
+	static std::vector<std::string> ListLocales( const std::string& szDir );
+
+	/**
 	*	Mounts the archives of an install root (UTF-8). Does nothing if the same root and locale are already mounted.
 	*	@return Whether anything was mounted.
 	*/

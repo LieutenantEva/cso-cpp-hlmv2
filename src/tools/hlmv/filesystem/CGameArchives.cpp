@@ -102,6 +102,14 @@ bool CGameArchives::IsInstallRoot( const std::string& szDir )
 	return !szDir.empty() && csoarc::GameArchives::IsInstallRoot( szDir );
 }
 
+std::vector<std::string> CGameArchives::ListLocales( const std::string& szDir )
+{
+	if( szDir.empty() )
+		return {};
+
+	return csoarc::GameArchives::ListLocales( szDir );
+}
+
 bool CGameArchives::Mount( const std::string& szInstallRoot, const std::string& szLocale )
 {
 	const auto locale = ToLowerAscii( szLocale );

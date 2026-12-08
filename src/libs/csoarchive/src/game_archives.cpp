@@ -47,6 +47,39 @@ bool GameArchives::IsInstallRoot(const std::string& dir) {
     return fs::is_directory(data / "Packer", ec) || HasNar(data);
 }
 
+std::vector<std::string> GameArchives::ListLocales(const std::string& installRoot) {
+    std::set<std::string> locales;
+    const fs::path data = fs::u8path(installRoot) / "Data";
+    std::error_code ec;
+
+    // Data/cstrike_<loc>.nar
+    for (fs::directory_iterator it(data, ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string name = ToLower(it->path().filename().u8string());
+        static const std::string prefix = "cstrike_", suffix = ".nar";
+        if (name.size() > prefix.size() + suffix.size() && name.compare(0, prefix.size(), prefix) == 0 &&
+            name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)
+            locales.insert(name.substr(prefix.size(), name.size() - prefix.size() - suffix.size()));
+    }
+
+    // lstrike/locale_<loc>/ in the package indices
+    static const std::string localeDir = "lstrike/locale_";
+    for (fs::directory_iterator it(data / "Packer", ec), end; !ec && it != end; it.increment(ec)) {
+        std::error_code ec2;
+        if (!it->is_regular_file(ec2) || it->path().extension() != ".pak") continue;
+        pak::Package pkg;
+        if (!pkg.Open(it->path().u8string())) continue;
+        std::string key;
+        for (const auto& entry : pkg.Entries()) {
+            if (!PackageKey(entry.name, key) || key.compare(0, localeDir.size(), localeDir) != 0) continue;
+            const size_t slash = key.find('/', localeDir.size());
+            if (slash != std::string::npos && slash > localeDir.size())
+                locales.insert(key.substr(localeDir.size(), slash - localeDir.size()));
+        }
+    }
+
+    return std::vector<std::string>(locales.begin(), locales.end());
+}
+
 bool GameArchives::PackageKey(const std::string& path, std::string& key) {
     const std::string s = Slashes(path);
     std::vector<std::string> segs;

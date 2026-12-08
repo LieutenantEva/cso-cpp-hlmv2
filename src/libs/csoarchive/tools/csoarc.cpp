@@ -161,6 +161,13 @@ int main(int argc, char** argv) {
             std::printf("\npackages: %zu (%zu entries)\nnars: %zu (%zu entries)\nvisible entries: %zu\n", g.Packages().size(),
                         pe, g.Nars().size(), ne, visible);
             for (const auto& a : g.Nars()) std::printf("  %s: %zu\n", a->Path().c_str(), a->Entries().size());
+            const auto l0 = std::chrono::steady_clock::now();
+            const auto locales = GameArchives::ListLocales(argv[2]);
+            const auto lms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - l0).count();
+            std::printf("locales (%lld ms):", static_cast<long long>(lms));
+            for (const auto& l : locales) std::printf(" %s", l.c_str());
+            std::printf("\n");
             return 0;
         }
         if (cmd == "find") {
