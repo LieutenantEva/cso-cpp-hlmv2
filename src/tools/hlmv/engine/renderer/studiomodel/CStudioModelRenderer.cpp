@@ -990,6 +990,13 @@ void CStudioModelRenderer::SetUpBones()
 
 	mstudioseqdesc_t* const pseqdesc = m_pStudioHdr->GetSequence( m_pRenderInfo->iSequence );
 
+	//The game tells shop previews apart by where it draws them; here it's the file name.
+	const auto& fileName = m_pRenderInfo->pModel->GetFileName();
+	const size_t uiExtension = fileName.rfind( '.' );
+	const bool bShop = uiExtension != std::string::npos && uiExtension >= 5 && !_strnicmp( fileName.c_str() + uiExtension - 5, "-shop", 5 );
+
+	m_bFixedAnimScale = m_pRenderInfo->iSequence >= ( bShop ? STUDIO_FIXED_SCALE_SEQUENCE_SHOP : STUDIO_FIXED_SCALE_SEQUENCE );
+
 	const mstudioanim_t* panim = m_pRenderInfo->pModel->GetAnim( pseqdesc );
 
 	//One blend set is numbones animation headers; STUDIO_ANIM_OFFSET32 headers are two mstudioanim_t wide.
@@ -1285,6 +1292,8 @@ void CStudioModelRenderer::CalcBoneQuaternion( const int frame, const float s, c
 
 	for( int j = 0; j < 3; j++ )
 	{
+		const float flScale = m_bFixedAnimScale ? STUDIO_FIXED_ROTATION_SCALE : pbone->scale[ j + 3 ];
+
 		const uint32_t offset = StudioAnimOffset( panim, bWide, j + 3 );
 
 		if( offset == 0 )
@@ -1329,8 +1338,8 @@ void CStudioModelRenderer::CalcBoneQuaternion( const int frame, const float s, c
 					angle2[ j ] = panimvalue[ panimvalue->num.valid + 2 ].value;
 				}
 			}
-			angle1[ j ] = pbone->value[ j + 3 ] + angle1[ j ] * pbone->scale[ j + 3 ];
-			angle2[ j ] = pbone->value[ j + 3 ] + angle2[ j ] * pbone->scale[ j + 3 ];
+			angle1[ j ] = pbone->value[ j + 3 ] + angle1[ j ] * flScale;
+			angle2[ j ] = pbone->value[ j + 3 ] + angle2[ j ] * flScale;
 		}
 
 		if( pbone->bonecontroller[ j + 3 ] != -1 )
@@ -1360,6 +1369,8 @@ void CStudioModelRenderer::CalcBonePosition( const int frame, const float s, con
 	{
 		pos[ j ] = pbone->value[ j ]; // default;
 
+		const float flScale = m_bFixedAnimScale ? STUDIO_FIXED_POSITION_SCALE : pbone->scale[ j ];
+
 		const uint32_t offset = StudioAnimOffset( panim, bWide, j );
 
 		if( offset != 0 )
@@ -1379,11 +1390,11 @@ void CStudioModelRenderer::CalcBonePosition( const int frame, const float s, con
 				// and there's more data in the span
 				if( panimvalue->num.valid > k + 1 )
 				{
-					pos[ j ] += ( panimvalue[ k + 1 ].value * ( 1.0 - s ) + s * panimvalue[ k + 2 ].value ) * pbone->scale[ j ];
+					pos[ j ] += ( panimvalue[ k + 1 ].value * ( 1.0 - s ) + s * panimvalue[ k + 2 ].value ) * flScale;
 				}
 				else
 				{
-					pos[ j ] += panimvalue[ k + 1 ].value * pbone->scale[ j ];
+					pos[ j ] += panimvalue[ k + 1 ].value * flScale;
 				}
 			}
 			else
@@ -1391,11 +1402,11 @@ void CStudioModelRenderer::CalcBonePosition( const int frame, const float s, con
 				// are we at the end of the repeating values section and there's another section with data?
 				if( panimvalue->num.total <= k + 1 )
 				{
-					pos[ j ] += ( panimvalue[ panimvalue->num.valid ].value * ( 1.0 - s ) + s * panimvalue[ panimvalue->num.valid + 2 ].value ) * pbone->scale[ j ];
+					pos[ j ] += ( panimvalue[ panimvalue->num.valid ].value * ( 1.0 - s ) + s * panimvalue[ panimvalue->num.valid + 2 ].value ) * flScale;
 				}
 				else
 				{
-					pos[ j ] += panimvalue[ panimvalue->num.valid ].value * pbone->scale[ j ];
+					pos[ j ] += panimvalue[ panimvalue->num.valid ].value * flScale;
 				}
 			}
 		}

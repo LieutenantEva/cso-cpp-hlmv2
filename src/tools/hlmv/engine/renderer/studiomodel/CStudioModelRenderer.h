@@ -167,6 +167,8 @@ private:
 	studiohdr_t* m_pStudioHdr = nullptr;
 	studiohdr_t* m_pTextureHdr = nullptr;
 
+	bool m_bFixedAnimScale = false;	//!< Whether the sequence being posed uses STUDIO_FIXED_*_SCALE.
+
 	mstudiomodel_t* m_pModel = nullptr;
 	int m_iBodyPart = 0;	//!< Bodypart of m_pModel, for the client's per-bodypart UV scroll.
 

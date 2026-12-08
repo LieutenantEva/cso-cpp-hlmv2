@@ -515,6 +515,20 @@ inline uint32_t StudioAnimOffset( const mstudioanim_t* panim, const bool bWide, 
 	return panim->offset[ channel ];
 }
 
+/**
+*	CSO: from a certain sequence on, the animation values are not scaled by the bone's scale but by these fixed ones.
+*	client.dll's CalcBonePosition (0x1814EF7C0) and CalcBoneQuaternion (0x1814EFA60) choose by sequence number.
+*	hw.dll's own readers don't do this.
+*/
+const float STUDIO_FIXED_POSITION_SCALE = 1.0f / 256;
+const float STUDIO_FIXED_ROTATION_SCALE = 1.0f / 10240;
+
+/**
+*	First sequence using the fixed scales: 198 in game, 14 for shop previews (models/shop/s_player/<name>-shop.mdl).
+*/
+const int STUDIO_FIXED_SCALE_SEQUENCE = 198;
+const int STUDIO_FIXED_SCALE_SEQUENCE_SHOP = 14;
+
 // bone flags
 enum
 {
