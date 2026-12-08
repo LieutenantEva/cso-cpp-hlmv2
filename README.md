@@ -9,8 +9,32 @@ materials, environment maps, bound sprites, view model parts, weapon paints and 
 
 Most of what the game shows on a model is not stored in the `.mdl`: it comes from other game files (materials,
 shaders, cube maps, sprites, hand textures, tables). The viewer reads them like the game, so it needs those files
-either in an extracted game tree around the model, or in a copy next to the viewer. Extract them from the game's
-`.pak` / `.nar` archives first.
+either in the game's archives (see below), in an extracted game tree around the model, or in a copy next to the viewer.
+
+### Game archives (`.nar` / `.pak`)
+
+The viewer reads a CSO install directly. In Tools > Options > Game Configurations, set the **base path** to the install
+folder, the one that holds `Data` (with the `.nar` files) and `Data/Packer` (with the `.pak` files); `Bin` is not needed.
+Such a base path is recognised by that layout: the game and mod directories are then not used, and **Locale** sets the
+language files (`kr` for `lstrike/locale_kr` and `cstrike_kr.nar`; empty for the common files only). Its list holds the
+locales found in the install's archives; another value can be typed. Other base paths
+keep the GoldSrc behaviour.
+
+* Only the archive indexes are read when the configuration becomes active (about 0.2 s for the 72,821 files of a KR
+  install); a file is read when it is needed and copied to a cache folder (`%TEMP%/CSOMV-archives/<install>`), so the
+  loaders read it like any other file.
+* File > **Load Model from Game Archives** (Ctrl+G) lists the files the game can see, filtered by type and by words of
+  their path; Open loads a model, Extract saves any file. Load Previous/Next Model step through the models of the same
+  archive folder.
+* A file is found like the game finds it: per search folder in the game's order (`fixtrike`, the locale files,
+  `lstrike/common`, `fstrike`, `estrike`, `dstrike`, `cstrike`, `valve`, `resource`), packages before NARs, then the
+  loose file under `Data`.
+* A model opened from the archives takes its files (`.seq`, `T.mdl`, textures, materials, environment maps, sprites,
+  sounds) from the archives only. A model opened from disk takes them from the folders around it first, then from the
+  archives, so a model and its files can be tried out before they are packed. Loose files inside the install's `Data`
+  folder do not override the archives.
+
+The readers are in [src/libs/csoarchive](src/libs/csoarchive/README.md) (portable C++17, with a command line tool).
 
 ### Where files are searched
 
@@ -18,8 +42,10 @@ A game file such as `shader/env.txt` or `gfx/env/goldft.tga` is looked for:
 
 1. in the model's folder and up to 7 parent folders, each time directly and below the game's mod folders in the game's
    search order: `lstrike/common/`, `fstrike/`, `estrike/`, `dstrike/`, `cstrike/`, `valve/`. So a model opened from an
-   extracted game tree (`<game>/cstrike/models/v_ak47.mdl`) finds everything without any setup;
-2. then in the viewer's **current directory**, with the same mod folders. Start `CSOMV.exe` from its own folder to use
+   extracted game tree (`<game>/cstrike/models/v_ak47.mdl`) finds everything without any setup. A model opened from the
+   game archives skips this step;
+2. in the game archives, when the active game configuration is a CSO install;
+3. then in the viewer's **current directory**, with the same mod folders. Start `CSOMV.exe` from its own folder to use
    the copies kept next to it.
 
 Some files are looked for next to the model first, under their plain name (noted below), so a single model can get its
@@ -50,8 +76,9 @@ Texture names carry the render state: a `$` prefix `$` b1 b2, where b1 bit 0 is 
 writes, and b2 is `0` (no blending), `a` (alpha blending) or `b` (additive). Every `$` texture is drawn fullbright.
 Blended textures are drawn after all solid meshes of the model.
 
-The game overrides some of them in `lstrike/common/materials/common.json` (`tbl_00000.pak`). Copy it to
-`materials/common.json` in the viewer's current directory (it is only read from there). Its `Materials` entries, keyed
+The game overrides some of them in `lstrike/common/materials/common.json` (`tbl_00000.pak`). With a CSO install game
+configuration it is read from the archives; otherwise copy it to `materials/common.json` in the viewer's current
+directory (it is only read from there). Its `Materials` entries, keyed
 `models/<path>.mdl/<texture name>`, set `CullMode` (`Front`, `Back`, `Off`) and `BlendMode` (`Opaque`, `Translucent`,
 `Additive`). An entry is used when the loaded model's path ends with the key's model path; otherwise it is matched by
 the model's file name, so a model copied to any folder still gets its entries.
@@ -105,9 +132,11 @@ model first, then `client/` through the search. All the setups found in the x64 
 ### Weapon paints (`weaponpaint/`)
 
 The **Weapon Paint** tab lists the weapon paints the game can put on the loaded model; picking one replaces the model
-textures it lists with the paint's images (view model parts are painted from their own table). The tables are
-`<model file name>_weaponpaint.json`, next to the model first, then `weaponpaint/` through the search. Make them with
-the converter (see [Tools](#tools)). The images are game files (`resource/WeaponPaint/texture/*.bmp` in
+textures it lists with the paint's images (view model parts are painted from their own rows). With a CSO install as
+game configuration, the paints come from the game's tables (`resource/WeaponPaint/WeaponPaint_Texture.csv`,
+`resource/Item.csv`, `resource/cso_<language>.txt`) unless a `<model file name>_weaponpaint.json` is next to the model
+or in `weaponpaint/` of its folders. Otherwise they are in `<model file name>_weaponpaint.json`, next to the model
+first, then `weaponpaint/` through the search, made with the converter (see [Tools](#tools)). The images are game files (`resource/WeaponPaint/texture/*.bmp` in
 `resource_00002.pak`-`resource_00008.pak` and the `.nar` archives), found next to the model by file name or by their
 game path.
 
@@ -128,9 +157,11 @@ game path.
 
 In game, the view model's hand textures (`cso_highq_hand__long_512`, `cso_highq_hand_512`, `cso_girl_hand_long`,
 `cso_girl_hand`, `hand`, also with `#WWWHHH`) show the player's character or tattoo:
-`gfx/tattoo/<resource>_<type>.tga`. The **Hands** tab picks the character; the list and hw.dll's hand table are in
-`character_hands.json`, found through the search above (the model's folder and its parents, then next to the viewer). Make it with the
-converter (see [Tools](#tools)). The images are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
+`gfx/tattoo/<resource>_<type>.tga`. The **Hands** tab picks the character. With a CSO install as game configuration,
+the list comes from the game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`, `resource/cso_<language>.txt`)
+unless a `character_hands.json` is in the model's folder or its parents. Otherwise the list and hw.dll's hand table are
+in `character_hands.json` (the model's folder and its parents, then next to the viewer), made with the converter (see
+[Tools](#tools)). The images are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
 `dstrike.nar`, `estrike.nar` and `fstrike.nar`; most are 8-bit colour-mapped TGAs.
 
 ## Tools
@@ -147,6 +178,13 @@ converter (see [Tools](#tools)). The images are in `gfx_00012.pak` (122 files) a
   and `lstrike/common/gfx/tattoo/tattoo.cso` (`tbl_00000.pak`), and `lstrike/locale_kr/resource/Item.csv` and
   `cso_koreana.txt` (`kr2_00000.pak`). Optional `pak_list.txt` / `nar_list.txt` (listings of every archive) note which
   tattoo files exist. The output folder is the viewer's folder (`bin/`) or a game tree.
+* **`tools/scan_client_dll.py`**: reads an x64 `client.dll` (static only) and lists the bodypart UV scroll calls with
+  their values and weapon classes, and the view model parts models with the functions that load them: the data of
+  `bin/client/*_client.json`. Guide, with the tools it needs: [docs/client-dll-extraction.md](docs/client-dll-extraction.md).
+
+  ```
+  python -I tools/scan_client_dll.py <copy of Bin/client.dll>
+  ```
 
 ## Building
 
