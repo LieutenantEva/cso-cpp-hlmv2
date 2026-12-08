@@ -33,6 +33,17 @@ struct BodyPartUVScroll
 constexpr int MAX_UVSCROLL_BODYPARTS = 15;
 
 /**
+*	CSO only: which sequences read their animation values with STUDIO_FIXED_*_SCALE instead of the bone's scales.
+*	The values are in the order of the Sequences tab's list.
+*/
+enum class StudioAnimScaleMode
+{
+	Default,	//!< None: the bone's scales, as in GoldSrc.
+	Player,		//!< From STUDIO_FIXED_SCALE_SEQUENCE on.
+	Shop		//!< From STUDIO_FIXED_SCALE_SEQUENCE_SHOP on.
+};
+
+/**
 *	Data structure used to pass model render info into the engine.
 *	TODO: this should only explicitly declare variables for studiomodel specific settings. Common settings should be accessed through a shared interface.
 */
@@ -50,6 +61,8 @@ struct CModelRenderInfo
 	float flFrame;
 	int iBodygroup;
 	int iSkin;
+
+	StudioAnimScaleMode animScaleMode = StudioAnimScaleMode::Default;
 
 	byte iBlender[ 2 ];
 

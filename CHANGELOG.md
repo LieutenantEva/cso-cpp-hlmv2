@@ -9,7 +9,7 @@
 * **Forearm-only tattoos** (images smaller than 512x512, such as `tiger` and `tttiger22`) are no longer stretched over the whole hand texture; they go on the bottom left of a 512x512 copy of the model's own skin. This differs from hw.dll, which pastes at the same position but uses the tattoo file itself as the image underneath.
 * **View model parts no longer turn white** while the Attachments, Bones or Hitboxes tab, the wireframe overlay or an `r_show*` overlay is on. The tab's selection is marked on the main model only, and its markers are drawn on top of the parts.
 * The QC strings of the **Attachments** and **Hitboxes** tabs accept bone 0.
-* **Broken knees and wrong poses in later player sequences** (such as `roll` of `buffclass23s2tr`): from sequence 198 on (14 in `-shop` models), the animation values use fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales, as client.dll reads them.
+* **CSO Scale Fix** list on the Sequences tab, for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
 
 ### V2.2
 

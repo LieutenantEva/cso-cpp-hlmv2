@@ -70,6 +70,7 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	renderInfo.flFrame = GetFrame();
 	renderInfo.iBodygroup = GetBodygroup();
 	renderInfo.iSkin = GetSkin();
+	renderInfo.animScaleMode = GetAnimScaleMode();
 
 	for( int iIndex = 0; iIndex < 2; ++iIndex )
 	{
@@ -107,6 +108,9 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 		studiomdl::CModelRenderInfo partInfo = renderInfo;
 
 		partInfo.bMergeBones = true;
+
+		//The choice is for the main model's sequences; parts are view models.
+		partInfo.animScaleMode = studiomdl::StudioAnimScaleMode::Default;
 
 		//The part's own overrides (the main model's paint id in the part's paint table), indexed by its textures.
 		const auto& overrides = part.textureOverrides.overrides;

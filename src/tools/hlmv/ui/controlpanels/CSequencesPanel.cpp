@@ -42,6 +42,14 @@ static const wxString LoopingModes[] =
 	"Use Sequence Setting"
 };
 
+//Must match studiomdl::StudioAnimScaleMode
+static const wxString AnimScaleModes[] =
+{
+	"Default",
+	"Player",
+	"Shop"
+};
+
 CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	: CBaseControlPanel( pParent, "Sequences", pHLMV )
 {
@@ -119,6 +127,15 @@ CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLM
 	m_pLoopingMode->SetSelection(0);
 	m_pLoopingMode->Bind(wxEVT_CHOICE, &CSequencesPanel::OnLoopingModeChanged, this);
 
+	m_pAnimScaleMode = new wxChoice(pElemParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, 3, AnimScaleModes);
+	m_pAnimScaleMode->SetSelection(0);
+	m_pAnimScaleMode->SetToolTip(
+		"CSO only: fixes broken poses in later sequences of CSO player models.\n"
+		"Default: no fix, each bone's own scales.\n"
+		"Player: fixed scales from sequence 198 on.\n"
+		"Shop: fixed scales from sequence 14 on. Picked for -shop models.");
+	m_pAnimScaleMode->Bind(wxEVT_CHOICE, &CSequencesPanel::OnAnimScaleModeChanged, this);
+
 	m_pRestartSequence = new wxButton(pElemParent, wxID_ANY, "Restart Sequence");
 	m_pRestartSequence->Bind(wxEVT_BUTTON, &CSequencesPanel::OnRestartSequence, this);
 
@@ -189,7 +206,9 @@ CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLM
 
 		controlsSizer->Add(new wxStaticText(pElemParent, wxID_ANY, "Looping Mode"), wxGBPosition(0, 0), wxGBSpan(1, 1));
 		controlsSizer->Add(m_pLoopingMode, wxGBPosition(0, 1), wxGBSpan(1, 1));
-		controlsSizer->Add(m_pRestartSequence, wxGBPosition(1, 0), wxGBSpan(1, 2), wxEXPAND);
+		controlsSizer->Add(new wxStaticText(pElemParent, wxID_ANY, "CSO Scale Fix"), wxGBPosition(1, 0), wxGBSpan(1, 1));
+		controlsSizer->Add(m_pAnimScaleMode, wxGBPosition(1, 1), wxGBSpan(1, 1), wxEXPAND);
+		controlsSizer->Add(m_pRestartSequence, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
 
 		{
 			auto blendsSizer = new wxGridBagSizer(1, 1);
@@ -202,7 +221,7 @@ CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLM
 			blendsSizer->Add(m_pBlendsSliders[1], wxGBPosition(1, 1), wxDefaultSpan);
 			blendsSizer->Add(m_pBlendsSpinners[1], wxGBPosition(1, 2), wxDefaultSpan, wxEXPAND);
 
-			controlsSizer->Add(blendsSizer, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
+			controlsSizer->Add(blendsSizer, wxGBPosition(3, 0), wxGBSpan(1, 2), wxEXPAND);
 		}
 
 		sizer->Add(controlsSizer, wxGBPosition(0, 1), wxGBSpan(1, 1), wxEXPAND);
@@ -262,6 +281,15 @@ void CSequencesPanel::InitializeUI()
 		pEntity->SetLoopingMode(static_cast<StudioLoopingMode>(m_pLoopingMode->GetSelection()));
 
 		auto pModel = pEntity->GetModel();
+
+		//Shop previews are told apart by the file name: <name>-shop.mdl.
+		const auto& fileName = pModel->GetFileName();
+		const size_t extension = fileName.rfind('.');
+		const bool isShop = extension != std::string::npos && extension >= 5 && !_strnicmp(fileName.c_str() + extension - 5, "-shop", 5);
+		const auto scaleMode = isShop ? studiomdl::StudioAnimScaleMode::Shop : studiomdl::StudioAnimScaleMode::Default;
+
+		m_pAnimScaleMode->SetSelection(static_cast<int>(scaleMode));
+		pEntity->SetAnimScaleMode(scaleMode);
 
 		const studiohdr_t* const pHdr = pModel->GetStudioHeader();
 
@@ -646,6 +674,14 @@ void CSequencesPanel::OnLoopingModeChanged(wxCommandEvent& event)
 	if (auto entity = m_pHLMV->GetState()->GetEntity(); entity)
 	{
 		entity->SetLoopingMode(static_cast<StudioLoopingMode>(m_pLoopingMode->GetSelection()));
+	}
+}
+
+void CSequencesPanel::OnAnimScaleModeChanged(wxCommandEvent& event)
+{
+	if (auto entity = m_pHLMV->GetState()->GetEntity(); entity)
+	{
+		entity->SetAnimScaleMode(static_cast<studiomdl::StudioAnimScaleMode>(m_pAnimScaleMode->GetSelection()));
 	}
 }
 

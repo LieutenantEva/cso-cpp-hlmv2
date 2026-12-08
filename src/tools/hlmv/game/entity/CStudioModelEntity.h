@@ -93,6 +93,7 @@ private:
 	float	m_flAnimTime		= 0;				//Time when the frame was set.
 
 	StudioLoopingMode m_LoopingMode = StudioLoopingMode::AlwaysLoop;
+	studiomdl::StudioAnimScaleMode m_AnimScaleMode = studiomdl::StudioAnimScaleMode::Default;
 
 public:
 	/**
@@ -496,6 +497,13 @@ public:
 	void SetLoopingMode(StudioLoopingMode value)
 	{
 		m_LoopingMode = value;
+	}
+
+	studiomdl::StudioAnimScaleMode GetAnimScaleMode() const { return m_AnimScaleMode; }
+
+	void SetAnimScaleMode( studiomdl::StudioAnimScaleMode value )
+	{
+		m_AnimScaleMode = value;
 	}
 
 	/**

@@ -990,12 +990,12 @@ void CStudioModelRenderer::SetUpBones()
 
 	mstudioseqdesc_t* const pseqdesc = m_pStudioHdr->GetSequence( m_pRenderInfo->iSequence );
 
-	//The game tells shop previews apart by where it draws them; here it's the file name.
-	const auto& fileName = m_pRenderInfo->pModel->GetFileName();
-	const size_t uiExtension = fileName.rfind( '.' );
-	const bool bShop = uiExtension != std::string::npos && uiExtension >= 5 && !_strnicmp( fileName.c_str() + uiExtension - 5, "-shop", 5 );
-
-	m_bFixedAnimScale = m_pRenderInfo->iSequence >= ( bShop ? STUDIO_FIXED_SCALE_SEQUENCE_SHOP : STUDIO_FIXED_SCALE_SEQUENCE );
+	switch( m_pRenderInfo->animScaleMode )
+	{
+	case studiomdl::StudioAnimScaleMode::Player: m_bFixedAnimScale = m_pRenderInfo->iSequence >= STUDIO_FIXED_SCALE_SEQUENCE; break;
+	case studiomdl::StudioAnimScaleMode::Shop: m_bFixedAnimScale = m_pRenderInfo->iSequence >= STUDIO_FIXED_SCALE_SEQUENCE_SHOP; break;
+	default: m_bFixedAnimScale = false; break;
+	}
 
 	const mstudioanim_t* panim = m_pRenderInfo->pModel->GetAnim( pseqdesc );
 
