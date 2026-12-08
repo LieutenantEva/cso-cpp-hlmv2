@@ -204,7 +204,7 @@ void CAttachmentsPanel::UpdateQCString()
 			//but it's generally used correctly to indicate the attachment index so just use the index in the list
 			auto attachment = header->GetAttachment(m_pAttachments->GetSelection());
 
-			if (attachment->bone > 0 && attachment->bone < header->numbones)
+			if (attachment->bone >= 0 && attachment->bone < header->numbones)
 			{
 				auto bone = header->GetBone(attachment->bone);
 

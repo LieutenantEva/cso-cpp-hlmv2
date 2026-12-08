@@ -268,7 +268,7 @@ void CHitboxesPanel::UpdateQCString()
 		{
 			auto hitbox = header->GetHitBox(m_pHitboxes->GetSelection());
 
-			if (hitbox->bone > 0 && hitbox->bone < header->numbones)
+			if (hitbox->bone >= 0 && hitbox->bone < header->numbones)
 			{
 				auto bone = header->GetBone(hitbox->bone);
 
