@@ -1,11 +1,12 @@
-// binary_file.h - a read-only file with thread-safe positional reads (standard C++ only)
+// binary_file.h - a read-only file with thread-safe positional reads (standard C++ only).
+// The file is only held open during a read: an install can have more archives than the C runtime has
+// streams (512 with MSVC), and all of them stay mounted.
 #ifndef CSOARCHIVE_BINARY_FILE_H
 #define CSOARCHIVE_BINARY_FILE_H
 
 #include <cstddef>
 #include <cstdint>
-#include <fstream>
-#include <mutex>
+#include <filesystem>
 #include <string>
 
 namespace csoarc {
@@ -17,11 +18,10 @@ public:
     bool IsOpen() const { return open_; }
     uint64_t Size() const { return size_; }
     // reads up to n bytes at offset; returns the count read (short at the end of the file)
-    size_t ReadAt(uint64_t offset, void* dst, size_t n);
+    size_t ReadAt(uint64_t offset, void* dst, size_t n) const;
 
 private:
-    std::mutex lock_;
-    std::ifstream stream_;
+    std::filesystem::path path_;
     uint64_t size_ = 0;
     bool open_ = false;
 };

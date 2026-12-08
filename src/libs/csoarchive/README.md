@@ -40,6 +40,9 @@ built from the FileSystem_Nar.dll mirror sources, from x64 GCC and x86 MSVC (`/W
 (Debian, GCC 14, CMake 3.31, `-Wall -Wextra` clean) gives the same hashes on a 15 archive subset (11,855 entries) and
 the same lookups.
 
+An x86 NA install (608 packages) mounts completely and every entry of its 623 archives decodes. Archive files are only
+held open during a read, because the MSVC C runtime allows 512 open streams.
+
 ## Provenance and licences
 
 * NAR and PAK reading, key derivation and the lookup rules are ported from the FileSystem_Nar.dll reconstruction
