@@ -577,6 +577,51 @@ GLuint CreateTextureFromRGBA(const std::vector<uint8_t>& rgba, const int iWidth,
 	return name;
 }
 
+bool PasteOntoSkin(const GLuint skin, const int iSkinWidth, const int iSkinHeight, const int iAtlasWidth, const int iAtlasHeight,
+	int& iWidth, int& iHeight, std::vector<uint8_t>& rgba)
+{
+	if (iWidth <= 0 || iHeight <= 0 || iWidth > iAtlasWidth || iHeight > iAtlasHeight || iSkinWidth <= 0 || iSkinHeight <= 0)
+		return false;
+
+	GLint iTexWidth = 0, iTexHeight = 0;
+
+	glBindTexture(GL_TEXTURE_2D, skin);
+	glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &iTexWidth);
+	glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &iTexHeight);
+
+	if (iTexWidth <= 0 || iTexHeight <= 0)
+		return false;
+
+	std::vector<byte> texels(static_cast<size_t>(iTexWidth) * iTexHeight * 4);
+
+	glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels.data());
+
+	const int iCopyWidth = std::min(iSkinWidth, iAtlasWidth);
+	const int iCopyHeight = std::min(iSkinHeight, iAtlasHeight);
+
+	if (iTexWidth != iSkinWidth || iTexHeight != iSkinHeight)
+		texels = ResampleRGBA(texels, iTexWidth, iTexHeight, iSkinWidth, iSkinHeight);
+
+	std::vector<uint8_t> atlas(static_cast<size_t>(iAtlasWidth) * iAtlasHeight * 4);
+
+	for (int y = 0; y < iCopyHeight; ++y)
+	{
+		memcpy(&atlas[static_cast<size_t>(y) * iAtlasWidth * 4], &texels[static_cast<size_t>(y) * iSkinWidth * 4], static_cast<size_t>(iCopyWidth) * 4);
+	}
+
+	//Bottom left (hw.dll sub_180B7CDC0).
+	for (int y = 0; y < iHeight; ++y)
+	{
+		memcpy(&atlas[static_cast<size_t>(iAtlasHeight - iHeight + y) * iAtlasWidth * 4], &rgba[static_cast<size_t>(y) * iWidth * 4], static_cast<size_t>(iWidth) * 4);
+	}
+
+	rgba = std::move(atlas);
+	iWidth = iAtlasWidth;
+	iHeight = iAtlasHeight;
+
+	return true;
+}
+
 CStudioModel::CStudioModel(std::string&& fileName, studio_ptr<studiohdr_t>&& pStudioHdr, studio_ptr<studiohdr_t>&& pTextureHdr,
 	std::vector<studio_ptr<studioseqhdr_t>>&& sequenceHeaders, std::vector<GLuint>&& textures,
 	std::unique_ptr<v2026::StudioModelData>&& v2026Data)

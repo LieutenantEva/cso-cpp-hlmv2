@@ -326,6 +326,14 @@ bool LoadTextureImageFile( const std::string& fileName, int& iWidth, int& iHeigh
 */
 GLuint CreateTextureFromRGBA( const std::vector<uint8_t>& rgba, const int iWidth, const int iHeight, const int flags, const bool bKeepAlpha );
 
+/**
+*	Replaces a partial image (a forearm tattoo) with a whole atlas: the skin texture, scaled to iSkinWidth x iSkinHeight,
+*	in the top left of an iAtlasWidth x iAtlasHeight image, with the partial image over its bottom left corner.
+*	@return False, leaving the image unchanged, if the image does not fit or the skin cannot be read.
+*/
+bool PasteOntoSkin( const GLuint skin, const int iSkinWidth, const int iSkinHeight, const int iAtlasWidth, const int iAtlasHeight,
+	int& iWidth, int& iHeight, std::vector<uint8_t>& rgba );
+
 void ScaleMeshes( CStudioModel* pStudioModel, const float flScale );
 void ScaleBones( CStudioModel* pStudioModel, const float flScale );
 

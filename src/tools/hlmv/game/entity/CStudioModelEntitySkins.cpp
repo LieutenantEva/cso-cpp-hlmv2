@@ -16,6 +16,10 @@
 *	If that file is missing the other 4 records are tried. A texture whose height is the record's iMatchHeight gets the
 *	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from the mounted
 *	CSO install's own tables (CSOGameTables.cpp) or from character_hands.json, and lets the user pick the character.
+*
+*	A tattoo (tattooAble 1) smaller than 512x512 is only the forearm. sub_180B7CDC0 pastes it onto the bottom left of
+*	a second image, but loads the tattoo's own file as that image, so nothing changes there. The viewer pastes it onto
+*	the model's hand texture instead, which is what these images line up with.
 */
 #include <algorithm>
 #include <cctype>
@@ -818,6 +822,32 @@ void CStudioModelEntity::ApplyCharacterHands()
 
 		if( match.iUsedType >= 0 )
 		{
+			//The texture height selects the record's coordinate size (sub_180B7C4F0 compares texture +72).
+			int iUVWidth, iUVHeight;
+			m_pModel->GetTextureUVSize( i, iUVWidth, iUVHeight );
+
+			const auto& record = table.types[ static_cast<size_t>( iType ) ];
+
+			const bool bRecordSize = record.iMatchHeight == iUVHeight && record.iWidth > 0 && record.iHeight > 0;
+
+			//Some tattoos are only the forearm, drawn for the bottom left of a 512x512 hand skin.
+			constexpr int TATTOO_ATLAS_SIZE = 512;
+
+			const int iImageWidth = iWidth, iImageHeight = iHeight;
+
+			if( entry->bTattooAble && ( iWidth < TATTOO_ATLAS_SIZE || iHeight < TATTOO_ATLAS_SIZE ) )
+			{
+				const int iAtlasUVWidth = bRecordSize ? record.iWidth : iUVWidth;
+				const int iAtlasUVHeight = bRecordSize ? record.iHeight : iUVHeight;
+
+				if( iAtlasUVWidth > 0 && iAtlasUVHeight > 0 )
+				{
+					studiomdl::PasteOntoSkin( m_pModel->GetTextureId( i ),
+						iUVWidth * TATTOO_ATLAS_SIZE / iAtlasUVWidth, iUVHeight * TATTOO_ATLAS_SIZE / iAtlasUVHeight,
+						TATTOO_ATLAS_SIZE, TATTOO_ATLAS_SIZE, iWidth, iHeight, rgba );
+				}
+			}
+
 			const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ i ].flags, false );
 
 			if( textureId != 0 )
@@ -829,13 +859,7 @@ void CStudioModelEntity::ApplyCharacterHands()
 				textureOverride = {};
 				textureOverride.textureId = textureId;
 
-				//The texture height selects the record's coordinate size (sub_180B7C4F0 compares texture +72).
-				int iUVWidth, iUVHeight;
-				m_pModel->GetTextureUVSize( i, iUVWidth, iUVHeight );
-
-				const auto& record = table.types[ static_cast<size_t>( iType ) ];
-
-				if( record.iMatchHeight == iUVHeight && record.iWidth > 0 && record.iHeight > 0 )
+				if( bRecordSize )
 				{
 					textureOverride.uvWidth = record.iWidth;
 					textureOverride.uvHeight = record.iHeight;
@@ -843,7 +867,7 @@ void CStudioModelEntity::ApplyCharacterHands()
 				}
 
 				Message( "Character hands \"%s\": texture %d \"%s\" -> \"%s\" (%dx%d)%s\n", entry->resource.c_str(), i, pTextures[ i ].name,
-					match.resolved.c_str(), iWidth, iHeight, match.bSizeChanged ? ", coordinates scaled to the hand table size" : "" );
+					match.resolved.c_str(), iImageWidth, iImageHeight, match.bSizeChanged ? ", coordinates scaled to the hand table size" : "" );
 			}
 		}
 		else
