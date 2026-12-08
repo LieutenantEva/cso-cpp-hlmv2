@@ -36,7 +36,9 @@ csoarc get     <install root> <locale|-> <name> <output file>
 ## Verification
 
 `csoarc hash` over a full KR install (6 NARs, 130 packages, 72,821 entries, 17.8 GB) gives the same hashes as a dumper
-built from the FileSystem_Nar.dll mirror sources, from x64 GCC and x86 MSVC (`/W4` clean) builds.
+built from the FileSystem_Nar.dll mirror sources, from x64 GCC and x86 MSVC (`/W4` clean) builds. A Linux build
+(Debian, GCC 14, CMake 3.31, `-Wall -Wextra` clean) gives the same hashes on a 15 archive subset (11,855 entries) and
+the same lookups.
 
 ## Provenance and licences
 
