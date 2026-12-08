@@ -137,7 +137,7 @@ int GetEnvMapTokenIdAnywhere( const char* pszName )
 	return 10 * ( pszAt[ 2 ] - '0' ) + ( pszAt[ 3 ] - '0' );
 }
 
-std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath )
+std::string ResolveLooseFileNearModel( const std::string& modelFilePath, const std::string& relativePath )
 {
 	if( modelFilePath.empty() || relativePath.empty() )
 		return {};
@@ -147,11 +147,12 @@ std::string ResolveGameFile( const std::string& modelFilePath, const std::string
 	auto& archives = filesystem::CGameArchives::Instance();
 
 	//A model opened from the game archives (extracted to the archive cache) takes its files from the archives only.
-	const bool bArchiveModel = archives.IsMounted() && archives.IsCachePath( modelFilePath );
+	if( archives.IsMounted() && archives.IsCachePath( modelFilePath ) )
+		return {};
 
 	std::filesystem::path dir = std::filesystem::path( modelFilePath ).parent_path();
 
-	for( int depth = 0; !bArchiveModel && depth < 8 && !dir.empty(); ++depth )
+	for( int depth = 0; depth < 8 && !dir.empty(); ++depth )
 	{
 		for( const char* pszPrefix : GAME_DIR_PREFIXES )
 		{
@@ -172,6 +173,21 @@ std::string ResolveGameFile( const std::string& modelFilePath, const std::string
 
 		dir = dir.parent_path();
 	}
+
+	return {};
+}
+
+std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath )
+{
+	if( modelFilePath.empty() || relativePath.empty() )
+		return {};
+
+	if( auto file = ResolveLooseFileNearModel( modelFilePath, relativePath ); !file.empty() )
+		return file;
+
+	std::error_code error;
+
+	auto& archives = filesystem::CGameArchives::Instance();
 
 	//CSO install: the game's lookup order over its archives, then the loose file under Data.
 	if( archives.IsMounted() )

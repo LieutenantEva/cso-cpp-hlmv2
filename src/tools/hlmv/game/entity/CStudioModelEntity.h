@@ -13,6 +13,7 @@
 #include "game/Events.h"
 
 #include "CBaseAnimating.h"
+#include "CSOGameTables.h"
 
 enum class StudioLoopingMode
 {
@@ -263,41 +264,18 @@ public:
 	*	A record of hw.dll's hand texture table (off_18175B0F0): the model texture it replaces and the suffix of the
 	*	replacement in gfx/tattoo; a texture of height matchHeight gets coordinate size width x height.
 	*/
-	struct HandTextureType
-	{
-		std::string type;		//!< "MaleLong"
-		std::string file;		//!< "MaleLong.tga"
-		std::string texture;	//!< "cso_highq_hand__long_512.bmp"
-		int iMatchHeight = 0;
-		int iWidth = 0;
-		int iHeight = 0;
-		int iOffsetX = 0;
-		int iOffsetY = 0;
-	};
+	using HandTextureType = cso::HandTextureType;
 
 	/**
 	*	A row of gfx/tattoo/tattoo.cso: characters (negative id) and tattoo items have their own hand textures,
 	*	gfx/tattoo/<resource>_<type file>.
 	*/
-	struct CharacterHands
-	{
-		int iId = 0;
-		std::string resource;
-		std::string name;
-		std::string title;
-		bool bTattooAble = false;
-		std::vector<std::string> files;	//!< Types found in the archives (informational).
-	};
+	using CharacterHands = cso::CharacterHands;
 
 	/**
-	*	character_hands.json, shared by all models.
+	*	The character hands table, shared by all models: character_hands.json or the tables of a mounted CSO install.
 	*/
-	struct CharacterHandsTable
-	{
-		std::string file;		//!< Where it was read from, empty if not found.
-		std::vector<HandTextureType> types;
-		std::vector<CharacterHands> entries;	//!< Characters, then tattoos.
-	};
+	using CharacterHandsTable = cso::CharacterHandsTable;
 
 	/**
 	*	A model texture the hand table matched, and what was applied to it.

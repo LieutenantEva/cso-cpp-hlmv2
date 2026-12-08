@@ -15,6 +15,8 @@ target_sources(${TARGET_NAME}
 		CStudioModelEntity.cpp
 		CStudioModelEntity.h
 		CStudioModelEntitySkins.cpp
+		CSOGameTables.cpp
+		CSOGameTables.h
 		EHandle.cpp
 		EHandle.h
 		EntityConstants.h)

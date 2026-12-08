@@ -1,0 +1,578 @@
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <unordered_map>
+#include <unordered_set>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <Windows.h>
+#endif
+
+#include "csoarchive/game_archives.h"
+
+#include "CSOGameTables.h"
+
+namespace cso
+{
+namespace
+{
+const std::uint32_t TEA_KEY[ 4 ] =
+{
+	static_cast<std::uint32_t>( -1283120899 ), 1597040479u, static_cast<std::uint32_t>( -487888928 ), static_cast<std::uint32_t>( -60316383 )
+};
+
+const std::uint32_t TEA_DELTA = 0x9E3779B9u;
+
+std::string ToLower( std::string value )
+{
+	std::transform( value.begin(), value.end(), value.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+	return value;
+}
+
+std::string Trim( const std::string& value )
+{
+	const char* const pszSpaces = " \t\n\v\f\r";
+
+	const auto begin = value.find_first_not_of( pszSpaces );
+
+	if( begin == std::string::npos )
+		return {};
+
+	return value.substr( begin, value.find_last_not_of( pszSpaces ) - begin + 1 );
+}
+
+bool IsDigits( const std::string& value )
+{
+	return !value.empty() && std::all_of( value.begin(), value.end(), []( unsigned char c ) { return c >= '0' && c <= '9'; } );
+}
+
+/**
+*	Python's value.lstrip( '-' ).isdigit().
+*/
+bool IsSignedDigits( const std::string& value )
+{
+	return IsDigits( value.substr( std::min( value.find_first_not_of( '-' ), value.size() ) ) );
+}
+
+int ToInt( const std::string& value )
+{
+	return static_cast<int>( std::strtol( value.c_str(), nullptr, 10 ) );
+}
+
+void AppendUtf8( std::string& out, std::uint32_t cp )
+{
+	if( cp < 0x80 )
+		out += static_cast<char>( cp );
+	else if( cp < 0x800 )
+	{
+		out += static_cast<char>( 0xC0 | ( cp >> 6 ) );
+		out += static_cast<char>( 0x80 | ( cp & 0x3F ) );
+	}
+	else if( cp < 0x10000 )
+	{
+		out += static_cast<char>( 0xE0 | ( cp >> 12 ) );
+		out += static_cast<char>( 0x80 | ( ( cp >> 6 ) & 0x3F ) );
+		out += static_cast<char>( 0x80 | ( cp & 0x3F ) );
+	}
+	else
+	{
+		out += static_cast<char>( 0xF0 | ( cp >> 18 ) );
+		out += static_cast<char>( 0x80 | ( ( cp >> 12 ) & 0x3F ) );
+		out += static_cast<char>( 0x80 | ( ( cp >> 6 ) & 0x3F ) );
+		out += static_cast<char>( 0x80 | ( cp & 0x3F ) );
+	}
+}
+
+std::string Utf16ToUtf8( const std::uint8_t* pData, std::size_t uiSize, bool bBigEndian )
+{
+	std::string out;
+	out.reserve( uiSize / 2 );
+
+	auto unit = [ & ]( std::size_t i ) -> std::uint32_t
+	{
+		return bBigEndian ? ( pData[ i ] << 8 ) | pData[ i + 1 ] : pData[ i ] | ( pData[ i + 1 ] << 8 );
+	};
+
+	for( std::size_t i = 0; i + 1 < uiSize; i += 2 )
+	{
+		std::uint32_t cp = unit( i );
+
+		if( cp >= 0xD800 && cp <= 0xDBFF && i + 3 < uiSize && unit( i + 2 ) >= 0xDC00 && unit( i + 2 ) <= 0xDFFF )
+		{
+			cp = 0x10000 + ( ( cp - 0xD800 ) << 10 ) + ( unit( i + 2 ) - 0xDC00 );
+			i += 2;
+		}
+		else if( cp >= 0xD800 && cp <= 0xDFFF )
+			cp = 0xFFFD;
+
+		AppendUtf8( out, cp );
+	}
+
+	return out;
+}
+
+std::string Cp949ToUtf8( const char* pData, std::size_t uiSize )
+{
+#ifdef _WIN32
+	if( uiSize == 0 )
+		return {};
+
+	const int iWide = MultiByteToWideChar( 949, 0, pData, static_cast<int>( uiSize ), nullptr, 0 );
+
+	if( iWide > 0 )
+	{
+		std::wstring wide( iWide, L'\0' );
+		MultiByteToWideChar( 949, 0, pData, static_cast<int>( uiSize ), wide.data(), iWide );
+
+		const int iUtf8 = WideCharToMultiByte( CP_UTF8, 0, wide.data(), iWide, nullptr, 0, nullptr, nullptr );
+
+		if( iUtf8 > 0 )
+		{
+			std::string out( iUtf8, '\0' );
+			WideCharToMultiByte( CP_UTF8, 0, wide.data(), iWide, out.data(), iUtf8, nullptr, nullptr );
+			return out;
+		}
+	}
+#endif
+	//Elsewhere the bytes are kept: the fields the viewer uses (ids, resource and item names) are ASCII.
+	return std::string( pData, uiSize );
+}
+
+/**
+*	Python's \s in a str pattern, for the characters that occur in the game's text files.
+*/
+bool IsRegexSpace( unsigned char c )
+{
+	return c == ' ' || ( c >= '\t' && c <= '\r' ) || ( c >= 0x1C && c <= 0x1F );
+}
+
+/**
+*	The pairs '"key"<spaces>"value"' of a localization file, found like gen_skin_configs.py
+*	(re.findall( r'"([^"\r\n]+)"\s+"([^"\r\n]*)"' ), keys lowercased, the last of a key kept).
+*	Only keys starting with pszKeyPrefix (lowercase) are kept.
+*/
+std::unordered_map<std::string, std::string> ParseLocalization( const std::string& text, const char* pszKeyPrefix )
+{
+	std::unordered_map<std::string, std::string> result;
+
+	const std::size_t uiPrefixLength = std::strlen( pszKeyPrefix );
+	const std::size_t uiSize = text.size();
+
+	auto quotedEnd = [ & ]( std::size_t pos ) -> std::size_t
+	{
+		//pos is after the opening quote; returns the position of the closing quote or npos.
+		for( ; pos < uiSize; ++pos )
+		{
+			const char c = text[ pos ];
+
+			if( c == '"' )
+				return pos;
+
+			if( c == '\r' || c == '\n' )
+				return std::string::npos;
+		}
+
+		return std::string::npos;
+	};
+
+	for( std::size_t pos = 0; pos < uiSize; )
+	{
+		pos = text.find( '"', pos );
+
+		if( pos == std::string::npos )
+			break;
+
+		const std::size_t keyBegin = pos + 1;
+		const std::size_t keyEnd = quotedEnd( keyBegin );
+
+		if( keyEnd == std::string::npos || keyEnd == keyBegin )
+		{
+			++pos;
+			continue;
+		}
+
+		std::size_t valueQuote = keyEnd + 1;
+
+		while( valueQuote < uiSize && IsRegexSpace( static_cast<unsigned char>( text[ valueQuote ] ) ) )
+			++valueQuote;
+
+		if( valueQuote == keyEnd + 1 || valueQuote >= uiSize || text[ valueQuote ] != '"' )
+		{
+			++pos;
+			continue;
+		}
+
+		const std::size_t valueEnd = quotedEnd( valueQuote + 1 );
+
+		if( valueEnd == std::string::npos )
+		{
+			++pos;
+			continue;
+		}
+
+		std::string key = ToLower( text.substr( keyBegin, keyEnd - keyBegin ) );
+
+		if( key.compare( 0, uiPrefixLength, pszKeyPrefix ) == 0 )
+			result[ std::move( key ) ] = text.substr( valueQuote + 1, valueEnd - valueQuote - 1 );
+
+		pos = valueEnd + 1;
+	}
+
+	return result;
+}
+
+bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name, std::vector<std::uint8_t>& data )
+{
+	data.clear();
+	return archives.ReadFile( name, data ) && !data.empty();
+}
+
+/**
+*	Steam-style language name of a locale, as in resource/cso_<language>.txt. Only "kr" was checked.
+*/
+const char* LanguageOfLocale( const std::string& locale )
+{
+	static const struct { const char* pszLocale; const char* pszLanguage; } LANGUAGES[] =
+	{
+		{ "kr", "koreana" }, { "na", "english" }, { "tw", "tchinese" }, { "cn", "schinese" }, { "jp", "japanese" },
+	};
+
+	for( const auto& language : LANGUAGES )
+	{
+		if( locale == language.pszLocale )
+			return language.pszLanguage;
+	}
+
+	return nullptr;
+}
+}
+
+const std::vector<HandTextureType>& GetHandTextureTypes()
+{
+	static const std::vector<HandTextureType> TYPES =
+	{
+		{ "MaleLong", "MaleLong.tga", "cso_highq_hand__long_512.bmp", 502, 512, 512, 3, 4 },
+		{ "MaleShort", "MaleShort.tga", "cso_highq_hand_512.bmp", 505, 512, 512, 2, 1 },
+		{ "FemaleLong", "FemaleLong.tga", "cso_girl_hand_long.bmp", 505, 512, 512, 4, 3 },
+		{ "FemaleShort", "FemaleShort.tga", "cso_girl_hand.bmp", 506, 512, 512, 2, 1 },
+		{ "MaleOrg", "MaleOrg.tga", "hand.bmp", 252, 256, 256, 0, 2 },
+	};
+
+	return TYPES;
+}
+
+void DecryptTable( std::vector<std::uint8_t>& data )
+{
+	for( std::size_t block = 0; block + 8 <= data.size(); block += 8 )
+	{
+		std::uint8_t* p = data.data() + block;
+
+		std::uint32_t y = p[ 0 ] | ( p[ 1 ] << 8 ) | ( p[ 2 ] << 16 ) | ( static_cast<std::uint32_t>( p[ 3 ] ) << 24 );
+		std::uint32_t z = p[ 4 ] | ( p[ 5 ] << 8 ) | ( p[ 6 ] << 16 ) | ( static_cast<std::uint32_t>( p[ 7 ] ) << 24 );
+		std::uint32_t sum = TEA_DELTA * 32;
+
+		for( int round = 0; round < 32; ++round )
+		{
+			z -= ( ( sum + y ) ^ ( ( y << 4 ) + TEA_KEY[ 2 ] ) ^ ( ( y >> 5 ) + TEA_KEY[ 3 ] ) );
+			y -= ( ( sum + z ) ^ ( ( z << 4 ) + TEA_KEY[ 0 ] ) ^ ( ( z >> 5 ) + TEA_KEY[ 1 ] ) );
+			sum -= TEA_DELTA;
+		}
+
+		for( int i = 0; i < 4; ++i )
+		{
+			p[ i ] = static_cast<std::uint8_t>( y >> ( 8 * i ) );
+			p[ 4 + i ] = static_cast<std::uint8_t>( z >> ( 8 * i ) );
+		}
+	}
+
+	while( !data.empty() && data.back() == 0 )
+		data.pop_back();
+}
+
+std::vector<std::vector<std::string>> ParseCsv( const std::string& text )
+{
+	std::vector<std::vector<std::string>> rows;
+
+	std::vector<std::string> row;
+	std::string field;
+	bool bInQuotes = false;
+	bool bFieldStart = true;	//No character of the current field read yet (a quote here opens a quoted field).
+	bool bRowStarted = false;
+
+	auto endField = [ & ]()
+	{
+		row.push_back( std::move( field ) );
+		field.clear();
+		bFieldStart = true;
+	};
+
+	auto endRow = [ & ]()
+	{
+		//An empty line is an empty row in Python's reader.
+		if( bRowStarted )
+			endField();
+
+		rows.push_back( std::move( row ) );
+		row.clear();
+		bRowStarted = false;
+		bFieldStart = true;
+	};
+
+	for( std::size_t i = 0; i < text.size(); ++i )
+	{
+		const char c = text[ i ];
+
+		if( bInQuotes )
+		{
+			if( c == '"' )
+			{
+				if( i + 1 < text.size() && text[ i + 1 ] == '"' )
+				{
+					field += '"';
+					++i;
+				}
+				else
+					bInQuotes = false;
+			}
+			else
+				field += c;
+
+			continue;
+		}
+
+		if( c == '\r' || c == '\n' )
+		{
+			endRow();
+
+			if( c == '\r' && i + 1 < text.size() && text[ i + 1 ] == '\n' )
+				++i;
+
+			continue;
+		}
+
+		bRowStarted = true;
+
+		if( c == ',' )
+			endField();
+		else if( c == '"' && bFieldStart )
+		{
+			bInQuotes = true;
+			bFieldStart = false;
+		}
+		else
+		{
+			field += c;
+			bFieldStart = false;
+		}
+	}
+
+	if( bRowStarted || bInQuotes )
+	{
+		bRowStarted = true;
+		endRow();
+	}
+
+	return rows;
+}
+
+std::string DecodeGameText( const std::uint8_t* pData, std::size_t uiSize )
+{
+	if( uiSize >= 2 && pData[ 0 ] == 0xFF && pData[ 1 ] == 0xFE )
+		return Utf16ToUtf8( pData + 2, uiSize - 2, false );
+
+	if( uiSize >= 2 && pData[ 0 ] == 0xFE && pData[ 1 ] == 0xFF )
+		return Utf16ToUtf8( pData + 2, uiSize - 2, true );
+
+	if( uiSize >= 3 && pData[ 0 ] == 0xEF && pData[ 1 ] == 0xBB && pData[ 2 ] == 0xBF )
+		return std::string( reinterpret_cast<const char*>( pData ) + 3, uiSize - 3 );
+
+	return Cp949ToUtf8( reinterpret_cast<const char*>( pData ), uiSize );
+}
+
+bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHandsTable& table )
+{
+	table = {};
+
+	if( !archives.IsMounted() )
+		return false;
+
+	std::vector<std::uint8_t> data;
+	std::string tattooFile = "gfx/tattoo/tattoo.cso";
+
+	if( ReadGameFile( archives, tattooFile, data ) )
+		DecryptTable( data );
+	else
+	{
+		tattooFile = "gfx/tattoo/tattoo.csv";
+
+		if( !ReadGameFile( archives, tattooFile, data ) )
+			return false;
+	}
+
+	const auto tattooRows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
+
+	//Which gfx/tattoo/<resource>_<type>.tga/.dds exist, and the localization files of the locale.
+	const auto& types = GetHandTextureTypes();
+
+	std::unordered_map<std::string, std::unordered_set<std::string>> tattooFiles;
+	std::vector<std::string> languageFiles;
+
+	const std::string localePrefix = archives.Locale().empty() ? std::string{} : "lstrike/locale_" + ToLower( archives.Locale() ) + "/resource/cso_";
+
+	archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
+	{
+		const std::string path = ToLower( file.archivePath );
+
+		if( !localePrefix.empty() && path.compare( 0, localePrefix.size(), localePrefix ) == 0
+			&& path.size() > 4 && path.compare( path.size() - 4, 4, ".txt" ) == 0 && path.find( '/', localePrefix.size() ) == std::string::npos )
+		{
+			languageFiles.push_back( "resource/" + path.substr( localePrefix.size() - 4 ) );
+		}
+
+		const auto dir = path.find( "gfx/tattoo/" );
+
+		if( dir == std::string::npos )
+			return;
+
+		std::string name = path.substr( dir + 11 );
+
+		if( name.find( '/' ) != std::string::npos || name.size() < 4 )
+			return;
+
+		const std::string extension = name.substr( name.size() - 4 );
+
+		if( extension != ".tga" && extension != ".dds" )
+			return;
+
+		name.resize( name.size() - 4 );
+
+		for( const auto& type : types )
+		{
+			const std::string suffix = "_" + ToLower( type.type );
+
+			if( name.size() > suffix.size() && name.compare( name.size() - suffix.size(), suffix.size(), suffix ) == 0 )
+			{
+				tattooFiles[ name.substr( 0, name.size() - suffix.size() ) ].insert( type.type );
+				break;
+			}
+		}
+	} );
+
+	//Item names and titles.
+	std::unordered_map<int, std::vector<std::string>> itemsById;
+	std::unordered_map<std::string, std::vector<std::string>> itemClasses;
+
+	if( ReadGameFile( archives, "resource/Item.csv", data ) )
+	{
+		for( auto& row : ParseCsv( DecodeGameText( data.data(), data.size() ) ) )
+		{
+			if( row.size() < 6 || !IsSignedDigits( row[ 0 ] ) )
+				continue;
+
+			if( row[ 3 ] == "Class" )
+				itemClasses.emplace( ToLower( row[ 2 ] ), row );
+
+			itemsById[ ToInt( row[ 0 ] ) ] = std::move( row );
+		}
+	}
+
+	std::string languageFile;
+
+	if( const char* pszLanguage = LanguageOfLocale( ToLower( archives.Locale() ) ) )
+		languageFile = std::string( "resource/cso_" ) + pszLanguage + ".txt";
+
+	if( ( languageFile.empty() || !archives.Exists( languageFile ) ) && !languageFiles.empty() )
+	{
+		std::sort( languageFiles.begin(), languageFiles.end() );
+		languageFile = languageFiles.front();
+	}
+
+	std::unordered_map<std::string, std::string> titles;
+
+	if( !languageFile.empty() && ReadGameFile( archives, languageFile, data ) )
+		titles = ParseLocalization( DecodeGameText( data.data(), data.size() ), "cso_item_name_" );
+
+	auto titleOf = [ & ]( const std::vector<std::string>* pRow ) -> std::string
+	{
+		if( !pRow )
+			return {};
+
+		const auto it = titles.find( ToLower( "CSO_Item_Name_" + ( *pRow )[ 1 ] ) );
+		return it != titles.end() ? it->second : std::string{};
+	};
+
+	std::vector<CharacterHands> characters, tattoos;
+
+	for( const auto& row : tattooRows )
+	{
+		if( row.size() < 3 || !IsSignedDigits( Trim( row[ 0 ] ) ) )
+			continue;
+
+		CharacterHands entry;
+
+		entry.iId = ToInt( Trim( row[ 0 ] ) );
+		entry.resource = Trim( row[ 1 ] );
+		entry.bTattooAble = Trim( row[ 2 ] ) == "1";
+
+		const std::vector<std::string>* pItem = nullptr;
+
+		if( entry.iId > 0 )
+		{
+			if( const auto it = itemsById.find( entry.iId ); it != itemsById.end() )
+				pItem = &it->second;
+		}
+		else
+		{
+			std::string lower = ToLower( entry.resource );
+			auto it = itemClasses.find( lower );
+
+			//Team variants ("...ct", "...tr") share the class of their base name.
+			if( it == itemClasses.end() && lower.size() >= 2
+				&& ( lower.compare( lower.size() - 2, 2, "ct" ) == 0 || lower.compare( lower.size() - 2, 2, "tr" ) == 0 ) )
+			{
+				it = itemClasses.find( lower.substr( 0, lower.size() - 2 ) );
+			}
+
+			if( it != itemClasses.end() )
+				pItem = &it->second;
+		}
+
+		if( pItem )
+		{
+			entry.name = ( *pItem )[ 1 ];
+			entry.title = titleOf( pItem );
+		}
+
+		if( const auto it = tattooFiles.find( ToLower( entry.resource ) ); it != tattooFiles.end() )
+		{
+			for( const auto& type : types )
+			{
+				if( it->second.count( type.type ) )
+					entry.files.push_back( type.type );
+			}
+		}
+
+		if( entry.resource.empty() )
+			continue;
+
+		if( entry.iId < 0 )
+			characters.push_back( std::move( entry ) );
+		else if( entry.iId > 0 )
+			tattoos.push_back( std::move( entry ) );
+	}
+
+	table.types = types;
+	table.entries = std::move( characters );
+	table.entries.insert( table.entries.end(), std::make_move_iterator( tattoos.begin() ), std::make_move_iterator( tattoos.end() ) );
+
+	table.file = "game tables: " + tattooFile + ", resource/Item.csv" + ( titles.empty() ? std::string{} : ", " + languageFile );
+
+	return !table.entries.empty();
+}
+}

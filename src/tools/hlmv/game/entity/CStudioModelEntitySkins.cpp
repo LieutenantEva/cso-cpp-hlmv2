@@ -14,8 +14,8 @@
 *	(after a leading "#WWWHHH", compared in lower case without extension) is replaced by
 *	gfx/tattoo/<resource>_<record file>, where <resource> is the player's character or tattoo in gfx/tattoo/tattoo.cso.
 *	If that file is missing the other 4 records are tried. A texture whose height is the record's iMatchHeight gets the
-*	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from
-*	character_hands.json and lets the user pick the character.
+*	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from the mounted
+*	CSO install's own tables (CSOGameTables.cpp) or from character_hands.json, and lets the user pick the character.
 */
 #include <algorithm>
 #include <cctype>
@@ -30,6 +30,8 @@
 #include "shared/studiomodel/StudioEnvMap.h"
 
 #include "utility/Json.h"
+
+#include "filesystem/CGameArchives.h"
 
 #include "CStudioModelEntity.h"
 
@@ -91,9 +93,35 @@ std::string ReplaceExtension( const std::string& fileName, const char* pszExtens
 	return ( dot != std::string::npos ? fileName.substr( 0, dot ) : fileName ) + pszExtension;
 }
 
+/**
+*	The install and locale the archives are mounted with, empty if none: the table is read again when it changes.
+*/
+std::string GetArchivesMountKey()
+{
+	const auto& archives = filesystem::CGameArchives::Instance();
+
+	if( !archives.IsMounted() )
+		return {};
+
+	return archives.GetArchives().Root() + '|' + archives.GetArchives().Locale();
+}
+
+std::string g_CharacterHandsTableMount;	//GetArchivesMountKey() when the table was read.
+
+bool IsCharacterHandsTableLoaded()
+{
+	return g_bCharacterHandsTableLoaded && g_CharacterHandsTableMount == GetArchivesMountKey();
+}
+
+/**
+*	Order: character_hands.json in the model's folders (lets a user try a table without the game), the tables of the
+*	mounted CSO install (gfx/tattoo/tattoo.cso, Item.csv, cso_<language>.txt), then character_hands.json in the game
+*	tree or beside the viewer (made by tools/gen_skin_configs.py, so it does not hide newer game tables).
+*/
 void LoadCharacterHandsTable( const std::string& modelFileName )
 {
 	g_CharacterHandsTable = {};
+	g_CharacterHandsTableMount = GetArchivesMountKey();
 
 	//The panels ask before any model is loaded: only a lookup from a model (its folders) is final unless it found the file.
 	g_bCharacterHandsTableLoaded = !modelFileName.empty();
@@ -101,6 +129,25 @@ void LoadCharacterHandsTable( const std::string& modelFileName )
 	std::string fileName;
 
 	if( !modelFileName.empty() )
+		fileName = studiomdl::ResolveLooseFileNearModel( modelFileName, "character_hands.json" );
+
+	if( fileName.empty() )
+	{
+		auto& archives = filesystem::CGameArchives::Instance();
+
+		if( archives.IsMounted() && cso::LoadCharacterHandsTable( archives.GetArchives(), g_CharacterHandsTable ) )
+		{
+			//Not final without a model: a character_hands.json in the first model's folders still comes first.
+			Message( "Loaded character hands from the %s (%u hand textures, %u characters and tattoos)\n",
+				g_CharacterHandsTable.file.c_str(), static_cast<unsigned int>( g_CharacterHandsTable.types.size() ),
+				static_cast<unsigned int>( g_CharacterHandsTable.entries.size() ) );
+			return;
+		}
+
+		g_CharacterHandsTable = {};
+	}
+
+	if( fileName.empty() && !modelFileName.empty() )
 		fileName = studiomdl::ResolveGameFile( modelFileName, "character_hands.json" );
 
 	if( fileName.empty() )
@@ -463,7 +510,7 @@ void CStudioModelEntity::SetWeaponPaint( int iId )
 
 const CStudioModelEntity::CharacterHandsTable& CStudioModelEntity::GetCharacterHandsTable()
 {
-	if( !g_bCharacterHandsTableLoaded )
+	if( !IsCharacterHandsTableLoaded() )
 		LoadCharacterHandsTable( {} );
 
 	return g_CharacterHandsTable;
@@ -513,7 +560,7 @@ void CStudioModelEntity::RebuildTextureOverrides()
 		return;
 
 	//The first model decides where character_hands.json comes from (its folders, then next to the viewer).
-	if( !g_bCharacterHandsTableLoaded )
+	if( !IsCharacterHandsTableLoaded() )
 		LoadCharacterHandsTable( m_pModel->GetFileName() );
 
 	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
@@ -598,7 +645,7 @@ void CStudioModelEntity::ApplyCharacterHands()
 
 	const std::string& modelFileName = m_pModel->GetFileName();
 
-	if( !g_bCharacterHandsTableLoaded )
+	if( !IsCharacterHandsTableLoaded() )
 		LoadCharacterHandsTable( modelFileName );
 
 	const auto& table = g_CharacterHandsTable;

@@ -57,6 +57,12 @@ struct EnvMapMaterial
 std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath );
 
 /**
+*	The first step of ResolveGameFile only: the loose file in the model's directory or a parent directory (also below
+*	the CSO mod directories). Empty for a model opened from the game archives.
+*/
+std::string ResolveLooseFileNearModel( const std::string& modelFilePath, const std::string& relativePath );
+
+/**
 *	Reads shader/@NNN.txt and shader/env.txt for a token id. Falls back to the table of the retail game files
 *	when the files can't be found.
 *	@return Whether a cube name is known.
