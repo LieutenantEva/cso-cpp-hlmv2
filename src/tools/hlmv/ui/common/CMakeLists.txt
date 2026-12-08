@@ -1,5 +1,7 @@
 target_sources(${TARGET_NAME}
 	PRIVATE
+		CArchiveBrowserDialog.cpp
+		CArchiveBrowserDialog.h
 		CCmdLineConfigDialog.cpp
 		CCmdLineConfigDialog.h
 		CEditCmdLineConfigDialog.cpp

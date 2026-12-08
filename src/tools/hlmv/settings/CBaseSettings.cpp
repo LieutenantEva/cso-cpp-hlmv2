@@ -7,6 +7,7 @@
 
 #include "keyvalues/Keyvalues.h"
 
+#include "filesystem/CGameArchives.h"
 #include "filesystem/IFileSystem.h"
 
 #include "utility/IOUtils.h"
@@ -132,6 +133,10 @@ bool CBaseSettings::InitializeFileSystem()
 	{
 		bResult = InitializeFileSystem( activeConfig );
 	}
+	else
+	{
+		filesystem::CGameArchives::Instance().Unmount();
+	}
 
 	return bResult;
 }
@@ -139,6 +144,16 @@ bool CBaseSettings::InitializeFileSystem()
 bool CBaseSettings::InitializeFileSystem( const std::shared_ptr<const CGameConfig>& config )
 {
 	m_pFileSystem->SetBasePath( config->GetBasePath() );
+
+	//A CSO install root (Data with .nar files, Data/Packer with .pak files): files come from the game's archives, the game
+	//and mod directories do not apply.
+	if( filesystem::CGameArchives::IsInstallRoot( config->GetBasePath() ) )
+	{
+		filesystem::CGameArchives::Instance().Mount( config->GetBasePath(), config->GetLocale() );
+		return true;
+	}
+
+	filesystem::CGameArchives::Instance().Unmount();
 
 	std::string szPath;
 

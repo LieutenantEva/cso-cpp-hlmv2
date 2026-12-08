@@ -5,6 +5,7 @@
 
 #include "wx/CwxOpenGL.h"
 
+#include "common/CArchiveBrowserDialog.h"
 #include "common/CMessagesWindow.h"
 #include "common/CCmdLineConfigDialog.h"
 #include "common/CProcessDialog.h"
@@ -22,6 +23,8 @@
 
 #include "utility/IOUtils.h"
 
+#include "filesystem/CGameArchives.h"
+
 #include "CMainPanel.h"
 
 #include "CMainWindow.h"
@@ -32,6 +35,7 @@ namespace hlmv
 {
 wxBEGIN_EVENT_TABLE( CMainWindow, ui::CwxBaseFrame )
 	EVT_MENU( wxID_MAINWND_LOADMODEL, CMainWindow::LoadModel )
+	EVT_MENU( wxID_MAINWND_LOADFROMARCHIVES, CMainWindow::OnLoadFromArchives )
 	EVT_MENU(wxID_MAINWND_LOADPREVIOUSMODEL, CMainWindow::OnLoadPreviousModel)
 	EVT_MENU(wxID_MAINWND_LOADNEXTMODEL, CMainWindow::OnLoadNextModel)
 	EVT_MENU( wxID_MAINWND_LOADBACKGROUND, CMainWindow::LoadBackgroundTexture )
@@ -70,6 +74,9 @@ CMainWindow::CMainWindow( CModelViewerApp* const pHLMV )
 
 	menuFile->Append( wxID_MAINWND_LOADMODEL, "&Load Model...",
 					  "Load a model" );
+
+	menuFile->Append( wxID_MAINWND_LOADFROMARCHIVES, "Load Model from &Game Archives...\tCtrl+G",
+					  "Browse the .nar / .pak archives of the active CSO install game configuration" );
 
 	m_pLoadPreviousModel = menuFile->Append(wxID_MAINWND_LOADPREVIOUSMODEL,
 		"Load Previous Model\tLEFT", "Loads the previous model in the directory that the current model is contained in");
@@ -206,6 +213,17 @@ void CMainWindow::SaveWindowSettings()
 
 bool CMainWindow::LoadModel( const wxString& szFilename )
 {
+	auto& archives = filesystem::CGameArchives::Instance();
+
+	const std::string szArchivePath = archives.GetArchivePathOfCacheFile( szFilename.utf8_str().data() );
+
+	if( !szArchivePath.empty() && archives.PrepareModel( szArchivePath ).empty() )
+	{
+		wxMessageBox( wxString::Format( "The file \"%s\" is not in the game archives of the active configuration.",
+			wxString::FromUTF8( szArchivePath.c_str() ) ) );
+		return false;
+	}
+
 	wxFileName file( szFilename );
 
 	file.MakeAbsolute();
@@ -227,7 +245,10 @@ bool CMainWindow::LoadModel( const wxString& szFilename )
 
 	if( bSuccess )
 	{
-		this->SetTitleContent(szAbsFilename);
+		if( !szArchivePath.empty() )
+			this->SetTitleContent( wxString::FromUTF8( szArchivePath.c_str() ) + " (game archives)" );
+		else
+			this->SetTitleContent(szAbsFilename);
 
 		m_pHLMV->GetSettings()->GetRecentFiles()->Add(szAbsFilename.ToStdString());
 
@@ -429,6 +450,13 @@ void CMainWindow::LoadModelRelativeToCurrent(bool next)
 			}
 		}
 
+		if (const auto archivePath = filesystem::CGameArchives::Instance().GetArchivePathOfCacheFile(entity->GetModel()->GetFileName());
+			!archivePath.empty())
+		{
+			LoadArchiveModelRelativeToCurrent(archivePath, next);
+			return;
+		}
+
 		auto fileName{wxFileName::FileName(wxString::FromUTF8(entity->GetModel()->GetFileName().c_str()))};
 
 		fileName.MakeAbsolute();
@@ -514,6 +542,125 @@ void CMainWindow::LoadModelRelativeToCurrent(bool next)
 			}
 		}
 	}
+}
+
+bool CMainWindow::LoadModelFromArchives( const std::string& szArchivePath )
+{
+	const auto szCachePath = filesystem::CGameArchives::Instance().PrepareModel( szArchivePath );
+
+	if( szCachePath.empty() )
+	{
+		wxMessageBox( wxString::Format( "Could not extract \"%s\" from the game archives.", wxString::FromUTF8( szArchivePath.c_str() ) ) );
+		return false;
+	}
+
+	return LoadModel( wxString::FromUTF8( szCachePath.c_str() ) );
+}
+
+bool CMainWindow::PromptLoadModelFromArchives()
+{
+	if( !filesystem::CGameArchives::Instance().IsMounted() )
+	{
+		wxMessageBox( "No game archives are mounted.\n\n"
+			"Set the base path of the active game configuration (Tools > Options) to a CSO install folder, "
+			"the one that holds Data (with the .nar files) and Data/Packer (with the .pak files).", "Game Archives" );
+		return false;
+	}
+
+	if( m_pHLMV->GetState()->modelChanged )
+	{
+		if( !ShowUnsavedWarning() )
+			return false;
+	}
+
+	ui::CArchiveBrowserDialog dlg( this );
+
+	if( dlg.ShowModal() != wxID_OK )
+		return false;
+
+	const auto& szPath = dlg.GetSelectedPath();
+
+	const auto extension = wxFileName( wxString::FromUTF8( szPath.c_str() ) ).GetExt().Lower();
+
+	if( extension != "mdl" && extension != "dol" )
+	{
+		wxMessageBox( "Only models can be loaded; use Extract to save other files." );
+		return false;
+	}
+
+	return LoadModelFromArchives( szPath );
+}
+
+void CMainWindow::LoadArchiveModelRelativeToCurrent( const std::string& szArchivePath, bool next )
+{
+	const auto& archives = filesystem::CGameArchives::Instance().GetArchives();
+
+	const auto lower = []( std::string s )
+	{
+		for( auto& c : s )
+			c = static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
+		return s;
+	};
+
+	const auto szCurrent = lower( szArchivePath );
+	const auto slash = szCurrent.find_last_of( '/' );
+	const auto szDir = slash == std::string::npos ? std::string() : szCurrent.substr( 0, slash + 1 );
+
+	//The models of the same archive folder (not its subfolders), sorted like the folder listing of a loose model.
+	std::vector<std::string> files;
+
+	archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
+		{
+			const auto name = lower( file.archivePath );
+
+			if( name.size() > szDir.size() + 4 && name.compare( 0, szDir.size(), szDir ) == 0
+				&& name.find( '/', szDir.size() ) == std::string::npos && name.compare( name.size() - 4, 4, ".mdl" ) == 0 )
+				files.push_back( file.archivePath );
+		} );
+
+	std::sort( files.begin(), files.end(), [ & ]( const std::string& a, const std::string& b ) { return lower( a ) < lower( b ); } );
+
+	const auto it = std::find_if( files.begin(), files.end(), [ & ]( const std::string& s ) { return lower( s ) == szCurrent; } );
+
+	if( it == files.end() || files.size() < 2 )
+		return;
+
+	//Same test as for loose files: a main header (not a texture or sequence group file) of a supported version.
+	const auto isValid = [ & ]( const std::string& szPath )
+	{
+		csoarc::FoundFile file;
+		std::vector<uint8_t> data;
+
+		if( !archives.FindArchivePath( szPath, file ) || !archives.Read( file, data ) || data.size() < sizeof( studiohdr_t ) )
+			return false;
+
+		studiohdr_t header;
+		memcpy( &header, data.data(), sizeof( header ) );
+
+		return !strncmp( reinterpret_cast<const char*>( &header.id ), STUDIOMDL_HDR_ID, 4 )
+			&& ( header.version == STUDIO_VERSION || header.version == STUDIO_VERSION_V2026 ||
+				header.version == STUDIO_VERSION_ICE_KEY0 || header.version == STUDIO_VERSION_ICE_KEY1 )
+			&& header.name[ 0 ] != '\0';
+	};
+
+	const auto count = static_cast<std::ptrdiff_t>( files.size() );
+	const auto start = it - files.begin();
+
+	for( std::ptrdiff_t step = 1; step < count; ++step )
+	{
+		const auto index = ( ( start + ( next ? step : -step ) ) % count + count ) % count;
+
+		if( isValid( files[ index ] ) )
+		{
+			LoadModelFromArchives( files[ index ] );
+			return;
+		}
+	}
+}
+
+void CMainWindow::OnLoadFromArchives( wxCommandEvent& event )
+{
+	PromptLoadModelFromArchives();
 }
 
 void CMainWindow::OnLoadPreviousModel(wxCommandEvent& event)

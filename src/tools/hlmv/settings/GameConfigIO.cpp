@@ -28,6 +28,10 @@ std::shared_ptr<CGameConfig> LoadGameConfig( const kv::Block& block )
 		newConfig->SetGameDir( gameDir->GetValue().c_str() );
 		newConfig->SetModDir( modDir->GetValue().c_str() );
 
+		//Optional (CSO installs), not written by older versions.
+		if( auto locale = block.FindFirstChild<kv::KV>( "locale" ) )
+			newConfig->SetLocale( locale->GetValue().c_str() );
+
 		return newConfig;
 	}
 	catch( const std::invalid_argument& )
@@ -47,6 +51,7 @@ bool SaveGameConfig( const CGameConfig& config, kv::Block& block )
 	pConfigBlock->AddKeyvalue( "basePath", config.GetBasePath() );
 	pConfigBlock->AddKeyvalue( "gameDir", config.GetGameDir() );
 	pConfigBlock->AddKeyvalue( "modDir", config.GetModDir() );
+	pConfigBlock->AddKeyvalue( "locale", config.GetLocale() );
 
 	block.GetChildren().push_back( pConfigBlock );
 

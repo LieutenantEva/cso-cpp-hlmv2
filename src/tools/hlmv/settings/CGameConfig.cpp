@@ -20,6 +20,7 @@ CGameConfig::CGameConfig( const char* const pszName, const CGameConfig& other )
 	m_szBasePath = other.m_szBasePath;
 	m_szGameDir = other.m_szGameDir;
 	m_szModDir = other.m_szModDir;
+	m_szLocale = other.m_szLocale;
 }
 
 CGameConfig::CGameConfig( const CGameConfig& other )
@@ -44,6 +45,7 @@ void CGameConfig::Copy( const CGameConfig& other )
 	m_szBasePath = other.m_szBasePath;
 	m_szGameDir = other.m_szGameDir;
 	m_szModDir = other.m_szModDir;
+	m_szLocale = other.m_szLocale;
 }
 
 bool CGameConfig::SetName( const char* const pszName )
@@ -78,5 +80,13 @@ void CGameConfig::SetModDir( const char* pszDirectory )
 		pszDirectory = "";
 
 	m_szModDir = pszDirectory;
+}
+
+void CGameConfig::SetLocale( const char* pszLocale )
+{
+	if( !pszLocale )
+		pszLocale = "";
+
+	m_szLocale = pszLocale;
 }
 }

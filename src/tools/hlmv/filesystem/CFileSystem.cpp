@@ -6,6 +6,8 @@
 #include "utility/IOUtils.h"
 #include "utility/StringUtils.h"
 
+#include "CGameArchives.h"
+
 #include "CFileSystem.h"
 
 namespace filesystem
@@ -168,6 +170,26 @@ bool CFileSystem::GetRelativePath( const char* const pszFilename, char* pszOutPa
 
 		if( CheckFileExists( szCompletePath, static_cast<size_t>( iRet ), pszOutPath, uiBufferSize ) )
 			return true;
+	}
+
+	//CSO install: the game's archives (then the loose file under Data), extracted to the archive cache.
+	if( auto& archives = CGameArchives::Instance(); archives.IsMounted() )
+	{
+		const auto path = archives.ResolveGameFile( pszFilename );
+
+		if( path.empty() )
+			return false;
+
+		if( path.size() >= uiBufferSize )
+		{
+			pszOutPath[ 0 ] = '\0';
+			return true;
+		}
+
+		strncpy( pszOutPath, path.c_str(), uiBufferSize );
+		pszOutPath[ uiBufferSize - 1 ] = '\0';
+
+		return true;
 	}
 
 	const int iRet = snprintf( szCompletePath, sizeof( szCompletePath ), "%s/%s", m_szBasePath, pszFilename );

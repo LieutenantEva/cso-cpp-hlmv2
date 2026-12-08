@@ -21,6 +21,11 @@ wxString GetSharedCredits()
 		"All rights reserved.\n\n"
 		"Contains The OpenGL Mathemathics library (GLM)\n"
 		"Copyright © 2005 - 2016 G-Truc Creation\n\n"
+		"Contains bzip2 1.0.2\n"
+		"Copyright © 1996 - 2002, Julian R Seward\n"
+		"All rights reserved.\n\n"
+		"Contains zlib 1.2.11\n"
+		"Copyright © 1995 - 2017 Jean-loup Gailly and Mark Adler\n\n"
 		"Uses wxWidgets %d.%d.%d\n\n"
 		"Build Date: %s\n",
 		wxMAJOR_VERSION, wxMINOR_VERSION, wxRELEASE_NUMBER,

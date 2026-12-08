@@ -8,6 +8,7 @@
 #include "settings/CBaseSettings.h"
 
 class wxDirPickerCtrl;
+class wxFileDirPickerEvent;
 
 namespace ui
 {
@@ -43,6 +44,11 @@ private:
 
 	void EditConfigs( wxCommandEvent& event );
 
+	void BasePathChanged( wxFileDirPickerEvent& event );
+
+	//A CSO install root as base path: game and mod directories do not apply, the locale does.
+	void UpdateInstallState();
+
 private:
 	std::shared_ptr<settings::CGameConfigManager> m_Manager;
 
@@ -56,6 +62,8 @@ private:
 	wxDirPickerCtrl* m_pBasePath;
 	wxTextCtrl* m_pGameDir;
 	wxTextCtrl* m_pModDir;
+	wxTextCtrl* m_pLocale;
+	wxStaticText* m_pInstallInfo;
 
 private:
 	CGameConfigurationsPanel( const CGameConfigurationsPanel& ) = delete;

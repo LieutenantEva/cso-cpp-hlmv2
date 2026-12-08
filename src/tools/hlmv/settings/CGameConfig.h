@@ -104,6 +104,13 @@ public:
 	*/
 	void SetModDir( const char* pszDirectory );
 
+	/**
+	*	CSO installs only: the locale of the archives ("kr" -> lstrike/locale_kr, cstrike_kr.nar), may be empty.
+	*/
+	const char* GetLocale() const { return m_szLocale.c_str(); }
+
+	void SetLocale( const char* pszLocale );
+
 private:
 
 	/**
@@ -132,6 +139,7 @@ private:
 	*	Name of the mod directory, e.g. "gearbox"
 	*/
 	std::string m_szModDir;
+	std::string m_szLocale;
 };
 
 /**

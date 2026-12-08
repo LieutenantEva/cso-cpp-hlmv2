@@ -68,6 +68,7 @@ target_link_libraries(${TARGET_NAME}
 		${GLEW}
 		OpenGL::GL
 		OpenAL::OpenAL
+		csoarchive
 		$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:dl>
 		Ogg
 		Vorbis

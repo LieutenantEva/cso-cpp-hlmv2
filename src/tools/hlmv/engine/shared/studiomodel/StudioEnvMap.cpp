@@ -8,6 +8,8 @@
 
 #include "shared/Logging.h"
 
+#include "filesystem/CGameArchives.h"
+
 #include "StudioEnvMap.h"
 
 namespace studiomdl
@@ -142,16 +144,27 @@ std::string ResolveGameFile( const std::string& modelFilePath, const std::string
 
 	std::error_code error;
 
+	auto& archives = filesystem::CGameArchives::Instance();
+
+	//A model opened from the game archives (extracted to the archive cache) takes its files from the archives only.
+	const bool bArchiveModel = archives.IsMounted() && archives.IsCachePath( modelFilePath );
+
 	std::filesystem::path dir = std::filesystem::path( modelFilePath ).parent_path();
 
-	for( int depth = 0; depth < 8 && !dir.empty(); ++depth )
+	for( int depth = 0; !bArchiveModel && depth < 8 && !dir.empty(); ++depth )
 	{
 		for( const char* pszPrefix : GAME_DIR_PREFIXES )
 		{
 			const auto candidate = dir / ( std::string( pszPrefix ) + relativePath );
 
 			if( std::filesystem::is_regular_file( candidate, error ) )
+			{
+				//Loose files inside the install's Data folder do not override the archives (they are looked up last).
+				if( archives.IsInDataDir( candidate.u8string() ) )
+					continue;
+
 				return candidate.string();
+			}
 		}
 
 		if( dir == dir.root_path() )
@@ -160,7 +173,14 @@ std::string ResolveGameFile( const std::string& modelFilePath, const std::string
 		dir = dir.parent_path();
 	}
 
-	//Fallback: the viewer's current directory (shader/ and gfx/env/ shipped next to the viewer).
+	//CSO install: the game's lookup order over its archives, then the loose file under Data.
+	if( archives.IsMounted() )
+	{
+		if( auto file = archives.ResolveGameFile( relativePath ); !file.empty() )
+			return std::filesystem::u8path( file ).string();
+	}
+
+	//Fallback: the viewer's current directory (shader/ and gfx/env/ shipped next to the viewer, viewer configurations).
 	if( const auto currentDir = std::filesystem::current_path( error ); !error )
 	{
 		for( const char* pszPrefix : GAME_DIR_PREFIXES )

@@ -10,6 +10,8 @@
 
 #include "shared/Logging.h"
 #include "shared/sprite/CSprite.h"
+
+#include "filesystem/CGameArchives.h"
 #include "shared/studiomodel/studio.h"
 #include "shared/studiomodel/StudioEnvMap.h"
 #include "utility/Json.h"
@@ -397,12 +399,24 @@ void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath,
 	if (!pTextureHdr || pTextureHdr->numtextures <= 0)
 		return;
 
-	//The game's lstrike/common/materials/common.json, copied to "materials" in the viewer's current directory.
+	//The game's lstrike/common/materials/common.json: from the archives of a CSO install game configuration, else the copy in
+	//"materials" in the viewer's current directory.
 	std::error_code error;
-	const std::filesystem::path jsonPath = std::filesystem::current_path(error) / "materials" / "common.json";
+	std::filesystem::path jsonPath;
 
-	if (error || !std::filesystem::is_regular_file(jsonPath, error))
-		return;
+	if (auto& archives = filesystem::CGameArchives::Instance(); archives.IsMounted())
+	{
+		if (const auto file = archives.ResolveGameFile("materials/common.json"); !file.empty())
+			jsonPath = std::filesystem::u8path(file);
+	}
+
+	if (jsonPath.empty())
+	{
+		jsonPath = std::filesystem::current_path(error) / "materials" / "common.json";
+
+		if (error || !std::filesystem::is_regular_file(jsonPath, error))
+			return;
+	}
 
 	const CommonMaterials& materials = GetCommonMaterials(jsonPath.lexically_normal().string());
 

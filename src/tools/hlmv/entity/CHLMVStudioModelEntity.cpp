@@ -1,3 +1,7 @@
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+
 #include "soundsystem/SoundConstants.h"
 #include "soundsystem/ISoundSystem.h"
 
@@ -52,7 +56,29 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	case SCRIPT_EVENT_SOUND:			// Play a named wave file
 	case SCRIPT_EVENT_SOUND_VOICE:
 	case SCRIPT_CLIENT_EVENT_SOUND:
+	case CSO_CLIENT_EVENT_SOUND_5005:
+	case CSO_CLIENT_EVENT_SOUND_5007:
+	case CSO_CLIENT_EVENT_SOUND_5008:
+	case CSO_CLIENT_EVENT_SOUND_5009:
+	case CSO_CLIENT_EVENT_SOUND_5010:
+	case CSO_CLIENT_EVENT_SOUND_5012:
 		{
+			//Only options that name a sound file; events of these ids without a file path are ignored.
+			const char* const pszOptions = event.pszOptions;
+			const size_t uiLength = pszOptions ? strlen( pszOptions ) : 0;
+
+			if( uiLength <= 4 || !std::equal( pszOptions + uiLength - 4, pszOptions + uiLength, ".wav",
+				[]( char c, char wav ) { return std::tolower( static_cast<unsigned char>( c ) ) == wav; } ) )
+				break;
+
+			//CSO events 5005 and 5012 (and two 5004 events) put a number before the path ("300weapons\x.wav",
+			//"100zombi/y.wav"): the sound is the path after it. Measured on every model of the game archives: none of these
+			//options names a file as written, nearly all do without the number. What the number means is not verified.
+			const char* pszSound = pszOptions;
+
+			while( *pszSound >= '0' && *pszSound <= '9' )
+				++pszSound;
+
 			if( s_ent_playsounds.GetBool() )
 			{
 				int iPitch = soundsystem::PITCH_NORM;
@@ -62,7 +88,7 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 					iPitch = static_cast<int>( iPitch * GetFrameRate() );
 				}
 
-				g_pSoundSystem->PlaySound( event.pszOptions, soundsystem::VOLUME_NORM, iPitch );
+				g_pSoundSystem->PlaySound( pszSound, soundsystem::VOLUME_NORM, iPitch );
 			}
 
 			break;

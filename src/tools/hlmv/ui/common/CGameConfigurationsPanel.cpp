@@ -1,6 +1,7 @@
 #include <wx/gbsizer.h>
 #include <wx/filepicker.h>
 
+#include "filesystem/CGameArchives.h"
 #include "settings/CGameConfig.h"
 
 #include "CEditGameConfigsDialog.h"
@@ -33,6 +34,14 @@ CGameConfigurationsPanel::CGameConfigurationsPanel( wxWindow* pParent, std::shar
 
 	m_pModDir = new wxTextCtrl( this, wxID_ANY );
 
+	m_pLocale = new wxTextCtrl( this, wxID_ANY );
+	m_pLocale->SetToolTip( "CSO installs: the locale of the archives, e.g. \"kr\" for Data/Packer lstrike/locale_kr and Data/cstrike_kr.nar. "
+		"Leave empty to use the common files only." );
+
+	m_pInstallInfo = new wxStaticText( this, wxID_ANY, wxEmptyString );
+
+	m_pBasePath->Bind( wxEVT_DIRPICKER_CHANGED, &CGameConfigurationsPanel::BasePathChanged, this );
+
 	//Layout
 	wxGridBagSizer* pSizer = new wxGridBagSizer( 5, 5 );
 
@@ -53,6 +62,11 @@ CGameConfigurationsPanel::CGameConfigurationsPanel( wxWindow* pParent, std::shar
 
 	pSizer->Add( new wxStaticText( this, wxID_ANY, "Mod directory:" ), wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 5 ), wxEXPAND );
 	pSizer->Add( m_pModDir, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 5 ), wxEXPAND );
+
+	pSizer->Add( new wxStaticText( this, wxID_ANY, "Locale (CSO install):" ), wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 5 ), wxEXPAND );
+	pSizer->Add( m_pLocale, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 5 ), wxEXPAND );
+
+	pSizer->Add( m_pInstallInfo, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 5 ), wxEXPAND );
 
 	for( size_t uiCol = 0; uiCol < 5; ++uiCol )
 		pSizer->AddGrowableCol( uiCol );
@@ -183,8 +197,10 @@ void CGameConfigurationsPanel::SetCurrentConfig( int iIndex )
 		m_pBasePath->SetPath( "" );
 		m_pGameDir->SetValue( "" );
 		m_pModDir->SetValue( "" );
+		m_pLocale->SetValue( "" );
 
 		m_pBasePath->Enable( false );
+		UpdateInstallState();
 		return;
 	}
 
@@ -211,8 +227,10 @@ void CGameConfigurationsPanel::SetCurrentConfig( int iIndex )
 	m_pBasePath->SetPath( config->GetBasePath() );
 	m_pGameDir->SetValue( config->GetGameDir() );
 	m_pModDir->SetValue( config->GetModDir() );
+	m_pLocale->SetValue( config->GetLocale() );
 
 	m_pBasePath->Enable( true );
+	UpdateInstallState();
 }
 
 void CGameConfigurationsPanel::StoreConfig( const unsigned int uiIndex )
@@ -239,6 +257,7 @@ void CGameConfigurationsPanel::StoreConfig( const unsigned int uiIndex )
 	config->SetBasePath( m_pBasePath->GetPath().c_str() );
 	config->SetGameDir( m_pGameDir->GetValue().c_str() );
 	config->SetModDir( m_pModDir->GetValue().c_str() );
+	config->SetLocale( m_pLocale->GetValue().Trim().Trim( false ).c_str() );
 }
 
 void CGameConfigurationsPanel::ConfigChanged( wxCommandEvent& event )
@@ -265,5 +284,27 @@ void CGameConfigurationsPanel::EditConfigs( wxCommandEvent& event )
 
 	Initialize( iIndex );
 	*/
+}
+
+void CGameConfigurationsPanel::BasePathChanged( wxFileDirPickerEvent& event )
+{
+	event.Skip();
+	UpdateInstallState();
+}
+
+void CGameConfigurationsPanel::UpdateInstallState()
+{
+	const bool bEnabled = m_pBasePath->IsEnabled();
+	const bool bInstall = bEnabled && filesystem::CGameArchives::IsInstallRoot( m_pBasePath->GetPath().utf8_str().data() );
+
+	m_pGameDir->Enable( bEnabled && !bInstall );
+	m_pModDir->Enable( bEnabled && !bInstall );
+	m_pLocale->Enable( bInstall );
+
+	m_pInstallInfo->SetLabel( bInstall
+		? "CSO install: files come from the game's .nar / .pak archives, game and mod directories are not used."
+		: "" );
+
+	Layout();
 }
 }

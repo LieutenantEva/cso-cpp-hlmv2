@@ -47,6 +47,13 @@ public:
 	bool LoadModel( const wxString& szFilename );
 	bool PromptLoadModel();
 
+	/**
+	*	Loads a model stored in the game archives of the active CSO install configuration.
+	*	@param szArchivePath Archive path, e.g. "estrike/models/v_ak47.mdl".
+	*/
+	bool LoadModelFromArchives( const std::string& szArchivePath );
+	bool PromptLoadModelFromArchives();
+
 	bool SaveModel( const wxString& szFilename, bool correctSequenceGroupFileNames );
 	bool PromptSaveModel();
 
@@ -82,6 +89,11 @@ private:
 	void LoadModel( wxCommandEvent& event );
 
 	void LoadModelRelativeToCurrent(bool next);
+
+	//Previous / next model in the archive folder of a model loaded from the game archives.
+	void LoadArchiveModelRelativeToCurrent(const std::string& szArchivePath, bool next);
+
+	void OnLoadFromArchives( wxCommandEvent& event );
 
 	void OnLoadPreviousModel(wxCommandEvent& event);
 	void OnLoadNextModel(wxCommandEvent& event);
