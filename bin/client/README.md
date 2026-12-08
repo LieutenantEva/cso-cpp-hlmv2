@@ -12,6 +12,9 @@ The viewer looks for `<model file name>_client.json` in this order:
 2. `client\` in the model's folder or any parent folder (the game tree), then next to the viewer
    (the release ships this folder).
 
+To get this data from a `client.dll` yourself (after a game update, or for another weapon), see
+[docs/client-dll-extraction.md](../../docs/client-dll-extraction.md).
+
 Open the **Client Data** tab to switch the parts' states, sequence, skin, body, start frame and frame rate, add or remove
 parts, change the bodypart scroll speeds, and save a json next to the model.
 
@@ -28,7 +31,7 @@ multiple of 255 jumps back once a second, in game too.
 
 Parts models are drawn with the view entity, so their bodyparts get the same speeds.
 
-Every call in `client.dll` (a scan of all code for this vfunc found these 9 call sites):
+Every call in `client.dll` (a scan of all code for this vfunc found these 11 calls in 8 functions; `tools/scan_client_dll.py` repeats it):
 
 | View model | Weapon classes | Function (how it is called) | Bodypart, u, v | What scrolls |
 | --- | --- | --- | --- | --- |
