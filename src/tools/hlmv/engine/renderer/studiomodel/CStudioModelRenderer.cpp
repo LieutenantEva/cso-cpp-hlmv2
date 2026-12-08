@@ -523,6 +523,10 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 		m_MeshPass = MeshPass::All;
 	}
 
+	//The overlays below turn off texturing, depth testing and so on. Restore the caller's state afterwards:
+	//view model parts are drawn right after the main model.
+	glPushAttrib( GL_ENABLE_BIT | GL_POLYGON_BIT | GL_COLOR_BUFFER_BIT | GL_CURRENT_BIT );
+
 	if( flags & renderer::DrawFlag::WIREFRAME_OVERLAY )
 	{
 		//TODO: restore render mode after this? - Solokiller
@@ -575,6 +579,8 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 	//Call this after the above debug operations so overlaying works properly.
 	if( m_pListener )
 		m_pListener->OnPostDraw( *this, *m_pRenderInfo );
+
+	glPopAttrib();
 
 	glPopMatrix();
 

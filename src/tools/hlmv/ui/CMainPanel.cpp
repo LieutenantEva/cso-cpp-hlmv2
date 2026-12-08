@@ -372,7 +372,8 @@ void CMainPanel::OnPostDraw( studiomdl::IStudioModelRenderer& renderer, const st
 {
 	auto pPage = static_cast<CBaseControlPanel*>( m_pControlPanels->GetCurrentPage() );
 
-	if( pPage )
+	//The panels' selections index the main model, not the view model parts (the only draws that merge bones).
+	if( pPage && !info.bMergeBones )
 		pPage->OnPostDraw( renderer, info );
 }
 

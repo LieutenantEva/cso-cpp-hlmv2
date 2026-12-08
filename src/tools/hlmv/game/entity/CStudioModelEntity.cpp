@@ -121,6 +121,10 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 		g_pStudioMdlRenderer->DrawModel( &partInfo, flags );
 	}
+
+	//The parts cover the main model's markers (selected attachment, bones...): draw those again, without the meshes.
+	if( std::any_of( m_ViewModelParts.begin(), m_ViewModelParts.end(), []( const auto& part ) { return part.bEnabled; } ) )
+		g_pStudioMdlRenderer->DrawModel( &renderInfo, ( flags & renderer::DrawFlag::IS_VIEW_MODEL ) | renderer::DrawFlag::NODRAW );
 }
 
 float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int& iSequence ) const
