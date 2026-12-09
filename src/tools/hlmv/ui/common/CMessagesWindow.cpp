@@ -26,7 +26,7 @@ CMessagesWindow::CMessagesWindow(const size_t uiMaxMessagesCount)
 
 	m_pList->InsertColumn( 0, "", wxLIST_FORMAT_LEFT, wxLIST_AUTOSIZE_USEHEADER );
 
-	m_pCommand = new wxTextCtrl( this, wxID_SHARED_MESSAGES_COMMAND );
+	m_pCommand = new wxTextCtrl( this, wxID_SHARED_MESSAGES_COMMAND, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
 
 	UpdateHeader();
 
