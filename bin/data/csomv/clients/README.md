@@ -15,8 +15,9 @@ The viewer looks for `<model file stem>.client.json` in this order (first found 
 To get this data from a `client.dll` yourself (after a game update, or for another weapon), see
 [docs/client-dll-extraction.md](../../../../docs/client-dll-extraction.md).
 
-Open the **Client Data** tab to switch the parts' states, sequence, skin, body, start frame and frame rate, add or remove
-parts, change the bodypart scroll speeds, and save a json next to the model.
+The viewer reads these files and never writes them. On the CSO **View Model Parts** tab you can switch the parts'
+states, sequence, skin, body, start frame and frame rate, and add or remove parts; the CSO **Textures** tab changes the
+bodypart scroll speeds. These are live tweaks: edit the json to keep a change, then use **File > Reload Model**.
 
 ## Bodypart UV scroll
 

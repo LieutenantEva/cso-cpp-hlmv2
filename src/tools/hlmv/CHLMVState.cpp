@@ -10,8 +10,25 @@
 
 #include "utility/IOUtils.h"
 
+#include "cvar/CVar.h"
+
+//The game's cvar: -1 guns left, knives right; 0 all left; 1 all right. CSO view models are made left handed, so 0 draws
+//them as stored. The viewer starts at 0 (the game's default is 1); the CSO Misc panel's Left Hand View sets it.
+static cvar::CCVar cl_righthand(
+	"cl_righthand",
+	cvar::CCVarArgsBuilder()
+	.HelpInfo( "-1: guns left, knives right; 0: all left (as stored); 1: all right (mirrored)" )
+	.FloatValue( 0 )
+	.Flags( cvar::Flag::ARCHIVE )
+);
+
 namespace hlmv
 {
+bool CHLMVState::IsModelFlipped() const
+{
+	return cl_righthand.GetInt() > 0;
+}
+
 const glm::vec3 CHLMVState::DEFAULT_ROTATION = glm::vec3( -90.0f, 0, -90.0f );
 
 const float CHLMVState::DEFAULT_FOV = 65.0f;

@@ -32,6 +32,8 @@ static const size_t MIRROR[ 3 ] = { 0, 1, 2 };
 CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	: CBaseControlPanel( pParent, "Model Display", pHLMV )
 {
+	SetTabLabel( "Display" );
+
 	//Helps catch errors if we miss one.
 	memset( m_pCheckBoxes, 0, sizeof( m_pCheckBoxes ) );
 
@@ -175,6 +177,9 @@ CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* cons
 
 	pSizer->Add( pFOVSizer, wxSizerFlags().Expand() );
 
+	//Next to the field of view controls: the simulator works in the first person (Weapon Origin) view.
+	pSizer->Add( pFPViewAnglesSizer, wxSizerFlags().Border( wxLEFT | wxRIGHT ) );
+
 	{
 		auto buttonsSizer = new wxBoxSizer(wxVERTICAL);
 
@@ -183,8 +188,6 @@ CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* cons
 
 		pSizer->Add(buttonsSizer);
 	}
-
-	pSizer->Add( pFPViewAnglesSizer, wxSizerFlags().Border( wxLEFT ) );
 
 	UpdateFPViewAnglesUI();
 
@@ -463,6 +466,16 @@ void CModelDisplayPanel::ViewUpdated()
 {
 	//Mouse look changes the angles from the 3D view.
 	UpdateFPViewAnglesUI();
+
+	//A mirrored model (CSO Misc: Left Hand View off) is drawn without culling: the setting keeps its value but is ignored.
+	auto pCulling = m_pCheckBoxes[ CheckBox::BACKFACE_CULLING ];
+	const bool bCullingUsable = !m_pHLMV->GetState()->IsModelFlipped();
+
+	if( pCulling->IsEnabled() != bCullingUsable )
+	{
+		pCulling->Enable( bCullingUsable );
+		pCulling->SetToolTip( bCullingUsable ? wxString() : wxString( "Off while the model is mirrored (CSO > Misc > Left Hand View), as in game" ) );
+	}
 }
 
 void CModelDisplayPanel::UpdateFPViewAnglesUI()

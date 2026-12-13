@@ -227,11 +227,6 @@ public:
 	const std::string& GetClientConfigSource() const { return m_ClientConfigSource; }
 
 	/**
-	*	Reloads the client configs from the json; the parts get the applied weapon paint.
-	*/
-	void ReloadClientConfig();
-
-	/**
 	*	Loads a model as a new part. modelName is a file path or a game path ("models/v_x_parts.mdl").
 	*	@return Whether the model was found and loaded.
 	*/
@@ -248,18 +243,6 @@ public:
 	*	Restarts the part's animation (the game sets the start time whenever it changes the record).
 	*/
 	void RestartViewModelPart( size_t uiIndex );
-
-	/**
-	*	Writes the view model parts and bodypart UV scroll as <model file stem>.client.json (or the given file).
-	*	@return Whether the file was written.
-	*/
-	bool SaveClientConfig( const std::string& fileName, std::string* pOutError = nullptr ) const;
-
-	/**
-	*	Where the client json of this model goes: <model file stem>.client.json next to the model, or in
-	*	data/csomv/clients/ for a model opened from the archives.
-	*/
-	std::string GetDefaultClientConfigFile() const;
 
 public:
 	/**
@@ -298,6 +281,8 @@ private:
 
 	std::vector<HandTextureMatch> m_HandMatches;
 
+	std::vector<int> m_EnvMapPreviews;	//!< By raw texture index, empty if none; see SetEnvMapPreview.
+
 	std::vector<studiomdl::TextureOverride> m_TextureOverrides;
 	std::vector<GLuint> m_OverrideTextures;		//!< Owned textures and cube maps of the overrides.
 	std::vector<GLuint> m_OverrideCubeTextures;
@@ -316,6 +301,7 @@ private:
 
 	void ApplyWeaponPaint();
 	void ApplyCharacterHands();
+	void ApplyEnvMapPreviews();
 
 	/**
 	*	Reads the part's paints (<part file stem>.weaponpaint.json or the game table), looked up like the main model's.
@@ -363,6 +349,24 @@ public:
 	void SetCharacterHands( const std::string& resource );
 
 	const std::vector<HandTextureMatch>& GetHandTextureMatches() const { return m_HandMatches; }
+
+	/**
+	*	What is drawn instead of a texture of the model (raw index), or null if nothing replaces it.
+	*/
+	const studiomdl::TextureOverride* GetTextureOverride( int iTexture ) const
+	{
+		return iTexture >= 0 && static_cast<size_t>( iTexture ) < m_TextureOverrides.size() ? &m_TextureOverrides[ iTexture ] : nullptr;
+	}
+
+	static const int ENVMAP_PREVIEW_OFF = -2;	//!< No preview: the texture's own environment map.
+	static const int ENVMAP_PREVIEW_NONE = -1;	//!< Preview without an environment map.
+
+	/**
+	*	Live preview of another environment map on a texture (the "@NNN" token of a texture name can't be edited): token
+	*	id 0..99, ENVMAP_PREVIEW_NONE or ENVMAP_PREVIEW_OFF. Applied over weapon paints and hands; never saved.
+	*/
+	int GetEnvMapPreview( int iTexture ) const;
+	void SetEnvMapPreview( int iTexture, int iTokenId );
 
 	/**
 	*	Gets the part's current frame and sequence for drawing (and the panel's frame display).

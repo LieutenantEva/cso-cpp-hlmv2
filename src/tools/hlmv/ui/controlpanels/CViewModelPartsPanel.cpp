@@ -30,7 +30,7 @@ const int CHOICE_WIDTH = 170;
 }
 
 CViewModelPartsPanel::CViewModelPartsPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
-	: CBaseControlPanel( pParent, "Client Data", pHLMV )
+	: CBaseControlPanel( pParent, "View Model Parts", pHLMV )
 {
 	wxWindow* const pElemParent = GetElementParent();
 
@@ -73,30 +73,7 @@ CViewModelPartsPanel::CViewModelPartsPanel( wxWindow* pParent, CModelViewerApp* 
 
 	m_pCurrentFrame = new wxStaticText( pElemParent, wxID_ANY, "Frame: -", wxDefaultPosition, wxSize( 130, wxDefaultSize.GetY() ) );
 
-	m_pConfigFile = new wxStaticText( pElemParent, wxID_ANY, "Config: none", wxDefaultPosition, wxSize( 380, wxDefaultSize.GetY() ),
-		wxST_ELLIPSIZE_MIDDLE );
-	m_pWeapon = new wxStaticText( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 380, wxDefaultSize.GetY() ),
-		wxST_ELLIPSIZE_END );
 	m_pNote = new wxStaticText( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 380, 48 ) );
-
-	m_pReload = new wxButton( pElemParent, wxID_ANY, "Reload" );
-	m_pReload->Bind( wxEVT_BUTTON, &CViewModelPartsPanel::OnReload, this );
-
-	m_pSave = new wxButton( pElemParent, wxID_ANY, "Save JSON..." );
-	m_pSave->Bind( wxEVT_BUTTON, &CViewModelPartsPanel::OnSave, this );
-
-	m_pScrollBodyPart = new wxChoice( pElemParent, wxID_ANY, wxDefaultPosition, wxSize( CHOICE_WIDTH, wxDefaultSize.GetY() ) );
-	m_pScrollBodyPart->Bind( wxEVT_CHOICE, &CViewModelPartsPanel::OnScrollBodyPartChanged, this );
-
-	m_pScrollU = new wxSpinCtrl( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 80, wxDefaultSize.GetY() ),
-		wxSP_ARROW_KEYS, -2550, 2550, 0 );
-	m_pScrollU->Bind( wxEVT_SPINCTRL, &CViewModelPartsPanel::OnScrollSpeedChanged, this );
-
-	m_pScrollV = new wxSpinCtrl( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 80, wxDefaultSize.GetY() ),
-		wxSP_ARROW_KEYS, -2550, 2550, 0 );
-	m_pScrollV->Bind( wxEVT_SPINCTRL, &CViewModelPartsPanel::OnScrollSpeedChanged, this );
-
-	m_pScrollInfo = new wxStaticText( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( CHOICE_WIDTH + 60, 48 ) );
 
 	//Layout
 	auto sizer = new wxBoxSizer( wxHORIZONTAL );
@@ -148,43 +125,8 @@ CViewModelPartsPanel::CViewModelPartsPanel( wxWindow* pParent, CModelViewerApp* 
 
 	sizer->AddSpacer( 10 );
 
-	{
-		//The client's per-bodypart scroll speeds (ISharedDataMgr bodypart table, set in weapon deploy code).
-		auto scrollSizer = new wxGridBagSizer( 2, 4 );
-
-		int iRow = 0;
-
-		scrollSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Bodypart UV scroll (1/255 texture per second):" ),
-			wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL );
-
-		scrollSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Bodypart:" ), wxGBPosition( iRow, 0 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
-		scrollSizer->Add( m_pScrollBodyPart, wxGBPosition( iRow++, 1 ), wxDefaultSpan, wxEXPAND );
-
-		scrollSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "U speed:" ), wxGBPosition( iRow, 0 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
-		scrollSizer->Add( m_pScrollU, wxGBPosition( iRow++, 1 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
-
-		scrollSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "V speed:" ), wxGBPosition( iRow, 0 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
-		scrollSizer->Add( m_pScrollV, wxGBPosition( iRow++, 1 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
-
-		scrollSizer->Add( m_pScrollInfo, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
-
-		sizer->Add( scrollSizer );
-	}
-
-	sizer->AddSpacer( 10 );
-
-	{
-		auto infoSizer = new wxGridBagSizer( 2, 4 );
-
-		//Buttons first: the note below can take several lines.
-		infoSizer->Add( m_pReload, wxGBPosition( 0, 0 ), wxDefaultSpan, wxEXPAND );
-		infoSizer->Add( m_pSave, wxGBPosition( 0, 1 ), wxDefaultSpan, wxEXPAND );
-		infoSizer->Add( m_pConfigFile, wxGBPosition( 1, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
-		infoSizer->Add( m_pWeapon, wxGBPosition( 2, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
-		infoSizer->Add( m_pNote, wxGBPosition( 3, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
-
-		sizer->Add( infoSizer );
-	}
+	//The part's note and its state's (what the client code does in that state).
+	sizer->Add( m_pNote );
 
 	GetMainSizer()->Add( sizer );
 
@@ -218,141 +160,12 @@ int CViewModelPartsPanel::GetSelectedPart() const
 void CViewModelPartsPanel::InitializeUI()
 {
 	RefreshPartList( 0 );
-	RefreshScrollBodyParts();
 }
 
-void CViewModelPartsPanel::RefreshScrollBodyParts()
+void CViewModelPartsPanel::MarkChanged()
 {
-	m_bUpdating = true;
-
-	const int iOldSelection = m_pScrollBodyPart->GetSelection();
-
-	m_pScrollBodyPart->Clear();
-
-	auto pEntity = GetEntity();
-
-	if( pEntity && pEntity->GetModel() )
-	{
-		const studiohdr_t* const pHdr = pEntity->GetModel()->GetStudioHeader();
-
-		const int iCount = std::min( pHdr->numbodyparts, studiomdl::MAX_UVSCROLL_BODYPARTS );
-
-		for( int i = 0; i < iCount; ++i )
-		{
-			const auto scroll = pEntity->GetBodyPartUVScroll( i );
-
-			wxString label = wxString::Format( "%d: %s", i, pHdr->GetBodypart( i )->name );
-
-			if( scroll.iU != 0 || scroll.iV != 0 )
-				label += " *";
-
-			m_pScrollBodyPart->Append( label );
-		}
-
-		if( iCount > 0 )
-		{
-			int iSelect = iOldSelection;
-
-			//Start on the first scrolled bodypart.
-			if( iSelect < 0 || iSelect >= iCount )
-			{
-				iSelect = 0;
-
-				for( int i = 0; i < iCount; ++i )
-				{
-					const auto scroll = pEntity->GetBodyPartUVScroll( i );
-
-					if( scroll.iU != 0 || scroll.iV != 0 )
-					{
-						iSelect = i;
-						break;
-					}
-				}
-			}
-
-			m_pScrollBodyPart->SetSelection( iSelect );
-		}
-	}
-
-	m_bUpdating = false;
-
-	UpdateScrollControls();
-}
-
-void CViewModelPartsPanel::UpdateScrollControls()
-{
-	m_bUpdating = true;
-
-	auto pEntity = GetEntity();
-
-	const int iBodyPart = m_pScrollBodyPart->GetSelection();
-
-	const bool bValid = pEntity && iBodyPart != wxNOT_FOUND;
-
-	m_pScrollBodyPart->Enable( pEntity != nullptr && m_pScrollBodyPart->GetCount() > 0 );
-	m_pScrollU->Enable( bValid );
-	m_pScrollV->Enable( bValid );
-
-	if( !bValid )
-	{
-		m_pScrollU->SetValue( 0 );
-		m_pScrollV->SetValue( 0 );
-		m_pScrollInfo->SetLabelText( wxEmptyString );
-		m_bUpdating = false;
-		return;
-	}
-
-	const auto scroll = pEntity->GetBodyPartUVScroll( iBodyPart );
-
-	m_pScrollU->SetValue( scroll.iU );
-	m_pScrollV->SetValue( scroll.iV );
-
-	wxString info;
-
-	if( scroll.iU != 0 || scroll.iV != 0 )
-	{
-		info = wxString::Format( "%.2f, %.2f textures per second", scroll.iU / 255.0, scroll.iV / 255.0 );
-
-		//The offset is frac(time) * speed / 255: it goes back to 0 every second.
-		if( scroll.iU % 255 != 0 || scroll.iV % 255 != 0 )
-			info += " (jumps back each second, as in game)";
-	}
-	else
-		info = "Not scrolled";
-
-	if( const auto& note = pEntity->GetBodyPartUVScrollNote( iBodyPart ); !note.empty() )
-		info += "\n" + wxString::FromUTF8( note );
-
-	m_pScrollInfo->SetLabelText( info );
-	m_pScrollInfo->Wrap( CHOICE_WIDTH + 60 );
-
-	m_bUpdating = false;
-}
-
-void CViewModelPartsPanel::OnScrollBodyPartChanged( wxCommandEvent& event )
-{
-	if( m_bUpdating )
-		return;
-
-	UpdateScrollControls();
-}
-
-void CViewModelPartsPanel::OnScrollSpeedChanged( wxSpinEvent& event )
-{
-	if( m_bUpdating )
-		return;
-
-	auto pEntity = GetEntity();
-
-	const int iBodyPart = m_pScrollBodyPart->GetSelection();
-
-	if( !pEntity || iBodyPart == wxNOT_FOUND )
-		return;
-
-	pEntity->SetBodyPartUVScroll( iBodyPart, m_pScrollU->GetValue(), m_pScrollV->GetValue() );
-
-	RefreshScrollBodyParts();
-	UpdateInfo();
+	//Live tweaks are never saved, but discarding them (Reload Model, another model) asks first.
+	m_pHLMV->GetState()->modelChanged = true;
 }
 
 void CViewModelPartsPanel::RefreshPartList( int iSelect )
@@ -390,40 +203,7 @@ void CViewModelPartsPanel::RefreshPartList( int iSelect )
 
 void CViewModelPartsPanel::UpdateInfo()
 {
-	auto pEntity = GetEntity();
-
-	if( !pEntity || pEntity->GetClientConfigFile().empty() )
-	{
-		m_pConfigFile->SetLabelText( "Config: none (looked for <model>.client.json next to the model, then data\\csomv\\clients\\)" );
-		m_pConfigFile->SetToolTip( wxEmptyString );
-		m_pWeapon->SetLabelText( wxEmptyString );
-		m_pWeapon->SetToolTip( wxEmptyString );
-	}
-	else
-	{
-		const wxString file = wxString::FromUTF8( pEntity->GetClientConfigFile() );
-		m_pConfigFile->SetLabelText( "Config: " + file );
-		m_pConfigFile->SetToolTip( file );
-
-		wxString weapon;
-
-		if( !pEntity->GetClientConfigWeapon().empty() )
-			weapon = "Weapon: " + wxString::FromUTF8( pEntity->GetClientConfigWeapon() );
-
-		if( !pEntity->GetClientConfigSource().empty() )
-		{
-			if( !weapon.empty() )
-				weapon += "  |  ";
-			weapon += "Source: " + wxString::FromUTF8( pEntity->GetClientConfigSource() );
-		}
-
-		m_pWeapon->SetLabelText( weapon );
-		m_pWeapon->SetToolTip( weapon );
-	}
-
-	m_pSave->Enable( pEntity != nullptr && ( pEntity->GetViewModelPartCount() > 0 || pEntity->HasBodyPartUVScroll() ) );
-	m_pReload->Enable( pEntity != nullptr );
-	m_pAdd->Enable( pEntity != nullptr );
+	m_pAdd->Enable( GetEntity() != nullptr );
 }
 
 void CViewModelPartsPanel::UpdatePartControls()
@@ -542,6 +322,8 @@ void CViewModelPartsPanel::OnFieldChanged()
 	part.iState = -1;
 	GetEntity()->RestartViewModelPart( iPart );
 
+	MarkChanged();
+
 	m_bUpdating = true;
 	m_pState->SetSelection( static_cast<int>( part.states.size() ) );
 	m_bUpdating = false;
@@ -561,7 +343,10 @@ void CViewModelPartsPanel::OnEnabledChanged( wxCommandEvent& event )
 		return;
 
 	if( const int iPart = GetSelectedPart(); iPart >= 0 )
+	{
 		GetEntity()->GetViewModelParts()[ iPart ].bEnabled = m_pEnabled->GetValue();
+		MarkChanged();
+	}
 }
 
 void CViewModelPartsPanel::OnStateChanged( wxCommandEvent& event )
@@ -580,6 +365,8 @@ void CViewModelPartsPanel::OnStateChanged( wxCommandEvent& event )
 
 	//"Custom" keeps the current values.
 	GetEntity()->SetViewModelPartState( iPart, iSelection >= 0 && static_cast<size_t>( iSelection ) < part.states.size() ? iSelection : -1 );
+
+	MarkChanged();
 
 	UpdatePartControls();
 }
@@ -667,9 +454,11 @@ void CViewModelPartsPanel::OnAdd( wxCommandEvent& event )
 
 	if( !pEntity->AddViewModelPart( dlg.GetPath().ToUTF8().data() ) )
 	{
-		wxMessageBox( "Could not load the model as a view model part.", "Client Data", wxOK | wxICON_ERROR, this );
+		wxMessageBox( "Could not load the model as a view model part.", "View Model Parts", wxOK | wxICON_ERROR, this );
 		return;
 	}
+
+	MarkChanged();
 
 	RefreshPartList( static_cast<int>( pEntity->GetViewModelPartCount() ) - 1 );
 }
@@ -683,58 +472,8 @@ void CViewModelPartsPanel::OnRemove( wxCommandEvent& event )
 
 	GetEntity()->RemoveViewModelPart( iPart );
 
+	MarkChanged();
+
 	RefreshPartList( iPart );
-}
-
-void CViewModelPartsPanel::OnReload( wxCommandEvent& event )
-{
-	if( auto pEntity = GetEntity() )
-	{
-		pEntity->ReloadClientConfig();
-		RefreshPartList( m_pParts->GetSelection() );
-		RefreshScrollBodyParts();
-	}
-}
-
-void CViewModelPartsPanel::OnSave( wxCommandEvent& event )
-{
-	auto pEntity = GetEntity();
-
-	if( !pEntity )
-		return;
-
-	const auto defaultPath = std::filesystem::u8path( pEntity->GetDefaultClientConfigFile() );
-	const auto sharedPath = filesystem::GetCsomvDataDir() / "clients" / defaultPath.filename();
-
-	//data/csomv/clients/ (the default for a model opened from the archives) may not exist yet.
-	std::error_code dirError;
-	std::filesystem::create_directories( defaultPath.parent_path(), dirError );
-
-	wxFileDialog dlg( this, "Save client config", wxString::FromUTF8( defaultPath.parent_path().u8string() ),
-		wxString::FromUTF8( defaultPath.filename().u8string() ), "Client config (*.client.json)|*.client.json|JSON files (*.json)|*.json",
-		wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
-
-	if( dlg.ShowModal() != wxID_OK )
-		return;
-
-	std::string error;
-
-	if( !pEntity->SaveClientConfig( dlg.GetPath().ToUTF8().data(), &error ) )
-	{
-		wxMessageBox( "Could not save the client config: " + wxString::FromUTF8( error ), "Client Data", wxOK | wxICON_ERROR, this );
-		return;
-	}
-
-	//The viewer reads <model>.client.json next to the model, then data/csomv/clients/: a save to either may be the config.
-	std::error_code errorCode;
-	const auto savedPath = std::filesystem::u8path( dlg.GetPath().ToUTF8().data() );
-
-	if( std::filesystem::equivalent( savedPath, defaultPath, errorCode )
-		|| std::filesystem::equivalent( savedPath, sharedPath, errorCode ) )
-	{
-		pEntity->ReloadClientConfig();
-		RefreshPartList( m_pParts->GetSelection() );
-		RefreshScrollBodyParts();
-	}
 }
 }

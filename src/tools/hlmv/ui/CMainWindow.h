@@ -84,7 +84,11 @@ public:
 private:
 	wxDECLARE_EVENT_TABLE();
 
-	bool ShowUnsavedWarning();
+	/**
+	*	Asks whether to drop the changes made to the model (edits, and CSO live tweaks).
+	*	@param bReload The question is about reloading the model, not loading another.
+	*/
+	bool ShowUnsavedWarning( bool bReload = false );
 
 	void LoadModel( wxCommandEvent& event );
 
@@ -97,6 +101,12 @@ private:
 
 	void OnLoadPreviousModel(wxCommandEvent& event);
 	void OnLoadNextModel(wxCommandEvent& event);
+
+	/**
+	*	Reads the model again with everything needed to show it (texture companion, client json, view model parts,
+	*	weapon paints, hands table), dropping the live tweaks. The view stays where it was.
+	*/
+	void OnReloadModel(wxCommandEvent& event);
 
 	void LoadBackgroundTexture( wxCommandEvent& event );
 	void LoadGroundTexture( wxCommandEvent& event );
@@ -130,6 +140,7 @@ private:
 
 	wxMenuItem* m_pLoadPreviousModel;
 	wxMenuItem* m_pLoadNextModel;
+	wxMenuItem* m_pReloadModel;
 
 	ui::CwxRecentFiles m_RecentFiles;
 

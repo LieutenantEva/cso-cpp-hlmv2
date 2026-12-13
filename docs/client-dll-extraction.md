@@ -15,7 +15,7 @@ The values are numbers compiled into x64 code, so they are read from the disasse
 | Python 3.9 or later, with `pefile` and `capstone` | `tools/scan_client_dll.py` | `pip install pefile capstone`. |
 | A disassembler with an x64 decompiler: **IDA Pro 9** with the Hex-Rays x64 decompiler, or **Ghidra 11** (free) | the parts models' states, and checking the scan | The analysis behind `bin/data/csomv/clients/` was done in IDA Pro 9 with Hex-Rays. Ghidra, or rizin/Cutter, works too: you need xrefs, vtables and a decompiler. |
 | `csoarc` (this repository, `src/libs/csoarchive`), or the viewer's **Load Model from Game Archives** (Ctrl+G) | the models, to turn sequence and bodypart numbers into names | `csoarc get <install> <locale\|-> models/v_x.mdl v_x.mdl` |
-| This viewer | checking the result | Open the model; the **Client Data** tab shows what the json sets. |
+| This viewer | checking the result | Open the model; the CSO **Model Info**, **View Model Parts** and **Textures** tabs show what the json sets. |
 
 Optional: an LLM agent with disassembler access (for example Claude Code with an IDA or Ghidra MCP server) speeds up
 reading the weapon code. It does the same reading as a person and is not required.
@@ -121,8 +121,9 @@ is a complete example.
 
 ## 4. Check in the viewer
 
-Put the json next to the model, or in `bin/data/csomv/clients/` to ship it, and open the model. The **Client Data** tab lists the
-parts and their states and the scrolling bodyparts; switch the states and compare with the game's look (videos or
+Put the json next to the model, or in `bin/data/csomv/clients/` to ship it, and open the model. The CSO **Model Info** tab shows
+which json was read, **View Model Parts** lists the parts and their states, and **Textures** the scrolling bodyparts;
+switch the states (after editing the json, **File > Reload Model** reads it again) and compare with the game's look (videos or
 screenshots, since the game itself cannot be inspected while it runs).
 
 ## Keeping the databases

@@ -15,6 +15,8 @@ wxEND_EVENT_TABLE()
 CGlobalFlagsPanel::CGlobalFlagsPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	: CBaseControlPanel( pParent, "Global Flags", pHLMV )
 {
+	SetTabLabel( "Flags" );
+
 	//Helps catch errors if we miss one.
 	memset( m_pCheckBoxes, 0, sizeof( m_pCheckBoxes ) );
 

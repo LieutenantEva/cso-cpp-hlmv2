@@ -254,87 +254,6 @@ void ParseViewModelPartState( const util::JsonValue& item, const studiohdr_t* pH
 	if( item.HasKey( "frameRate" ) )
 		state.flFrameRate = item.GetFloat( "frameRate", 1.0f );
 }
-
-std::string JsonEscape( const std::string& value )
-{
-	std::string result;
-	result.reserve( value.size() + 2 );
-
-	result += '"';
-
-	for( const char c : value )
-	{
-		switch( c )
-		{
-		case '"': result += "\\\""; break;
-		case '\\': result += "\\\\"; break;
-		case '\n': result += "\\n"; break;
-		case '\r': result += "\\r"; break;
-		case '\t': result += "\\t"; break;
-		default:
-			if( static_cast<unsigned char>( c ) < 0x20 )
-			{
-				char szBuffer[ 8 ];
-				std::snprintf( szBuffer, sizeof( szBuffer ), "\\u%04x", c );
-				result += szBuffer;
-			}
-			else
-				result += c;
-			break;
-		}
-	}
-
-	result += '"';
-
-	return result;
-}
-
-std::string JsonNumber( const float flValue )
-{
-	char szBuffer[ 32 ];
-	std::snprintf( szBuffer, sizeof( szBuffer ), "%g", flValue );
-	return szBuffer;
-}
-
-void WriteViewModelPartState( std::ostream& stream, const CStudioModelEntity::ViewModelPartState& state,
-	const studiohdr_t* pHdr, const bool bWithName )
-{
-	if( bWithName )
-		stream << "\"name\": " << JsonEscape( state.name ) << ", ";
-
-	if( state.iSequence >= 0 && state.iSequence < pHdr->numseq )
-		stream << "\"sequence\": " << JsonEscape( pHdr->GetSequence( state.iSequence )->label );
-	else
-		stream << "\"sequence\": " << state.iSequence;
-
-	stream << ", \"body\": " << state.iBodygroup;
-
-	if( state.iSkin < 0 )
-		stream << ", \"skin\": \"main\"";
-	else
-		stream << ", \"skin\": " << state.iSkin;
-
-	stream << ", \"frame\": " << JsonNumber( state.flFrame ) << ", \"frameRate\": " << JsonNumber( state.flFrameRate );
-
-	if( bWithName && !state.note.empty() )
-		stream << ", \"note\": " << JsonEscape( state.note );
-}
-}
-
-std::string CStudioModelEntity::GetDefaultClientConfigFile() const
-{
-	if( !m_pModel )
-		return {};
-
-	const std::string& modelFileName = m_pModel->GetFileName();
-	const auto modelPath = std::filesystem::u8path( modelFileName );
-	const auto fileName = std::filesystem::u8path( modelPath.stem().u8string() + ".client.json" );
-
-	//Next to a model opened from the archives is the archive cache: such a model reads data/csomv/clients/ only.
-	if( filesystem::IsOpenedFromArchives( modelFileName ) )
-		return ( filesystem::GetCsomvDataDir() / "clients" / fileName ).u8string();
-
-	return ( modelPath.parent_path() / fileName ).u8string();
 }
 
 studiomdl::BodyPartUVScroll CStudioModelEntity::GetBodyPartUVScroll( int iBodyPart ) const
@@ -616,14 +535,6 @@ bool CStudioModelEntity::AddViewModelPart( const std::string& modelName )
 	return true;
 }
 
-void CStudioModelEntity::ReloadClientConfig()
-{
-	LoadClientConfig();
-
-	for( auto& part : m_ViewModelParts )
-		RebuildViewModelPartOverrides( part );
-}
-
 void CStudioModelEntity::RemoveViewModelPart( size_t uiIndex )
 {
 	if( uiIndex < m_ViewModelParts.size() )
@@ -653,111 +564,6 @@ void CStudioModelEntity::RestartViewModelPart( size_t uiIndex )
 	if( uiIndex < m_ViewModelParts.size() )
 		m_ViewModelParts[ uiIndex ].flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
 }
-
-bool CStudioModelEntity::SaveClientConfig( const std::string& fileName, std::string* pOutError ) const
-{
-	std::ostringstream stream;
-
-	stream << "{\n";
-
-	if( !m_ClientConfigWeapon.empty() )
-		stream << "  \"weapon\": " << JsonEscape( m_ClientConfigWeapon ) << ",\n";
-
-	if( !m_ClientConfigSource.empty() )
-		stream << "  \"source\": " << JsonEscape( m_ClientConfigSource ) << ",\n";
-
-	stream << "  \"uvScroll\": [";
-
-	bool bFirstScroll = true;
-
-	for( int i = 0; i < studiomdl::MAX_UVSCROLL_BODYPARTS; ++i )
-	{
-		const auto& scroll = m_BodyPartUVScroll[ i ];
-
-		if( scroll.iU == 0 && scroll.iV == 0 )
-			continue;
-
-		stream << ( bFirstScroll ? "\n" : ",\n" ) << "    { \"bodypart\": " << i << ", \"u\": " << scroll.iU << ", \"v\": " << scroll.iV;
-
-		if( !m_BodyPartUVScrollNotes[ i ].empty() )
-			stream << ", \"note\": " << JsonEscape( m_BodyPartUVScrollNotes[ i ] );
-
-		stream << " }";
-
-		bFirstScroll = false;
-	}
-
-	stream << ( bFirstScroll ? "],\n" : "\n  ],\n" );
-
-	stream << "  \"viewModelParts\": [";
-
-	for( size_t i = 0; i < m_ViewModelParts.size(); ++i )
-	{
-		const auto& part = m_ViewModelParts[ i ];
-		const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
-
-		stream << ( i > 0 ? ",\n" : "\n" ) << "    {\n";
-		stream << "      \"slot\": " << part.iSlot << ",\n";
-		stream << "      \"model\": " << JsonEscape( part.modelName ) << ",\n";
-
-		if( !part.note.empty() )
-			stream << "      \"note\": " << JsonEscape( part.note ) << ",\n";
-
-		if( !part.bEnabled )
-			stream << "      \"enabled\": false,\n";
-
-		if( part.iState >= 0 )
-		{
-			//The state is the start-up value; part-level fields would override it.
-			stream << "      \"state\": " << JsonEscape( part.states[ part.iState ].name );
-		}
-		else
-		{
-			stream << "      ";
-			WriteViewModelPartState( stream, part.current, pHdr, false );
-		}
-
-		if( !part.states.empty() )
-		{
-			stream << ",\n      \"states\": [";
-
-			for( size_t s = 0; s < part.states.size(); ++s )
-			{
-				stream << ( s > 0 ? ",\n" : "\n" ) << "        { ";
-				WriteViewModelPartState( stream, part.states[ s ], pHdr, true );
-				stream << " }";
-			}
-
-			stream << "\n      ]";
-		}
-
-		stream << "\n    }";
-	}
-
-	stream << ( m_ViewModelParts.empty() ? "]\n}\n" : "\n  ]\n}\n" );
-
-	std::ofstream file( std::filesystem::u8path( fileName ), std::ios::out | std::ios::binary | std::ios::trunc );
-
-	if( !file.is_open() )
-	{
-		if( pOutError )
-			*pOutError = "could not open the file for writing";
-		return false;
-	}
-
-	const std::string text = stream.str();
-	file.write( text.data(), static_cast<std::streamsize>( text.size() ) );
-
-	if( !file )
-	{
-		if( pOutError )
-			*pOutError = "write failed";
-		return false;
-	}
-
-	return true;
-}
-
 float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
 {
 	if( !m_pModel )
@@ -949,6 +755,8 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 {
 	//TODO: release old model.
 	m_pModel = pModel;
+
+	m_EnvMapPreviews.clear();
 
 	LoadClientConfig();
 

@@ -2,6 +2,17 @@
 
 ### V2.21
 
+#### Tabs: GoldSrc and CSO
+
+* The control panel has **two root tabs**. **GoldSrc**: Display, Model Data, Flags, Bodyparts, Bones, Attachments, Hitboxes, Textures, Sequences. **CSO**: Model Info, Misc, View Model Parts, Textures, Weapon Paint, Character Hands. The last open tab is remembered as before.
+* **Model Info** (new): the model file, whether it came from disk or the game archives, its version, and the client data found (`<model>.client.json`: weapon, source, number of view model parts, bodypart UV scroll).
+* **Misc** (new): **Bone scaling** (the CSO Scale Fix list, moved from the Sequences tab, see below) and **Left Hand View**, the game's `cl_righthand` (saved like other settings). Checked is `cl_righthand 0`, the default: CSO models are made left handed and are drawn as stored. Unchecked (`1`) mirrors the model like the game's right handed view model, for every model and in both views, and draws it without backface culling as hw.dll does; the Display tab's **Backface Culling** is then greyed out (its value is kept). `cl_righthand -1` (guns left, knives right) shows as checked: the viewer can't tell knives apart yet, a weapon type may come from the client data later.
+* **View Model Parts** (was the Client Data tab) holds the parts only. The client json is read only: **Save JSON...** and **Reload** are gone, changes are live tweaks.
+* **CSO Textures** (new): the texture view of the Textures tab, showing what the game draws (a weapon paint or hand texture replaces the model's), with the texture's `$` state, `@NNN` environment map and cube, `common.json` material and replacement file; an **Env map preview** (another `@NNN`, or none; texture names stay as they are); the per-texture **UV scroll** (moved from the GoldSrc Textures tab) and the **bodypart UV scroll** (moved from Client Data).
+* **File > Reload Model** (Ctrl+R), below Load Next Model: reads the model again with its texture file, client json, view model parts, weapon paints and the hands table, and drops the live tweaks; the view stays. It asks first if the model was changed.
+* **CSO live tweaks** (view model parts, UV scroll, env map preview) count as changes to the model: reloading or loading another model asks first. They are never saved; Save Model writes the `.mdl` only.
+* **First Person View Angles** sits next to the field of view controls on the Display tab.
+
 #### File lookup and the viewer's `data` folder
 
 * **One lookup for every game file** (materials, shaders, cube maps, sprites, model JSON, textures, view model parts, paint images, sounds with a CSO install): the file name next to the opened model, then the viewer's `data/<game path>`, then `data/<archive root>/<game path>` per root in the game's order (`fixtrike`, `lstrike/locale_<locale>`, `lstrike/common`, `fstrike`, ... `resource`), and only then the archives of the CSO install. Files on disk so override the archives: extract with `csopak` / `nartools` into `data` (the root folder is kept) to edit or try out a file. A model opened from the archives still takes its files from the archives only. The old search through up to 7 parent folders of the model and the viewer's current directory is gone.
@@ -10,7 +21,6 @@
 * **Game tables** (`tattoo.cso`, `Item.csv`, `cso_<language>.txt`, `WeaponPaint_Texture.csv`) are read per file from `data/` first, and also work without an install mounted.
 * **Plain fallback for encrypted files**: when a `.cso` or `.jsoo` file is found nowhere (next to the model, `data/`, the archives), its plain `.csv` or `.json` twin is looked up the same way and read instead. The encrypted file always has priority, wherever it is. `tools/gen_skin_configs.py` does the same for `tattoo.cso`. This is the viewer's own; the game reads only the encrypted file.
 * **`tools/gen_skin_configs.py`** takes the viewer's folder and writes into its `data/csomv/`. It keeps existing files (they may be hand edited) unless `--overwrite` is given.
-* For a model opened from the archives, the **Client Data** tab saves to `data/csomv/clients/` (next to the model is the archive cache).
 
 #### Fixes
 
@@ -19,7 +29,7 @@
 * **Forearm-only tattoos** (images smaller than 512x512, such as `tiger` and `tttiger22`) are no longer stretched over the whole hand texture; they go on the bottom left of a 512x512 copy of the model's own skin. This differs from hw.dll, which pastes at the same position but uses the tattoo file itself as the image underneath.
 * **View model parts no longer turn white** while the Attachments, Bones or Hitboxes tab, the wireframe overlay or an `r_show*` overlay is on. The tab's selection is marked on the main model only, and its markers are drawn on top of the parts.
 * The QC strings of the **Attachments** and **Hitboxes** tabs accept bone 0.
-* **CSO Scale Fix** list on the Sequences tab, for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
+* **CSO Scale Fix** list (now **Bone scaling** on the CSO Misc tab), for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
 
 ### V2.2
 

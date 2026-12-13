@@ -38,6 +38,7 @@ wxBEGIN_EVENT_TABLE( CMainWindow, ui::CwxBaseFrame )
 	EVT_MENU( wxID_MAINWND_LOADFROMARCHIVES, CMainWindow::OnLoadFromArchives )
 	EVT_MENU(wxID_MAINWND_LOADPREVIOUSMODEL, CMainWindow::OnLoadPreviousModel)
 	EVT_MENU(wxID_MAINWND_LOADNEXTMODEL, CMainWindow::OnLoadNextModel)
+	EVT_MENU(wxID_MAINWND_RELOADMODEL, CMainWindow::OnReloadModel)
 	EVT_MENU( wxID_MAINWND_LOADBACKGROUND, CMainWindow::LoadBackgroundTexture )
 	EVT_MENU( wxID_MAINWND_LOADGROUND, CMainWindow::LoadGroundTexture )
 	EVT_MENU( wxID_MAINWND_UNLOADGROUND, CMainWindow::UnloadGroundTexture )
@@ -87,6 +88,11 @@ CMainWindow::CMainWindow( CModelViewerApp* const pHLMV )
 		"Load Next Model\tRIGHT", "Loads the next model in the directory that the current model is contained in");
 
 	m_pLoadNextModel->Enable(false);
+
+	m_pReloadModel = menuFile->Append(wxID_MAINWND_RELOADMODEL,
+		"&Reload Model\tCtrl+R", "Reads the model and its files again (client data, view model parts, weapon paints, hands), dropping live tweaks");
+
+	m_pReloadModel->Enable(false);
 
 	menuFile->AppendSeparator();
 
@@ -261,6 +267,7 @@ bool CMainWindow::LoadModel( const wxString& szFilename )
 
 	m_pLoadPreviousModel->Enable(bSuccess);
 	m_pLoadNextModel->Enable(bSuccess);
+	m_pReloadModel->Enable(bSuccess);
 
 	return bSuccess;
 }
@@ -424,11 +431,15 @@ void CMainWindow::DumpModelInfo()
 	}
 }
 
-bool CMainWindow::ShowUnsavedWarning()
+bool CMainWindow::ShowUnsavedWarning( bool bReload )
 {
+	const char* const pszQuestion = bReload
+		? "You have made changes to the current model.\nAre you sure you want to reload it? The changes will be lost."
+		: "You have made changes to the current model.\nAre you sure you want to load a new one?";
+
 	//The question icon isn't supported due to Microsoft style guideline changes.
 	wxMessageDialog dlg( this,
-		"You have made changes to the current model.\nAre you sure you want to load a new one?", "Model has changed", wxCENTRE | wxYES_NO | wxICON_EXCLAMATION );
+		pszQuestion, "Model has changed", wxCENTRE | wxYES_NO | wxICON_EXCLAMATION );
 
 	return dlg.ShowModal() == wxID_YES;
 }
@@ -436,6 +447,37 @@ bool CMainWindow::ShowUnsavedWarning()
 void CMainWindow::LoadModel( wxCommandEvent& event )
 {
 	PromptLoadModel();
+}
+
+void CMainWindow::OnReloadModel( wxCommandEvent& event )
+{
+	auto pState = m_pHLMV->GetState();
+
+	auto pEntity = pState->GetEntity();
+
+	if( !pEntity || !pEntity->GetModel() )
+		return;
+
+	//CSO live tweaks set the same flag as edits. Save Model clears it, so tweaks made before a save don't ask.
+	if( pState->modelChanged && !ShowUnsavedWarning( true ) )
+		return;
+
+	//A model from the archives is loaded by its cache path, which LoadModel takes back to the archive file.
+	const wxString szFileName = wxString::FromUTF8( pEntity->GetModel()->GetFileName().c_str() );
+
+	//The hands table is shared by all models: read it again too. The model's own files are read by the load.
+	pEntity->ReloadCharacterHandsTable();
+
+	const graphics::CCamera camera = pState->camera;
+	const graphics::CCamera weaponOriginCamera = pState->weaponOriginCamera;
+
+	if( LoadModel( szFileName ) )
+	{
+		pState->camera = camera;
+		pState->weaponOriginCamera = weaponOriginCamera;
+
+		Message( "Reloaded model \"%s\"\n", szFileName.utf8_str().data() );
+	}
 }
 
 void CMainWindow::LoadModelRelativeToCurrent(bool next)

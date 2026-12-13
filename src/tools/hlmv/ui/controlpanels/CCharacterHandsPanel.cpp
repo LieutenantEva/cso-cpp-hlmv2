@@ -16,7 +16,7 @@
 namespace hlmv
 {
 CCharacterHandsPanel::CCharacterHandsPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
-	: CBaseControlPanel( pParent, "Hands", pHLMV )
+	: CBaseControlPanel( pParent, "Character Hands", pHLMV )
 {
 	wxWindow* const pElemParent = GetElementParent();
 

@@ -139,8 +139,9 @@ over the view model) and the bodypart UV scroll. The viewer reads them from `<mo
 first (not for a model opened from the archives), then `data/csomv/clients/`. There is no other fallback; without one
 the model has no client data. All the setups found in the x64 `client.dll` are in
 [bin/data/csomv/clients](bin/data/csomv/clients) (see its [README](bin/data/csomv/clients/README.md) for the format
-and where each comes from); the **Client Data** tab edits them and saves a json next to the model (in
-`data/csomv/clients/` for a model opened from the archives).
+and where each comes from). The json is read only: the CSO **View Model Parts** and **Textures** tabs change
+the parts and the scroll speeds live, without saving; **File > Reload Model** reads the json again. To change a
+setup for good, edit the json (or put a copy next to the model).
 
 ### Weapon paints (`data/csomv/weaponpaints/`)
 

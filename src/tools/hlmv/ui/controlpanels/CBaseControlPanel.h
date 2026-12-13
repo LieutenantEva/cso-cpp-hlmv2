@@ -23,7 +23,15 @@ class CBaseControlPanel : public wxScrolledWindow
 public:
 	virtual ~CBaseControlPanel();
 
+	/**
+	*	Unique name of the panel, saved in the settings as the last shown panel.
+	*/
 	const wxString& GetPanelName() const { return m_szName; }
+
+	/**
+	*	Text of the panel's tab: its name unless set otherwise (the CSO Textures panel's tab reads "Textures").
+	*/
+	const wxString& GetTabLabel() const { return m_szTabLabel.empty() ? m_szName : m_szTabLabel; }
 
 	const CModelViewerApp* GetHLMV() const { return m_pHLMV; }
 	CModelViewerApp* GetHLMV() { return m_pHLMV; }
@@ -63,6 +71,8 @@ protected:
 	*/
 	wxSizer* GetMainSizer() { return m_pMainSizer; }
 
+	void SetTabLabel( const wxString& szLabel ) { m_szTabLabel = szLabel; }
+
 	/**
 	*	Gives a number control a fixed minimum width. Spin controls size themselves to fit the longest number in their range,
 	*	which for a range of +-DBL_MAX is over 300 digits and makes the whole page scroll sideways.
@@ -77,6 +87,7 @@ protected:
 
 private:
 	const wxString m_szName;
+	wxString m_szTabLabel;
 
 	wxBoxSizer* m_pMainSizer;
 

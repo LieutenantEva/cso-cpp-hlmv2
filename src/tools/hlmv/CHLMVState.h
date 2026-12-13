@@ -69,6 +69,19 @@ public:
 	*/
 	glm::mat4 GetFPViewRotation() const;
 
+	/**
+	*	Whether the model is drawn mirrored, the game's right handed view model: cl_righthand > 0 (1: all weapons right).
+	*	-1 (guns left, knives right) mirrors nothing for now: the viewer can't tell knives apart yet (that may come from
+	*	a weapon type in the client data later). Applies to every model, in both views.
+	*/
+	bool IsModelFlipped() const;
+
+	/**
+	*	Whether faces are culled: the Backface Culling setting, ignored (off) while the model is mirrored, like hw.dll
+	*	draws a flipped view model.
+	*/
+	bool UsingBackfaceCulling() const { return backfaceCulling && !IsModelFlipped(); }
+
 	bool DumpModelInfo( const char* const pszFilename );
 
 public:
@@ -111,6 +124,9 @@ public:
 	bool showBackground;
 
 	bool showTexture;
+
+	//Texture mode shows the entity's replacement of the texture (weapon paint, hands) if it has one. Set by the CSO Textures panel.
+	bool showTextureReplacement = false;
 
 	//Index of the texture to draw onscreen in Texture mode.
 	int texture;

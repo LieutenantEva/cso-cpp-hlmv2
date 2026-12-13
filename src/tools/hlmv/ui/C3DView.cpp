@@ -27,6 +27,7 @@
 #include "CMainPanel.h"
 
 #include "controlpanels/CTexturesPanel.h"
+#include "controlpanels/CCSOTexturesPanel.h"
 
 #include "C3DView.h"
 
@@ -153,8 +154,11 @@ void C3DView::DrawScene()
 
 	if( m_pHLMV->GetState()->showTexture )
 	{
+		//The UV map settings belong to the GoldSrc Textures panel; the CSO one shows the texture only.
+		const bool bUVMap = m_pHLMV->GetState()->showUVMap && !m_pHLMV->GetState()->showTextureReplacement;
+
 		DrawTexture( m_pHLMV->GetState()->texture, m_pHLMV->GetState()->textureScale,
-					 m_pHLMV->GetState()->showUVMap, m_pHLMV->GetState()->overlayUVMap,
+					 bUVMap, m_pHLMV->GetState()->overlayUVMap,
 					 m_pHLMV->GetState()->antiAliasUVLines, m_pHLMV->GetState()->pUVMesh );
 	}
 	else
@@ -322,13 +326,11 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 	//Default to no operations if we couldn't find the page.
 	MouseOpFlags_t flags = MOUSEOPF_NONE;
 
-	auto pControlPanels = m_pMainPanel->GetControlPanels();
+	auto pCurrentPanel = m_pMainPanel->GetCurrentControlPanel();
 
-	const int iPage = pControlPanels->GetSelection();
-
-	if( iPage != wxNOT_FOUND )
+	if( pCurrentPanel )
 	{
-		flags = static_cast<CBaseControlPanel*>( pControlPanels->GetPage( iPage ) )->GetAllowedMouseOperations();
+		flags = pCurrentPanel->GetAllowedMouseOperations();
 	}
 
 	//With the first person view angles simulator, dragging that would rotate the model turns the simulated view instead.
@@ -346,7 +348,10 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 
 	const bool bWasTexPanelData = m_bTexPanelMouseData;
 
-	m_bTexPanelMouseData = pControlPanels->GetCurrentPage() == m_pMainPanel->GetTexturesPanel();
+	//Both texture panels show a texture that the mouse moves and scales.
+	const bool bCSOTexturesPanel = pCurrentPanel && pCurrentPanel == m_pMainPanel->GetCSOTexturesPanel();
+
+	m_bTexPanelMouseData = pCurrentPanel && ( pCurrentPanel == m_pMainPanel->GetTexturesPanel() || bCSOTexturesPanel );
 
 	if( event.ButtonDown() )
 	{
@@ -538,7 +543,10 @@ void C3DView::MouseEvents( wxMouseEvent& event )
 			{
 				const float flDiff = ( event.GetY() - m_vecOldCoords.y ) / -20.0f;
 
-				m_pMainPanel->GetTexturesPanel()->SetScale( static_cast<int>( m_flOldTextureScale + flDiff ) );
+				if( bCSOTexturesPanel )
+					m_pMainPanel->GetCSOTexturesPanel()->SetScale( static_cast<int>( m_flOldTextureScale + flDiff ) );
+				else
+					m_pMainPanel->GetTexturesPanel()->SetScale( static_cast<int>( m_flOldTextureScale + flDiff ) );
 			}
 		}
 	}
@@ -553,7 +561,7 @@ void C3DView::SetupRenderMode( RenderMode renderMode )
 	if( renderMode == RenderMode::INVALID )
 		renderMode = m_pHLMV->GetState()->renderMode;
 
-	graphics::helpers::SetupRenderMode( renderMode, m_pHLMV->GetState()->backfaceCulling );
+	graphics::helpers::SetupRenderMode( renderMode, m_pHLMV->GetState()->UsingBackfaceCulling() );
 }
 
 void C3DView::DrawTexture( const int iTexture, const float flTextureScale, const bool bShowUVMap, const bool bOverlayUVMap, const bool bAntiAliasLines, const mstudiomesh_t* const pUVMesh )
@@ -632,7 +640,16 @@ void C3DView::DrawTexture( const int iXOffset, const int iYOffset, const int iWi
 		{
 			glEnable( GL_TEXTURE_2D );
 			glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-			glBindTexture( GL_TEXTURE_2D, pModel->GetTextureId( iTexture ) );
+			GLuint textureId = pModel->GetTextureId( iTexture );
+
+			//The CSO Textures panel shows what the game draws: a weapon paint or hand texture replaces the model's.
+			if( m_pHLMV->GetState()->showTextureReplacement )
+			{
+				if( auto pOverride = pEntity->GetTextureOverride( iTexture ); pOverride && pOverride->textureId != 0 )
+					textureId = pOverride->textureId;
+			}
+
+			glBindTexture( GL_TEXTURE_2D, textureId );
 
 			glBegin( GL_TRIANGLE_STRIP );
 
@@ -837,6 +854,16 @@ void C3DView::DrawModel()
 		pEntity->SetAngles( RotationToAngles( fpViewRotation * glm::mat3( AnglesToRotation( vecSavedAngles ) ) ) );
 	}
 
+	//Left Hand View off (cl_righthand): the game mirrors the model on its Y axis (hw.dll negates the bone rotation's Y and,
+	//before lighting, the normal's Y, so the lighting is the unmirrored model's; here the mirror comes after the lighting
+	//as a scale, which gives the same). Drawn without face culling, see UsingBackfaceCulling.
+	const bool bFlipped = pEntity && m_pHLMV->GetState()->IsModelFlipped();
+
+	if( bFlipped )
+	{
+		pEntity->GetScale().y *= -1;
+	}
+
 	if( pEntity )
 	{
 		// setup stencil buffer and draw mirror
@@ -845,7 +872,7 @@ void C3DView::DrawModel()
 			graphics::helpers::DrawMirroredModel( pEntity, m_pHLMV->GetState()->renderMode,
 												  m_pHLMV->GetState()->wireframeOverlay, 
 												  m_pHLMV->GetSettings()->GetFloorLength(),
-												  m_pHLMV->GetState()->backfaceCulling );
+												  m_pHLMV->GetState()->UsingBackfaceCulling() );
 		}
 	}
 
@@ -889,6 +916,11 @@ void C3DView::DrawModel()
 		{
 			pEntity->SetOrigin( vecSavedOrigin );
 			pEntity->SetAngles( vecSavedAngles );
+		}
+
+		if( bFlipped )
+		{
+			pEntity->GetScale().y *= -1;
 		}
 	}
 

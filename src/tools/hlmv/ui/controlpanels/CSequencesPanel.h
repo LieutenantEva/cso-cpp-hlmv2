@@ -64,8 +64,6 @@ private:
 
 	void OnRestartSequence(wxCommandEvent& event);
 
-	void OnAnimScaleModeChanged(wxCommandEvent& event);
-
 	void OnSliderChanged(wxCommandEvent& event);
 
 	void OnSpinnerChanged(wxSpinDoubleEvent& event);
@@ -104,7 +102,6 @@ private:
 
 	wxChoice* m_pLoopingMode;
 	wxButton* m_pRestartSequence;
-	wxChoice* m_pAnimScaleMode;
 
 	wxSlider* m_pBlendsSliders[2];
 	wxSpinCtrlDouble* m_pBlendsSpinners[2];

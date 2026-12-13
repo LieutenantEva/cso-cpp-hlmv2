@@ -19,6 +19,9 @@
 #include "controlpanels/CViewModelPartsPanel.h"
 #include "controlpanels/CWeaponPaintPanel.h"
 #include "controlpanels/CCharacterHandsPanel.h"
+#include "controlpanels/CModelInfoPanel.h"
+#include "controlpanels/CMiscPanel.h"
+#include "controlpanels/CCSOTexturesPanel.h"
 
 #include "shared/studiomodel/CStudioModel.h"
 #include "shared/renderer/studiomodel/IStudioModelRenderer.h"
@@ -76,35 +79,46 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	m_pResetLightVector = new wxButton( m_pMainControlBar, wxID_MAIN_RESETLIGHTVECTOR, "Reset Light Vector" );
 
-	m_pControlPanels = new wxNotebook( m_pControlPanel, wxID_MAIN_PAGECHANGED );
+	//All three notebooks send their page changes to PageChanged.
+	m_pRootPanels = new wxNotebook( m_pControlPanel, wxID_MAIN_PAGECHANGED );
+
+	m_pGoldSrcPanels = new wxNotebook( m_pRootPanels, wxID_MAIN_PAGECHANGED );
+
+	m_pCSOPanels = new wxNotebook( m_pRootPanels, wxID_MAIN_PAGECHANGED );
 
 	m_p3DView = new C3DView(this, m_pHLMV, this);
 
-	m_pModelDisplay = new CModelDisplayPanel( m_pControlPanels, m_pHLMV );
+	m_pModelDisplay = new CModelDisplayPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pModelData = new CModelDataPanel(m_pControlPanels, m_pHLMV);
+	m_pModelData = new CModelDataPanel(m_pGoldSrcPanels, m_pHLMV);
 
-	m_pGlobalFlags = new CGlobalFlagsPanel( m_pControlPanels, m_pHLMV );
+	m_pGlobalFlags = new CGlobalFlagsPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pBodyParts = new CBodyPartsPanel( m_pControlPanels, m_pHLMV );
+	m_pBodyParts = new CBodyPartsPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pBones = new CBonesPanel( m_pControlPanels, m_pHLMV );
+	m_pBones = new CBonesPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pAttachments = new CAttachmentsPanel( m_pControlPanels, m_pHLMV );
+	m_pAttachments = new CAttachmentsPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pHitboxes = new CHitboxesPanel(m_pControlPanels, m_pHLMV);
+	m_pHitboxes = new CHitboxesPanel(m_pGoldSrcPanels, m_pHLMV);
 
-	m_pTextures = new CTexturesPanel( m_pControlPanels, m_pHLMV );
+	m_pTextures = new CTexturesPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pSequencesPanel = new CSequencesPanel( m_pControlPanels, m_pHLMV );
+	m_pSequencesPanel = new CSequencesPanel( m_pGoldSrcPanels, m_pHLMV );
 
-	m_pViewModelParts = new CViewModelPartsPanel( m_pControlPanels, m_pHLMV );
+	m_pModelInfo = new CModelInfoPanel( m_pCSOPanels, m_pHLMV );
 
-	m_pWeaponPaint = new CWeaponPaintPanel( m_pControlPanels, m_pHLMV );
+	m_pMisc = new CMiscPanel( m_pCSOPanels, m_pHLMV );
 
-	m_pCharacterHands = new CCharacterHandsPanel( m_pControlPanels, m_pHLMV );
+	m_pViewModelParts = new CViewModelPartsPanel( m_pCSOPanels, m_pHLMV );
 
-	CBaseControlPanel* const panels[] =
+	m_pCSOTextures = new CCSOTexturesPanel( m_pCSOPanels, m_pHLMV );
+
+	m_pWeaponPaint = new CWeaponPaintPanel( m_pCSOPanels, m_pHLMV );
+
+	m_pCharacterHands = new CCharacterHandsPanel( m_pCSOPanels, m_pHLMV );
+
+	CBaseControlPanel* const goldSrcPanels[] =
 	{
 		m_pModelDisplay,
 		m_pModelData,
@@ -114,18 +128,37 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		m_pAttachments,
 		m_pHitboxes,
 		m_pTextures,
-		m_pSequencesPanel,
+		m_pSequencesPanel
+	};
+
+	CBaseControlPanel* const csoPanels[] =
+	{
+		m_pModelInfo,
+		m_pMisc,
 		m_pViewModelParts,
+		m_pCSOTextures,
 		m_pWeaponPaint,
 		m_pCharacterHands
 	};
 
-	for( auto& pPanel : panels )
+	for( auto pPanel : goldSrcPanels )
 	{
-		m_pControlPanels->AddPage( pPanel, pPanel->GetPanelName() );
+		m_Panels.push_back( pPanel );
+		m_pGoldSrcPanels->AddPage( pPanel, pPanel->GetTabLabel() );
 	}
 
-	m_pControlPanels->SetSelection( 0 );
+	for( auto pPanel : csoPanels )
+	{
+		m_Panels.push_back( pPanel );
+		m_pCSOPanels->AddPage( pPanel, pPanel->GetTabLabel() );
+	}
+
+	m_pRootPanels->AddPage( m_pGoldSrcPanels, "GoldSrc" );
+	m_pRootPanels->AddPage( m_pCSOPanels, "CSO" );
+
+	m_pGoldSrcPanels->SetSelection( 0 );
+	m_pCSOPanels->SetSelection( 0 );
+	m_pRootPanels->SetSelection( 0 );
 
 	//Layout
 	wxGridBagSizer* pBarSizer = new wxGridBagSizer(1, 1);
@@ -151,7 +184,7 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	//Padding.
 	pPanelSizer->AddSpacer( 10 );
 
-	pPanelSizer->Add( m_pControlPanels, wxSizerFlags().Expand().Proportion( 1 ) );
+	pPanelSizer->Add( m_pRootPanels, wxSizerFlags().Expand().Proportion( 1 ) );
 
 	m_pControlPanel->SetSizer( pPanelSizer );
 
@@ -166,16 +199,20 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	//wider than the window, so no page is cut off at the bottom.
 	int iPageHeight = 0;
 
-	for( auto pPanel : panels )
+	for( auto pPanel : m_Panels )
 	{
 		iPageHeight = std::max( iPageHeight, pPanel->GetSizer()->GetMinSize().GetHeight() );
 	}
 
 	iPageHeight += wxSystemSettings::GetMetric( wxSYS_HSCROLL_Y, this );
 
+	//A page sits in an inner notebook, which sits in the root notebook: both add their tabs and borders.
+	const int iInnerHeight = std::max( m_pGoldSrcPanels->CalcSizeFromPage( wxSize( 0, iPageHeight ) ).GetHeight(),
+		m_pCSOPanels->CalcSizeFromPage( wxSize( 0, iPageHeight ) ).GetHeight() );
+
 	auto controlPanelSize = m_pControlPanel->GetMinSize();
 	controlPanelSize.SetHeight( std::max( { 140, m_pMainControlBar->GetBestSize().GetHeight(),
-		m_pControlPanels->CalcSizeFromPage( wxSize( 0, iPageHeight ) ).GetHeight() } ) + 4 );
+		m_pRootPanels->CalcSizeFromPage( wxSize( 0, iInnerHeight ) ).GetHeight() } ) + 4 );
 	m_pControlPanel->SetMinClientSize(controlPanelSize);
 
 	InitializeUI();
@@ -199,15 +236,20 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	if (auto currentPanelName = settings->GetCurrentControlPanelName(); !currentPanelName.empty())
 	{
-		for (size_t i = 0; i < ARRAYSIZE(panels); ++i)
+		for (auto pPanel : m_Panels)
 		{
-			if (panels[i]->GetPanelName() == currentPanelName)
+			if (pPanel->GetPanelName() == currentPanelName)
 			{
-				m_pControlPanels->SetSelection(i);
+				auto pBook = static_cast<wxNotebook*>(pPanel->GetParent());
+
+				pBook->SetSelection(pBook->FindPage(pPanel));
+				m_pRootPanels->SetSelection(m_pRootPanels->FindPage(pBook));
 				break;
 			}
 		}
 	}
+
+	UpdateActivePanel();
 }
 
 CMainPanel::~CMainPanel()
@@ -221,7 +263,37 @@ void CMainPanel::SaveWindowSettings()
 
 	settings->SetCurrentCameraName(VIEWORIGINS[m_pViewOrigin->GetSelection()].ToStdString());
 
-	settings->SetCurrentControlPanelName(static_cast<CBaseControlPanel*>(m_pControlPanels->GetCurrentPage())->GetPanelName().ToStdString());
+	if (auto pPanel = GetCurrentControlPanel())
+	{
+		settings->SetCurrentControlPanelName(pPanel->GetPanelName().ToStdString());
+	}
+}
+
+CBaseControlPanel* CMainPanel::GetCurrentControlPanel() const
+{
+	auto pBook = static_cast<wxNotebook*>( m_pRootPanels->GetCurrentPage() );
+
+	if( !pBook )
+		return nullptr;
+
+	return static_cast<CBaseControlPanel*>( pBook->GetCurrentPage() );
+}
+
+void CMainPanel::UpdateActivePanel()
+{
+	auto pPanel = GetCurrentControlPanel();
+
+	//Each notebook sends its own change event, and an inner one's also reaches the root's handler.
+	if( pPanel == m_pActivePanel )
+		return;
+
+	if( m_pActivePanel )
+		m_pActivePanel->PanelDeactivated();
+
+	m_pActivePanel = pPanel;
+
+	if( m_pActivePanel )
+		m_pActivePanel->PanelActivated();
 }
 
 void CMainPanel::RunFrame()
@@ -320,22 +392,11 @@ void CMainPanel::InitializeUI()
 
 void CMainPanel::PageChanged( wxBookCtrlEvent& event )
 {
-	const int iOldIndex = event.GetOldSelection();
-	const int iNewIndex = event.GetSelection();
+	//The panels are being created: the first UpdateActivePanel comes at the end of the constructor.
+	if( m_Panels.empty() )
+		return;
 
-	if( iOldIndex != wxNOT_FOUND )
-	{
-		CBaseControlPanel* const pPage = static_cast<CBaseControlPanel*>( m_pControlPanels->GetPage( iOldIndex ) );
-
-		pPage->PanelDeactivated();
-	}
-
-	if( iNewIndex != wxNOT_FOUND )
-	{
-		CBaseControlPanel* const pPage = static_cast<CBaseControlPanel*>( m_pControlPanels->GetPage( iNewIndex ) );
-
-		pPage->PanelActivated();
-	}
+	UpdateActivePanel();
 }
 
 bool CMainPanel::LoadBackgroundTexture( const wxString& szFilename )
@@ -370,7 +431,7 @@ void CMainPanel::TakeScreenshot()
 
 void CMainPanel::OnPostDraw( studiomdl::IStudioModelRenderer& renderer, const studiomdl::CModelRenderInfo& info )
 {
-	auto pPage = static_cast<CBaseControlPanel*>( m_pControlPanels->GetCurrentPage() );
+	auto pPage = GetCurrentControlPanel();
 
 	//The panels' selections index the main model, not the view model parts (the only draws that merge bones).
 	if( pPage && !info.bMergeBones )

@@ -648,9 +648,80 @@ void CStudioModelEntity::RebuildTextureOverrides()
 	//StudioSetupSkin tries the hand textures before the weapon paint (sub_180B7E400, then sub_180553310), so hands win.
 	ApplyWeaponPaint();
 	ApplyCharacterHands();
+	ApplyEnvMapPreviews();
 
 	if( !HasAnyOverride( m_TextureOverrides ) )
 		m_TextureOverrides.clear();
+}
+
+int CStudioModelEntity::GetEnvMapPreview( int iTexture ) const
+{
+	if( iTexture < 0 || static_cast<size_t>( iTexture ) >= m_EnvMapPreviews.size() )
+		return ENVMAP_PREVIEW_OFF;
+
+	return m_EnvMapPreviews[ static_cast<size_t>( iTexture ) ];
+}
+
+void CStudioModelEntity::SetEnvMapPreview( int iTexture, int iTokenId )
+{
+	const studiohdr_t* const pTexHdr = m_pModel ? m_pModel->GetTextureHeader() : nullptr;
+
+	if( !pTexHdr || iTexture < 0 || iTexture >= pTexHdr->numtextures )
+		return;
+
+	if( m_EnvMapPreviews.size() < static_cast<size_t>( pTexHdr->numtextures ) )
+		m_EnvMapPreviews.resize( static_cast<size_t>( pTexHdr->numtextures ), ENVMAP_PREVIEW_OFF );
+
+	m_EnvMapPreviews[ static_cast<size_t>( iTexture ) ] = iTokenId;
+
+	RebuildTextureOverrides();
+}
+
+void CStudioModelEntity::ApplyEnvMapPreviews()
+{
+	const std::string& modelFileName = m_pModel->GetFileName();
+
+	//Token id -> cube map, shared by the textures previewing the same one.
+	std::vector<std::pair<int, GLuint>> cubes;
+
+	for( size_t i = 0; i < m_EnvMapPreviews.size() && i < m_TextureOverrides.size(); ++i )
+	{
+		const int tokenId = m_EnvMapPreviews[ i ];
+
+		if( tokenId == ENVMAP_PREVIEW_OFF )
+			continue;
+
+		auto& textureOverride = m_TextureOverrides[ i ];
+
+		textureOverride.bEnvMap = true;
+		textureOverride.envCubeTexture = 0;
+
+		if( tokenId < 0 )
+			continue;
+
+		auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
+
+		if( cube == cubes.end() )
+		{
+			GLuint cubeTexture = 0;
+			studiomdl::EnvMapMaterial material;
+
+			if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
+			{
+				cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
+
+				if( cubeTexture != 0 )
+					m_OverrideCubeTextures.push_back( cubeTexture );
+			}
+
+			if( cubeTexture == 0 )
+				Warning( "Environment map preview: @%03d could not be loaded\n", tokenId );
+
+			cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
+		}
+
+		textureOverride.envCubeTexture = cube->second;
+	}
 }
 
 void CStudioModelEntity::ApplyWeaponPaint()

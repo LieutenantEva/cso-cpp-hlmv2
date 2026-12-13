@@ -19,6 +19,8 @@ wxEND_EVENT_TABLE()
 CBodyPartsPanel::CBodyPartsPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	: CBaseControlPanel( pParent, "Body Parts", pHLMV )
 {
+	SetTabLabel( "Bodyparts" );
+
 	wxWindow* const pElemParent = GetElementParent();
 
 	m_pBodypart = new wxChoice(pElemParent, wxID_BODY_BODYPARTS, wxDefaultPosition, wxSize(COMBOBOX_WIDTH, wxDefaultSize.GetY()));

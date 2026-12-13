@@ -3,6 +3,8 @@
 
 #include "wxHLMV.h"
 
+#include <vector>
+
 #include <wx/notebook.h>
 
 #include "shared/Utility.h"
@@ -29,6 +31,9 @@ class CSequencesPanel;
 class CViewModelPartsPanel;
 class CWeaponPaintPanel;
 class CCharacterHandsPanel;
+class CModelInfoPanel;
+class CMiscPanel;
+class CCSOTexturesPanel;
 
 class CMainPanel final : public wxPanel, public studiomdl::IStudioModelRendererListener
 {
@@ -44,7 +49,10 @@ public:
 
 	void RunFrame();
 
-	wxNotebook* GetControlPanels() { return m_pControlPanels; }
+	/**
+	*	The control panel shown: the selected page of the selected root tab (GoldSrc or CSO). Null if none.
+	*/
+	CBaseControlPanel* GetCurrentControlPanel() const;
 
 	CModelDisplayPanel*		GetModelDisplayPanel() { return m_pModelDisplay; }
 	CGlobalFlagsPanel*		GetGlobalFlagsPanel() { return m_pGlobalFlags; }
@@ -56,6 +64,9 @@ public:
 	CViewModelPartsPanel*	GetViewModelPartsPanel() { return m_pViewModelParts; }
 	CWeaponPaintPanel*		GetWeaponPaintPanel() { return m_pWeaponPaint; }
 	CCharacterHandsPanel*	GetCharacterHandsPanel() { return m_pCharacterHands; }
+	CModelInfoPanel*		GetModelInfoPanel() { return m_pModelInfo; }
+	CMiscPanel*				GetMiscPanel() { return m_pMisc; }
+	CCSOTexturesPanel*		GetCSOTexturesPanel() { return m_pCSOTextures; }
 
 	void SaveWindowSettings();
 
@@ -88,15 +99,16 @@ private:
 	template<typename FUNC, typename... ARGS>
 	void ForEachPanel( FUNC func, ARGS&... args )
 	{
-		const size_t uiPageCount = m_pControlPanels->GetPageCount();
-
-		for( size_t uiIndex = 0; uiIndex < uiPageCount; ++uiIndex )
+		for( auto pPanel : m_Panels )
 		{
-			CBaseControlPanel* const pPanel = static_cast<CBaseControlPanel*>( m_pControlPanels->GetPage( uiIndex ) );
-
 			( pPanel->*func )( args... );
 		}
 	}
+
+	/**
+	*	Tells the panels that stopped or started being shown, after a root tab or a page changed.
+	*/
+	void UpdateActivePanel();
 
 	void OnPostDraw( studiomdl::IStudioModelRenderer& renderer, const studiomdl::CModelRenderInfo& info ) override final;
 
@@ -136,7 +148,13 @@ private:
 
 	wxButton* m_pResetLightVector;
 
-	wxNotebook* m_pControlPanels;
+	//Root tabs: GoldSrc (the studio model itself) and CSO (what Counter-Strike Online adds), each a notebook of panels.
+	wxNotebook* m_pRootPanels;
+	wxNotebook* m_pGoldSrcPanels;
+	wxNotebook* m_pCSOPanels;
+
+	std::vector<CBaseControlPanel*> m_Panels;	//All panels, GoldSrc first.
+	CBaseControlPanel* m_pActivePanel = nullptr;
 
 	CModelDisplayPanel*		m_pModelDisplay;
 	CModelDataPanel*		m_pModelData;
@@ -150,6 +168,9 @@ private:
 	CViewModelPartsPanel*	m_pViewModelParts;
 	CWeaponPaintPanel*		m_pWeaponPaint;
 	CCharacterHandsPanel*	m_pCharacterHands;
+	CModelInfoPanel*		m_pModelInfo;
+	CMiscPanel*				m_pMisc;
+	CCSOTexturesPanel*		m_pCSOTextures;
 
 private:
 	CMainPanel( const CMainPanel& ) = delete;

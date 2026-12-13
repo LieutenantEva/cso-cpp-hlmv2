@@ -91,14 +91,6 @@ CTexturesPanel::CTexturesPanel( wxWindow* pParent, CModelViewerApp* const pHLMV 
 	m_pColorMapValue = new wxTextCtrl(pElemParent, wxID_ANY);
 	m_pColorMapValue->SetEditable(false);
 
-	m_pUVScrollU = new wxSpinCtrlDouble(pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, -20.0, 20.0, 0.0, 0.1);
-	m_pUVScrollU->SetDigits(2);
-	m_pUVScrollU->Bind(wxEVT_SPINCTRLDOUBLE, &CTexturesPanel::OnUVScrollChanged, this);
-
-	m_pUVScrollV = new wxSpinCtrlDouble(pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, -20.0, 20.0, 0.0, 0.1);
-	m_pUVScrollV->SetDigits(2);
-	m_pUVScrollV->Bind(wxEVT_SPINCTRLDOUBLE, &CTexturesPanel::OnUVScrollChanged, this);
-
 	//Layout
 	auto sizer = new wxGridBagSizer(1, 1);
 
@@ -148,18 +140,6 @@ CTexturesPanel::CTexturesPanel( wxWindow* pParent, CModelViewerApp* const pHLMV 
 		sizer->Add(colorsSizer, wxGBPosition(0, 4), wxGBSpan(1, 1), wxEXPAND);
 	}
 
-	{
-		auto uvScrollSizer = new wxGridBagSizer(1, 1);
-
-		uvScrollSizer->Add(new wxStaticText(pElemParent, wxID_ANY, "UV Scroll U"), wxGBPosition(0, 0), wxDefaultSpan, wxEXPAND);
-		uvScrollSizer->Add(m_pUVScrollU, wxGBPosition(0, 1), wxDefaultSpan, wxEXPAND);
-
-		uvScrollSizer->Add(new wxStaticText(pElemParent, wxID_ANY, "UV Scroll V"), wxGBPosition(1, 0), wxDefaultSpan, wxEXPAND);
-		uvScrollSizer->Add(m_pUVScrollV, wxGBPosition(1, 1), wxDefaultSpan, wxEXPAND);
-
-		sizer->Add(uvScrollSizer, wxGBPosition(0, 5), wxGBSpan(1, 1), wxEXPAND);
-	}
-
 	GetMainSizer()->Add(sizer);
 }
 
@@ -170,6 +150,12 @@ CTexturesPanel::~CTexturesPanel()
 void CTexturesPanel::PanelActivated()
 {
 	m_pHLMV->GetState()->showTexture = true;
+
+	//The CSO Textures panel shares the texture view: show this panel's texture and scale.
+	if( m_pTexture->GetSelection() != wxNOT_FOUND )
+		SetTexture( m_pTexture->GetSelection() );
+
+	SetScale( static_cast<int>( m_pHLMV->GetState()->textureScale ) );
 }
 
 void CTexturesPanel::PanelDeactivated()
@@ -289,10 +275,6 @@ void CTexturesPanel::SetTexture( int iIndex )
 	m_pCheckBoxes[ CheckBox::ADDITIVE ]->SetValue( ( texture.flags & STUDIO_NF_ADDITIVE ) != 0 );
 	m_pCheckBoxes[ CheckBox::TRANSPARENT ]->SetValue( ( texture.flags & STUDIO_NF_MASKED ) != 0 );
 	m_pCheckBoxes[ CheckBox::FULLBRIGHT ]->SetValue( ( texture.flags & STUDIO_NF_FULLBRIGHT ) != 0 );
-
-	const studiomdl::TextureUVConfig uvCfg = pStudioModel->GetTextureUVConfig( iIndex );
-	m_pUVScrollU->SetValue( uvCfg.flUScrollSpeed );
-	m_pUVScrollV->SetValue( uvCfg.flVScrollSpeed );
 
 	const CStudioModelEntity::MeshList_t meshes = pEntity->ComputeMeshList( iIndex );
 
@@ -911,18 +893,5 @@ void CTexturesPanel::RemapTexture(int index)
 
 		entity->GetModel()->ReplaceTexture(texture, reinterpret_cast<byte*>(textureHeader) + texture->index, palette, textureId);
 	}
-}
-
-void CTexturesPanel::OnUVScrollChanged(wxSpinDoubleEvent& event)
-{
-	auto pEntity = m_pHLMV->GetState()->GetEntity();
-	if (!pEntity || !pEntity->GetModel())
-		return;
-
-	const int texIndex = m_pHLMV->GetState()->texture;
-	pEntity->GetModel()->SetTextureUVScroll(
-		texIndex,
-		static_cast<float>(m_pUVScrollU->GetValue()),
-		static_cast<float>(m_pUVScrollV->GetValue()));
 }
 }
