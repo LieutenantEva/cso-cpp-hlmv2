@@ -48,19 +48,11 @@ struct EnvMapMaterial
 };
 
 /**
-*	Resolves a game file for a model: tries the path relative to the model directory and each parent directory,
-*	also below the CSO mod directories in the game's order (lstrike/common, fstrike, estrike, dstrike, cstrike, valve);
-*	then the same below the
-*	viewer's current directory.
-*	@return Full path, or an empty string.
+*	Resolves a game file for a model (see filesystem::ResolveFile): the file name next to the model, data/<path>,
+*	data/<archive root>/<path>, then the mounted install's archives.
+*	@return Full path (native encoding), or an empty string.
 */
 std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath );
-
-/**
-*	The first step of ResolveGameFile only: the loose file in the model's directory or a parent directory (also below
-*	the CSO mod directories). Empty for a model opened from the game archives.
-*/
-std::string ResolveLooseFileNearModel( const std::string& modelFilePath, const std::string& relativePath );
 
 /**
 *	Reads shader/@NNN.txt and shader/env.txt for a token id. Falls back to the table of the retail game files

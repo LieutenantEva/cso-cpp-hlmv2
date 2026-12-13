@@ -2,6 +2,15 @@
 
 ### V2.21
 
+#### File lookup and the viewer's `data` folder
+
+* **One lookup for every game file** (materials, shaders, cube maps, sprites, model JSON, textures, view model parts, paint images, sounds with a CSO install): the file name next to the opened model, then the viewer's `data/<game path>`, then `data/<archive root>/<game path>` per root in the game's order (`fixtrike`, `lstrike/locale_<locale>`, `lstrike/common`, `fstrike`, ... `resource`), and only then the archives of the CSO install. Files on disk so override the archives: extract with `csopak` / `nartools` into `data` (the root folder is kept) to edit or try out a file. A model opened from the archives still takes its files from the archives only. The old search through up to 7 parent folders of the model and the viewer's current directory is gone.
+* **`materials/common.json`** is found the same way (for example `data/lstrike/common/materials/common.json` without an install); it is no longer read from `materials/` in the current directory.
+* **The viewer's own json** moved to `data/csomv/`, and the file names drop the underscore: `data/csomv/clients/<model>.client.json` (was `client/<model>_client.json`; the shipped configs are in `bin/data/csomv/clients`), `data/csomv/weaponpaints/<model>.weaponpaint.json` (was `weaponpaint/<model>_weaponpaint.json`) and `data/csomv/character_hands.json`. Client and paint json next to the model still come first and use the new names. A json written by the converter now comes before the game's paint table, and `character_hands.json` before the game's hands tables, so delete them to use newer game tables.
+* **Game tables** (`tattoo.cso`, `Item.csv`, `cso_<language>.txt`, `WeaponPaint_Texture.csv`) are read per file from `data/` first, and also work without an install mounted.
+* **`tools/gen_skin_configs.py`** takes the viewer's folder and writes into its `data/csomv/`. It keeps existing files (they may be hand edited) unless `--overwrite` is given.
+* For a model opened from the archives, the **Client Data** tab saves to `data/csomv/clients/` (next to the model is the archive cache).
+
 #### Fixes
 
 * **Large CSO installs** are now mounted completely. The readers kept one stream open per archive and ran into the MSVC runtime's limit of 512 streams: an x86 NA install (608 packages) mounted 509 packages and no NARs. Archive files are now opened for each read.

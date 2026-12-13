@@ -1,19 +1,19 @@
 # Client configs (extracted from client.dll)
 
 Some things the game shows on a view model are not in the model or in any game data file: the x64 `client.dll`
-sets them up in weapon code. The viewer reads them from one json per model, `<model file name>_client.json`:
+sets them up in weapon code. The viewer reads them from one json per model, `<model file stem>.client.json`:
 
 * **`viewModelParts`**: a second model drawn over the view model (the "parts" model).
 * **`uvScroll`**: texture scrolling, set per bodypart.
 
-The viewer looks for `<model file name>_client.json` in this order:
+The viewer looks for `<model file stem>.client.json` in this order (first found wins, no other fallback):
 
-1. next to the model (your own or edited configs win);
-2. `client\` in the model's folder or any parent folder (the game tree), then next to the viewer
-   (the release ships this folder).
+1. next to the model (your own or edited configs win; not for a model opened from the game archives);
+2. `data\csomv\clients\` in the viewer's folder (the release ships this folder; it is `bin\data\csomv\clients`
+   in the repository).
 
 To get this data from a `client.dll` yourself (after a game update, or for another weapon), see
-[docs/client-dll-extraction.md](../../docs/client-dll-extraction.md).
+[docs/client-dll-extraction.md](../../../../docs/client-dll-extraction.md).
 
 Open the **Client Data** tab to switch the parts' states, sequence, skin, body, start frame and frame rate, add or remove
 parts, change the bodypart scroll speeds, and save a json next to the model.
@@ -68,16 +68,16 @@ model, so the part follows the weapon. The viewer does the same.
 
 | Weapon (class, id) | Main view model | Parts model | Config |
 | --- | --- | --- | --- |
-| alterationammogun (577) | `v_alterationammogun.mdl` | slot 0 `v_alterationammogun_parts01.mdl`, slot 1 `..._parts02.mdl` | `v_alterationammogun_client.json` |
+| alterationammogun (577) | `v_alterationammogun.mdl` | slot 0 `v_alterationammogun_parts01.mdl`, slot 1 `..._parts02.mdl` | `v_alterationammogun.client.json` |
 | alterationammogunex (746) | not in the archives | slot 0 `v_alterationammogunex_parts01.mdl`, slot 1 `..._parts02.mdl` (not in the archives) | none |
-| CKnifeHelperSFBoomerang, CKnifeHelperSFBoomerang4 | `v_sfboomerang.mdl` | `v_sfboomerang_parts.mdl` | `v_sfboomerang_client.json` |
+| CKnifeHelperSFBoomerang, CKnifeHelperSFBoomerang4 | `v_sfboomerang.mdl` | `v_sfboomerang_parts.mdl` | `v_sfboomerang.client.json` |
 | CKnifeHelperSFBoomerang1/2/3 | not in the archives | `v_sfboomerang1_parts.mdl` (not in the archives) | none |
-| CKnifeHelperSFBoomerang6 | `v_sfboomerang6.mdl` | `v_sfboomerang6_parts.mdl` | `v_sfboomerang6_client.json` |
-| CLeapStrikeGun (547) | `v_leapstrikegun.mdl` | `v_leapstrikegun_parts.mdl` | `v_leapstrikegun_client.json` |
-| CLeapStrikeGunEX (609) | `v_leapstrikegunex.mdl` | `v_leapstrikegunex_parts.mdl` | `v_leapstrikegunex_client.json` |
-| CLinkAttackSG | `v_linkattacksg.mdl` | `v_linkattacksg_parts.mdl` | `v_linkattacksg_client.json` |
-| CRoboArm1/2 (743, 744) | `v_roboarm.mdl` | `v_roboarm_parts.mdl` (743 stays in idle) | `v_roboarm_client.json` |
-| CRoboArm3 (745) | `v_roboarm3.mdl` | `v_roboarm3_parts.mdl` | `v_roboarm3_client.json` |
+| CKnifeHelperSFBoomerang6 | `v_sfboomerang6.mdl` | `v_sfboomerang6_parts.mdl` | `v_sfboomerang6.client.json` |
+| CLeapStrikeGun (547) | `v_leapstrikegun.mdl` | `v_leapstrikegun_parts.mdl` | `v_leapstrikegun.client.json` |
+| CLeapStrikeGunEX (609) | `v_leapstrikegunex.mdl` | `v_leapstrikegunex_parts.mdl` | `v_leapstrikegunex.client.json` |
+| CLinkAttackSG | `v_linkattacksg.mdl` | `v_linkattacksg_parts.mdl` | `v_linkattacksg.client.json` |
+| CRoboArm1/2 (743, 744) | `v_roboarm.mdl` | `v_roboarm_parts.mdl` (743 stays in idle) | `v_roboarm.client.json` |
+| CRoboArm3 (745) | `v_roboarm3.mdl` | `v_roboarm3_parts.mdl` | `v_roboarm3.client.json` |
 
 "Not in the archives" means the client precaches the name, but no `.nar`/`.pak` of the sample install has the file.
 

@@ -1,6 +1,6 @@
 # Extracting client configs from client.dll
 
-The `<model file name>_client.json` files in `bin/client/` (format: [bin/client/README.md](../bin/client/README.md))
+The `<model file name>.client.json` files in `bin/data/csomv/clients/` (format: [bin/data/csomv/clients/README.md](../bin/data/csomv/clients/README.md))
 hold view model data that no game file has: `client.dll` sets it up in weapon code. This guide explains how to get that
 data from a `client.dll` yourself, for example after a game update or for a weapon the viewer does not cover yet.
 
@@ -13,7 +13,7 @@ The values are numbers compiled into x64 code, so they are read from the disasse
 | --- | --- | --- |
 | A CSO install | `Bin\client.dll` (x64), the models in `Data\` | Copy `client.dll` out of the install and work on the copy. |
 | Python 3.9 or later, with `pefile` and `capstone` | `tools/scan_client_dll.py` | `pip install pefile capstone`. |
-| A disassembler with an x64 decompiler: **IDA Pro 9** with the Hex-Rays x64 decompiler, or **Ghidra 11** (free) | the parts models' states, and checking the scan | The analysis behind `bin/client/` was done in IDA Pro 9 with Hex-Rays. Ghidra, or rizin/Cutter, works too: you need xrefs, vtables and a decompiler. |
+| A disassembler with an x64 decompiler: **IDA Pro 9** with the Hex-Rays x64 decompiler, or **Ghidra 11** (free) | the parts models' states, and checking the scan | The analysis behind `bin/data/csomv/clients/` was done in IDA Pro 9 with Hex-Rays. Ghidra, or rizin/Cutter, works too: you need xrefs, vtables and a decompiler. |
 | `csoarc` (this repository, `src/libs/csoarchive`), or the viewer's **Load Model from Game Archives** (Ctrl+G) | the models, to turn sequence and bodypart numbers into names | `csoarc get <install> <locale\|-> models/v_x.mdl v_x.mdl` |
 | This viewer | checking the result | Open the model; the **Client Data** tab shows what the json sets. |
 
@@ -81,7 +81,7 @@ group with constant bodyparts, the vtable offset may have changed: open a known 
 ## 2. Write the `uvScroll` entries
 
 For each call in the `SetBodyPartUVScroll` group, take the weapon from the class name and its view model from the
-class's precache (the `models/v_*.mdl` strings it loads). Then add to `<view model file name>_client.json`:
+class's precache (the `models/v_*.mdl` strings it loads). Then add to `<view model file name>.client.json`:
 
 ```json
 "uvScroll": [
@@ -115,13 +115,13 @@ an hour.
 4. A sequence of `-1` means the part plays the main model's sequence and frame; a frame rate of 0 holds the start frame
    (the alteration ammogun gauge); a skin copied from the main model is `"skin": "main"`.
 
-Write the result as `viewModelParts` (format in [bin/client/README.md](../bin/client/README.md#json-format)), with
-the functions you read in `source`, so the next update can be checked against them. `bin/client/v_roboarm_client.json`
+Write the result as `viewModelParts` (format in [bin/data/csomv/clients/README.md](../bin/data/csomv/clients/README.md#json-format)), with
+the functions you read in `source`, so the next update can be checked against them. `bin/data/csomv/clients/v_roboarm.client.json`
 is a complete example.
 
 ## 4. Check in the viewer
 
-Put the json next to the model, or in `bin/client/` to ship it, and open the model. The **Client Data** tab lists the
+Put the json next to the model, or in `bin/data/csomv/clients/` to ship it, and open the model. The **Client Data** tab lists the
 parts and their states and the scrolling bodyparts; switch the states and compare with the game's look (videos or
 screenshots, since the game itself cannot be inspected while it runs).
 

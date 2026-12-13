@@ -152,8 +152,8 @@ public:
 	/**
 	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts slots,
 	*	or the view entity's own parts fields, e.g. models/v_roboarm_parts.mdl). The game picks them in client code per
-	*	weapon, so the viewer reads them from "viewModelParts" in <model file name>_client.json next to the model, or
-	*	in client/ next to the viewer (the configs extracted from client.dll).
+	*	weapon, so the viewer reads them from "viewModelParts" in <model file stem>.client.json next to the model, or
+	*	in data/csomv/clients/ (the configs extracted from client.dll).
 	*/
 	struct ViewModelPart
 	{
@@ -169,7 +169,7 @@ public:
 
 		float flStartTime = 0;		//!< Anim start time (record +24): set when the state or sequence changes.
 
-		//The part's own <model file name>_weaponpaint.json, used with the main model's paint id: the part is drawn
+		//The part's own <model file stem>.weaponpaint.json, used with the main model's paint id: the part is drawn
 		//with the view entity (its paint field, +796) and the paint table is keyed by the drawn model's file name.
 		std::vector<WeaponPaint> paints;
 		std::string paintFile;
@@ -196,9 +196,9 @@ private:
 	std::string m_ClientConfigSource;
 
 	/**
-	*	Reads <model file name>_client.json: the settings the game makes in client.dll code rather than in game data,
-	*	"viewModelParts" and "uvScroll". Looked for next to the model, then in client/ (game tree or next to the
-	*	viewer).
+	*	Reads <model file stem>.client.json: the settings the game makes in client.dll code rather than in game data,
+	*	"viewModelParts" and "uvScroll". Looked for next to the model (not for a model opened from the archives), then
+	*	in data/csomv/clients/. None found: no client data.
 	*/
 	void LoadClientConfig();
 
@@ -250,13 +250,14 @@ public:
 	void RestartViewModelPart( size_t uiIndex );
 
 	/**
-	*	Writes the view model parts and bodypart UV scroll as <model file name>_client.json (or the given file).
+	*	Writes the view model parts and bodypart UV scroll as <model file stem>.client.json (or the given file).
 	*	@return Whether the file was written.
 	*/
 	bool SaveClientConfig( const std::string& fileName, std::string* pOutError = nullptr ) const;
 
 	/**
-	*	The json file name the viewer looks for first: <model file name>_client.json next to the model.
+	*	Where the client json of this model goes: <model file stem>.client.json next to the model, or in
+	*	data/csomv/clients/ for a model opened from the archives.
 	*/
 	std::string GetDefaultClientConfigFile() const;
 
@@ -274,7 +275,7 @@ public:
 	using CharacterHands = cso::CharacterHands;
 
 	/**
-	*	The character hands table, shared by all models: character_hands.json or the tables of a mounted CSO install.
+	*	The character hands table, shared by all models: data/csomv/character_hands.json or the game tables.
 	*/
 	using CharacterHandsTable = cso::CharacterHandsTable;
 
@@ -302,7 +303,7 @@ private:
 	std::vector<GLuint> m_OverrideCubeTextures;
 
 	/**
-	*	Reads <model file name>_weaponpaint.json: next to the model, then weaponpaint/ in the game tree or next to the viewer.
+	*	Reads the paints: <model file stem>.weaponpaint.json next to the model, data/csomv/weaponpaints/, then the game table.
 	*/
 	void LoadWeaponPaintConfig();
 
@@ -317,7 +318,7 @@ private:
 	void ApplyCharacterHands();
 
 	/**
-	*	Reads the part's <model file name>_weaponpaint.json, looked up like the main model's.
+	*	Reads the part's paints (<part file stem>.weaponpaint.json or the game table), looked up like the main model's.
 	*/
 	void LoadViewModelPartPaintConfig( ViewModelPart& part );
 
@@ -340,17 +341,18 @@ public:
 	void ReloadWeaponPaintConfig();
 
 	/**
-	*	The json file name the viewer looks for first: <model file name>_weaponpaint.json next to the model.
+	*	Where the weapon paint json of this model goes: <model file stem>.weaponpaint.json next to the model, or in
+	*	data/csomv/weaponpaints/ for a model opened from the archives.
 	*/
 	std::string GetDefaultWeaponPaintFile() const;
 
 	/**
-	*	character_hands.json: loaded once, from the model's folder or a parent folder, else next to the viewer.
+	*	The character hands table: loaded once per mounted install, from data/csomv/character_hands.json, else the game tables.
 	*/
 	static const CharacterHandsTable& GetCharacterHandsTable();
 
 	/**
-	*	Reads character_hands.json again, looked up from this entity's model.
+	*	Reads the character hands table again.
 	*/
 	void ReloadCharacterHandsTable();
 

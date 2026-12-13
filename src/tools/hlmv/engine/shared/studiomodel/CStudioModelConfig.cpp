@@ -11,7 +11,7 @@
 #include "shared/Logging.h"
 #include "shared/sprite/CSprite.h"
 
-#include "filesystem/CGameArchives.h"
+#include "filesystem/DataLookup.h"
 #include "shared/studiomodel/studio.h"
 #include "shared/studiomodel/StudioEnvMap.h"
 #include "utility/Json.h"
@@ -399,24 +399,12 @@ void CStudioModelConfig::LoadMaterialOverrides(const std::string& modelFilePath,
 	if (!pTextureHdr || pTextureHdr->numtextures <= 0)
 		return;
 
-	//The game's lstrike/common/materials/common.json: from the archives of a CSO install game configuration, else the copy in
-	//"materials" in the viewer's current directory.
-	std::error_code error;
-	std::filesystem::path jsonPath;
-
-	if (auto& archives = filesystem::CGameArchives::Instance(); archives.IsMounted())
-	{
-		if (const auto file = archives.ResolveGameFile("materials/common.json"); !file.empty())
-			jsonPath = std::filesystem::u8path(file);
-	}
+	//The game's lstrike/common/materials/common.json (tbl_00000.pak), looked up like any game file: common.json next to
+	//the model, data/materials/, data/<archive root>/materials/ (e.g. data/lstrike/common/materials/), then the archives.
+	const std::filesystem::path jsonPath = filesystem::ResolveFile(modelFilePath, "materials/common.json");
 
 	if (jsonPath.empty())
-	{
-		jsonPath = std::filesystem::current_path(error) / "materials" / "common.json";
-
-		if (error || !std::filesystem::is_regular_file(jsonPath, error))
-			return;
-	}
+		return;
 
 	const CommonMaterials& materials = GetCommonMaterials(jsonPath.lexically_normal().string());
 
@@ -519,32 +507,20 @@ std::string CStudioModelConfig::ResolveResourcePath(const std::string& modelFile
 	if (rel.is_absolute() && std::filesystem::exists(rel))
 		return rel.string();
 
-	//The model's folder and its parents (e.g. the game root above models/), also under the mod folders
-	//(lstrike/common/, ...), then the viewer's own folder.
+	//The file name next to the model, data/, data/<archive root>/, then the archives.
 	return ResolveGameFile(modelFilePath, relativePath);
 }
 
 /**
 *	The model's JSON (bindSpr, bindTex, fadeTex, colorTex). The game keeps it as models/<model name>.json
-*	(lstrike/common/models/v_radiant.json in tbl_00000.pak). Next to the model first, then models/<name>.json
-*	searched like the game's other files, which includes models/ next to the viewer.
+*	(lstrike/common/models/v_radiant.json in tbl_00000.pak), so it is looked up like the game's other files:
+*	<model name>.json next to the model, data/models/, data/<archive root>/models/, then the archives.
 */
 static std::filesystem::path FindModelJson(const std::string& modelFilePath)
 {
-	std::filesystem::path jsonPath = std::filesystem::u8path(modelFilePath);
-	jsonPath.replace_extension(".json");
+	const std::string fileName = std::filesystem::u8path(modelFilePath).replace_extension(".json").filename().u8string();
 
-	std::error_code error;
-
-	if (std::filesystem::is_regular_file(jsonPath, error))
-		return jsonPath;
-
-	const std::string fileName = jsonPath.filename().u8string();
-
-	if (const auto gamePath = ResolveGameFile(modelFilePath, "models/" + fileName); !gamePath.empty())
-		return std::filesystem::u8path(gamePath);
-
-	return {};
+	return filesystem::ResolveFile(modelFilePath, "models/" + fileName);
 }
 
 bool CStudioModelConfig::LoadFromModelPath(const std::string& modelFilePath, const studiohdr_t* pTextureHdr)

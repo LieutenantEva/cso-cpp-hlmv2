@@ -15,6 +15,8 @@
 #include "shared/studiomodel/CStudioModel.h"
 #include "game/entity/CStudioModelEntity.h"
 
+#include "filesystem/DataLookup.h"
+
 #include "../CModelViewerApp.h"
 #include "../../CHLMVState.h"
 
@@ -392,7 +394,7 @@ void CViewModelPartsPanel::UpdateInfo()
 
 	if( !pEntity || pEntity->GetClientConfigFile().empty() )
 	{
-		m_pConfigFile->SetLabelText( "Config: none (looked for <model>_client.json, then client\\)" );
+		m_pConfigFile->SetLabelText( "Config: none (looked for <model>.client.json next to the model, then data\\csomv\\clients\\)" );
 		m_pConfigFile->SetToolTip( wxEmptyString );
 		m_pWeapon->SetLabelText( wxEmptyString );
 		m_pWeapon->SetToolTip( wxEmptyString );
@@ -702,9 +704,14 @@ void CViewModelPartsPanel::OnSave( wxCommandEvent& event )
 		return;
 
 	const auto defaultPath = std::filesystem::u8path( pEntity->GetDefaultClientConfigFile() );
+	const auto sharedPath = filesystem::GetCsomvDataDir() / "clients" / defaultPath.filename();
+
+	//data/csomv/clients/ (the default for a model opened from the archives) may not exist yet.
+	std::error_code dirError;
+	std::filesystem::create_directories( defaultPath.parent_path(), dirError );
 
 	wxFileDialog dlg( this, "Save client config", wxString::FromUTF8( defaultPath.parent_path().u8string() ),
-		wxString::FromUTF8( defaultPath.filename().u8string() ), "Client config (*_client.json)|*.json",
+		wxString::FromUTF8( defaultPath.filename().u8string() ), "Client config (*.client.json)|*.client.json|JSON files (*.json)|*.json",
 		wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
 	if( dlg.ShowModal() != wxID_OK )
@@ -718,10 +725,12 @@ void CViewModelPartsPanel::OnSave( wxCommandEvent& event )
 		return;
 	}
 
-	//The viewer loads <model>_client.json next to the model first, so a save there becomes the config.
+	//The viewer reads <model>.client.json next to the model, then data/csomv/clients/: a save to either may be the config.
 	std::error_code errorCode;
+	const auto savedPath = std::filesystem::u8path( dlg.GetPath().ToUTF8().data() );
 
-	if( std::filesystem::equivalent( std::filesystem::u8path( dlg.GetPath().ToUTF8().data() ), defaultPath, errorCode ) )
+	if( std::filesystem::equivalent( savedPath, defaultPath, errorCode )
+		|| std::filesystem::equivalent( savedPath, sharedPath, errorCode ) )
 	{
 		pEntity->ReloadClientConfig();
 		RefreshPartList( m_pParts->GetSelection() );

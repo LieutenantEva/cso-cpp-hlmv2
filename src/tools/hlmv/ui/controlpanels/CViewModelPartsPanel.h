@@ -16,8 +16,8 @@ class CStudioModelEntity;
 namespace hlmv
 {
 /**
-*	"Client" tab: what the game sets up in client.dll code instead of game data, from <model>_client.json (next to the
-*	model, or client/ next to the viewer). View model parts: the extra models the game draws with some view models
+*	"Client" tab: what the game sets up in client.dll code instead of game data, from <model>.client.json (next to the
+*	model, or in data/csomv/clients/). View model parts: the extra models the game draws with some view models
 *	(client.dll ViewModelParts); the user picks each part's game state, sequence, skin, body and frame rate, adds or
 *	removes parts. Bodypart UV scroll: the per-bodypart texture scroll speeds weapons set when deployed.
 *	Save JSON writes both.

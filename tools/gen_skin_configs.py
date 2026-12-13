@@ -1,8 +1,8 @@
 """Builds the viewer's weapon paint and character hands configs from the game's tables.
 
-    python -I tools/gen_skin_configs.py <extracted game files> <output folder>
+    python -I tools/gen_skin_configs.py [--overwrite] <extracted game files> <viewer folder>
 
-<output folder> is the viewer's folder (the folder of CSOMV.exe, bin/ in the repository) or the game tree.
+<viewer folder> is the folder of CSOMV.exe (bin/ in the repository); the files go to its data/csomv/.
 
 <extracted game files> must hold the game paths of these files (extract them with csopak / nar.py first):
 
@@ -12,8 +12,12 @@
     lstrike/locale_kr/resource/cso_koreana.txt                    kr2_00000.pak
     pak_list.txt, nar_list.txt (optional): listings of every pak/nar, used to note which tattoo files exist
 
-Writes <output>/weaponpaint/<model file name>_weaponpaint.json (one per model in the csv) and
-<output>/character_hands.json. See "Weapon paints" and "Character hands" in README.md.
+Writes <viewer folder>/data/csomv/weaponpaints/<model file stem>.weaponpaint.json (one per model in the csv) and
+<viewer folder>/data/csomv/character_hands.json. See "Weapon paints" and "Character hands" in README.md.
+
+Files that already exist are kept (they may be hand edited); --overwrite replaces them and removes the
+*.weaponpaint.json files of models that are no longer in the csv. While they exist these files come before the
+game's own tables in the viewer, so a stale file hides newer game data.
 """
 import csv
 import io
@@ -80,7 +84,15 @@ def write_json(path, value):
         f.write('\n')
 
 
-def gen_weapon_paints(root, out_dir, items):
+def write_new_json(path, value, overwrite):
+    """write_json unless the file exists and overwrite is off. Returns whether it was written."""
+    if not overwrite and os.path.exists(path):
+        return False
+    write_json(path, value)
+    return True
+
+
+def gen_weapon_paints(root, out_dir, items, overwrite):
     csv_path = os.path.join(root, 'lstrike/common/resource/WeaponPaint/WeaponPaint_Texture.csv')
     rows = read_csv(open(csv_path, 'rb').read())[1:]
 
@@ -99,10 +111,12 @@ def gen_weapon_paints(root, out_dir, items):
         models.setdefault(model.lower(), (model, {}))[1].setdefault(paint, []).append((index, file))
 
     os.makedirs(out_dir, exist_ok=True)
-    for name in os.listdir(out_dir):
-        if name.endswith('_weaponpaint.json'):
-            os.remove(os.path.join(out_dir, name))
+    if overwrite:
+        for name in os.listdir(out_dir):
+            if name.endswith('.weaponpaint.json'):
+                os.remove(os.path.join(out_dir, name))
 
+    written = 0
     for lower, (model, paints) in sorted(models.items()):
         doc = {
             'model': model,
@@ -119,8 +133,8 @@ def gen_weapon_paints(root, out_dir, items):
             entry['textures'] = [{'index': i, 'file': f} for i, f in paints[paint]]
             doc['paints'].append(entry)
         stem = os.path.splitext(lower)[0]
-        write_json(os.path.join(out_dir, stem + '_weaponpaint.json'), doc)
-    return len(models), len(rows)
+        written += write_new_json(os.path.join(out_dir, stem + '.weaponpaint.json'), doc, overwrite)
+    return len(models), len(rows), written
 
 
 # The hand texture table in hw.dll (off_18175B0F0, 5 records of 40 bytes): file suffix in gfx/tattoo, the model
@@ -134,7 +148,7 @@ HAND_TEXTURES = [
 ]
 
 
-def gen_character_hands(root, out_file, items, listings):
+def gen_character_hands(root, out_file, items, listings, overwrite):
     rows = read_csv(decrypt_cso(open(os.path.join(root, 'lstrike/common/gfx/tattoo/tattoo.cso'), 'rb').read()))
 
     tattoo_files = {}
@@ -180,15 +194,20 @@ def gen_character_hands(root, out_file, items, listings):
         'characters': [e for e in entries if e['id'] < 0],
         'tattoos': [e for e in entries if e['id'] > 0],
     }
-    write_json(out_file, doc)
-    return len(doc['characters']), len(doc['tattoos'])
+    os.makedirs(os.path.dirname(out_file), exist_ok=True)
+    written = write_new_json(out_file, doc, overwrite)
+    return len(doc['characters']), len(doc['tattoos']), written
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    overwrite = '--overwrite' in args
+    args = [a for a in args if a != '--overwrite']
+    if len(args) != 2:
         print(__doc__)
         return 1
-    root, out = sys.argv[1], sys.argv[2]
+    root, viewer = args
+    out = os.path.join(viewer, 'data', 'csomv')
     loc = load_localization(os.path.join(root, 'lstrike/locale_kr/resource/cso_koreana.txt'))
     items = Items(os.path.join(root, 'lstrike/locale_kr/resource/Item.csv'), loc)
 
@@ -198,10 +217,13 @@ def main():
         if os.path.isfile(path):
             listings += open(path, encoding='latin1').read().splitlines()
 
-    n_models, n_rows = gen_weapon_paints(root, os.path.join(out, 'weaponpaint'), items)
-    print('weapon paint: %d rows -> %d model files' % (n_rows, n_models))
-    n_chars, n_tattoos = gen_character_hands(root, os.path.join(out, 'character_hands.json'), items, listings)
-    print('character hands: %d characters, %d tattoos' % (n_chars, n_tattoos))
+    n_models, n_rows, n_written = gen_weapon_paints(root, os.path.join(out, 'weaponpaints'), items, overwrite)
+    print('weapon paint: %d rows -> %d model files, %d written, %d kept (exist; --overwrite replaces them)'
+          % (n_rows, n_models, n_written, n_models - n_written))
+    n_chars, n_tattoos, hands_written = gen_character_hands(
+        root, os.path.join(out, 'character_hands.json'), items, listings, overwrite)
+    print('character hands: %d characters, %d tattoos, %s' % (
+        n_chars, n_tattoos, 'written' if hands_written else 'kept (exists; --overwrite replaces it)'))
     return 0
 
 

@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <tuple>
@@ -18,6 +20,8 @@
 #endif
 
 #include "csoarchive/game_archives.h"
+
+#include "filesystem/DataLookup.h"
 
 #include "CSOGameTables.h"
 
@@ -230,10 +234,42 @@ std::unordered_map<std::string, std::string> ParseLocalization( const std::strin
 	return result;
 }
 
-bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name, std::vector<std::uint8_t>& data )
+/**
+*	A table file: data/<name>, data/<archive root>/<name> (filesystem::FindDataFile), then the archives (if mounted).
+*	@param pSource Set to the file read from the viewer's data folder, left alone for the archives.
+*/
+bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name, std::vector<std::uint8_t>& data,
+	std::string* pSource = nullptr )
 {
 	data.clear();
+
+	if( const auto file = filesystem::FindDataFile( name ); !file.empty() )
+	{
+		std::ifstream stream( file, std::ios::in | std::ios::binary );
+
+		if( stream.is_open() )
+		{
+			data.assign( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
+
+			if( !data.empty() )
+			{
+				if( pSource )
+					*pSource = file.u8string();
+
+				return true;
+			}
+		}
+	}
+
 	return archives.ReadFile( name, data ) && !data.empty();
+}
+
+/**
+*	A game file exists in the viewer's data folder or the archives.
+*/
+bool GameFileExists( const csoarc::GameArchives& archives, const std::string& name )
+{
+	return !filesystem::FindDataFile( name ).empty() || archives.Exists( name );
 }
 
 /**
@@ -264,12 +300,14 @@ struct ItemNames
 	std::unordered_map<std::string, std::vector<std::string>> classes;	//!< Lowercase class name -> first "Class" row.
 	std::unordered_map<std::string, std::string> titles;				//!< Lowercase "cso_item_name_<name>" -> title.
 	std::string languageFile;											//!< Empty if no title was read.
+	std::string itemSource;												//!< Item.csv in data/, if read from there.
+	std::string languageSource;											//!< The language file in data/, if read from there.
 
 	void Load( const csoarc::GameArchives& archives )
 	{
 		std::vector<std::uint8_t> data;
 
-		if( ReadGameFile( archives, "resource/Item.csv", data ) )
+		if( ReadGameFile( archives, "resource/Item.csv", data, &itemSource ) )
 		{
 			for( auto& row : ParseCsv( DecodeGameText( data.data(), data.size() ) ) )
 			{
@@ -287,7 +325,7 @@ struct ItemNames
 			languageFile = std::string( "resource/cso_" ) + pszLanguage + ".txt";
 
 		//Unknown locale or no such file: the first resource/cso_*.txt of the locale's folder.
-		if( ( languageFile.empty() || !archives.Exists( languageFile ) ) && !archives.Locale().empty() )
+		if( ( languageFile.empty() || !GameFileExists( archives, languageFile ) ) && !archives.Locale().empty() )
 		{
 			const std::string localePrefix = "lstrike/locale_" + ToLower( archives.Locale() ) + "/resource/cso_";
 			std::vector<std::string> languageFiles;
@@ -310,11 +348,14 @@ struct ItemNames
 			}
 		}
 
-		if( !languageFile.empty() && ReadGameFile( archives, languageFile, data ) )
+		if( !languageFile.empty() && ReadGameFile( archives, languageFile, data, &languageSource ) )
 			titles = ParseLocalization( DecodeGameText( data.data(), data.size() ), "cso_item_name_" );
 
 		if( titles.empty() )
+		{
 			languageFile.clear();
+			languageSource.clear();
+		}
 	}
 
 	const std::vector<std::string>* Find( int iId ) const
@@ -334,7 +375,10 @@ struct ItemNames
 
 	std::string Describe() const
 	{
-		return "resource/Item.csv" + ( languageFile.empty() ? std::string{} : ", " + languageFile );
+		const std::string item = itemSource.empty() ? std::string( "resource/Item.csv" ) : itemSource;
+		const std::string language = languageSource.empty() ? languageFile : languageSource;
+
+		return item + ( language.empty() ? std::string{} : ", " + language );
 	}
 };
 }
@@ -485,21 +529,22 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 {
 	table = {};
 
-	if( !archives.IsMounted() )
-		return false;
-
 	std::vector<std::uint8_t> data;
 	std::string tattooFile = "gfx/tattoo/tattoo.cso";
+	std::string tattooSource;
 
-	if( ReadGameFile( archives, tattooFile, data ) )
+	if( ReadGameFile( archives, tattooFile, data, &tattooSource ) )
 		DecryptTable( data );
 	else
 	{
 		tattooFile = "gfx/tattoo/tattoo.csv";
 
-		if( !ReadGameFile( archives, tattooFile, data ) )
+		if( !ReadGameFile( archives, tattooFile, data, &tattooSource ) )
 			return false;
 	}
+
+	if( !tattooSource.empty() )
+		tattooFile = tattooSource;
 
 	const auto tattooRows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
 
@@ -624,14 +669,12 @@ bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTabl
 {
 	table = {};
 
-	if( !archives.IsMounted() )
-		return false;
-
 	static const char WEAPON_PAINT_TABLE[] = "resource/WeaponPaint/WeaponPaint_Texture.csv";
 
 	std::vector<std::uint8_t> data;
+	std::string tableSource;
 
-	if( !ReadGameFile( archives, WEAPON_PAINT_TABLE, data ) )
+	if( !ReadGameFile( archives, WEAPON_PAINT_TABLE, data, &tableSource ) )
 		return false;
 
 	auto rows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
@@ -690,7 +733,7 @@ bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTabl
 		}
 	}
 
-	table.file = std::string( "game tables: " ) + WEAPON_PAINT_TABLE + ", " + items.Describe();
+	table.file = "game tables: " + ( tableSource.empty() ? std::string( WEAPON_PAINT_TABLE ) : tableSource ) + ", " + items.Describe();
 
 	return !table.models.empty();
 }

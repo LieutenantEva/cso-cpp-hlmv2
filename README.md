@@ -9,7 +9,7 @@ materials, environment maps, bound sprites, view model parts, weapon paints and 
 
 Most of what the game shows on a model is not stored in the `.mdl`: it comes from other game files (materials,
 shaders, cube maps, sprites, hand textures, tables). The viewer reads them like the game, so it needs those files
-either in the game's archives (see below), in an extracted game tree around the model, or in a copy next to the viewer.
+either in the game's archives (see below), next to the model, or in the viewer's `data` folder.
 
 ### Game archives (`.nar` / `.pak`)
 
@@ -30,45 +30,50 @@ keep the GoldSrc behaviour.
   `lstrike/common`, `fstrike`, `estrike`, `dstrike`, `cstrike`, `valve`, `resource`), packages before NARs, then the
   loose file under `Data`.
 * A model opened from the archives takes its files (`.seq`, `T.mdl`, textures, materials, environment maps, sprites,
-  sounds) from the archives only. A model opened from disk takes them from the folders around it first, then from the
-  archives, so a model and its files can be tried out before they are packed. Loose files inside the install's `Data`
-  folder do not override the archives.
+  sounds) from the archives only. A model opened from disk takes them from its folder and the viewer's `data` folder
+  first, then from the archives, so a model and its files can be tried out before they are packed (see below). Loose
+  files inside the install's `Data` folder do not override the archives.
 
 The readers are in [src/libs/csoarchive](src/libs/csoarchive/README.md) (portable C++17, with a command line tool).
 
 ### Where files are searched
 
-A game file such as `shader/env.txt` or `gfx/env/goldft.tga` is looked for:
+A game file such as `shader/env.txt` or `models/v_ak47.json` is looked for, and the first one found is used:
 
-1. in the model's folder and up to 7 parent folders, each time directly and below the game's mod folders in the game's
-   search order: `lstrike/common/`, `fstrike/`, `estrike/`, `dstrike/`, `cstrike/`, `valve/`. So a model opened from an
-   extracted game tree (`<game>/cstrike/models/v_ak47.mdl`) finds everything without any setup. A model opened from the
-   game archives skips this step;
-2. in the game archives, when the active game configuration is a CSO install;
-3. then in the viewer's **current directory**, with the same mod folders. Start `CSOMV.exe` from its own folder to use
-   the copies kept next to it.
+1. next to the opened model, by its file name only (`<model folder>/env.txt`);
+2. in the viewer's `data` folder at its game path (`data/shader/env.txt`): your own files, outside any archive root;
+3. in `data/<archive root>/` at its game path, per archive root in the game's order: `fixtrike`, the locale root
+   (`lstrike/locale_<locale>`, with a CSO install mounted), `lstrike/common`, `fstrike`, `estrike`, `dstrike`,
+   `cstrike`, `valve`, `resource`. Files extracted with `csopak` / `nartools` keep their root folder, so extract into
+   `data` (`common_00000.pak` -> `data/lstrike/common/...`, `fstrike.nar` -> `data/fstrike/...`);
+4. only if none of these has it, in the game archives, when the active game configuration is a CSO install.
 
-Some files are looked for next to the model first, under their plain name (noted below), so a single model can get its
-own version.
+So files on disk override the game's archives: a model and its files can be tried out without repacking. A model
+opened from the game archives skips steps 1 to 3. A file that is opened explicitly (File > Load Model) is used as
+picked.
 
-### Folder layout next to the viewer
+The viewer's `data` folder (`<folder of CSOMV.exe>/data`) is not the install's `Data` folder (the `.nar` files and
+`Data/Packer`): that one is only read through the archives. The viewer ships no game files; `data` only holds what you
+extract or make, and the viewer's own json in `data/csomv/`.
+
+### The viewer's `data` folder
 
 ```
 CSOMV.exe
-materials/common.json            material overrides (CullMode, BlendMode)
-shader/@000.txt ... @008.txt     environment map materials
-shader/env.txt                   environment map cube names
-gfx/env/<cube>{rt,bk,lf,ft,up,dn}.tga
-gfx/tattoo/<resource>_<type>.tga character and tattoo hands
-models/<model name>.json         bindSpr, bindTex, fadeTex, colorTex, uvScroll
-models/$<name>.tga               images that replace "$" textures
-models/texture/#WWWHHH<name>.bmp hand textures and other #WWWHHH textures
-sprites/*.spr                    sprites bound by the model JSON
-client/<model>_client.json       view model parts, bodypart UV scroll (bin/client in this repository)
-weaponpaint/<model>_weaponpaint.json
-resource/WeaponPaint/texture/*.bmp
-character_hands.json
+data/
+  csomv/
+    character_hands.json                 character and tattoo hands list (converter output, optional)
+    clients/<model>.client.json          view model parts, bodypart UV scroll (shipped)
+    weaponpaints/<model>.weaponpaint.json  weapon paints (converter output, optional)
+  <game path>                            your own game files, e.g. data/materials/common.json
+  lstrike/common/<game path>             extracted from common_*.pak / tbl_*.pak, e.g. materials/common.json
+  fstrike/<game path>, cstrike/...       extracted from the .nar files
 ```
+
+`<model>` is the model's file name without extension (`v_ak47`); any model name works, no `v_` prefix is needed. Game
+files the viewer reads: `materials/common.json`, `shader/@000.txt`-`@008.txt`, `shader/env.txt`,
+`gfx/env/<cube>{rt,bk,lf,ft,up,dn}.tga`, `gfx/tattoo/*`, `models/<model>.json`, `models/$<name>.tga`,
+`models/texture/#WWWHHH<name>.bmp`, `sprites/*.spr`, `resource/WeaponPaint/texture/*.bmp` and the tables below.
 
 ### Materials (`materials/common.json`)
 
@@ -76,9 +81,9 @@ Texture names carry the render state: a `$` prefix `$` b1 b2, where b1 bit 0 is 
 writes, and b2 is `0` (no blending), `a` (alpha blending) or `b` (additive). Every `$` texture is drawn fullbright.
 Blended textures are drawn after all solid meshes of the model.
 
-The game overrides some of them in `lstrike/common/materials/common.json` (`tbl_00000.pak`). With a CSO install game
-configuration it is read from the archives; otherwise copy it to `materials/common.json` in the viewer's current
-directory (it is only read from there). Its `Materials` entries, keyed
+The game overrides some of them in `lstrike/common/materials/common.json` (`tbl_00000.pak`), found like any game file
+(`common.json` next to the model, `data/materials/`, `data/lstrike/common/materials/`, then the archives). Its
+`Materials` entries, keyed
 `models/<path>.mdl/<texture name>`, set `CullMode` (`Front`, `Back`, `Off`) and `BlendMode` (`Opaque`, `Translucent`,
 `Additive`). An entry is used when the loaded model's path ends with the key's model path; otherwise it is matched by
 the model's file name, so a model copied to any folder still gets its entries.
@@ -90,9 +95,9 @@ the model's file name, so a model copied to any folder still gets its entries.
 `gfx/env/<name>{rt,bk,lf,ft,up,dn}.tga`. The texture is drawn as lit texture times the reflected cube map, like the
 game's `mdlrender.fs`.
 
-* Copy `shader/@000.txt`-`@008.txt` and `shader/env.txt` and the 9 retail cubes in `gfx/env/`. When cubes with the
-  same name exist in several mod folders, take them in the game's search order (lstrike/common, fstrike, estrike,
-  dstrike, cstrike, valve). `red` and `crom` are only in `gfx_*.pak`.
+* With a CSO install they come from the archives. Without one, extract `shader/@000.txt`-`@008.txt`, `shader/env.txt`
+  and the 9 retail cubes in `gfx/env/` into `data/<archive root>/`; cubes with the same name in several roots are then
+  taken in the game's order, like the game. `red` and `crom` are only in `gfx_*.pak`.
 * Without the `.txt` files the retail cube names of `@000`-`@008` are used. Without the TGA files the texture is drawn
   without the map.
 * The **First Person View Angles** box in the **Model Display** tab (Weapon Origin view) turns the view like the game
@@ -101,9 +106,9 @@ game's `mdlrender.fs`.
 ### Model JSON and sprites (`models/`, `sprites/`)
 
 The game keeps a model's JSON (`bindSpr`, `bindTex`, `fadeTex`, `colorTex`, `uvScroll`) as `models/<model name>.json`
-(295 of them in `tbl_00000.pak`). The viewer reads `<model>.json` next to the model first, then `models/<name>.json`
-through the search above. Sprites named by `bindSpr` are found the same way, so keep `sprites/` next to the viewer or
-in the game tree. Some effects need it: `v_radiant.mdl`'s `$0a_radiant_v_round.bmp` is only a stand-in that draws as a
+(295 of them in `tbl_00000.pak`). The viewer reads `models/<name>.json` through the search above, so `<name>.json`
+next to the model comes first. Sprites named by `bindSpr` are found the same way (archives, or `sprites/` under
+`data`). Some effects need it: `v_radiant.mdl`'s `$0a_radiant_v_round.bmp` is only a stand-in that draws as a
 black square without the JSON and `sprites/ef_radiant_v_round.spr`.
 
 ### External textures (`models/`, `models/texture/`)
@@ -121,24 +126,29 @@ black square without the JSON and `sprites/ef_radiant_v_round.spr`.
 Player models keep most of their sequences in `<model>1.seq`, `<model>2.seq`, ... next to the model. Keep them next to
 the `.mdl`: they are loaded in order until one is missing and added after the model's own sequences.
 
-### Client configs (`client/`)
+### Client configs (`data/csomv/clients/`)
 
 Some view model effects are set up by `client.dll` code, not by game data: the view model parts (a second model drawn
-over the view model) and the bodypart UV scroll. The viewer reads them from `<model file name>_client.json`, next to the
-model first, then `client/` through the search. All the setups found in the x64 `client.dll` are in
-[bin/client](bin/client) (see its [README](bin/client/README.md) for the format and where each comes from); the
-**Client Data** tab edits them and saves a json next to the model.
+over the view model) and the bodypart UV scroll. The viewer reads them from `<model>.client.json`: next to the model
+first (not for a model opened from the archives), then `data/csomv/clients/`. There is no other fallback; without one
+the model has no client data. All the setups found in the x64 `client.dll` are in
+[bin/data/csomv/clients](bin/data/csomv/clients) (see its [README](bin/data/csomv/clients/README.md) for the format
+and where each comes from); the **Client Data** tab edits them and saves a json next to the model (in
+`data/csomv/clients/` for a model opened from the archives).
 
-### Weapon paints (`weaponpaint/`)
+### Weapon paints (`data/csomv/weaponpaints/`)
 
 The **Weapon Paint** tab lists the weapon paints the game can put on the loaded model; picking one replaces the model
-textures it lists with the paint's images (view model parts are painted from their own rows). With a CSO install as
-game configuration, the paints come from the game's tables (`resource/WeaponPaint/WeaponPaint_Texture.csv`,
-`resource/Item.csv`, `resource/cso_<language>.txt`) unless a `<model file name>_weaponpaint.json` is next to the model
-or in `weaponpaint/` of its folders. Otherwise they are in `<model file name>_weaponpaint.json`, next to the model
-first, then `weaponpaint/` through the search, made with the converter (see [Tools](#tools)). The images are game files (`resource/WeaponPaint/texture/*.bmp` in
-`resource_00002.pak`-`resource_00008.pak` and the `.nar` archives), found next to the model by file name or by their
-game path.
+textures it lists with the paint's images (view model parts are painted from their own rows). The first of these is
+used:
+
+1. `<model>.weaponpaint.json` next to the model (not for a model opened from the archives);
+2. `data/csomv/weaponpaints/<model>.weaponpaint.json` (where the converter writes, see [Tools](#tools));
+3. the game's tables (`resource/WeaponPaint/WeaponPaint_Texture.csv`, `resource/Item.csv`,
+   `resource/cso_<language>.txt`), each found in `data/`, `data/<archive root>/`, then the archives.
+
+The images are game files (`resource/WeaponPaint/texture/*.bmp` in `resource_00002.pak`-`resource_00008.pak` and the
+`.nar` archives), found like any game file.
 
 ```json
 {
@@ -153,34 +163,36 @@ game path.
 `index` is the model texture (0-based) that the image replaces. A `$` in the image name sets the `$` render state and an
 `@NN` token the environment map, as in model texture names.
 
-### Character hands (`character_hands.json`, `gfx/tattoo/`)
+### Character hands (`data/csomv/character_hands.json`, `gfx/tattoo/`)
 
 In game, the view model's hand textures (`cso_highq_hand__long_512`, `cso_highq_hand_512`, `cso_girl_hand_long`,
 `cso_girl_hand`, `hand`, also with `#WWWHHH`) show the player's character or tattoo:
-`gfx/tattoo/<resource>_<type>.tga`. The **Hands** tab picks the character. With a CSO install as game configuration,
-the list comes from the game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`, `resource/cso_<language>.txt`)
-unless a `character_hands.json` is in the model's folder or its parents. Otherwise the list and hw.dll's hand table are
-in `character_hands.json` (the model's folder and its parents, then next to the viewer), made with the converter (see
-[Tools](#tools)). The images are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
+`gfx/tattoo/<resource>_<type>.tga`. The **Hands** tab picks the character. The list is shared by all models and comes
+from `data/csomv/character_hands.json` (made with the converter, see [Tools](#tools)) if it exists, else from the
+game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`, `resource/cso_<language>.txt`), each found in `data/`,
+`data/<archive root>/`, then the archives. While `character_hands.json` exists it hides newer game tables. The images
+are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
 `dstrike.nar`, `estrike.nar` and `fstrike.nar`; most are 8-bit colour-mapped TGAs.
 
 ## Tools
 
-* **`tools/gen_skin_configs.py`**: the weapon paint and tattoo converter. It builds `weaponpaint/*_weaponpaint.json`
-  from `WeaponPaint_Texture.csv` and `character_hands.json` from `gfx/tattoo/tattoo.cso` (TEA encrypted) and hw.dll's
-  hand table, with names from `Item.csv` and `cso_koreana.txt`:
+* **`tools/gen_skin_configs.py`**: the weapon paint and tattoo converter. It builds
+  `data/csomv/weaponpaints/*.weaponpaint.json` from `WeaponPaint_Texture.csv` and `data/csomv/character_hands.json`
+  from `gfx/tattoo/tattoo.cso` (TEA encrypted) and hw.dll's hand table, with names from `Item.csv` and
+  `cso_koreana.txt`. Files that exist are kept (they may be hand edited); `--overwrite` replaces them. A CSO install
+  game configuration does not need them: the viewer reads the same tables from the archives.
 
   ```
-  python -I tools/gen_skin_configs.py <extracted game files> bin
+  python -I tools/gen_skin_configs.py [--overwrite] <extracted game files> bin
   ```
 
   `<extracted game files>` must hold, at their game paths, `lstrike/common/resource/WeaponPaint/WeaponPaint_Texture.csv`
   and `lstrike/common/gfx/tattoo/tattoo.cso` (`tbl_00000.pak`), and `lstrike/locale_kr/resource/Item.csv` and
   `cso_koreana.txt` (`kr2_00000.pak`). Optional `pak_list.txt` / `nar_list.txt` (listings of every archive) note which
-  tattoo files exist. The output folder is the viewer's folder (`bin/`) or a game tree.
+  tattoo files exist. The last argument is the viewer's folder (`bin/`); the files go to its `data/csomv/`.
 * **`tools/scan_client_dll.py`**: reads an x64 `client.dll` (static only) and lists the bodypart UV scroll calls with
   their values and weapon classes, and the view model parts models with the functions that load them: the data of
-  `bin/client/*_client.json`. Guide, with the tools it needs: [docs/client-dll-extraction.md](docs/client-dll-extraction.md).
+  `bin/data/csomv/clients/*.client.json`. Guide, with the tools it needs: [docs/client-dll-extraction.md](docs/client-dll-extraction.md).
 
   ```
   python -I tools/scan_client_dll.py <copy of Bin/client.dll>

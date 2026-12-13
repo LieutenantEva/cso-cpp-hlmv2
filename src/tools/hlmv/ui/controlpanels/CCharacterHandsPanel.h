@@ -16,7 +16,7 @@ namespace hlmv
 /**
 *	"Hands" tab: the character or tattoo whose hand textures (gfx/tattoo/<resource>_<type>.tga) replace the view
 *	model's hand textures, as the game does for the player's character. The list comes from the shared
-*	character_hands.json; the choice stays when another model is loaded.
+*	data/csomv/character_hands.json or the game tables; the choice stays when another model is loaded.
 */
 class CCharacterHandsPanel final : public CBaseControlPanel
 {

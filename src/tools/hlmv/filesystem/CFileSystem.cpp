@@ -7,6 +7,7 @@
 #include "utility/StringUtils.h"
 
 #include "CGameArchives.h"
+#include "DataLookup.h"
 
 #include "CFileSystem.h"
 
@@ -172,10 +173,14 @@ bool CFileSystem::GetRelativePath( const char* const pszFilename, char* pszOutPa
 			return true;
 	}
 
-	//CSO install: the game's archives (then the loose file under Data), extracted to the archive cache.
+	//CSO install: the viewer's data/<path> and data/<archive root>/<path> (user overrides), then the game's archives (then
+	//the loose file under Data), extracted to the archive cache.
 	if( auto& archives = CGameArchives::Instance(); archives.IsMounted() )
 	{
-		const auto path = archives.ResolveGameFile( pszFilename );
+		auto path = FindDataFile( pszFilename ).u8string();
+
+		if( path.empty() )
+			path = archives.ResolveGameFile( pszFilename );
 
 		if( path.empty() )
 			return false;

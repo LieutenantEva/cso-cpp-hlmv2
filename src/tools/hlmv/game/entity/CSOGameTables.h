@@ -13,7 +13,8 @@ class GameArchives;
 }
 
 /**
-*	Tables of a CSO install read straight from its archives (the same data tools/gen_skin_configs.py writes as json).
+*	The game's tables, each file read from the viewer's data/<path>, data/<archive root>/<path>, then the archives of
+*	the mounted install (the same data tools/gen_skin_configs.py writes as json).
 */
 namespace cso
 {
@@ -56,7 +57,7 @@ struct CharacterHandsTable
 const std::vector<HandTextureType>& GetHandTextureTypes();
 
 /**
-*	Builds the character hands table of a mounted install, like gen_skin_configs.py:
+*	Builds the character hands table from the game's files, like gen_skin_configs.py:
 *	gfx/tattoo/tattoo.cso (TEA; plain gfx/tattoo/tattoo.csv if missing) for the characters and tattoos,
 *	resource/Item.csv and resource/cso_<language>.txt (the install's locale) for their names and titles,
 *	and the archive index for the gfx/tattoo/<resource>_<type>.tga/.dds files that exist.
@@ -95,7 +96,7 @@ struct WeaponPaintTable
 };
 
 /**
-*	Builds the weapon paint table of a mounted install, like gen_skin_configs.py:
+*	Builds the weapon paint table from the game's files, like gen_skin_configs.py:
 *	resource/WeaponPaint/WeaponPaint_Texture.csv (model file name, texture index, paint item id, file; the first row of
 *	a (model, index, paint) key is kept, as hw.dll sub_1806FD0F0), names and titles from resource/Item.csv and
 *	resource/cso_<language>.txt.

@@ -17,7 +17,7 @@ namespace filesystem
 *
 *	Lookup order of a relative game name: the game's (csoarc::GameArchives, packages before NARs per search prefix).
 *	A model opened from the archives (a cache path) takes its related files from the archives only; a model opened from
-*	disk takes them from the folders around it first (see studiomdl::ResolveGameFile).
+*	disk takes them from its folder and the viewer's data folder first (see filesystem::ResolveFile).
 */
 class CGameArchives final
 {

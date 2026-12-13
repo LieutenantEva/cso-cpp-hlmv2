@@ -8,7 +8,7 @@
 
 #include "shared/Logging.h"
 
-#include "filesystem/CGameArchives.h"
+#include "filesystem/DataLookup.h"
 
 #include "StudioEnvMap.h"
 
@@ -43,22 +43,6 @@ constexpr EnvMapFallback ENV_FALLBACK[] =
 	{ 6, "trophy_", 1.5f },
 	{ 7, "red", 1.0f },
 	{ 8, "crom", 1.0f },
-};
-
-/**
-*	Mod directories in the game's search order (FileSystem_Nar: PAK lstrike/common, then NAR fstrike, estrike,
-*	dstrike, cstrike, valve), so a file present in several of them resolves to the one the game uses
-*	(e.g. gfx/env/blue*.tga differs between dstrike and cstrike; the game uses dstrike's).
-*/
-const char* const GAME_DIR_PREFIXES[] =
-{
-	"",
-	"lstrike/common/",
-	"fstrike/",
-	"estrike/",
-	"dstrike/",
-	"cstrike/",
-	"valve/",
 };
 
 bool ReadTextFile( const std::string& fileName, std::string& content )
@@ -137,78 +121,9 @@ int GetEnvMapTokenIdAnywhere( const char* pszName )
 	return 10 * ( pszAt[ 2 ] - '0' ) + ( pszAt[ 3 ] - '0' );
 }
 
-std::string ResolveLooseFileNearModel( const std::string& modelFilePath, const std::string& relativePath )
-{
-	if( modelFilePath.empty() || relativePath.empty() )
-		return {};
-
-	std::error_code error;
-
-	auto& archives = filesystem::CGameArchives::Instance();
-
-	//A model opened from the game archives (extracted to the archive cache) takes its files from the archives only.
-	if( archives.IsMounted() && archives.IsCachePath( modelFilePath ) )
-		return {};
-
-	std::filesystem::path dir = std::filesystem::path( modelFilePath ).parent_path();
-
-	for( int depth = 0; depth < 8 && !dir.empty(); ++depth )
-	{
-		for( const char* pszPrefix : GAME_DIR_PREFIXES )
-		{
-			const auto candidate = dir / ( std::string( pszPrefix ) + relativePath );
-
-			if( std::filesystem::is_regular_file( candidate, error ) )
-			{
-				//Loose files inside the install's Data folder do not override the archives (they are looked up last).
-				if( archives.IsInDataDir( candidate.u8string() ) )
-					continue;
-
-				return candidate.string();
-			}
-		}
-
-		if( dir == dir.root_path() )
-			break;
-
-		dir = dir.parent_path();
-	}
-
-	return {};
-}
-
 std::string ResolveGameFile( const std::string& modelFilePath, const std::string& relativePath )
 {
-	if( modelFilePath.empty() || relativePath.empty() )
-		return {};
-
-	if( auto file = ResolveLooseFileNearModel( modelFilePath, relativePath ); !file.empty() )
-		return file;
-
-	std::error_code error;
-
-	auto& archives = filesystem::CGameArchives::Instance();
-
-	//CSO install: the game's lookup order over its archives, then the loose file under Data.
-	if( archives.IsMounted() )
-	{
-		if( auto file = archives.ResolveGameFile( relativePath ); !file.empty() )
-			return std::filesystem::u8path( file ).string();
-	}
-
-	//Fallback: the viewer's current directory (shader/ and gfx/env/ shipped next to the viewer, viewer configurations).
-	if( const auto currentDir = std::filesystem::current_path( error ); !error )
-	{
-		for( const char* pszPrefix : GAME_DIR_PREFIXES )
-		{
-			const auto candidate = currentDir / ( std::string( pszPrefix ) + relativePath );
-
-			if( std::filesystem::is_regular_file( candidate, error ) )
-				return candidate.string();
-		}
-	}
-
-	return {};
+	return filesystem::ResolveFile( modelFilePath, relativePath ).string();
 }
 
 bool LoadEnvMapMaterial( const std::string& modelFilePath, const int tokenId, EnvMapMaterial& material )

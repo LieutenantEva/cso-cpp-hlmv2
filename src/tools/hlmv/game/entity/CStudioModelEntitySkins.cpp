@@ -8,14 +8,15 @@
 *	field (+796) for every texture it binds (sub_18054FF80 -> sub_1806FBB00 -> sub_1806FB640 -> sub_1806FB330); the
 *	image is bound instead of the skin texture, with the model texture's coordinate size. A "$" in the paint file name
 *	sets the render state, an "@NN" token an environment map. The viewer reads the rows of one model from the mounted
-*	CSO install's table (CSOGameTables.cpp) or from <model file name>_weaponpaint.json.
+*	game's table (CSOGameTables.cpp) or from <model file stem>.weaponpaint.json (next to the model, or in
+*	data/csomv/weaponpaints/).
 *
 *	Character hands (hw.dll sub_180B7C4F0, view model only): a texture named like one of the 5 records of the hand table
 *	(after a leading "#WWWHHH", compared in lower case without extension) is replaced by
 *	gfx/tattoo/<resource>_<record file>, where <resource> is the player's character or tattoo in gfx/tattoo/tattoo.cso.
 *	If that file is missing the other 4 records are tried. A texture whose height is the record's iMatchHeight gets the
 *	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from the mounted
-*	CSO install's own tables (CSOGameTables.cpp) or from character_hands.json, and lets the user pick the character.
+*	game's own tables (CSOGameTables.cpp) or from data/csomv/character_hands.json, and lets the user pick the character.
 *
 *	A tattoo (tattooAble 1) smaller than 512x512 is only the forearm. sub_180B7CDC0 pastes it onto the bottom left of
 *	a second image, but loads the tattoo's own file as that image, so nothing changes there. The viewer pastes it onto
@@ -36,6 +37,7 @@
 #include "utility/Json.h"
 
 #include "filesystem/CGameArchives.h"
+#include "filesystem/DataLookup.h"
 
 #include "CStudioModelEntity.h"
 
@@ -118,53 +120,41 @@ bool IsCharacterHandsTableLoaded()
 }
 
 /**
-*	Order: character_hands.json in the model's folders (lets a user try a table without the game), the tables of the
-*	mounted CSO install (gfx/tattoo/tattoo.cso, Item.csv, cso_<language>.txt), then character_hands.json in the game
-*	tree or beside the viewer (made by tools/gen_skin_configs.py, so it does not hide newer game tables).
+*	The table is shared by all models (not per model). Order: data/csomv/character_hands.json (made by
+*	tools/gen_skin_configs.py or by hand; it hides newer game tables while it is there), then the game's own tables
+*	(gfx/tattoo/tattoo.cso, Item.csv, cso_<language>.txt), each file looked up in data/, data/<archive root>/, then the
+*	archives of the mounted install.
 */
-void LoadCharacterHandsTable( const std::string& modelFileName )
+void LoadCharacterHandsTable()
 {
 	g_CharacterHandsTable = {};
 	g_CharacterHandsTableMount = GetArchivesMountKey();
-
-	//The panels ask before any model is loaded: only a lookup from a model (its folders) is final unless it found the file.
-	g_bCharacterHandsTableLoaded = !modelFileName.empty();
+	g_bCharacterHandsTableLoaded = true;
 
 	std::string fileName;
 
-	if( !modelFileName.empty() )
-		fileName = studiomdl::ResolveLooseFileNearModel( modelFileName, "character_hands.json" );
+	{
+		std::error_code error;
+
+		if( const auto json = filesystem::GetCsomvDataDir() / "character_hands.json"; std::filesystem::is_regular_file( json, error ) )
+			fileName = json.u8string();
+	}
 
 	if( fileName.empty() )
 	{
 		auto& archives = filesystem::CGameArchives::Instance();
 
-		if( archives.IsMounted() && cso::LoadCharacterHandsTable( archives.GetArchives(), g_CharacterHandsTable ) )
+		if( cso::LoadCharacterHandsTable( archives.GetArchives(), g_CharacterHandsTable ) )
 		{
-			//Not final without a model: a character_hands.json in the first model's folders still comes first.
 			Message( "Loaded character hands from the %s (%u hand textures, %u characters and tattoos)\n",
 				g_CharacterHandsTable.file.c_str(), static_cast<unsigned int>( g_CharacterHandsTable.types.size() ),
 				static_cast<unsigned int>( g_CharacterHandsTable.entries.size() ) );
-			return;
 		}
+		else
+			g_CharacterHandsTable = {};
 
-		g_CharacterHandsTable = {};
-	}
-
-	if( fileName.empty() && !modelFileName.empty() )
-		fileName = studiomdl::ResolveGameFile( modelFileName, "character_hands.json" );
-
-	if( fileName.empty() )
-	{
-		std::error_code error;
-		const auto local = std::filesystem::current_path( error ) / "character_hands.json";
-
-		if( !error && std::filesystem::is_regular_file( local, error ) )
-			fileName = local.u8string();
-	}
-
-	if( fileName.empty() )
 		return;
+	}
 
 	util::JsonValue root;
 
@@ -240,31 +230,29 @@ void LoadCharacterHandsTable( const std::string& modelFileName )
 }
 
 /**
-*	A weapon paint image: next to the model by its file name (loose folders), then the game path in the game tree.
+*	A weapon paint image, looked up like any game file: its file name next to the model, data/, data/<archive root>/,
+*	then the archives.
 */
 std::string FindWeaponPaintFile( const std::string& modelFileName, const std::string& file )
 {
-	std::error_code error;
-
-	const auto filePath = std::filesystem::u8path( file );
-
-	if( const auto local = std::filesystem::u8path( modelFileName ).parent_path() / filePath.filename();
-		std::filesystem::is_regular_file( local, error ) )
-	{
-		return local.u8string();
-	}
-
 	return studiomdl::ResolveGameFile( modelFileName, file );
 }
 
+std::filesystem::path WeaponPaintFileName( const std::string& modelFileName )
+{
+	return std::filesystem::u8path( std::filesystem::u8path( modelFileName ).stem().u8string() + ".weaponpaint.json" );
+}
+
+/**
+*	Where a model's weapon paint json goes: next to the model, or data/csomv/weaponpaints/ for a model opened from the
+*	archives (next to it is the archive cache).
+*/
 std::string DefaultWeaponPaintFile( const std::string& modelFileName )
 {
-	const auto modelPath = std::filesystem::u8path( modelFileName );
+	if( filesystem::IsOpenedFromArchives( modelFileName ) )
+		return ( filesystem::GetCsomvDataDir() / "weaponpaints" / WeaponPaintFileName( modelFileName ) ).u8string();
 
-	auto jsonPath = modelPath;
-	jsonPath.replace_filename( modelPath.stem().u8string() + "_weaponpaint.json" );
-
-	return jsonPath.u8string();
+	return ( std::filesystem::u8path( modelFileName ).parent_path() / WeaponPaintFileName( modelFileName ) ).u8string();
 }
 
 cso::WeaponPaintTable g_WeaponPaintTable;
@@ -284,28 +272,25 @@ const cso::WeaponPaintTable& GetWeaponPaintTable( const bool bReload )
 		g_WeaponPaintTableMount = mount;
 		g_bWeaponPaintTableLoaded = true;
 
+		//Each table file from data/, data/<archive root>/, then the archives of the mounted install.
 		auto& archives = filesystem::CGameArchives::Instance();
 
-		if( archives.IsMounted() )
+		if( cso::LoadWeaponPaintTable( archives.GetArchives(), g_WeaponPaintTable ) )
 		{
-			if( cso::LoadWeaponPaintTable( archives.GetArchives(), g_WeaponPaintTable ) )
-			{
-				Message( "Loaded weapon paints from the %s (%u models)\n", g_WeaponPaintTable.file.c_str(),
-					static_cast<unsigned int>( g_WeaponPaintTable.models.size() ) );
-			}
-			else
-				g_WeaponPaintTable = {};
+			Message( "Loaded weapon paints from the %s (%u models)\n", g_WeaponPaintTable.file.c_str(),
+				static_cast<unsigned int>( g_WeaponPaintTable.models.size() ) );
 		}
+		else
+			g_WeaponPaintTable = {};
 	}
 
 	return g_WeaponPaintTable;
 }
 
 /**
-*	Order: <model file name>_weaponpaint.json next to the model or in weaponpaint/ of the model's folders (lets a user
-*	try a table without the game), the mounted CSO install's resource/WeaponPaint/WeaponPaint_Texture.csv (with Item.csv
-*	and cso_<language>.txt), then weaponpaint/ in the game tree or beside the viewer (made by tools/gen_skin_configs.py,
-*	so it does not hide newer game tables).
+*	Order, first found wins: <model file stem>.weaponpaint.json next to the model (not for a model opened from the
+*	archives), data/csomv/weaponpaints/<model file stem>.weaponpaint.json (also where tools/gen_skin_configs.py writes),
+*	then the game's resource/WeaponPaint/WeaponPaint_Texture.csv (with Item.csv and cso_<language>.txt).
 *	@return Whether paints were read; sourceFile is where.
 */
 bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioModelEntity::WeaponPaint>& paints, std::string& sourceFile )
@@ -314,14 +299,23 @@ bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioMode
 	sourceFile.clear();
 
 	const std::string stem = std::filesystem::u8path( modelFileName ).stem().u8string();
-	const std::string jsonName = "weaponpaint/" + stem + "_weaponpaint.json";
+	const auto fileName = WeaponPaintFileName( modelFileName );
 
 	std::error_code error;
 
-	std::string file = DefaultWeaponPaintFile( modelFileName );
+	std::string file;
 
-	if( !std::filesystem::is_regular_file( std::filesystem::u8path( file ), error ) )
-		file = studiomdl::ResolveLooseFileNearModel( modelFileName, jsonName );
+	if( !filesystem::IsOpenedFromArchives( modelFileName ) )
+	{
+		if( const auto local = std::filesystem::u8path( modelFileName ).parent_path() / fileName; std::filesystem::is_regular_file( local, error ) )
+			file = local.u8string();
+	}
+
+	if( file.empty() )
+	{
+		if( const auto shared = filesystem::GetCsomvDataDir() / "weaponpaints" / fileName; std::filesystem::is_regular_file( shared, error ) )
+			file = shared.u8string();
+	}
 
 	if( file.empty() )
 	{
@@ -362,10 +356,7 @@ bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioMode
 			}
 		}
 
-		file = studiomdl::ResolveGameFile( modelFileName, jsonName );
-
-		if( file.empty() )
-			return false;
+		return false;
 	}
 
 	util::JsonValue root;
@@ -596,14 +587,14 @@ void CStudioModelEntity::SetWeaponPaint( int iId )
 const CStudioModelEntity::CharacterHandsTable& CStudioModelEntity::GetCharacterHandsTable()
 {
 	if( !IsCharacterHandsTableLoaded() )
-		LoadCharacterHandsTable( {} );
+		LoadCharacterHandsTable();
 
 	return g_CharacterHandsTable;
 }
 
 void CStudioModelEntity::ReloadCharacterHandsTable()
 {
-	LoadCharacterHandsTable( m_pModel ? m_pModel->GetFileName() : std::string{} );
+	LoadCharacterHandsTable();
 	RebuildTextureOverrides();
 }
 
@@ -644,9 +635,8 @@ void CStudioModelEntity::RebuildTextureOverrides()
 	if( !m_pModel )
 		return;
 
-	//The first model decides where character_hands.json comes from (its folders, then next to the viewer).
 	if( !IsCharacterHandsTableLoaded() )
-		LoadCharacterHandsTable( m_pModel->GetFileName() );
+		LoadCharacterHandsTable();
 
 	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
 
@@ -731,7 +721,7 @@ void CStudioModelEntity::ApplyCharacterHands()
 	const std::string& modelFileName = m_pModel->GetFileName();
 
 	if( !IsCharacterHandsTableLoaded() )
-		LoadCharacterHandsTable( modelFileName );
+		LoadCharacterHandsTable();
 
 	const auto& table = g_CharacterHandsTable;
 

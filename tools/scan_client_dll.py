@@ -1,4 +1,4 @@
-"""Scan a CSO x64 client.dll for the data the viewer's <model>_client.json files hold.
+"""Scan a CSO x64 client.dll for the data the viewer's <model>.client.json files hold.
 
 Static only: the file is read from disk, never loaded or run.
 

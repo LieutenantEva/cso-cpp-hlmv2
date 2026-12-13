@@ -13,7 +13,7 @@ namespace hlmv
 {
 /**
 *	"Weapon Paint" tab: the paints the game can put on this model (resource/WeaponPaint/WeaponPaint_Texture.csv, from
-*	<model>_weaponpaint.json next to the model or in weaponpaint/ next to the viewer). Picking one draws its images
+*	<model>.weaponpaint.json next to the model or in data/csomv/weaponpaints/). Picking one draws its images
 *	instead of the model textures it lists.
 */
 class CWeaponPaintPanel final : public CBaseControlPanel

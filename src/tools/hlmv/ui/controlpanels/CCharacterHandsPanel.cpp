@@ -141,7 +141,7 @@ void CCharacterHandsPanel::UpdateInfo()
 
 	if( table.file.empty() )
 	{
-		m_pTableFile->SetLabelText( "Table: none (character_hands.json not found in the model's folders or next to the viewer)" );
+		m_pTableFile->SetLabelText( "Table: none (no data\\csomv\\character_hands.json and no game tattoo table)" );
 		m_pMatches->SetValue( wxEmptyString );
 		return;
 	}

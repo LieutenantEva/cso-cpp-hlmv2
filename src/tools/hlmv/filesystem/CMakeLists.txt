@@ -4,6 +4,8 @@ target_sources(${TARGET_NAME}
 		CFileSystem.h
 		CGameArchives.cpp
 		CGameArchives.h
+		DataLookup.cpp
+		DataLookup.h
 		FileSystemConstants.cpp
 		FileSystemConstants.h
 		IFileSystem.h)

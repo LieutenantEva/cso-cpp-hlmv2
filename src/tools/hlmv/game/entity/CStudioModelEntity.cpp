@@ -14,6 +14,8 @@
 #include "shared/studiomodel/CStudioModel.h"
 #include "shared/studiomodel/StudioEnvMap.h"
 
+#include "filesystem/DataLookup.h"
+
 #include "utility/Json.h"
 
 #include "shared/renderer/studiomodel/IStudioModelRenderer.h"
@@ -172,8 +174,9 @@ float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int&
 namespace
 {
 /**
-*	Finds a part model: a path relative to the main model first, then a game path ("models/v_x_parts.mdl", or
-*	"v_x_parts.mdl" below models/).
+*	Finds a part model (UTF-8 path): an absolute path as given, else a game path ("models/v_x_parts.mdl", or
+*	"v_x_parts.mdl" below models/) looked up like any game file (its file name next to the main model, data/,
+*	data/<archive root>/, then the archives).
 */
 std::string ResolveViewModelPartFile( const std::string& modelFileName, const std::string& partName )
 {
@@ -184,19 +187,10 @@ std::string ResolveViewModelPartFile( const std::string& modelFileName, const st
 	if( partPath.is_absolute() )
 		return std::filesystem::is_regular_file( partPath, error ) ? partPath.u8string() : std::string();
 
-	const auto modelPath = std::filesystem::u8path( modelFileName );
+	if( auto file = filesystem::ResolveFile( modelFileName, partName ); !file.empty() )
+		return file.u8string();
 
-	if( const auto local = modelPath.parent_path() / partPath; std::filesystem::is_regular_file( local, error ) )
-		return local.u8string();
-
-	//"models/v_x_parts.mdl" next to a model that is itself in models/.
-	if( const auto local = modelPath.parent_path() / partPath.filename(); std::filesystem::is_regular_file( local, error ) )
-		return local.u8string();
-
-	if( auto file = studiomdl::ResolveGameFile( modelFileName, partName ); !file.empty() )
-		return file;
-
-	return studiomdl::ResolveGameFile( modelFileName, "models/" + partName );
+	return filesystem::ResolveFile( modelFileName, "models/" + partName ).u8string();
 }
 
 int FindSequenceByName( const studiohdr_t* pHdr, const std::string& name )
@@ -332,12 +326,15 @@ std::string CStudioModelEntity::GetDefaultClientConfigFile() const
 	if( !m_pModel )
 		return {};
 
-	const auto modelPath = std::filesystem::u8path( m_pModel->GetFileName() );
+	const std::string& modelFileName = m_pModel->GetFileName();
+	const auto modelPath = std::filesystem::u8path( modelFileName );
+	const auto fileName = std::filesystem::u8path( modelPath.stem().u8string() + ".client.json" );
 
-	auto jsonPath = modelPath;
-	jsonPath.replace_filename( modelPath.stem().u8string() + "_client.json" );
+	//Next to a model opened from the archives is the archive cache: such a model reads data/csomv/clients/ only.
+	if( filesystem::IsOpenedFromArchives( modelFileName ) )
+		return ( filesystem::GetCsomvDataDir() / "clients" / fileName ).u8string();
 
-	return jsonPath.u8string();
+	return ( modelPath.parent_path() / fileName ).u8string();
 }
 
 studiomdl::BodyPartUVScroll CStudioModelEntity::GetBodyPartUVScroll( int iBodyPart ) const
@@ -395,19 +392,28 @@ void CStudioModelEntity::LoadClientConfig()
 
 	std::error_code error;
 
-	//<model>_client.json next to the model first, then client/ in the game tree or next to the viewer (the extracted
-	//configs).
-	std::string jsonFile = GetDefaultClientConfigFile();
+	//<model file stem>.client.json next to the model (not for a model opened from the archives), then
+	//data/csomv/clients/ (the configs extracted from client.dll). No fallback: none means no client data.
+	const auto fileName = std::filesystem::u8path( stem + ".client.json" );
 
-	if( !std::filesystem::is_regular_file( std::filesystem::u8path( jsonFile ), error ) )
+	std::filesystem::path jsonPath;
+
+	if( !filesystem::IsOpenedFromArchives( modelFileName ) )
 	{
-		jsonFile = studiomdl::ResolveGameFile( modelFileName, "client/" + stem + "_client.json" );
-
-		if( jsonFile.empty() )
-			return;
+		if( auto local = modelPath.parent_path() / fileName; std::filesystem::is_regular_file( local, error ) )
+			jsonPath = std::move( local );
 	}
 
-	const auto jsonPath = std::filesystem::u8path( jsonFile );
+	if( jsonPath.empty() )
+	{
+		if( auto shared = filesystem::GetCsomvDataDir() / "clients" / fileName; std::filesystem::is_regular_file( shared, error ) )
+			jsonPath = std::move( shared );
+	}
+
+	if( jsonPath.empty() )
+		return;
+
+	const std::string jsonFile = jsonPath.u8string();
 
 	std::ifstream file( jsonPath, std::ios::in | std::ios::binary );
 

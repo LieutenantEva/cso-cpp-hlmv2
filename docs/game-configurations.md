@@ -39,11 +39,11 @@ When the configuration becomes active:
   duplicate; then the loose file under `Data`. Loose files in `Data` do not override the archives.
 * File > **Load Model from Game Archives** (Ctrl+G) lists every file the game can see, and opens or extracts them.
 * A model opened from the archives takes its related files (`.seq`, `T.mdl`, textures, materials, environment maps,
-  sprites, sounds) from the archives only. A model opened from disk takes them from the folders around it first, then
-  from the archives.
+  sprites, sounds) from the archives only. A model opened from disk takes them from its folder and the viewer's `data`
+  folder first, then from the archives (see "Where files are searched" in the README).
 * `materials/common.json`, the sounds of animation events, the **Hands** tab's characters (`gfx/tattoo/tattoo.cso`,
-  `resource/Item.csv`) and the weapon paints (`WeaponPaint_Texture.csv`) are read from the archives; no extracted copies
-  or converted json files are needed. Changing the configuration reads these tables again.
+  `resource/Item.csv`) and the weapon paints (`WeaponPaint_Texture.csv`) are read from the archives (a copy in the viewer's
+  `data` folder overrides them); no extracted copies or converted json files are needed. Changing the configuration reads these tables again.
 
 The locale also picks the language of the item titles, from `resource/cso_<language>.txt`: `kr` = `koreana`, `na` =
 `english`, `tw` = `tchinese`, `cn` = `schinese`, `jp` = `japanese`. Only `kr` has been checked against a real install.

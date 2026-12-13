@@ -216,7 +216,7 @@ MeshMaterialState ResolveMeshMaterialState(
 }
 
 /**
-*	The client's per-bodypart UV scroll (CModelRenderInfo::pBodyPartUVScroll, from <model>_client.json).
+*	The client's per-bodypart UV scroll (CModelRenderInfo::pBodyPartUVScroll, from <model>.client.json).
 *	client.dll sub_1814EEF60 runs before each bodypart is drawn: SetUVScroll(0, 0), then for the view model
 *	SetUVScroll(table[bodypart]) (ISharedDataMgr vfunc +2096). StudioDrawPoints_gpumesh then gives every mesh of that
 *	bodypart the offset frac(realtime) * speed / 255, except meshes whose texture flags have bit 2 (chrome).
