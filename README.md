@@ -52,6 +52,11 @@ So files on disk override the game's archives: a model and its files can be trie
 opened from the game archives skips steps 1 to 3. A file that is opened explicitly (File > Load Model) is used as
 picked.
 
+Encrypted game files (`.cso` tables and `.jsoo` json, TEA) fall back to a plain file of the same name, `.csv` or
+`.json`, at each of these steps: where the encrypted file is missing, the plain one is used (and not decrypted). So
+a decrypted, edited `data/lstrike/common/gfx/tattoo/tattoo.csv` replaces the game's `tattoo.cso`; an encrypted file
+in the same folder still comes first. The game itself has no such fallback.
+
 The viewer's `data` folder (`<folder of CSOMV.exe>/data`) is not the install's `Data` folder (the `.nar` files and
 `Data/Packer`): that one is only read through the archives. The viewer ships no game files; `data` only holds what you
 extract or make, and the viewer's own json in `data/csomv/`.

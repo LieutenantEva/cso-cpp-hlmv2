@@ -7,7 +7,7 @@
 <extracted game files> must hold the game paths of these files (extract them with csopak / nar.py first):
 
     lstrike/common/resource/WeaponPaint/WeaponPaint_Texture.csv   tbl_00000.pak
-    lstrike/common/gfx/tattoo/tattoo.cso                          tbl_00000.pak
+    lstrike/common/gfx/tattoo/tattoo.cso                          tbl_00000.pak (or a plain tattoo.csv)
     lstrike/locale_kr/resource/Item.csv                           kr2_00000.pak
     lstrike/locale_kr/resource/cso_koreana.txt                    kr2_00000.pak
     pak_list.txt, nar_list.txt (optional): listings of every pak/nar, used to note which tattoo files exist
@@ -46,6 +46,19 @@ def decrypt_cso(data):
             s = (s - TEA_DELTA) & m
         struct.pack_into('<II', out, i * 8, y, z)
     return bytes(out).rstrip(b'\0')
+
+
+PLAIN_TWINS = {'.cso': '.csv', '.jsoo': '.json'}
+
+
+def read_table(path):
+    """An encrypted table (.cso/.jsoo), decrypted; its plain twin (.csv/.json) as is if the encrypted one is missing."""
+    stem, ext = os.path.splitext(path)
+    plain = PLAIN_TWINS.get(ext.lower())
+    if plain and not os.path.isfile(path) and os.path.isfile(stem + plain):
+        return open(stem + plain, 'rb').read()
+    data = open(path, 'rb').read()
+    return decrypt_cso(data) if plain else data
 
 
 def read_csv(data, encoding='cp949'):
@@ -149,7 +162,7 @@ HAND_TEXTURES = [
 
 
 def gen_character_hands(root, out_file, items, listings, overwrite):
-    rows = read_csv(decrypt_cso(open(os.path.join(root, 'lstrike/common/gfx/tattoo/tattoo.cso'), 'rb').read()))
+    rows = read_csv(read_table(os.path.join(root, 'lstrike/common/gfx/tattoo/tattoo.cso')))
 
     tattoo_files = {}
     for line in listings:

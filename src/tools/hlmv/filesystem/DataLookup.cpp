@@ -1,3 +1,4 @@
+#include <cctype>
 #include <system_error>
 
 #include "utility/PlatUtils.h"
@@ -109,11 +110,41 @@ bool IsOpenedFromArchives( const std::string& modelFilePath )
 	return !modelFilePath.empty() && archives.IsMounted() && archives.IsCachePath( modelFilePath );
 }
 
-fs::path FindFileNextToModel( const std::string& modelFilePath, const std::string& relativePath )
+namespace
 {
-	if( modelFilePath.empty() || IsOpenedFromArchives( modelFilePath ) )
+/**
+*	The extension of a path in lower case, with the dot (".cso"), empty if none.
+*/
+std::string LowerExtension( const std::string& path )
+{
+	const auto dot = path.find_last_of( '.' );
+
+	if( dot == std::string::npos || path.find_first_of( "/\\", dot ) != std::string::npos )
 		return {};
 
+	std::string extension = path.substr( dot );
+
+	for( auto& c : extension )
+		c = static_cast<char>( std::tolower( static_cast<unsigned char>( c ) ) );
+
+	return extension;
+}
+
+/**
+*	The names to try at one lookup step: the name, then its plain twin for an encrypted name.
+*/
+std::vector<std::string> NamesToTry( const std::string& relativePath )
+{
+	std::vector<std::string> names{ relativePath };
+
+	if( auto plain = GetPlainFileName( relativePath ); !plain.empty() )
+		names.push_back( std::move( plain ) );
+
+	return names;
+}
+
+fs::path FindNextToModelExact( const std::string& modelFilePath, const std::string& relativePath )
+{
 	const auto gamePath = GamePath( relativePath );
 
 	if( gamePath.empty() || !gamePath.has_filename() )
@@ -128,25 +159,87 @@ fs::path FindFileNextToModel( const std::string& modelFilePath, const std::strin
 	if( CGameArchives::Instance().IsInDataDir( candidate.u8string() ) )
 		return {};
 
-	return candidate;
+	return candidate.lexically_normal();
+}
+
+fs::path FindInDir( const fs::path& dir, const std::vector<std::string>& names )
+{
+	for( const auto& name : names )
+	{
+		if( const auto gamePath = GamePath( name ); !gamePath.empty() )
+		{
+			if( auto candidate = dir / gamePath; IsFile( candidate ) )
+				return candidate.lexically_normal();
+		}
+	}
+
+	return {};
+}
+}
+
+std::string GetPlainFileName( const std::string& relativePath )
+{
+	const std::string extension = LowerExtension( relativePath );
+
+	const char* pszPlain = extension == ".cso" ? ".csv" : extension == ".jsoo" ? ".json" : nullptr;
+
+	if( !pszPlain )
+		return {};
+
+	return relativePath.substr( 0, relativePath.size() - extension.size() ) + pszPlain;
+}
+
+bool IsEncryptedFileName( const std::string& path )
+{
+	const std::string extension = LowerExtension( path );
+	return extension == ".cso" || extension == ".jsoo";
+}
+
+fs::path FindFileNextToModel( const std::string& modelFilePath, const std::string& relativePath )
+{
+	if( modelFilePath.empty() || IsOpenedFromArchives( modelFilePath ) )
+		return {};
+
+	for( const auto& name : NamesToTry( relativePath ) )
+	{
+		if( auto file = FindNextToModelExact( modelFilePath, name ); !file.empty() )
+			return file;
+	}
+
+	return {};
 }
 
 fs::path FindDataFile( const std::string& relativePath )
 {
-	const auto gamePath = GamePath( relativePath );
-
-	if( gamePath.empty() )
+	if( GamePath( relativePath ).empty() )
 		return {};
 
+	const auto names = NamesToTry( relativePath );
 	const auto& dataDir = GetDataDir();
 
-	if( auto candidate = dataDir / gamePath; IsFile( candidate ) )
-		return candidate;
+	if( auto file = FindInDir( dataDir, names ); !file.empty() )
+		return file;
 
 	for( const auto& root : GetArchiveRoots() )
 	{
-		if( auto candidate = dataDir / fs::u8path( root ) / gamePath; IsFile( candidate ) )
-			return candidate;
+		if( auto file = FindInDir( dataDir / fs::u8path( root ), names ); !file.empty() )
+			return file;
+	}
+
+	return {};
+}
+
+fs::path FindArchiveFile( const std::string& relativePath )
+{
+	auto& archives = CGameArchives::Instance();
+
+	if( relativePath.empty() || !archives.IsMounted() )
+		return {};
+
+	for( const auto& name : NamesToTry( relativePath ) )
+	{
+		if( const auto file = archives.ResolveGameFile( name ); !file.empty() )
+			return fs::u8path( file );
 	}
 
 	return {};
@@ -168,12 +261,6 @@ fs::path ResolveFile( const std::string& modelFilePath, const std::string& relat
 			return file;
 	}
 
-	if( auto& archives = CGameArchives::Instance(); archives.IsMounted() )
-	{
-		if( const auto file = archives.ResolveGameFile( relativePath ); !file.empty() )
-			return fs::u8path( file );
-	}
-
-	return {};
+	return FindArchiveFile( relativePath );
 }
 }

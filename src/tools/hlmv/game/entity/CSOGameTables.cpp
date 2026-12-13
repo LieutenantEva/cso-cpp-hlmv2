@@ -236,12 +236,16 @@ std::unordered_map<std::string, std::string> ParseLocalization( const std::strin
 
 /**
 *	A table file: data/<name>, data/<archive root>/<name> (filesystem::FindDataFile), then the archives (if mounted).
-*	@param pSource Set to the file read from the viewer's data folder, left alone for the archives.
+*	An encrypted name (".cso", ".jsoo") falls back to its plain twin (".csv", ".json") at each step; what is read from
+*	an encrypted file is decrypted (DecryptTable), so data is always plain.
+*	@param pSource Set to what was read: the path in the viewer's data folder, or the game name read from the archives.
 */
 bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name, std::vector<std::uint8_t>& data,
 	std::string* pSource = nullptr )
 {
 	data.clear();
+
+	std::string source;
 
 	if( const auto file = filesystem::FindDataFile( name ); !file.empty() )
 	{
@@ -250,26 +254,52 @@ bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name
 		if( stream.is_open() )
 		{
 			data.assign( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
-
-			if( !data.empty() )
-			{
-				if( pSource )
-					*pSource = file.u8string();
-
-				return true;
-			}
+			source = file.u8string();
 		}
 	}
 
-	return archives.ReadFile( name, data ) && !data.empty();
+	if( data.empty() )
+	{
+		std::vector<std::string> names{ name };
+
+		if( auto plain = filesystem::GetPlainFileName( name ); !plain.empty() )
+			names.push_back( std::move( plain ) );
+
+		for( const auto& archiveName : names )
+		{
+			if( archives.ReadFile( archiveName, data ) && !data.empty() )
+			{
+				source = archiveName;
+				break;
+			}
+
+			data.clear();
+		}
+	}
+
+	if( data.empty() )
+		return false;
+
+	if( filesystem::IsEncryptedFileName( source ) )
+		DecryptTable( data );
+
+	if( pSource )
+		*pSource = source;
+
+	return !data.empty();
 }
 
 /**
-*	A game file exists in the viewer's data folder or the archives.
+*	A game file (or its plain twin) exists in the viewer's data folder or the archives.
 */
 bool GameFileExists( const csoarc::GameArchives& archives, const std::string& name )
 {
-	return !filesystem::FindDataFile( name ).empty() || archives.Exists( name );
+	if( !filesystem::FindDataFile( name ).empty() || archives.Exists( name ) )
+		return true;
+
+	const auto plain = filesystem::GetPlainFileName( name );
+
+	return !plain.empty() && archives.Exists( plain );
 }
 
 /**
@@ -529,22 +559,12 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 {
 	table = {};
 
+	//tattoo.cso (TEA), or the plain tattoo.csv where it is missing; ReadGameFile decrypts.
 	std::vector<std::uint8_t> data;
-	std::string tattooFile = "gfx/tattoo/tattoo.cso";
-	std::string tattooSource;
+	std::string tattooFile;
 
-	if( ReadGameFile( archives, tattooFile, data, &tattooSource ) )
-		DecryptTable( data );
-	else
-	{
-		tattooFile = "gfx/tattoo/tattoo.csv";
-
-		if( !ReadGameFile( archives, tattooFile, data, &tattooSource ) )
-			return false;
-	}
-
-	if( !tattooSource.empty() )
-		tattooFile = tattooSource;
+	if( !ReadGameFile( archives, "gfx/tattoo/tattoo.cso", data, &tattooFile ) )
+		return false;
 
 	const auto tattooRows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
 
