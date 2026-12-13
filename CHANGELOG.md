@@ -24,6 +24,7 @@
 
 #### Fixes
 
+* **Display scaling**: the viewer is per-monitor DPI aware (PerMonitorV2), so Windows no longer stretches it into a blurry bitmap at 125%, 150% and above. Text and controls are drawn sharp at the display's scale and resize when the window moves to a monitor with another scale; the number fields, the Options dialog and the control bar's minimum height scale with it.
 * **Weapon paint on textures with a `bindSpr` sprite** (such as texture 0 of `v_jumpspirit`, whose model JSON binds `ef_jumpspirit_body.spr` in every sequence) is shown: the sprite frame no longer replaces the paint image. As in hw.dll's StudioSetupSkin, a texture replaced by a weapon paint or a character hand texture also ignores the model JSON's `fadeTex` and `colorTex`.
 * **Large CSO installs** are now mounted completely. The readers kept one stream open per archive and ran into the MSVC runtime's limit of 512 streams: an x86 NA install (608 packages) mounted 509 packages and no NARs. Archive files are now opened for each read.
 * **Cut-out pixels in replacement textures** stay transparent: palette index 255 of an 8-bit BMP loaded in place of a masked texture gets alpha 0 and is made black, so filtering doesn't bring the key color into the edges.

@@ -211,8 +211,8 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		m_pCSOPanels->CalcSizeFromPage( wxSize( 0, iPageHeight ) ).GetHeight() );
 
 	auto controlPanelSize = m_pControlPanel->GetMinSize();
-	controlPanelSize.SetHeight( std::max( { 140, m_pMainControlBar->GetBestSize().GetHeight(),
-		m_pRootPanels->CalcSizeFromPage( wxSize( 0, iInnerHeight ) ).GetHeight() } ) + 4 );
+	controlPanelSize.SetHeight( std::max( { FromDIP( 140 ), m_pMainControlBar->GetBestSize().GetHeight(),
+		m_pRootPanels->CalcSizeFromPage( wxSize( 0, iInnerHeight ) ).GetHeight() } ) + FromDIP( 4 ) );
 	m_pControlPanel->SetMinClientSize(controlPanelSize);
 
 	InitializeUI();

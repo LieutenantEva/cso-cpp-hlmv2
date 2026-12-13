@@ -93,7 +93,8 @@ target_sources(${TARGET_NAME}
 
 # Not a generator expression: CMake 4 refuses $<CXX_COMPILER_ID> in source lists
 if(MSVC)
-	target_sources(${TARGET_NAME} PRIVATE hlmv.rc)
+	#hlmv.manifest declares per-monitor DPI awareness; CMake merges it into the linker's manifest
+	target_sources(${TARGET_NAME} PRIVATE hlmv.rc hlmv.manifest)
 endif()
 
 add_subdirectory(core)

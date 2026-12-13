@@ -40,7 +40,7 @@ COptionsDialog::COptionsDialog( wxWindow* pParent, CModelViewerApp* const pHLMV,
 
 	pBook->ChangeSelection( 0 );
 
-	pBook->SetMinSize( wxSize( 600, 420 ) );
+	pBook->SetMinSize( FromDIP( wxSize( 600, 420 ) ) );
 
 	//Layout
 	LayoutDialog();

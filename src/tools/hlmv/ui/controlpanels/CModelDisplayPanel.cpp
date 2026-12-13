@@ -117,7 +117,7 @@ CModelDisplayPanel::CModelDisplayPanel( wxWindow* pParent, CModelViewerApp* cons
 		static const char* const ANGLE_NAMES[ 3 ] = { "Pitch:", "Yaw:", "Roll:" };
 		static const double ANGLE_LIMITS[ 3 ] = { 89, 180, 180 };
 
-		auto pAnglesSizer = new wxFlexGridSizer( 2, wxSize( 5, 2 ) );
+		auto pAnglesSizer = new wxFlexGridSizer( 2, FromDIP( wxSize( 5, 2 ) ) );
 
 		for( size_t uiIndex = 0; uiIndex < 3; ++uiIndex )
 		{
