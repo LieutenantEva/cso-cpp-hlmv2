@@ -17,10 +17,11 @@ namespace filesystem
 *	4. the archives of the mounted CSO install, in the game's lookup order.
 *	Files on disk so override the game archives, and a model can be tried without repacking.
 *
-*	Encrypted names (".cso" tables, ".jsoo" json; TEA, see cso::DecryptTable) fall back to their plain twin (".csv",
-*	".json") at each step: where the encrypted file is missing, the plain one is used. So a plain table in data/ also
-*	overrides the encrypted one in the archives. The game itself has no such fallback (each call site reads one fixed
-*	name); this is the viewer's. The caller decrypts only what IsEncryptedFileName says is encrypted.
+*	Encrypted names (".cso" tables, ".jsoo" json; TEA, see cso::DecryptTable) have top priority: steps 1 to 4 are
+*	searched for the encrypted file first, and only if it is nowhere (not even in the archives) again for its plain
+*	twin (".csv", ".json"). The game itself has no such fallback (each call site reads one fixed name); this is the
+*	viewer's. The caller decrypts only what IsEncryptedFileName says is encrypted. The single-step functions below
+*	(FindFileNextToModel, FindDataFile, FindArchiveFile) look for the exact name only.
 *	A model opened from the game archives (extracted to the archive cache) takes its files from the archives only (step 4).
 *
 *	The viewer's data folder is never the install's Data folder (NARs, Data/Packer PAKs): that one is read only through
@@ -60,7 +61,7 @@ std::string GetPlainFileName( const std::string& relativePath );
 bool IsEncryptedFileName( const std::string& path );
 
 /**
-*	Step 4 only: the archives of the mounted install (the name, then its plain twin).
+*	Step 4 only: the archives of the mounted install.
 */
 std::filesystem::path FindArchiveFile( const std::string& relativePath );
 

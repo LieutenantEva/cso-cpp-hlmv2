@@ -236,8 +236,9 @@ std::unordered_map<std::string, std::string> ParseLocalization( const std::strin
 
 /**
 *	A table file: data/<name>, data/<archive root>/<name> (filesystem::FindDataFile), then the archives (if mounted).
-*	An encrypted name (".cso", ".jsoo") falls back to its plain twin (".csv", ".json") at each step; what is read from
-*	an encrypted file is decrypted (DecryptTable), so data is always plain.
+*	An encrypted name (".cso", ".jsoo") has top priority: its plain twin (".csv", ".json") is only read when the
+*	encrypted file is in neither the data folder nor the archives. What is read from an encrypted file is decrypted
+*	(DecryptTable), so data is always plain.
 *	@param pSource Set to what was read: the path in the viewer's data folder, or the game name read from the archives.
 */
 bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name, std::vector<std::uint8_t>& data,
@@ -245,36 +246,38 @@ bool ReadGameFile( const csoarc::GameArchives& archives, const std::string& name
 {
 	data.clear();
 
+	std::vector<std::string> names{ name };
+
+	if( auto plain = filesystem::GetPlainFileName( name ); !plain.empty() )
+		names.push_back( std::move( plain ) );
+
 	std::string source;
 
-	if( const auto file = filesystem::FindDataFile( name ); !file.empty() )
+	for( const auto& candidate : names )
 	{
-		std::ifstream stream( file, std::ios::in | std::ios::binary );
-
-		if( stream.is_open() )
+		if( const auto file = filesystem::FindDataFile( candidate ); !file.empty() )
 		{
-			data.assign( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
-			source = file.u8string();
-		}
-	}
+			std::ifstream stream( file, std::ios::in | std::ios::binary );
 
-	if( data.empty() )
-	{
-		std::vector<std::string> names{ name };
-
-		if( auto plain = filesystem::GetPlainFileName( name ); !plain.empty() )
-			names.push_back( std::move( plain ) );
-
-		for( const auto& archiveName : names )
-		{
-			if( archives.ReadFile( archiveName, data ) && !data.empty() )
+			if( stream.is_open() )
 			{
-				source = archiveName;
-				break;
-			}
+				data.assign( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
 
-			data.clear();
+				if( !data.empty() )
+				{
+					source = file.u8string();
+					break;
+				}
+			}
 		}
+
+		if( archives.ReadFile( candidate, data ) && !data.empty() )
+		{
+			source = candidate;
+			break;
+		}
+
+		data.clear();
 	}
 
 	if( data.empty() )
@@ -299,7 +302,7 @@ bool GameFileExists( const csoarc::GameArchives& archives, const std::string& na
 
 	const auto plain = filesystem::GetPlainFileName( name );
 
-	return !plain.empty() && archives.Exists( plain );
+	return !plain.empty() && ( !filesystem::FindDataFile( plain ).empty() || archives.Exists( plain ) );
 }
 
 /**

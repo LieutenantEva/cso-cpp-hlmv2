@@ -200,13 +200,7 @@ fs::path FindFileNextToModel( const std::string& modelFilePath, const std::strin
 	if( modelFilePath.empty() || IsOpenedFromArchives( modelFilePath ) )
 		return {};
 
-	for( const auto& name : NamesToTry( relativePath ) )
-	{
-		if( auto file = FindNextToModelExact( modelFilePath, name ); !file.empty() )
-			return file;
-	}
-
-	return {};
+	return FindNextToModelExact( modelFilePath, relativePath );
 }
 
 fs::path FindDataFile( const std::string& relativePath )
@@ -214,7 +208,7 @@ fs::path FindDataFile( const std::string& relativePath )
 	if( GamePath( relativePath ).empty() )
 		return {};
 
-	const auto names = NamesToTry( relativePath );
+	const std::vector<std::string> names{ relativePath };
 	const auto& dataDir = GetDataDir();
 
 	if( auto file = FindInDir( dataDir, names ); !file.empty() )
@@ -236,11 +230,8 @@ fs::path FindArchiveFile( const std::string& relativePath )
 	if( relativePath.empty() || !archives.IsMounted() )
 		return {};
 
-	for( const auto& name : NamesToTry( relativePath ) )
-	{
-		if( const auto file = archives.ResolveGameFile( name ); !file.empty() )
-			return fs::u8path( file );
-	}
+	if( const auto file = archives.ResolveGameFile( relativePath ); !file.empty() )
+		return fs::u8path( file );
 
 	return {};
 }
@@ -252,15 +243,23 @@ fs::path ResolveFile( const std::string& modelFilePath, const std::string& relat
 
 	const bool bArchivesOnly = IsOpenedFromArchives( modelFilePath );
 
-	if( !bArchivesOnly )
+	//The whole chain for the name first, then the whole chain for its plain twin: an encrypted file anywhere
+	//(even in the archives) wins over a plain one.
+	for( const auto& name : NamesToTry( relativePath ) )
 	{
-		if( auto file = FindFileNextToModel( modelFilePath, relativePath ); !file.empty() )
-			return file;
+		if( !bArchivesOnly )
+		{
+			if( auto file = FindFileNextToModel( modelFilePath, name ); !file.empty() )
+				return file;
 
-		if( auto file = FindDataFile( relativePath ); !file.empty() )
+			if( auto file = FindDataFile( name ); !file.empty() )
+				return file;
+		}
+
+		if( auto file = FindArchiveFile( name ); !file.empty() )
 			return file;
 	}
 
-	return FindArchiveFile( relativePath );
+	return {};
 }
 }
