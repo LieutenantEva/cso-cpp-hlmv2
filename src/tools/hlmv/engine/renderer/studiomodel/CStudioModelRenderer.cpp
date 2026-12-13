@@ -173,13 +173,17 @@ MeshMaterialState ResolveMeshMaterialState(
 	state.textureId = pModel->GetTextureId(resolvedIndex);
 
 	//Character hands and weapon paint bind their image instead of the skin texture (StudioSetupSkin sub_1809A3D70).
-	if (pOverride && pOverride->textureId != 0)
+	//StudioSetupSkin asks the model JSON (bindSpr, fadeTex, colorTex: the singleton at qword_181847560, vtable slots
+	//+32/+56/+64) only when neither of them bound an image, so a replaced texture gets no sprite frame and no colour.
+	const bool bReplaced = pOverride && pOverride->textureId != 0;
+
+	if (bReplaced)
 		state.textureId = pOverride->textureId;
 
 	const float currentTime = static_cast<float>(WorldTime.GetCurrentTime());
 
 	//bindSpr: the sprite frame replaces the image only; blend and material stay those of the skin texture.
-	const GLuint sprTexId = config.GetBoundSpriteTextureId(rawTexIndex, iSequence, flFrame, currentTime);
+	const GLuint sprTexId = bReplaced ? 0 : config.GetBoundSpriteTextureId(rawTexIndex, iSequence, flFrame, currentTime);
 	if (sprTexId != 0)
 		state.textureId = sprTexId;
 
@@ -210,7 +214,8 @@ MeshMaterialState ResolveMeshMaterialState(
 	if (vSpeed != 0.0f)
 		state.vOffset = timeFraction * vSpeed;
 
-	config.GetColorModulation(rawTexIndex, iSequence, currentTime, state.modR, state.modG, state.modB, state.modA);
+	if (!bReplaced)
+		config.GetColorModulation(rawTexIndex, iSequence, currentTime, state.modR, state.modG, state.modB, state.modA);
 
 	return state;
 }

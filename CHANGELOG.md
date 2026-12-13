@@ -24,6 +24,7 @@
 
 #### Fixes
 
+* **Weapon paint on textures with a `bindSpr` sprite** (such as texture 0 of `v_jumpspirit`, whose model JSON binds `ef_jumpspirit_body.spr` in every sequence) is shown: the sprite frame no longer replaces the paint image. As in hw.dll's StudioSetupSkin, a texture replaced by a weapon paint or a character hand texture also ignores the model JSON's `fadeTex` and `colorTex`.
 * **Large CSO installs** are now mounted completely. The readers kept one stream open per archive and ran into the MSVC runtime's limit of 512 streams: an x86 NA install (608 packages) mounted 509 packages and no NARs. Archive files are now opened for each read.
 * **Cut-out pixels in replacement textures** stay transparent: palette index 255 of an 8-bit BMP loaded in place of a masked texture gets alpha 0 and is made black, so filtering doesn't bring the key color into the edges.
 * **Forearm-only tattoos** (images smaller than 512x512, such as `tiger` and `tttiger22`) are no longer stretched over the whole hand texture; they go on the bottom left of a 512x512 copy of the model's own skin. This differs from hw.dll, which pastes at the same position but uses the tattoo file itself as the image underneath.
