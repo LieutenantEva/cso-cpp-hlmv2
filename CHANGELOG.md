@@ -1,6 +1,6 @@
 # Changelog
 
-### V2.21
+### V3.0
 
 #### Tabs: GoldSrc and CSO
 
