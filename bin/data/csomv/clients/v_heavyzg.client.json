@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "lightning hz-1 (CHeavyzg, weapon id 176)",
+  "source": "client.dll x64 (build 10977): CHeavyzg precache (slot 4) sub_18100F130 (heavyzg-1.wav, heavyzg_dryfire.wav, event \"heavyzg\"); fire handler sub_180F0A5C0 (dispatcher sub_180F56FA0) is the same code as the lightzg handler: fire animation 4 + RandomLong(0,2) (shoot1-3, body argument 2), one gunsmoke puff, heavyzg-1.wav every shot (attenuation 0.4), no shell, trace 8192 (shot type 35). The client fire (slot 166 sub_18100F180 -> sub_18100EA10) passes bparam1 = bparam2 = 0. HUD_StudioEvent weapon-id branch: ids 175 and 176 add 200004 to the muzzle option. Weapon id = Item.csv heavyzg 176",
+  "weaponIds": [
+    176
+  ],
+  "muzzleOptionAdd": 200004,
+  "sounds": [
+    {
+      "event": "heavyzg",
+      "sample": "weapons/heavyzg-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0A5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "heavyzg",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0A5C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/heavyzg_dryfire.wav"
+  ]
+}

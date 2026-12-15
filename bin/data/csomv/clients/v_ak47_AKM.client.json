@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "akm (CAKM, weapon id 163)",
+  "source": "client.dll x64 (build 10977): CAKM vtable 0x181B18150, precache (slot 4) sub_180F6F080 (akm-1.wav, rshell.mdl, event \"akm\"); fire handler sub_180EE8330 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and akm-1.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv akm 163 (akmgs 408 is another event); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    163
+  ],
+  "sounds": [
+    {
+      "event": "akm",
+      "sample": "weapons/akm-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EE8330: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "akm",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180EE8330: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "akm",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EE8330, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

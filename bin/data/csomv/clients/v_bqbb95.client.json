@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "battle qbb95 (CBQBB95, weapon id 212)",
+  "source": "client.dll x64 (build 10977): CBQBB95 precache (slot 4) sub_18085D3E0 (qbb95-1.wav, rshell.mdl; event \"qbb95\") and fire (slot 166 sub_18085D430 -> sub_18085CCF0); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CQBB95 vtable 0x181D2A840, precache (slot 4) sub_181107640 (qbb95-1.wav, rshell.mdl, event \"qbb95\"); fire handler sub_180F2A8B0 (dispatcher sub_180F56FA0; a second registration sub_180EED470 has the same body) is sub_180F23C80(args, 3, rshell.mdl, qbb95-1.wav, 17, 1, 1), the generic fire helper: fire animation 3 + RandomLong(0,1), plays the passed sample when it is not null. Weapon id = Item.csv bqbb95 212; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    212
+  ],
+  "sounds": [
+    {
+      "event": "qbb95",
+      "sample": "weapons/qbb95-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F23C80 (from sub_180F2A8B0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "qbb95",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 10,
+      "velocityScale": 1.2,
+      "upAdd": -75,
+      "note": "sub_180F2A8B0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "qbb95",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

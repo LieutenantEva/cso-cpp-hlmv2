@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "deagle (CDEAGLE, CY25S4DEAGLE, CDeagleWG; weapon ids 26, 718, 407)",
+  "source": "client.dll x64 (build 10977): CDEAGLE vtable 0x181BDA380, precache (slot 4) sub_180FCF050 (deagle-1.wav, deagle-2.wav, pshell.mdl, event \"deagle\"); fire handler sub_180EFD0F0 (dispatcher sub_180F56FA0). For the local view model the handler plays ana-1.wav when the view-model variant id dword_183008960 is 126 and amg-1.wav when it is 127: those belong to the variant models, not this one. CY25S4DEAGLE (vtable 0x181CB7240) precache sub_180E6FF70 is a thunk to sub_180FCF050, so it fires the same event. Weapon ids = Item.csv deserteagle 26, y25s4deserteagle 718; no HUD_StudioEvent weapon-id branch. CDeagleWG (vtable 0x181BDB2E8, precache sub_180B65990 = thunk to sub_180FCF050, event \"deagle\"; Item.csv deaglewg_sr 407) has no view model of its own: it is v_deagle.mdl with the replacement textures models/texture/@deserteaglewg_deagle_v.bmp (estrike).",
+  "weaponIds": [
+    26,
+    718,
+    407
+  ],
+  "sounds": [
+    {
+      "event": "deagle",
+      "sample": "weapons/deagle-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EFD0F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "deagle",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180EFD0F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "deagle",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EFD0F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/deagle-2.wav"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "awp (CAWP, weapon id 18)",
+  "source": "client.dll x64 (build 10977): CAWP vtable 0x181CCFB68, precache (slot 4) sub_180F9BA20 (awp1.wav, blaser-1.wav, zoom.wav, rshell_big.mdl, event \"awp\"); fire handler sub_180EEA190 (dispatcher sub_180F56FA0). For the local view model the handler plays other samples by view-model variant id dword_183008960: 118 trg-1.wav, 119 m400-1.wav, 120 blaser-1.wav, 121 aw50-1.wav; those belong to the variant/other models, not this one. Weapon id = Item.csv awp 18; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    18
+  ],
+  "sounds": [
+    {
+      "event": "awp",
+      "sample": "weapons/awp1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EEA190: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "awp",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EEA190, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/blaser-1.wav",
+    "weapons/zoom.wav"
+  ]
+}

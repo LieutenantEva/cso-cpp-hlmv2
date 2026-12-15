@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mp7a1 (CMP7A1C, CMP7A1P; weapon id 36)",
+  "source": "client.dll x64 (build 10977): two classes share v_mp7a1.mdl: CMP7A1C vtable 0x181D25648, precache sub_1810E3390 (rshell.mdl, event \"mp7a1C\") and CMP7A1P 0x181D26218, sub_1810E9F20 (rshell.mdl, event \"mp7a1P\"). Fire handlers (dispatcher sub_180F56FA0): mp7a1p sub_180F232A0 plays mp7-1.wav (attenuation 0.4) and fire animation 3 + RandomLong(0,1) = mp7a1_pistol_shoot1-2 (mdl event 5001); mp7a1c sub_180F22420 plays mp7-1.wav (attenuation 0.28) and animation 9 + RandomLong(0,1) = mp7a1_carbine_shoot1-2 (mdl event 5021). So the mode follows the sequence and each sound goes with its muzzle event. Events \"mp7a1d_left/right\" and \"mp7a160r\" belong to other classes. Weapon id = Item.csv MP7A1 36; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    36
+  ],
+  "sounds": [
+    {
+      "event": "mp7a1p",
+      "sample": "weapons/mp7-1.wav",
+      "muzzleEvent": 5001,
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F232A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; pistol mode (mp7a1_pistol_shoot1-2, mdl event 5001)"
+    },
+    {
+      "event": "mp7a1c",
+      "sample": "weapons/mp7-1.wav",
+      "muzzleEvent": 5021,
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F22420: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot; carbine mode (mp7a1_carbine_shoot1-2, mdl event 5021)"
+    }
+  ],
+  "shells": [
+    {
+      "event": "mp7a1p",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5001,
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F232A0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    },
+    {
+      "event": "mp7a1c",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5021,
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F22420: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mp7a1p",
+      "muzzleEvent": 5001,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F232A0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    },
+    {
+      "event": "mp7a1c",
+      "muzzleEvent": 5021,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F22420, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

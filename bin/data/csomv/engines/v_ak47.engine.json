@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "type": "hw",
+  "model": "models/v_ak47.mdl",
+  "source": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's.",
+  "skinModels": [
+    {
+      "model": "models/v_ak47wg_sr.mdl",
+      "texturePrefix": "@sak47wg_",
+      "weaponIds": [
+        387
+      ]
+    }
+  ]
+}

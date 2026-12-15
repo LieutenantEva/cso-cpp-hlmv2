@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "flashbang (CFlashbang, weapon id 2002)",
+  "source": "client.dll x64 (build 10977): CFlashbang vtable 0x181CE8428, precache (slot 4) sub_180FF49F0 (flashbang-1.wav, flashbang-2.wav, pinpull.wav) registers no event: no client fire handler plays a view-model sound or muzzle. Weapon id = Item.csv Flashbang InGameID 2002 (Category 6 item-side id).",
+  "weaponIds": [
+    2002
+  ],
+  "precacheOnly": [
+    "weapons/flashbang-1.wav",
+    "weapons/flashbang-2.wav",
+    "weapons/pinpull.wav"
+  ]
+}

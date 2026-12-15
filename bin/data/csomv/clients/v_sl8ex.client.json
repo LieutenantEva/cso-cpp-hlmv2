@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sl8 ex (CSL8EX weapon id 120, CSL8EXZhc 635)",
+  "source": "client.dll x64 (build 10977): CSL8EX vtable 0x181D3E208 and CSL8EXZhc vtable 0x181D3E890 share precache (slot 4) sub_18114CAB0 (sl8ex-1.wav, zoom.wav, rshell.mdl, event \"sl8\", the SL8's event). Their fire code (slot 166 sub_18114EFB0) sends the event with bparam2 = 1 (CSL8's sub_181147E40 sends 0), so the sl8 handler sub_180F30970 (dispatcher sub_180F56FA0) plays sl8ex-1.wav instead of sl8-1.wav (attenuation 0.4) with fire animation 1 (shoot) and the SL8's shell. Weapon ids = Item.csv sl8ex 120, sl8exZHC 635; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    120,
+    635
+  ],
+  "sounds": [
+    {
+      "event": "sl8",
+      "sample": "weapons/sl8ex-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F30970: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot (bparam2 set by the SL8EX fire code)"
+    }
+  ],
+  "shells": [
+    {
+      "event": "sl8",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 17,
+      "velocityScale": 1.5,
+      "upAdd": -50,
+      "note": "sub_180F30970: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "sl8",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.3,
+          "color": [
+            35,
+            35,
+            35
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.35,
+          "color": [
+            30,
+            30,
+            30
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.3,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F30970, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

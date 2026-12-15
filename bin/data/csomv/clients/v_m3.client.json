@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m3 (CM3, weapon id 21)",
+  "source": "client.dll x64 (build 10977): CM3 vtable 0x181BB0570, precache (slot 4) sub_1810AC500 (m3-1.wav, shotgunshell.mdl, event \"m3\"); fire handler sub_180F1B310 (dispatcher sub_180F56FA0). Weapon id = Item.csv m3 21; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    21
+  ],
+  "sounds": [
+    {
+      "event": "m3",
+      "sample": "weapons/m3-1.wav",
+      "channel": 1,
+      "attenuation": 0.48,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1B310: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m3",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 75,
+          "scale": 0.35,
+          "color": [
+            7,
+            7,
+            7
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F1B310, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

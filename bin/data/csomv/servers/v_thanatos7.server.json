@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_thanatos7.mdl",
+  "source": "mp.dll x64 (build 10977): CThanatos7 scythe fire sub_1815A8600 (throws the \"thanatos7Scythe\" entity); the note gives the details.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "Scytheshoot"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/thanatos7_scytheshoot.wav",
+          "channel": 1,
+          "attenuation": 0.8,
+          "pitch": [
+            100,
+            100
+          ],
+          "note": "Server weapon code (mp.dll sub_1815A8600, state 2) spawns the thanatos7Scythe projectile (models/thanatos7_Scythe.mdl, a shot trace of 8192 units, speed from the weapon data) and calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/thanatos7_scytheshoot.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100); the projectile itself is not modelled."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "infinitysr (CInfinitySR, weapon id 85)",
+  "source": "client.dll x64 (build 10977): CInfinitySR vtable 0x181CF7940, precache (slot 4) sub_181039040 (ana-1.wav, ana-2.wav, pshell.mdl, event \"infinitysr\"); fire handler sub_180F0BFB0 (dispatcher sub_180F56FA0) plays infi-1.wav (attenuation 0.6) and fire animation 1 + RandomLong(0,1) (shoot1-2; shoot_empty is not played by it), pshell.mdl from attachment 1 with a right offset of +16 for cl_righthand 0 and -16 otherwise, velocity x0.75 +25. The precache's ana-1.wav / ana-2.wav are not played by the client handler. Weapon id = Item.csv infinitysr 85; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    85
+  ],
+  "emptySequences": [
+    "shoot_empty"
+  ],
+  "sounds": [
+    {
+      "event": "infinitysr",
+      "sample": "weapons/infi-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0BFB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "infinitysr",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180F0BFB0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "infinitysr",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0BFB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/ana-1.wav",
+    "weapons/ana-2.wav"
+  ]
+}

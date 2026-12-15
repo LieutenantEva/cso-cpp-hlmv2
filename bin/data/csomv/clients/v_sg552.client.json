@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sg552 (CSG552, weapon id 27)",
+  "source": "client.dll x64 (build 10977): CSG552 vtable 0x181D329E8, precache (slot 4) sub_18112C0C0 (sg552-1.wav, sg552-2.wav, rshell.mdl, event \"sg552\"); fire handler sub_180F2EC60 (dispatcher sub_180F56FA0). Weapon id = Item.csv sg552 27; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    27
+  ],
+  "sounds": [
+    {
+      "event": "sg552",
+      "sample": "weapons/sg552-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2EC60: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "sg552",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 15,
+      "velocityScale": 1.65,
+      "upAdd": -120,
+      "note": "sub_180F2EC60: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.65 and -120 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 15); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "sg552",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            18,
+            18,
+            18
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F2EC60, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/sg552-2.wav"
+  ]
+}

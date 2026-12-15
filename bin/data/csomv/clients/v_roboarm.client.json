@@ -1,4 +1,5 @@
 {
+  "type": "client",
   "weapon": "roboarm (weapon ids 743, 744)",
   "source": "client.dll: CRoboArm1/2/3 precache sub_180B103F0; deploy vfunc +1152 sub_180B129C0, update vfunc +1168 sub_180B12B40; model table off_181BC3E68[weapon id == 745 ? 6 : 0]",
   "viewModelParts": [
@@ -10,37 +11,21 @@
         {
           "name": "Idle",
           "sequence": "idle",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Sequence 0 (weapon id 743 only ever shows this)."
         },
         {
           "name": "Change start",
           "sequence": "change_start",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "0.33 s when the weapon's mode turns on (vfunc +1488 0 -> 1)."
         },
         {
           "name": "Change loop",
           "sequence": "change_loop",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Up to 7 s while the mode is on."
         },
         {
           "name": "Change end",
           "sequence": "change_end",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "0.67 s when the mode turns off."
         }
       ]

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "trg42 (CTRG42, weapon id 47)",
+  "source": "client.dll x64 (build 10977): CTRG42 vtable 0x181C68840, precache (slot 4) sub_181175E30 (trg-1.wav, rshell_big.mdl, event \"trg42\"); fire handler sub_180F3DDB0 (dispatcher sub_180F56FA0) plays trg-1.wav and fire animation 1 + RandomLong(0,2), and ejects no shell (bolt action). Events \"trg42g\" / \"trg42gs\" (thunk) belong to the gold classes. Weapon id = Item.csv TRG42 47; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    47
+  ],
+  "sounds": [
+    {
+      "event": "trg42",
+      "sample": "weapons/trg-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3DDB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "trg42",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F3DDB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

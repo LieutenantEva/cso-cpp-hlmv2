@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mosin (CMosin, weapon id 252)",
+  "source": "client.dll x64 (build 10977): CMosin precache (slot 4) sub_180C88B60 (scout_fire-1.wav, zoom.wav, rshell_big.mdl, event \"mosin\") and fire (slot 166 sub_180C88BC0); fire handler sub_180F24CB0 (dispatcher sub_180F56FA0): fire animation 1 (shoot1) when bparam2 (a1 + 68) is 1, else 1 + RandomLong(0,1) (the model has only shoot1), body argument 2; three gunsmoke puffs; mosin-1.wav every shot (attenuation 1.6, pitch 94 + RandomLong(0,15)) although the precache loads scout_fire-1.wav; no shell (the bolt ejects it later). A shot trace follows (sub_180EDAE80, type 11). The insert / reload sounds are mdl events. Weapon id = Item.csv mosin; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    252
+  ],
+  "sounds": [
+    {
+      "event": "mosin",
+      "sample": "weapons/mosin-1.wav",
+      "channel": 1,
+      "attenuation": 1.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F24CB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mosin",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.45,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.35,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F24CB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

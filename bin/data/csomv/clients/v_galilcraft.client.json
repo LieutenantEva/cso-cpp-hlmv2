@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "galil craft (CGalilCraft, weapon id 247)",
+  "source": "client.dll x64 (build 10977): CGalilCraft precache (slot 4) sub_180B7C5D0 (galil-1.wav, galil-2.wav, rshell.mdl, event \"galilcraft\") and fire (slot 166 sub_180B7C630); its handler sub_180F05C60 jumps to the Galil's sub_180F057E0 (dispatcher sub_180F56FA0), so it plays the Galil's fire: fire animation 3 + RandomLong(0,2) (shoot1-3), galil-1.wav or galil-2.wav by a RandomLong(0,1), rshell.mdl ejected, see v_galil. Weapon id = Item.csv galilcraft 247; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    247
+  ],
+  "variables": {
+    "pick": {
+      "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays galil-1.wav, 0 galil-2.wav",
+      "random": [
+        0,
+        1
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "galilcraft",
+      "sample": "weapons/galil-1.wav",
+      "when": {
+        "pick": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "galilcraft",
+      "sample": "weapons/galil-2.wav",
+      "when": {
+        "pick": 0
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "galilcraft",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F057E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ]
+}

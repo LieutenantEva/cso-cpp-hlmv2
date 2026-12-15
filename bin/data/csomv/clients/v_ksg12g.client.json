@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "ksg12 gold (CKSG12G, weapon id 149)",
+  "source": "client.dll x64 (build 10977): CKSG12G vtable 0x181D061E8, precache (slot 4) sub_18106F2C0 (same as CKSG12's: ksg12-1.wav, reload1.wav, reload3.wav, shotgunshell.mdl, event \"ksg12\"), own copies of the client fire code (slot 166 sub_18106F330) and reload (slot 168 sub_18106F910); it fires the \"ksg12\" event: fire handler sub_180F0F0F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2) and ksg12-1.wav (attenuation 0.48); it never calls EV_EjectBrass (pump action: no shell). Reload: see ../servers/v_ksg12g.server.json. Weapon id = Item.csv ksg12g 149; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    149
+  ],
+  "sounds": [
+    {
+      "event": "ksg12",
+      "sample": "weapons/ksg12-1.wav",
+      "channel": 1,
+      "attenuation": 0.48,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0F0F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "ksg12",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 75,
+          "scale": 0.35,
+          "color": [
+            7,
+            7,
+            7
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0F0F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

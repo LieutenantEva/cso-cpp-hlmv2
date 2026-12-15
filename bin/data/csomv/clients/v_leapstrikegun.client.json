@@ -1,4 +1,5 @@
 {
+  "type": "client",
   "weapon": "leapstrikegun (weapon id 547)",
   "source": "client.dll: CLeapStrikeGun precache sub_180A7F1D0; parts model chosen by weapon id in sub_1812BA8D0; deploy sub_1812BA800, update sub_1812BA9D0",
   "viewModelParts": [
@@ -9,37 +10,21 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0
+          "sequence": "idle"
         },
         {
           "name": "Charge start",
           "sequence": "change_start",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Sequence 1 while the gauge rises; weapons/leapstrikegun*_change_start.wav."
         },
         {
           "name": "Charged",
           "sequence": "change",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Sequence 2 when the gauge reaches 100."
         },
         {
           "name": "Change end",
           "sequence": "change_end",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Sequence 3 when the gauge drops to 0 from charged; then Idle."
         }
       ]

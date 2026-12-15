@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mg36 gold edition (CMG36G, weapon id 198)",
+  "source": "client.dll x64 (build 10977): CMG36G precache (slot 4) sub_1810D51D0 (mg36-1.wav, zoom.wav, shell762.mdl, event \"mg36g\"); fire handler sub_180F20100 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg36-1.wav, 12, 1, 1), the generic fire helper (same call as CMG36): fire animation 1 + RandomLong(0,1) (shoot1-2; shoot3 is never sent), mg36-1.wav (attenuation 0.52), shell762.mdl, one gunsmoke puff. The client fire (slot 166 sub_1810D40C0 -> sub_1810D3B00) passes bparam1 = bparam2 = 0. Weapon id = Item.csv mg36g 198; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    198
+  ],
+  "sounds": [
+    {
+      "event": "mg36g",
+      "sample": "weapons/mg36-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F23C80 (from sub_180F20100): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "mg36g",
+      "model": "models/shell762.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 10,
+      "velocityScale": 1.2,
+      "upAdd": -75,
+      "note": "sub_180F20100 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mg36g",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

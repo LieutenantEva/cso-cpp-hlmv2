@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m79 (CM79 weapon id 75, CM79W 724, CM79Zhc 621)",
+  "source": "client.dll x64 (build 10977): CM79 vtable 0x181AFCB88 and CM79Zhc vtable 0x181D19338 share precache (slot 4) sub_1810C2740 (m79-1.wav, no shell model (+540 = 0), event \"m79\", m79_rocket); CM79W vtable 0x181BB3F58 precache sub_180AC9160 is a thunk to it; deploy sub_1810C3090 / sub_1810C38F0 name models/v_m79.mdl. Fire handler sub_180F1DD30 (dispatcher sub_180F56FA0) only, for the local view model (sub_1814465B0), sets EF_MUZZLEFLASH on the view entity (sub_181446670: effects |= 2) and plays fire animation 1 (shoot1, which also holds the reload) when iparam1 > 0, else 2 (shoot2, the empty shot): no sound and no shell. The fire sound comes from the server weapon code (mp.dll sub_1814B2520, see \"sequenceEffects\"). The mdl's 5001 events (option 103112 in shoot1, 21 in shoot2) give the muzzle flash. Weapon ids = Item.csv M79 75, m79w 724, M79ZHC 621; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    75,
+    724,
+    621
+  ]
+}

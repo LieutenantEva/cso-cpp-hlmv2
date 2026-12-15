@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "drill gun (CDrillgun, weapon id 225)",
+  "source": "client.dll x64 (build 10977): CDrillgun precache (slot 4) sub_180FD5940 (models/drillgun_nail.mdl, event \"drillgun\") and fire (slot 166 sub_180FD5990; the nail is a projectile); fire handler sub_180EFF880 (dispatcher sub_180F56FA0): fire animation 1 (shoot1, body argument 2), drillgun-1.wav every shot (attenuation 0.8, pitch 93 + RandomLong(0,15)); no shell, no smoke and no shot trace. v_drillgun.mdl has no muzzle event, so the shot runs from the sequence start. The reload and draw sounds are 5004 events inside the mdl. Weapon id = Item.csv drillgun 225; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    225
+  ],
+  "shotSequences": [
+    "shoot1"
+  ],
+  "sounds": [
+    {
+      "event": "drillgun",
+      "sample": "weapons/drillgun-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180EFF880: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot"
+    }
+  ]
+}

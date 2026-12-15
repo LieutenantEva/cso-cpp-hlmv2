@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "triple barrel (CTBarrel weapon id 192, CTBarrelZhc 681)",
+  "source": "client.dll x64 (build 10977): CTBarrel vtable 0x181D45A70 and CTBarrelZhc vtable 0x181D460F8 share precache (slot 4) sub_1811629C0 (dbarrel-1.wav, shotgunshell.mdl, event \"tbarrel\", [this+0x2BC] = 1) and fire (slot 166 sub_181162A20, PlaybackEvent call disassembly: iparam1 7, bparam1 = ([this+0x1F8] == 0), bparam2 = a client view value); fire handler sub_180F3D550 (dispatcher sub_180F56FA0) plays dbarrel-1.wav (attenuation 0.52) and fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 5); it never calls EV_EjectBrass (no shell: the shells come out on reload, in the mdl) and passes bparam2 (a1 + 68) only to the bullet traces. Weapon ids = Item.csv tbarrel 192, tbarrelzhc 681; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    192,
+    681
+  ],
+  "sounds": [
+    {
+      "event": "tbarrel",
+      "sample": "weapons/dbarrel-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3D550: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "tbarrel",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F3D550, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

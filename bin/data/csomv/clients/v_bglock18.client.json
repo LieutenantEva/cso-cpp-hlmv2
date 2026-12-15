@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "battle glock 18c (CBGlock18, weapon id 213)",
+  "source": "client.dll x64 (build 10977): CBGlock18 precache (slot 4) sub_18081D840 (glock18-1.wav, glock18-2.wav, pshell.mdl; event \"glock18\") and fire (slot 166 sub_18081D8A0 -> sub_18081CFA0 (PlaybackEvent call disassembly: bparam1 = ([this+0x1F8] == 0), bparam2 = 0, as CGLOCK18)); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CGLOCK18 vtable 0x181CEBE18, precache (slot 4) sub_1810079B0 (glock18-1.wav, glock18-2.wav, pshell.mdl, event \"glock18\"); fire event \"glock18\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED450) is a thunk to sub_180F07870. The handler plays weapon animation 6 (shoot_empty) when bparam1 is set, else 5 (shoot3); the sound does not depend on it. Weapon id 17 = item.csv Glock18; no HUD_StudioEvent weapon-id branch, so the mdl muzzle events are used as they are. Weapon id = Item.csv bglock18 213; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    213
+  ],
+  "sounds": [
+    {
+      "event": "glock18",
+      "sample": "weapons/glock18-2.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F07870: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "glock18",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 4,
+      "velocityScale": 0.65,
+      "upAdd": 25,
+      "note": "sub_180F07870: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "glock18",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.2,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.4,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F07870, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/glock18-1.wav"
+  ]
+}

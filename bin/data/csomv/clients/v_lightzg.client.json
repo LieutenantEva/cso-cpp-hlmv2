@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "lightning lz-1 (CLightzg, weapon id 175)",
+  "source": "client.dll x64 (build 10977): CLightzg precache (slot 4) sub_181074D60 (lightzg-1.wav, lightzg_dryfire.wav, event \"lightzg\"); fire handler sub_180F13B30 (dispatcher sub_180F56FA0): fire animation 4 + RandomLong(0,2) (shoot1-3, body argument 2), one gunsmoke puff, lightzg-1.wav every shot (attenuation 0.4). It computes the default shell info but never ejects a shell. At the end it traces 8192 units (sub_180EDAE80, shot type 35). The client fire (slot 166 sub_181074DB0 -> sub_1810746A0) passes bparam1 = bparam2 = 0. Every fire sequence has muzzle events 5001 and 5011 on frame 0; the game runs the fire event once, so sounds and smoke are pinned to 5001. HUD_StudioEvent weapon-id branch: ids 175 and 176 add 200004 to the muzzle option. Weapon id = Item.csv lightzg 175 (heavyzg 176 has its own model)",
+  "weaponIds": [
+    175
+  ],
+  "muzzleOptionAdd": 200004,
+  "sounds": [
+    {
+      "event": "lightzg",
+      "sample": "weapons/lightzg-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F13B30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+      "muzzleEvent": 5001
+    }
+  ],
+  "smoke": [
+    {
+      "event": "lightzg",
+      "muzzleEvent": 5001,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F13B30, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/lightzg_dryfire.wav"
+  ]
+}

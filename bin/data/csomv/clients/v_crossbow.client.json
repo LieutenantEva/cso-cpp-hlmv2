@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "crossbow (CCrossbow weapon id 83, CCrossbowZhc 625)",
+  "source": "client.dll x64 (build 10977): CCrossbow vtable 0x181B6A258 and CCrossbowZhc vtable 0x181CDC810 share precache (slot 4) sub_180FC90D0 (crossbow-1.wav, \"crossbow_bolt\", event \"crossbow1\"); deploy sub_180FC8D00 / sub_180FCA480 name models/v_crossbow.mdl. fire handler sub_180EFAD30 (dispatcher sub_180F56FA0) plays crossbow-1.wav (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)) and, for the local view model, fire animation 1 (shoot); it never calls EV_EjectBrass (no shell) and \"crossbow_bolt\" only goes to a stubbed precache. Weapon ids = Item.csv Crossbow 83, CrossbowZHC 625; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    83,
+    625
+  ],
+  "sounds": [
+    {
+      "event": "crossbow1",
+      "sample": "weapons/crossbow-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot"
+    }
+  ]
+}

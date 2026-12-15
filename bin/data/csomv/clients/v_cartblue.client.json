@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "cart blue (CCartBlueC / CCartBlueS, weapon id 91)",
+  "source": "client.dll x64 (build 10977): two classes are the two modes of v_cartblue.mdl: CCartBlueC vtable 0x181CD7810, precache sub_180FB3580 (cartblue_L.wav, rshell.mdl, event \"cartblueC\") and CCartBlueS 0x181CD81B0, sub_180FB73E0 (cartblue_L.wav, rshell.mdl, event \"cartblueS\"). Fire handlers (dispatcher sub_180F56FA0): cartblueC sub_180EF64E0 plays cartblue_L.wav (attenuation 0.4) and fire animation 3 + RandomLong(0,2) = L_Cartblue_Shoot1-3 (mdl event 5001); cartblueS sub_180EF69C0 plays cartblue_H.wav (attenuation 0.28) and animation 10 = H_Cartblue_Shoot1 (mdl event 5021). Both eject rshell.mdl. So the mode follows the sequence and each sound goes with its muzzle event. Weapon id = Item.csv cartblue 91 (one item, both modes); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    91
+  ],
+  "sounds": [
+    {
+      "event": "cartblueC",
+      "sample": "weapons/cartblue_L.wav",
+      "muzzleEvent": 5001,
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EF64E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; L mode (L_Cartblue_Shoot1-3, mdl event 5001)"
+    },
+    {
+      "event": "cartblueS",
+      "sample": "weapons/cartblue_H.wav",
+      "muzzleEvent": 5021,
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EF69C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot; H mode (H_Cartblue_Shoot1, mdl event 5021)"
+    }
+  ],
+  "shells": [
+    {
+      "event": "cartblueC",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5001,
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180EF64E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    },
+    {
+      "event": "cartblueS",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5021,
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180EF69C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "cartblueC",
+      "muzzleEvent": 5001,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF64E0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    },
+    {
+      "event": "cartblueS",
+      "muzzleEvent": 5021,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF69C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

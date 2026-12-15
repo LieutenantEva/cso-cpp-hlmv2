@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "ripper chainsaw (CChainsaw weapon id 193, CChainsawZhc 663)",
+  "source": "client.dll x64 (build 10977): CChainsaw vtable 0x181B62548 and CChainsawZhc vtable 0x181CDAE30 share precache (slot 4) sub_180FC2CF0 (chainsaw_hit1-4.wav, event \"chainsaw\") and fire (slot 166 sub_180FC2D50, two PlaybackEvent calls: bparam1 = 0 with bparam2 = 0 for the attack start, bparam1 = 0 with bparam2 = 1 for the loop); fire handler sub_180EF8280 (dispatcher sub_180F56FA0): for the local player it only bumps the view frame counter (dword_182B9DC20) and, when byte_182D1E8F8 == 1, adds one gunsmoke puff; it plays no animation (the attack sequences come from other code) and no sound for the local player. For other players it plays chainsaw_attack1_start.wav (bparam2 == 0), chainsaw_attack1_loop.wav (bparam2 != 0) or chainsaw_hit2.wav (bparam1 == 1), attenuation 0.4, which a view model does not hear. No shell. Then it runs the shot trace sub_180EDAE80 (range 85). Weapon ids = Item.csv chainsaw 193, chainsawzhc 663 (chainsawex 525 has the \"chainsawex\" event, see v_chainsawex; chainsawm 259 and herochainsaw 406 are other classes); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    193,
+    663
+  ],
+  "smoke": [
+    {
+      "event": "chainsaw",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF8280, local player only, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/chainsaw_hit1.wav",
+    "weapons/chainsaw_hit2.wav",
+    "weapons/chainsaw_hit3.wav",
+    "weapons/chainsaw_hit4.wav"
+  ]
+}

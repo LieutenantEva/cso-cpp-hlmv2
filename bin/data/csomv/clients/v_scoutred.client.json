@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "scoutred (CScoutRed, weapon id 164)",
+  "source": "client.dll x64 (build 10977): CScoutRed vtable 0x181D2E478, precache (slot 4) sub_18111B410 is a thunk to the scout precache sub_181119F10, so it fires the \"scout\" event (the dispatcher's \"scoutred\" entry is a nullsub, sub_180F36360). Base data: CSCOUT vtable 0x181D2DB18, precache (slot 4) sub_181119F10 (scout_fire-1.wav, zoom.wav, rshell_big.mdl, event \"scout\"); fire handler sub_180F35F70 (dispatcher sub_180F56FA0); its bparam2 == 1 branch only changes the animation, not the sound. Weapon id = Item.csv scoutred 164; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    164
+  ],
+  "sounds": [
+    {
+      "event": "scout",
+      "sample": "weapons/scout_fire-1.wav",
+      "channel": 1,
+      "attenuation": 1.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F35F70: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "scout",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.45,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.35,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F35F70, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

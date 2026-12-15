@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mp7a1 60 rounds (CMP7A160R, weapon id 74)",
+  "source": "client.dll x64 (build 10977): CMP7A160R vtable 0x181CF2138, precache (slot 4) sub_1810DCF80 (rshell.mdl, event \"mp7a160r\"; no sample, the CMP7A1 classes load mp7-1.wav; deploy sub_1810DC7B0 names models/v_mp7a1ammo60R.mdl); fire handler sub_180F21EA0 (dispatcher sub_180F56FA0) plays mp7-1.wav (attenuation 0.28) and fire animation 3 + RandomLong(0,1) (mp7a1_60R_shoot1-2, mdl event 5001). Weapon id = Item.csv MP7A160R 74; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    74
+  ],
+  "sounds": [
+    {
+      "event": "mp7a160r",
+      "sample": "weapons/mp7-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F21EA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "mp7a160r",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F21EA0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mp7a160r",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F21EA0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m4a1 (CM4A1, CM4A1WhiteGold; weapon ids 22, 394)",
+  "source": "client.dll x64 (build 10977): CM4A1 vtable 0x181C18960, precache (slot 4) sub_1810B0230 (m4a1-1.wav, m4a1_unsil-1.wav, m4a1_unsil-2.wav, rshell.mdl, event \"m4a1\"); fire handler sub_180F1CC20 (dispatcher sub_180F56FA0; registered for both events \"m4a1\" and \"m4a1whitegold\"). For the local view model with view-model variant id dword_183008960 == 122 the handler plays the hk416 samples instead: they belong to v_m4a1_hk416, not this model. Weapon id = Item.csv m4a1 22; no HUD_StudioEvent weapon-id branch. CM4A1WhiteGold (vtable 0x181C19A68, precache sub_180C56E60: same samples, event \"m4a1whitegold\", served by the same handler sub_180F1CC20; Item.csv m4a1wg_sr 394) has no view model of its own: it is v_m4a1.mdl with the replacement textures models/texture/@sm4a1wg_m4a1_v.bmp (estrike).",
+  "weaponIds": [
+    22,
+    394
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64) = silencer on. sub_180F1CC20 plays animation 1-3 (shoot1-3) when set and 8-10 (shoot1-3_unsil) when not, so the sequence label tells which",
+      "default": 1,
+      "values": [
+        {
+          "value": 1,
+          "label": "silenced"
+        },
+        {
+          "value": 0,
+          "label": "not silenced"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "*_unsil",
+          "value": 0
+        }
+      ]
+    },
+    "pick": {
+      "note": "RandomLong(0,1) the unsilenced branch rolls each shot: non-zero plays m4a1_unsil-1.wav, 0 m4a1_unsil-2.wav",
+      "random": [
+        0,
+        1
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "m4a1",
+      "sample": "weapons/m4a1-1.wav",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 1.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1CC20: engine sound vfunc +8 (channel 1, volume 1.0, pitch 94 + RandomLong(0,15)), attenuation 1.4"
+    },
+    {
+      "event": "m4a1",
+      "sample": "weapons/m4a1_unsil-1.wav",
+      "when": {
+        "bparam1": 0,
+        "pick": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1CC20: engine sound vfunc +8 (channel 1, volume 1.0, pitch 94 + RandomLong(0,15)), attenuation 0.52"
+    },
+    {
+      "event": "m4a1",
+      "sample": "weapons/m4a1_unsil-2.wav",
+      "when": {
+        "bparam1": 0,
+        "pick": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1CC20: engine sound vfunc +8 (channel 1, volume 1.0, pitch 94 + RandomLong(0,15)), attenuation 0.52"
+    }
+  ],
+  "shells": [
+    {
+      "event": "m4a1",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F1CC20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m4a1",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F1CC20: silenced, attachment 0 pistol smoke; not silenced, attachment 2 rifle smoke"
+    },
+    {
+      "event": "m4a1",
+      "when": {
+        "bparam1": 0
+      },
+      "attachment": 2,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F1CC20: silenced, attachment 0 pistol smoke; not silenced, attachment 2 rifle smoke"
+    }
+  ]
+}

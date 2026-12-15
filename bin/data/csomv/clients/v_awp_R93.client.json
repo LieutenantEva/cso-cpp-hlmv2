@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "blaser93 (CBlaser93, weapon id 167)",
+  "source": "client.dll x64 (build 10977): CBlaser93 vtable 0x181CD6580, precache (slot 4) sub_180FAE560 (awp1.wav, zoom.wav, rshell_big.mdl, event \"blaser93\"); fire handler sub_180EF0240 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,2) (shoot1-3) and blaser-1.wav (attenuation 0.28) (blaser-1.wav is precached by the awp, not by this class); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); it never calls EV_EjectBrass (bolt action: no shell). Weapon id = Item.csv blaser93 167; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    167
+  ],
+  "sounds": [
+    {
+      "event": "blaser93",
+      "sample": "weapons/blaser-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EF0240: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "blaser93",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF0240, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/awp1.wav",
+    "weapons/zoom.wav"
+  ]
+}

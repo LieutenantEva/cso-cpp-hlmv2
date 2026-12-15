@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "skull-4 (CSkull4 weapon id 201, CSkull4Zhc 670)",
+  "source": "client.dll x64 (build 10977): CSkull4 and CSkull4Zhc share precache (slot 4) sub_18113E420 (pshell.mdl; events \"skull4_left\" and \"skull4_right\", no sound precached) and fire (slot 166 sub_18113E480 -> sub_181142510), which alternates the two events by [this+604] & 1 and passes bparam1 = 0, bparam2 = ([this+0x1F8] <= 1), the last round. Fire handlers sub_180F39940 (skull4_left) and sub_180F39DE0 (skull4_right) (dispatcher sub_180F56FA0): skull4_left plays animation 4 (shoot_leftlast) when bparam2 (a1 + 68) is not 0, else 2 + RandomLong(0,1) (shoot_left1-2); skull4_right 7 (shoot_rightlast) or 5 + RandomLong(0,1) (shoot_right1-2); body argument 2. Both: one gunsmoke puff at attachment 0, rshell.mdl (forward 20, up -8, right -10, -45 to the vertical speed) from attachment 2 (left) / 3 (right), skull4-1.wav every shot (attenuation 0.52). The mdl fires 5001 in the left and 5011 in the right sequences. Weapon ids = Item.csv Skull4 201, Skull4zhc 670; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    201,
+    670
+  ],
+  "variables": {
+    "mode": {
+      "note": "which fire event the game sends: skull4_left plays animation 2-4 (shoot_left1, shoot_left2, shoot_leftlast), skull4_right 5-7 (shoot_right*), so the sequence label tells which",
+      "default": "skull4_right",
+      "values": [
+        "skull4_left",
+        "skull4_right"
+      ],
+      "bySequence": [
+        {
+          "label": "shoot_left*",
+          "value": "skull4_left"
+        },
+        {
+          "label": "shoot_right*",
+          "value": "skull4_right"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "skull4_left",
+      "sample": "weapons/skull4-1.wav",
+      "when": {
+        "mode": "skull4_left"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F39940: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "skull4_right",
+      "sample": "weapons/skull4-1.wav",
+      "when": {
+        "mode": "skull4_right"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F39DE0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "skull4_left",
+      "model": "models/rshell.mdl",
+      "attachment": 2,
+      "side": 1,
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F39940: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only (forward 20, up -8, right -10)",
+      "when": {
+        "mode": "skull4_left"
+      }
+    },
+    {
+      "event": "skull4_right",
+      "model": "models/rshell.mdl",
+      "attachment": 3,
+      "side": 1,
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F39DE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only (forward 20, up -8, right -10)",
+      "when": {
+        "mode": "skull4_right"
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "skull4_left",
+      "when": {
+        "mode": "skull4_left"
+      },
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F39940, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    },
+    {
+      "event": "skull4_right",
+      "when": {
+        "mode": "skull4_right"
+      },
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F39DE0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

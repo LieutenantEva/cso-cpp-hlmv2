@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m16a1 (CM16A1, weapon id 174)",
+  "source": "client.dll x64 (build 10977): CM16A1 vtable 0x181D0EA50, precache (slot 4) sub_1810909D0 (m16a1-1.wav, m16a1-2.wav, firemode_switch1.wav, firemode_switch2.wav, rshell.mdl, event \"m16a1\"); fire handler sub_180F176F0 (dispatcher sub_180F56FA0): when bparam1 == 1 it plays fire animation 4 (shoot_alt) and m16a1-2.wav, else animation 1 + RandomLong(0,2) (shoot1-3) and m16a1-1.wav (attenuation 0.52 both); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -45 to the vertical speed. The client fire (slot 166 sub_181090A50 -> sub_181090450) passes bparam1 = ([this+0x25C] >> 1) & 1 (a weapon state bit, read from the disassembly; the firemode_switch sounds are precached by the same class). Weapon id = Item.csv m16a1 174; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    174
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64) = weapon state bit 1. sub_180F176F0 plays animation 4 (shoot_alt) and m16a1-2.wav when it is 1, shoot1-3 and m16a1-1.wav when not, so the sequence label tells which",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "normal"
+        },
+        {
+          "value": 1,
+          "label": "alternate"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shoot_alt",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "m16a1",
+      "sample": "weapons/m16a1-1.wav",
+      "when": {
+        "bparam1": {
+          "!=": 1
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F176F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "m16a1",
+      "sample": "weapons/m16a1-2.wav",
+      "when": {
+        "bparam1": 1
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F176F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "m16a1",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F176F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m16a1",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F176F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/firemode_switch1.wav",
+    "weapons/firemode_switch2.wav"
+  ]
+}

@@ -1,4 +1,5 @@
 {
+  "type": "client",
   "weapon": "swordbombard (CKnifeHelperSwordBombard)",
   "source": "client.dll x64 sub_180A27190, knife helper vfunc +144: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (3, 0, 255). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
   "uvScroll": [

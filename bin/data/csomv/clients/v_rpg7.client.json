@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "rpg7 (CRPG7, weapon id 275)",
+  "source": "client.dll x64 (build 10977): CRPG7 precache (slot 4) sub_180CCC500 (rpg7_draw.wav, rpg7_reload.wav, rpg7-1.wav, at4rocket, event \"rpg7\") and fire (slot 166 sub_180CCC560); fire handler sub_180F2B190 (dispatcher sub_180F56FA0): the client event only plays a fire animation (not for bparam1 == 1); the shot sound is the server's (servers/v_rpg7.server.json). Weapon id = Item.csv rpg7; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    275
+  ],
+  "precacheOnly": true
+}

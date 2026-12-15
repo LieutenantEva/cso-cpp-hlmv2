@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "speargun (CSpearGun weapon id 233, CSpearGunZhc 683)",
+  "source": "client.dll x64 (build 10977): CSpearGun and CSpearGunZhc share precache (slot 4) sub_180D181F0 (models/spear.mdl, spear2.mdl, the six speargun_wood / metal / stone 1-2.wav impact sounds, event \"speargun\"); fire handler sub_180F3ADF0 (dispatcher sub_180F56FA0): fire animation 1 (shoot1, body argument 2), speargunex-1.wav when bparam1 (a1 + 64) is set (the extended weapons) else speargun-1.wav, attenuation 0.8, pitch 93 + RandomLong(0,15); no shell, no smoke, no trace. The spear is a server projectile (mp.dll sub_181565BD0 spawns it, no sound call); its wood / metal / stone sounds are impact sounds. v_speargun.mdl has no muzzle event. Weapon ids = Item.csv speargun 233, speargunzhc 683; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    233,
+    683
+  ],
+  "shotSequences": [
+    "shoot1"
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64): set on the extended spear guns (speargunm 432, speargunex 567, speargunex17th 719), which play speargunex-1.wav; those use their own view models",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "speargun"
+        },
+        {
+          "value": 1,
+          "label": "speargunex"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "speargun",
+      "sample": "weapons/speargun-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))"
+    },
+    {
+      "event": "speargun",
+      "sample": "weapons/speargunex-1.wav",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))"
+    }
+  ]
+}

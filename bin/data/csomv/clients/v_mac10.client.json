@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mac10 (CMAC10, weapon id 7)",
+  "source": "client.dll x64 (build 10977): CMAC10 vtable 0x181D1E488, precache (slot 4) sub_1810D1900 (mac10-1.wav, pshell.mdl, event \"mac10\"); fire handler sub_180F23780 (dispatcher sub_180F56FA0). Weapon id = Item.csv MAC10 7; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    7
+  ],
+  "sounds": [
+    {
+      "event": "mac10",
+      "sample": "weapons/mac10-1.wav",
+      "channel": 1,
+      "attenuation": 0.72,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F23780: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.72, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "mac10",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 7,
+      "velocityScale": 0.75,
+      "upAdd": -65,
+      "note": "sub_180F23780: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and -65 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 7); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mac10",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 2,
+          "scale": 0.25,
+          "color": [
+            8,
+            8,
+            8
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F23780, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

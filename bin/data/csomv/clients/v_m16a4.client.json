@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m16a4 (CM16A4, weapon id 108)",
+  "source": "client.dll x64 (build 10977): CM16A4 vtable 0x181D0FCE8, precache (slot 4) sub_181096250 (m16a4-1.wav, rshell.mdl, event \"m16a4\"); fire handler sub_180F180C0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,2) (shoot1-3) and m16a4-1.wav (attenuation 0.52); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -45 to the vertical speed. Weapon id = Item.csv m16a4 108; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    108
+  ],
+  "sounds": [
+    {
+      "event": "m16a4",
+      "sample": "weapons/m16a4-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F180C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "m16a4",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F180C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m16a4",
+      "attachment": 2,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F180C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

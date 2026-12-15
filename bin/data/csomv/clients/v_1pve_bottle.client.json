@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "1pve_bottle (CHEGrenade skin 11)",
+  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 11 of table unk_1823B5090; helper CHEGrenadeImpl: animations pass through unchanged (vtable +56), deploy timings 0.75 / 1.5 (+64 / +72). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). No Item.csv row.",
+  "skinIndex": [
+    11
+  ],
+  "helperClass": "CHEGrenadeImpl",
+  "precacheOnly": [
+    "weapons/hegrenade-1.wav",
+    "weapons/hegrenade-2.wav",
+    "weapons/he_bounce-1.wav",
+    "weapons/pinpull.wav"
+  ]
+}

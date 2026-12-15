@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "awp camo (CAWPCAMO, weapon id 71)",
+  "source": "client.dll x64 (build 10977): CAWPCAMO vtable 0x181CD04B8, precache (slot 4) sub_180F9F100 (awp1.wav, zoom.wav, rshell_big.mdl, event \"awpcamo\"); fire handler sub_180EEA610 (dispatcher sub_180F56FA0) plays awp1.wav and fire animation 1 + RandomLong(0,2) (shoot1-3); it never calls EV_EjectBrass (bolt action, no shell). Weapon id = Item.csv AWPcamo 71; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    71
+  ],
+  "sounds": [
+    {
+      "event": "awpcamo",
+      "sample": "weapons/awp1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EEA610: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "awpcamo",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EEA610, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

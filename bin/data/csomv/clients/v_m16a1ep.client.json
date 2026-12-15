@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m16a1 veteran (CM16A1EP, weapon id 199)",
+  "source": "client.dll x64 (build 10977): CM16A1EP precache (slot 4) sub_181091A00 (m16a1-1.wav, m249ep_hit1/2.wav, m249ep_shoot3/4.wav, skullaxe_wall.wav, rshell.mdl, event \"m16a1ep\"); fire handler sub_180F17BF0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), one gunsmoke puff, rshell.mdl (forward 20, up -8, right -10 / +10 for cl_righthand 0 / other, -45 to the vertical speed), m16a1-1.wav every shot (attenuation 0.52). shoot3 and shoot4 are never sent by the client: the sounds on them are mdl events (5004). The client fire (slot 166 sub_181091A90 -> sub_181091520) passes bparam1 = bparam2 = 0. Weapon id = Item.csv m16a1ep 199; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    199
+  ],
+  "sounds": [
+    {
+      "event": "m16a1ep",
+      "sample": "weapons/m16a1-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F17BF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "m16a1ep",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F17BF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m16a1ep",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F17BF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/m249ep_hit1.wav",
+    "weapons/m249ep_hit2.wav",
+    "weapons/m249ep_shoot3.wav",
+    "weapons/m249ep_shoot4.wav",
+    "weapons/skullaxe_wall.wav"
+  ]
+}

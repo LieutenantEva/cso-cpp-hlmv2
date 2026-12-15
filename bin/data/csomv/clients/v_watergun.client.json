@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "watergun (CWATERGUN, weapon id 68)",
+  "source": "client.dll x64 (build 10977): CWATERGUN vtable 0x181D4F340, precache (slot 4) sub_18119A690 (water-1.wav, pshell.mdl, event \"watergun\"); fire handler sub_180F484D0 (dispatcher sub_180F56FA0) plays water-1.wav and fire animation 3 + RandomLong(0,2) (shoot1-3); it loads pshell.mdl but never calls EV_EjectBrass: no shell. Weapon id = Item.csv WaterGun 68; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    68
+  ],
+  "sounds": [
+    {
+      "event": "watergun",
+      "sample": "weapons/water-1.wav",
+      "channel": 1,
+      "attenuation": 0.64,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F484D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "watergun",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F484D0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

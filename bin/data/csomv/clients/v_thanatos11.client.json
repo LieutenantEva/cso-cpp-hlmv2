@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "thanatos11 (CThanatos11 / CThanatos11Zhc, weapon id 278)",
+  "source": "client.dll x64 (build 10977): CThanatos11 / CThanatos11Zhc precache (slot 4) sub_180D60630 (ksg12-1.wav, thanatos11 samples, shotgunshell.mdl, spear2.mdl, thanatos11_fire.spr, events \"thanatos11shotgun\" and \"thanatos11\") and fire (slot 166 sub_180D60820); fire handler sub_180F3ECC0 (dispatcher sub_180F56FA0): two events. \"thanatos11shotgun\" (a-mode shotgun shot): fire animation 4 (shootA), four gunsmoke puffs, thanatos11-1.wav (attenuation 0.48), no shell, trace type 4 (1 ray). \"thanatos11\" (b-mode shot, sub_180F3EB00): fire animation by iparam1 (a1 + 56) <= 0 (shootB_empty) or shootB, thanatos11_shootb_empty.wav / thanatos11_shootb.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)); the spear projectile and its hit sounds (speargun_wood/metal) belong to the server and the projectile. Weapon id = Item.csv thanatos11; no HUD_StudioEvent weapon-id branch. The shootB / shootB_empty sequences have no muzzle event, so they are listed in shotSequences (the b-mode event is the shot); the shotgun sound and smoke only play in shootA.",
+  "weaponIds": [
+    278
+  ],
+  "variables": {
+    "iparam1": {
+      "note": "event_args_t iparam1 (a1 + 56): the b-mode ammo; <= 0 plays the empty shot",
+      "default": 1,
+      "values": [
+        {
+          "value": 1,
+          "label": "loaded"
+        },
+        {
+          "value": 0,
+          "label": "empty"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shootB_empty",
+          "value": 0
+        }
+      ]
+    },
+    "mode": {
+      "note": "which fire event the game sends: \"thanatos11shotgun\" (sub_180D65D90, [this+604] == 1, shootA) or \"thanatos11\" (b-mode shot, shootB / shootB_empty)",
+      "default": "shotgun",
+      "values": [
+        "shotgun",
+        "b"
+      ],
+      "bySequence": [
+        {
+          "label": "shootA",
+          "value": "shotgun"
+        },
+        {
+          "label": "shootB*",
+          "value": "b"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "thanatos11shotgun",
+      "sample": "weapons/thanatos11-1.wav",
+      "channel": 1,
+      "attenuation": 0.48,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3ECC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+      "when": {
+        "mode": "shotgun"
+      }
+    },
+    {
+      "event": "thanatos11",
+      "sample": "weapons/thanatos11_shootb_empty.wav",
+      "when": {
+        "iparam1": {
+          "<=": 0
+        },
+        "mode": "b"
+      },
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F3EB00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))"
+    },
+    {
+      "event": "thanatos11",
+      "sample": "weapons/thanatos11_shootb.wav",
+      "when": {
+        "iparam1": {
+          ">": 0
+        },
+        "mode": "b"
+      },
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F3EB00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "thanatos11shotgun",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 75,
+          "scale": 0.35,
+          "color": [
+            7,
+            7,
+            7
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F3ECC0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "mode": "shotgun"
+      }
+    }
+  ],
+  "shotSequences": [
+    "shootB*"
+  ]
+}

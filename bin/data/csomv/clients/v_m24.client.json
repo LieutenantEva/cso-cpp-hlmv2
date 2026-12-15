@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m24 (CM24, weapon id 66)",
+  "source": "client.dll x64 (build 10977): CM24 vtable 0x181AECCE0, precache (slot 4) sub_18109CF50 (m24-1.wav, zoom.wav, rshell_big.mdl, event \"m24\"); fire handler sub_180F1AE40 (dispatcher sub_180F56FA0) plays m24-1.wav and fire animation 1 + RandomLong(0,1) (shoot_1-2); it never calls EV_EjectBrass (bolt action, no shell). Weapon id = Item.csv M24 66; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    66
+  ],
+  "sounds": [
+    {
+      "event": "m24",
+      "sample": "weapons/m24-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1AE40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m24",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.45,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.35,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F1AE40, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_railcannon.mdl",
+  "source": "mp.dll x64 (build 10977): CRailCannon secondary attack sub_1815120A0 (charge state machine); the notes give the details.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "v_idle_chage1"
+      ],
+      "steps": [
+        {
+          "sound": "weapons/railcanon_chage1_start.wav",
+          "channel": 1,
+          "attenuation": 0.8,
+          "pitch": [
+            100,
+            100
+          ],
+          "note": "Server weapon code (mp.dll sub_1815120A0): when the charge starts it calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/railcanon_chage1_start.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100); the charge steps then play v_idle_chage1 (state 1 -> 2), 2 and 3. Played once per charge, at the start of the first charge sequence."
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "v_idle_chage3"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/railcanon_chage3_loop.wav",
+          "channel": 1,
+          "attenuation": 0.8,
+          "pitch": [
+            100,
+            100
+          ],
+          "note": "Server weapon code (mp.dll sub_1815120A0): once fully charged (idle state 3) it calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/railcanon_chage3_loop.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100) once per charge in the game (its timer is pushed 999999 s ahead); the viewer plays it at every loop of v_idle_chage3 as asked."
+        }
+      ]
+    }
+  ]
+}

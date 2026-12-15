@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m95 desert (CM95DESERT, weapon id 554)",
+  "source": "client.dll x64 (build 10977): CM95DESERT vtable 0x181BB56C0, precache (slot 4) sub_180ACA380 is a thunk to CM95's sub_1810CAF10 (m95-1.wav, zoom.wav, rshell_big.mdl, event \"m95\"); fire handler sub_180F1E1A0 (dispatcher sub_180F56FA0) plays m95-1.wav (attenuation 0.28) and fire animation 1 + RandomLong(0,1) (shoot1-2); it never calls EV_EjectBrass (bolt action: no shell). The game ships its own v_M95desert.mdl (same sequences and events as v_m95.mdl). Weapon id = Item.csv m95desert 554; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    554
+  ],
+  "sounds": [
+    {
+      "event": "m95",
+      "sample": "weapons/m95-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F1E1A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m95",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F1E1A0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

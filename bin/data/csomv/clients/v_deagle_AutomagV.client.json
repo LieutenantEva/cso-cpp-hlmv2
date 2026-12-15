@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "automag v (CAutoMag, weapon id 162)",
+  "source": "client.dll x64 (build 10977): CAutoMag vtable 0x181B02C28, precache (slot 4) sub_180F94AF0 (amg-1.wav, pshell.mdl, event \"automag\"); fire handler sub_180EECE80 (dispatcher sub_180F56FA0) plays fire animation 3 (shoot_empty) when bparam1 (a1 + 64) is set, else 1 + RandomLong(0,1) (shoot1-2), and amg-1.wav (attenuation 0.6); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); pshell.mdl from attachment 1 (forward 35, up -11, right -16 for cl_righthand 0 / +16 otherwise), velocity * 0.75, +25 to the vertical speed. Weapon ids = Item.csv automag 162 (automagw 751 is another class); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    162
+  ],
+  "sounds": [
+    {
+      "event": "automag",
+      "sample": "weapons/amg-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EECE80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "automag",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180EECE80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "automag",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EECE80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

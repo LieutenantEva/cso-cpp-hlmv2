@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "an94 (CAN94, weapon id 107)",
+  "source": "client.dll x64 (build 10977): CAN94 vtable 0x181CCAEE8, precache (slot 4) sub_180F738D0 (an94-1.wav, rshell.mdl, event \"an94\"); fire handler sub_180EE8810 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and an94-1.wav (attenuation 0.52); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -45 to the vertical speed. Weapon id = Item.csv an94 107; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    107
+  ],
+  "sounds": [
+    {
+      "event": "an94",
+      "sample": "weapons/an94-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EE8810: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "an94",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180EE8810: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "an94",
+      "attachment": 2,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EE8810, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

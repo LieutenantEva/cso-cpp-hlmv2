@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_cannon.mdl",
+  "source": "mp.dll x64 (build 10977): the cannon's fireball attack sub_1813E2BE0 (CCannon precache sub_1813E29A0 registers \"cannon\" and \"cannon_fireball\").",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shoot2"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/canon_fireball.wav",
+          "volume": 0.7,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "sub_1813E2BE0 -> sub_1813E41A0 spawns the CCannonFireball entity and calls EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/canon_fireball.wav, volume 0.7, attenuation 0.8, 0, pitch 100); sub_1813E2BE0 then sends the cannon_fireball event and weapon animation 3 (shoot2)"
+        }
+      ]
+    }
+  ]
+}

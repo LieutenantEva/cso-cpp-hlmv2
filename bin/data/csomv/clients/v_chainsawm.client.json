@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "chainsaw M (CChainsawM / CChainsawMZhc, weapon id 259)",
+  "source": "client.dll x64 (build 10977): CChainsawM precache (slot 4) sub_1808C0200 (chainsaw_hit1-4.wav, event \"chainsaw\") and fire (slot 166 sub_1808C0260): the CHAINSAW's event handler sub_180EF8280 (dispatcher sub_180F56FA0), see v_chainsaw. Weapon id = Item.csv chainsawm 259; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    259
+  ],
+  "smoke": [
+    {
+      "event": "chainsaw",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF8280, local player only, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/chainsaw_hit1.wav",
+    "weapons/chainsaw_hit2.wav",
+    "weapons/chainsaw_hit3.wav",
+    "weapons/chainsaw_hit4.wav"
+  ]
+}

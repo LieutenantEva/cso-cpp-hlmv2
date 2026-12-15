@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "xm1014 (CXM1014, CXM1014Snow; weapon ids 5, 606)",
+  "source": "client.dll x64 (build 10977): CXM1014 vtable 0x181B1ECD8, precache (slot 4) sub_1811A0150 (xm1014-1.wav, reload1.wav, reload3.wav, shotgunshell.mdl, event \"xm1014\"); fire handler sub_180F4A060 (dispatcher sub_180F56FA0) calls the shared shotgun helper sub_180F36DF0(args, 1, shotgunshell.mdl, xm1014-1.wav, 4), which plays the passed sample. CXM1014Snow (vtable 0x181C84E00) precache sub_180E01B20 is a thunk to sub_1811A0150, so it fires the same event; it has no view model of its own: it is v_xm1014.mdl with the replacement textures models/texture/snow_xm1014*.bmp (lstrike/common). Weapon ids = Item.csv xm1014 5, xm1014snow 606; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    5,
+    606
+  ],
+  "sounds": [
+    {
+      "event": "xm1014",
+      "sample": "weapons/xm1014-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F36DF0 (from sub_180F4A060): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "xm1014",
+      "model": "models/shotgunshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "bounce": 2,
+      "velocityScale": 1.25,
+      "upAdd": -50,
+      "note": "sub_180F4A060 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "xm1014",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

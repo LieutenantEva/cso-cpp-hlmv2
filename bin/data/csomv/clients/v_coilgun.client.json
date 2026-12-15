@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "needler (CCoilGun, weapon id 200)",
+  "source": "client.dll x64 (build 10977): CCoilGun precache (slot 4) sub_180FC8500 (crossbow-1.wav, the \"coilgun_bolt\" model, event \"coilgun\") and fire (slot 166 sub_180FC8550 -> sub_180FC80C0); fire handler sub_180EFA480 (dispatcher sub_180F56FA0): crossbow-1.wav every shot (attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 1 + RandomLong(0,1) (shoot, shoot2, body argument 1). No shell, no smoke and no shot trace (the needle is a projectile). Weapon id = Item.csv coilgun 200; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    200
+  ],
+  "sounds": [
+    {
+      "event": "coilgun",
+      "sample": "weapons/crossbow-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180EFA480: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot"
+    }
+  ]
+}

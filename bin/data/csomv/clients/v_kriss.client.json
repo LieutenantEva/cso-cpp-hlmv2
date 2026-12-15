@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "kriss (CKriss weapon id 95, CKrissZhc 628)",
+  "source": "client.dll x64 (build 10977): CKriss vtable 0x181D04898 and CKrissZhc vtable 0x181D04F20 share precache (slot 4) sub_181063750 (kriss-1.wav, pshell.mdl, event \"kriss\"); the fire (slot 166 sub_181065E70, PlaybackEvent at 0x181066264) sends the silencer state as bparam1. Fire handler sub_180F0FF80 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 1 + RandomLong(0,2) (shoot1-3_sil) and kriss_sil-1.wav attenuation 1.4; not set plays 8 + RandomLong(0,2) (shoot1-3) and kriss-1.wav attenuation 0.52. pshell.mdl. Weapon ids = Item.csv kriss 95, krissZHC 628; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    95,
+    628
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64) = silencer on. sub_180F0FF80 plays animation 1-3 (shoot1-3_sil) when set and 8-10 (shoot1-3) when not, so the sequence label tells which",
+      "default": 0,
+      "values": [
+        {
+          "value": 1,
+          "label": "silenced"
+        },
+        {
+          "value": 0,
+          "label": "not silenced"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "*_sil",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "kriss",
+      "sample": "weapons/kriss_sil-1.wav",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 1.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0FF80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.4, pitch 94 + RandomLong(0,15)), every shot; silenced"
+    },
+    {
+      "event": "kriss",
+      "sample": "weapons/kriss-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0FF80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; not silenced"
+    }
+  ],
+  "shells": [
+    {
+      "event": "kriss",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F0FF80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "kriss",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0FF80: silenced, attachment 0 pistol smoke; not silenced, attachment 2 rifle smoke"
+    },
+    {
+      "event": "kriss",
+      "when": {
+        "bparam1": 0
+      },
+      "attachment": 2,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0FF80: silenced, attachment 0 pistol smoke; not silenced, attachment 2 rifle smoke"
+    }
+  ]
+}

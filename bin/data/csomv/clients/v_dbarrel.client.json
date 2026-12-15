@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "double barrel (CDBarrel weapon id 90, CDBarrelZhc 626)",
+  "source": "client.dll x64 (build 10977): CDBarrel vtable 0x181AF2160 and CDBarrelZhc vtable 0x181CDD850 share precache (slot 4) sub_180FCAD70 (dbarrel-1.wav, shotgunshell.mdl, event \"dbarrel\"); fire handler sub_180EFC760 (dispatcher sub_180F56FA0) plays dbarrel-1.wav (attenuation 0.52) and fire animation 1 + RandomLong(0,2) (shoot1-3, body argument 5); it never calls EV_EjectBrass (no shell: the shells come out on reload, in the mdl) and passes bparam2 (a1 + 68) only to the bullet traces. Weapon ids = Item.csv dbarrel 90, dbarrelZHC 626; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    90,
+    626
+  ],
+  "sounds": [
+    {
+      "event": "dbarrel",
+      "sample": "weapons/dbarrel-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EFC760: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "dbarrel",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EFC760, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

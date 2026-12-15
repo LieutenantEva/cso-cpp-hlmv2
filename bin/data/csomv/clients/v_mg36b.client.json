@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "mg36 b (CMG36B, weapon id 583)",
+  "source": "client.dll x64 (build 10977): CMG36B vtable 0x181BB67D0 shares CMG36's precache (slot 4) sub_1810D4060 (mg36-1.wav, zoom.wav, shell762.mdl, event \"mg36\"); fire handler sub_180F200C0 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg36-1.wav, 12, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot1-2), plays the passed sample when it is not null. The game ships its own v_mg36b.mdl (same sequences and events as v_mg36.mdl). Weapon id = Item.csv mg36b 583; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    583
+  ],
+  "sounds": [
+    {
+      "event": "mg36",
+      "sample": "weapons/mg36-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F23C80 (from sub_180F200C0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "mg36",
+      "model": "models/shell762.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 10,
+      "velocityScale": 1.2,
+      "upAdd": -75,
+      "note": "sub_180F200C0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "mg36",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

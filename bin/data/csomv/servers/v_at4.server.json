@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_at4.mdl",
+  "source": "mp.dll x64 (build 10977): the server weapon code that plays these sounds (sub_181347EE0, sub_180875640); moved from the client data, each step's note gives the details.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shoot1",
+        "shoot2"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/at4-1.wav",
+          "volume": 0.7,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "Server weapon code: CAT4 slot 208 (mp.dll sub_181347EE0) spawns the rocket through sub_180875640, which calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/at4-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (rpg7-1.wav / y19s3_rpg7-1.wav for the RPG7 types), the same shot the client's at4 event animates with shoot1 / shoot2."
+        }
+      ]
+    }
+  ]
+}

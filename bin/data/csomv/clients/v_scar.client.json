@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "scar (CScarA, CScarH, CScarL; weapon id 31)",
+  "source": "client.dll x64 (build 10977): three classes deploy v_scar.mdl (setups sub_18110EFD0 / sub_181112C80 / sub_181116810 -> sub_180F5E090). CScarA vtable 0x181B09610, precache sub_18110F980 (scar_L.wav, rshell.mdl, event \"scarA\"); CScarH 0x181D2C8A8, sub_1811134B0 (scar_H.wav, scar_L.wav, event \"scarH\"); CScarL 0x181D2D1F8, sub_181117040 (scar_H.wav, scar_L.wav, event \"scarL\"). Fire handlers (dispatcher sub_180F56FA0): scarL sub_180F35A90 and scarA sub_180F350D0 (same body) play scar_L.wav and fire animation 3 + RandomLong(0,2) = L_Scar_Shoot1-3 (mdl event 5001); scarH sub_180F355B0 plays scar_H.wav and animation 10 + RandomLong(0,2) = H_Scar_Shoot1-3 (mdl event 5021). So the mode follows the sequence and each sound goes with its muzzle event. Weapon id = Item.csv SCAR 31 (SCAR556Limited 42 has its own v_scar_limit.mdl, which no client code names); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    31
+  ],
+  "sounds": [
+    {
+      "event": "scarL",
+      "sample": "weapons/scar_L.wav",
+      "muzzleEvent": 5001,
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F35A90 (scarA: sub_180F350D0, the same): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; it plays fire animation 3-5 (L_Scar_Shoot1-3), whose mdl muzzle event is 5001"
+    },
+    {
+      "event": "scarH",
+      "sample": "weapons/scar_H.wav",
+      "muzzleEvent": 5021,
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F355B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; it plays fire animation 10-12 (H_Scar_Shoot1-3), whose mdl muzzle event is 5021"
+    }
+  ],
+  "shells": [
+    {
+      "event": "scarL",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5001,
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F35A90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    },
+    {
+      "event": "scarH",
+      "model": "models/rshell.mdl",
+      "muzzleEvent": 5021,
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F355B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "scarL",
+      "muzzleEvent": 5001,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F35A90, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    },
+    {
+      "event": "scarH",
+      "muzzleEvent": 5021,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F355B0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

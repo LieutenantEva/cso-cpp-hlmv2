@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "smokegrenade (CSmokeGrenade, weapon id 2004)",
+  "source": "client.dll x64 (build 10977): CSmokeGrenade vtable 0x181D3F0C8, precache (slot 4) sub_18114FB40 (pinpull.wav, sg_explode.wav, event \"createsmoke\" -> sub_180EE4300 = the thrown grenade's smoke, not the view model). Weapon id = Item.csv SmokeGrenade InGameID 2004 (Category 6 item-side id).",
+  "weaponIds": [
+    2004
+  ],
+  "precacheOnly": [
+    "weapons/pinpull.wav",
+    "weapons/sg_explode.wav"
+  ]
+}

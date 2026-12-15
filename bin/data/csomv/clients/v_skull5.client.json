@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "skull-5 (CSkull5 weapon id 112, CSkull5Zhc 634)",
+  "source": "client.dll x64 (build 10977): CSkull5 vtable 0x181D3B158 and CSkull5Zhc vtable 0x181D3B7E0 share precache (slot 4) sub_181142E70 (skull5-1.wav, zoom.wav, rshell.mdl, event \"skull5\"). Fire handler sub_180F3A280 (dispatcher sub_180F56FA0) always plays fire animation 3 (shoot1; shoot2 is never sent by the client) and skull5-1.wav (attenuation 0.4); rshell.mdl from attachment 1 (right -10 / forward 20 for cl_righthand 0, +10 / forward 17 otherwise; the forward difference is not modelled), velocity x1.5 -50. Weapon ids = Item.csv skull5 112, skull5ZHC 634; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    112,
+    634
+  ],
+  "sounds": [
+    {
+      "event": "skull5",
+      "sample": "weapons/skull5-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3A280: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "skull5",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 17,
+      "velocityScale": 1.5,
+      "upAdd": -50,
+      "note": "sub_180F3A280: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "skull5",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.3,
+          "color": [
+            35,
+            35,
+            35
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.35,
+          "color": [
+            30,
+            30,
+            30
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.3,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F3A280, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/zoom.wav"
+  ]
+}

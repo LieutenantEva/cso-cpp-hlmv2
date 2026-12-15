@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "at4cs (CAT4EX, weapon id 133)",
+  "source": "client.dll x64 (build 10977): CAT4EX vtable 0x181BE21E8, precache (slot 4) sub_180F8CB80 (\"at4rocket\", event \"at4\"; no sample). It uses the AT4's event: fire handler sub_180EE9D80 (dispatcher sub_180F56FA0) only, for the local view model, sets EF_MUZZLEFLASH (sub_181446670) and plays fire animation 1 (shoot1) when bparam1 (a1 + 64) > 0, else 2 (shoot2): no sound and no shell. The fire sound comes from the server (see \"sequenceEffects\"). Weapon id = Item.csv at4ex 133; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    133
+  ]
+}

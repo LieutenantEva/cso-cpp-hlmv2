@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "stg44 (CSTG44, weapon id 128)",
+  "source": "client.dll x64 (build 10977): CSTG44 vtable 0x181C57750, precache (slot 4) sub_18115AD00 (stg44_1.wav, rshell.mdl, event \"stg44\"); fire handler sub_180F33840 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and stg44_1.wav (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv stg44 128 (stg44g 151 and stg44gs 421 have their own models); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    128
+  ],
+  "sounds": [
+    {
+      "event": "stg44",
+      "sample": "weapons/stg44_1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F33840: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "stg44",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180F33840: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "stg44",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F33840, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

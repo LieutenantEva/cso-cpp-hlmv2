@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "leviathan (CWaterCannon weapon id 209, CWaterCannonZhc 667)",
+  "source": "client.dll x64 (build 10977): CWaterCannon and CWaterCannonZhc share precache (slot 4) sub_180DDC2C0 (watercannon_shoot_start.wav, watercannon_shoot1.wav, watercannon_shoot_end.wav, event \"watercannon\") and fire (slot 166 sub_180DDC320, continuous fire: the first round of a burst plays animation 1 (shoot_start) and sends the start sound through nullsub_31, then animation 2 (shoot1) while the button is held); event handler sub_180F487F0 (dispatcher sub_180F56FA0) has no animation, no sound, no shell and no muzzle flash: it only spawns the sprites/waterstream.spr tempent (a water jet, not modelled). The shoot_start, shoot1 and shoot_end sequences of v_watercannon.mdl carry no events; the water sounds are server side (the client sound call is nullsub_31): see servers/v_watercannon.server.json. Weapon ids = Item.csv watercannon 209, watercannonzhc 667; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    209,
+    667
+  ],
+  "precacheOnly": [
+    "weapons/watercannon_shoot_start.wav",
+    "weapons/watercannon_shoot1.wav",
+    "weapons/watercannon_shoot_end.wav"
+  ]
+}

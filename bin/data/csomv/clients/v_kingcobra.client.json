@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "kingcobra (CKingcobra weapon id 173, CY24S3Kingcobra 590)",
+  "source": "client.dll x64 (build 10977): CKingcobra vtable 0x181CAA868, precache (slot 4) sub_181051FC0 (kingcobra-1.wav, kingcobra_shoot_empty.wav, event \"kingcobra\"); fire handler sub_180F0F4C0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2; shoot_empty 3 is never sent by this handler); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); kingcobra-1.wav every shot (attenuation 0.6); no shell (EV_GetDefaultShellInfo is called but EV_EjectBrass never is). The client fire (slot 166 sub_181052010 -> sub_1810518C0) passes bparam1 = (clip [this+0x1F8] == 0), which the handler ignores. kingcobra_shoot_empty.wav is the dry-fire click of mp.dll (sub_18142ACB0, not a fire event). CY24S3Kingcobra (vtable 0x181CAAEF0) precache sub_180E4C130 is a thunk to sub_181051FC0 and its fire is the same slot 166 function, so it fires the same event (kingcobrag 549, the gold variant, is a separate class). Weapon ids = Item.csv kingcobra 173, y24s3kingcobra 590; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    173,
+    590
+  ],
+  "emptySequences": [
+    "shoot_empty"
+  ],
+  "sounds": [
+    {
+      "event": "kingcobra",
+      "sample": "weapons/kingcobra-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0F4C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "kingcobra",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0F4C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/kingcobra_shoot_empty.wav"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "flamethrower (CFlameThrower, weapon id 118)",
+  "source": "client.dll x64 (build 10977): CFlameThrower vtable 0x181CE7BB0, precache (slot 4) sub_180FF4190 (flamegun-1.wav, flamegun-2.wav, event \"flamethrower\"). Fire handler sub_180F04450 (dispatcher sub_180F56FA0) only makes the flame sprites (efx), no animation, no sound and no shell: the client plays neither flamegun sample. The server sends the animations and plays the sounds, see \"sequenceEffects\" (mp.dll fire sub_1813C8360, idle sub_1813C9060, precache sub_1813C8D30). Weapon id = Item.csv flamethrower 118; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    118
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sfsniper M (CSFSniperM / CSFSniperMB, weapon id 280)",
+  "source": "client.dll x64 (build 10977): CSFSniperM and CSFSniperMB precache (slot 4) sub_180CDAF00 (event \"sfsniperm\") and fire (slot 166 sub_180CDAF60): fire handler sub_180F36370 (dispatcher sub_180F56FA0) plays sfsniperm-1.wav every shot (attenuation 0.52) and a laserbeam.spr laser beam (not modelled; trace type 37, 5 rays), no animation, shell or smoke. Weapon id = Item.csv sfsniperm 280; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    280
+  ],
+  "sounds": [
+    {
+      "event": "sfsniperm",
+      "sample": "weapons/sfsniperm-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F36370: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ]
+}

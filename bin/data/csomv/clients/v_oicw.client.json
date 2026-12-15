@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "oicw (COICW weapon id 183, COICWZhc 668)",
+  "source": "client.dll x64 (build 10977): COICW vtable 0x181D27560, precache (slot 4) sub_1810EB6B0 (oicw-1.wav, oicw_grenade_shoot1.wav, oicw_grenade_shoot2.wav, rshell_big.mdl, events \"oicw\" and \"oicw2\"); rifle fire handler sub_180F26030 (dispatcher sub_180F56FA0, event \"oicw\") plays fire animation 1 + RandomLong(0,2) (shoot1-3); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\") and oicw-1.wav (attenuation 0.4); rshell_big.mdl from attachment 1 (right -10 / forward 20 for cl_righthand 0, +10 / forward 17 otherwise, the forward difference is not modelled), velocity x1.5 -50. The grenade mode (client fire slot 166 sub_1810EB740 when [this+604] & 4) sends the \"oicw2\" event with bparam1 = the grenades left after the shot; handler sub_180F265E0 plays animation 7 (grenade_shoot1) when it is above 0, else 8 (grenade_shoot2), no sound (the grenade sounds come from mp.dll, see servers/v_oicw.server.json). COICWZhc (vtable 0x181D27BE8) has the same precache and fire. Weapon ids = Item.csv oicw 183, oicwzhc 668; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    183,
+    668
+  ],
+  "sounds": [
+    {
+      "event": "oicw",
+      "sample": "weapons/oicw-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F26030: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "oicw",
+      "model": "models/rshell_big.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 17,
+      "velocityScale": 1.5,
+      "upAdd": -50,
+      "note": "sub_180F26030: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "oicw",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.3,
+          "color": [
+            35,
+            35,
+            35
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.35,
+          "color": [
+            30,
+            30,
+            30
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.3,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F26030, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/oicw_grenade_shoot1.wav",
+    "weapons/oicw_grenade_shoot2.wav"
+  ]
+}

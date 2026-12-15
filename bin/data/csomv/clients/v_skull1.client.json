@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "skull-1 (CSkull1 weapon id 130, CSkull1Zhc 638)",
+  "source": "client.dll x64 (build 10977): CSkull1 vtable 0x181D33AC0 and CSkull1Zhc vtable 0x181D34148 share precache (slot 4) sub_18112DA10 (skull1-1.wav, skull1-2.wav, pshell.mdl, events \"skull1\" and \"skull1_rapid\"). Fire handlers sub_180F37AB0 (skull1) and sub_180F37AC0 (skull1_rapid) (dispatcher sub_180F56FA0) both call sub_180ED33D0(args, rapid): fire animation 2 + RandomLong(0,1) (shoot1-2), rapid 4 + RandomLong(0,1) (SP_shoot1-2); then it rolls RandomLong(0,15): odd plays skull1-1.wav, even skull1-2.wav, pitch 94 + that roll (attenuation 0.6). It works out shell velocities (forward 35, up -11, right -16 / +16, x0.75 +25) but never calls EV_EjectBrass: no shell. Weapon ids = Item.csv skull1 130, skull1ZHC 638; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    130,
+    638
+  ],
+  "variables": {
+    "roll": {
+      "note": "RandomLong(0,15) sub_180ED33D0 rolls per shot: odd plays skull1-1, even skull1-2; the pitch is 94 + the same roll",
+      "random": [
+        0,
+        15
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "skull1",
+      "sample": "weapons/skull1-1.wav",
+      "when": {
+        "roll": {
+          "mod": 2,
+          "==": 1
+        }
+      },
+      "pitchAdd": "roll",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180ED33D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll); skull1 and skull1_rapid play the same"
+    },
+    {
+      "event": "skull1",
+      "sample": "weapons/skull1-2.wav",
+      "when": {
+        "roll": {
+          "mod": 2,
+          "==": 0
+        }
+      },
+      "pitchAdd": "roll",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180ED33D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll); skull1 and skull1_rapid play the same"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "skull1",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180ED33D0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

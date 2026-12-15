@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m134 xmas (CM134XMAS weapon id 76, CM134XMASZhc 622)",
+  "source": "client.dll x64 (build 10977): CM134XMAS vtable 0x181D0CEF0 and CM134XMASZhc vtable 0x181D0D578 share precache (slot 4) sub_181084AD0 (m134-1.wav, m134_spindown.wav, m134_spinup.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134\" and \"m134FA\"), the same events as CM134, so they fire the m134 handler sub_180F16110 (dispatcher sub_180F56FA0): m134-1.wav, two shells per bullet (shell762_m134.mdl from attachment 1, shell762_m134_01.mdl from attachment 2), fire animation 4 restarted at most once per second (\"m134FA\" sub_180F16720 only resets that timer). v_m134_xmas.mdl has the same shoot events as v_m134.mdl: 5001 option 136 and 5031 option 127 (attachment 3) per bullet, so \"shotSkipOptions\" keeps the 5031 flash from playing the sound and ejecting shells again. Spin-up / spin-down and reload sounds are mdl events (5007). Weapon ids = Item.csv M134_Xmas 76, M134_XmasZHC 622; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    76,
+    622
+  ],
+  "shotSkipOptions": [
+    "127"
+  ],
+  "sounds": [
+    {
+      "event": "m134",
+      "sample": "weapons/m134-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F16110: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "m134",
+      "model": "models/shell762_m134.mdl",
+      "attachment": 1,
+      "side": [
+        -1,
+        1
+      ],
+      "spin": 10,
+      "velocityScale": 1.2,
+      "upAdd": -75,
+      "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    },
+    {
+      "event": "m134",
+      "model": "models/shell762_m134_01.mdl",
+      "attachment": 2,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "velocityScale": 1.2,
+      "upAdd": -75,
+      "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "m134",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F16110, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

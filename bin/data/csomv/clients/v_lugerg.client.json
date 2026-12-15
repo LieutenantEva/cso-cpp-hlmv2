@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "luger gold (CLugerG, weapon id 99)",
+  "source": "client.dll x64 (build 10977): CLugerG vtable 0x181D07F98, precache (slot 4) sub_18107B780 (luger-1.wav, pshell.mdl, event \"lugerg\"); fire handler sub_180F14C90 (dispatcher sub_180F56FA0) plays fire animation 3 (shoot_empty) when bparam1 (a1 + 64) is set, else 1 + RandomLong(0,1) (shoot1-2), and luger-1.wav (attenuation 0.8, pitch 87 + RandomLong(0,18)); pshell.mdl, velocity x0.5 +45. Weapon id = Item.csv lugerg 99; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    99
+  ],
+  "shotSequences": [
+    "shoot_empty"
+  ],
+  "sounds": [
+    {
+      "event": "lugerg",
+      "sample": "weapons/luger-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        87,
+        105
+      ],
+      "note": "sub_180F14C90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "lugerg",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.5,
+      "upAdd": 45,
+      "note": "sub_180F14C90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and +45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "lugerg",
+      "attachment": 0,
+      "forward": -3,
+      "randomScale": [
+        0.1,
+        0.25
+      ],
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.0,
+          "color": [
+            7,
+            7,
+            7
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 20,
+          "scale": 0.1,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.0,
+          "color": [
+            13,
+            13,
+            13
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F14C90: the puffs start at attachment 0 - forward * 3; s = RandomFloat(0.1, 0.25) per shot, scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

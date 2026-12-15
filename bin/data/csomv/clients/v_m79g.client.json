@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "m79 gold (CM79G weapon id 132, CM79GZhc 640)",
+  "source": "client.dll x64 (build 10977): CM79G vtable 0x181D1A3D8 and CM79GZhc vtable 0x181D1AA60 share precache (slot 4) sub_1810C42A0 (no sample, no shell model (+540 = 0), event \"m79\", m79_rocket) and CM79's client fire code (slot 166 sub_1810C2790); fire handler sub_180F1DD30 (dispatcher sub_180F56FA0) only, for the local view model, sets EF_MUZZLEFLASH and plays fire animation 1 (shoot1, which also holds the reload) when bparam1 (a1 + 64) > 0, else 2 (shoot2, the empty shot): no sound and no shell. The fire sound comes from the server: mp.dll CM79G / CM79GZhc slot 166 is CM79's sub_1814B2030 (see \"sequenceEffects\"). The game names its own models/v_m79g.mdl (same sequences and events as v_m79.mdl). Weapon ids = Item.csv m79g 132, m79gZHC 640 (m79gs 419 has its own model and event); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    132,
+    640
+  ]
+}

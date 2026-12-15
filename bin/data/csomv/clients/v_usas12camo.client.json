@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "usas12 camo (CUSAS12CAMO, weapon id 88)",
+  "source": "client.dll x64 (build 10977): CUSAS12CAMO vtable 0x181D4B718, precache (slot 4) sub_1811807A0 (usas-1.wav, shotgunshell.mdl, event \"usas12camo\"); fire handler sub_180F42910 (dispatcher sub_180F56FA0) calls the shared shotgun helper sub_180F36DF0(args, 1, shotgunshell.mdl, usas-1.wav, 18) like the usas12 handler (which also sets two bullet fields first): it plays the passed sample and fire animation 1 + roll (usas_shoot1-2). Weapon id = Item.csv usas12camo 88; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    88
+  ],
+  "sounds": [
+    {
+      "event": "usas12camo",
+      "sample": "weapons/usas-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F36DF0 (from sub_180F42910): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "usas12camo",
+      "model": "models/shotgunshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "bounce": 2,
+      "velocityScale": 1.25,
+      "upAdd": -50,
+      "note": "sub_180F42910 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "usas12camo",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

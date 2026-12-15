@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "type": "hw",
+  "model": "models/shop/s_weapon/s_mg3.mdl",
+  "source": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's.",
+  "skinModels": [
+    {
+      "model": "models/shop/s_weapon/s_mg3kor.mdl",
+      "texturePrefix": "@mg3kor_",
+      "weaponIds": [
+        342
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3chn.mdl",
+      "texturePrefix": "@mg3chn_",
+      "weaponIds": [
+        343
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3twn.mdl",
+      "texturePrefix": "@mg3twn_",
+      "weaponIds": [
+        344
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3jpn.mdl",
+      "texturePrefix": "@mg3jpn_",
+      "weaponIds": [
+        345
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3idn.mdl",
+      "texturePrefix": "@mg3idn_",
+      "weaponIds": [
+        346
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3usa.mdl",
+      "texturePrefix": "@mg3usa_",
+      "weaponIds": [
+        347
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3can.mdl",
+      "texturePrefix": "@mg3can_",
+      "weaponIds": [
+        348
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3tur.mdl",
+      "texturePrefix": "@mg3tur_",
+      "weaponIds": [
+        349
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3rus.mdl",
+      "texturePrefix": "@mg3rus_",
+      "weaponIds": [
+        350
+      ]
+    },
+    {
+      "model": "models/shop/s_weapon/s_mg3deu.mdl",
+      "texturePrefix": "@mg3deu_",
+      "weaponIds": [
+        351
+      ]
+    }
+  ]
+}

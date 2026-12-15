@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "balrog-i (CBalrog1 weapon id 191, CBalrog1Zhc 673)",
+  "source": "client.dll x64 (build 10977): CBalrog1 vtable 0x181B26B40 and CBalrog1Zhc vtable 0x181CD1EB0 share precache (slot 4) sub_180FA31C0 (balrog1-1.wav, balrog1-2.wav, pshell.mdl, event \"balrog1\") and fire (slot 166 sub_180FA3220 -> sub_180FA4150, PlaybackEvent call disassembly: bparam1 = [this+0x25C] & 2, bparam2 = 0); fire handler sub_180EED940 (dispatcher sub_180F56FA0): fire animation 2 + (bparam1 != 0) (shootA, or shootB when the weapon state bit 2 is set, body argument 2), three gunsmoke puffs, pshell.mdl ejected; balrog1-2.wav when bparam1 (a1 + 64) is not 0, balrog1-1.wav otherwise (attenuation 0.6). Weapon ids = Item.csv balrog1 191, balrog1zhc 673 (balrog1b 244 and balrog11 203 are other classes); no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    191,
+    673
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64) of the \"balrog1\" event = [this+0x25C] & 2 (sub_180FA4150, PlaybackEvent call disassembly): set -> shootB and balrog1-2.wav, clear -> shootA and balrog1-1.wav",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "state bit 2 clear (shootA)"
+        },
+        {
+          "value": 2,
+          "label": "state bit 2 set (shootB)"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shootB",
+          "value": 2
+        },
+        {
+          "label": "shootA",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "balrog1",
+      "sample": "weapons/balrog1-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EED940: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "balrog1",
+      "sample": "weapons/balrog1-2.wav",
+      "when": {
+        "bparam1": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EED940: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "balrog1",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180EED940: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "balrog1",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EED940, when byte_182D1E8F8 == 1 (the gunsmoke command) (three puffs)"
+    }
+  ]
+}

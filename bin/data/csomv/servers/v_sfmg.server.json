@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_sfmg.mdl",
+  "source": "mp.dll x64 (build 10977): the SFMG mode switch sub_181521640 (CSFMG / CSFMGZhc / CY23S1SFMG share precache sub_181521130, fire slot 166 sub_1815211C0, reload slot 168 sub_181521470).",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "changeA"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/sfmg_changeb.wav",
+          "volume": 1.0,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "sub_181521640 sets weapon state +604 bit 0x10 (to B mode), plays weapon animation 6 (changeA), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/sfmg_changeb.wav, volume 1.0, attenuation 0.8, 0, pitch 100)"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "changeB"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/sfmg_changea.wav",
+          "volume": 1.0,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "sub_181521640 clears weapon state +604 bit 0x10 (back to A mode), plays weapon animation 13 (changeB), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/sfmg_changea.wav, volume 1.0, attenuation 0.8, 0, pitch 100); the mdl's changeB also plays sfmg_changeb.wav at frame 9 (event 5004)"
+        }
+      ]
+    }
+  ]
+}

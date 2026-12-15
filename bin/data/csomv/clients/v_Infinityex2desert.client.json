@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "infinity ex2 desert (CINFINITYEX2DESERT, weapon id 558)",
+  "source": "client.dll x64 (build 10977): CINFINITYEX2DESERT vtable 0x181B8A100 precache sub_18097CC80 is a thunk to CINFINITYEX2's sub_1810303E0 (infi-1.wav, pshell.mdl, the same six infinity events as CINFINITY), so it fires the infinity handlers. Its own v_Infinityex2desert.mdl has the same sequences and muzzle events as v_infinityex2.mdl (left gun 5001, right gun 5011); build 10977's deploy (slot 104 = CINFINITYEX2's sub_181032250) names models/v_infinityex2.mdl, so that build shows the desert skin on v_infinityex2. fire handlers (dispatcher sub_180F56FA0) infinity_left_rapid0 / _rapid1 / _single sub_180F0BF80 / sub_180F0BF90 / sub_180F0BFA0 and infinity_right_rapid0 / _rapid1 / _single sub_180F0C560 / sub_180F0C570 / sub_180F0C580 all jump to sub_180ED2BB0(args, left, rapid, variant). It plays fire animation left 2 / right 4 (shoot_left / shoot_right; 3 / 5 = *last when iparam2 <= 1) for single shots and left 6 + variant / right 8 + variant (SP_shoot_*1-2; 10 / 11 = sp_shoot_*last) for rapid fire, so the left gun is mdl muzzle 5001 and the right gun 5011. Sound infi-1.wav (monkeyswpnset2-1.wav instead, with no shell, when bparam1 is set). Shell pshell.mdl from attachment 2 (left) / 3 (right), velocity x0.75 +25. Single shots pass a right offset of -16 for both hands; rapid fire passes -10 with the view right / up vectors swapped first (the guns are held sideways), which the shells' \"roll\" gives. bparam1 / bparam2: every CINFINITY / EX1 / EX2 fire (client sub_18102A420 etc., PlaybackEvent at 0x18102A9A7) sends both as 0; only CMonkeyWPNSet2 sends bparam1 1 (monkeyswpnset2-1.wav, no shell) and bparam2 = 1 from its secondary (rapid) attack, so the helper's bparam2 velocity flip never reaches a shell. Weapon ids = Item.csv infinityex2desert 558; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    558
+  ],
+  "variables": {
+    "fire": {
+      "note": "single shot or rapid fire: the infinity_*_single events play shoot_left / shoot_right (and *last), the infinity_*_rapid0/1 events SP_shoot_* / sp_shoot_*last, so the sequence label tells which; the shells differ",
+      "default": "single",
+      "values": [
+        "single",
+        "rapid"
+      ],
+      "bySequence": [
+        {
+          "label": "sp_shoot_*",
+          "value": "rapid"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "infinity_left_single",
+      "sample": "weapons/infi-1.wav",
+      "muzzleEvent": 5001,
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180ED2BB0 (left gun; also infinity_left_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "infinity_right_single",
+      "sample": "weapons/infi-1.wav",
+      "muzzleEvent": 5011,
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180ED2BB0 (right gun; also infinity_right_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "infinity_left_single",
+      "model": "models/pshell.mdl",
+      "when": {
+        "fire": "single"
+      },
+      "muzzleEvent": 5001,
+      "attachment": 2,
+      "side": 1,
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180ED2BB0 (left gun, single): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    },
+    {
+      "event": "infinity_left_rapid",
+      "model": "models/pshell.mdl",
+      "when": {
+        "fire": "rapid"
+      },
+      "muzzleEvent": 5001,
+      "attachment": 2,
+      "side": 1,
+      "roll": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180ED2BB0 (left gun, rapid): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and +25 to the vertical speed, axes turned before the velocity: right = -up and up = right with cl_righthand 0, right = up and up = -right otherwise (the guns are held sideways), EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    },
+    {
+      "event": "infinity_right_single",
+      "model": "models/pshell.mdl",
+      "when": {
+        "fire": "single"
+      },
+      "muzzleEvent": 5011,
+      "attachment": 3,
+      "side": 1,
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180ED2BB0 (right gun, single): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    },
+    {
+      "event": "infinity_right_rapid",
+      "model": "models/pshell.mdl",
+      "when": {
+        "fire": "rapid"
+      },
+      "muzzleEvent": 5011,
+      "attachment": 3,
+      "side": 1,
+      "roll": [
+        -1,
+        1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180ED2BB0 (right gun, rapid): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and +25 to the vertical speed, axes turned before the velocity: right = up and up = -right with cl_righthand 0, right = -up and up = right otherwise (the guns are held sideways), EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "infinity_left_single",
+      "muzzleEvent": 5001,
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    },
+    {
+      "event": "infinity_right_single",
+      "muzzleEvent": 5011,
+      "attachment": 1,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

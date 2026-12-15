@@ -1,4 +1,5 @@
 {
+  "type": "client",
   "weapon": "linkattacksg",
   "source": "client.dll: CLinkAttackSG precache sub_180AA2EE0, deploy vfunc +1152 sub_180AA3950, update vfunc +1168 sub_180AA39C0",
   "viewModelParts": [
@@ -9,37 +10,23 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0
+          "sequence": "idle"
         },
         {
           "name": "Change start",
           "sequence": "change_start",
-          "body": 0,
           "skin": 1,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Charges > 0: sequence 1, skin 1; weapons/linkattacksg_change_start.wav."
         },
         {
           "name": "Charged",
           "sequence": "change",
-          "body": 0,
           "skin": 1,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Sequence 2, skin 1, 0.7 s after Change start."
         },
         {
           "name": "Change end",
           "sequence": "change_end",
-          "body": 0,
-          "skin": 0,
-          "frame": 0,
-          "frameRate": 1.0,
           "note": "Charges back to 0: sequence 3, skin 0; weapons/linkattacksg_change_end.wav."
         }
       ]

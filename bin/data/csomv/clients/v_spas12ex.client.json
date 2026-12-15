@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "spas-12 deluxe (CSPAS12EX weapon id 138, CSPAS12EXZhc 642)",
+  "source": "client.dll x64 (build 10977): CSPAS12EX vtable 0x181D41208 and CSPAS12EXZhc vtable 0x181D41890 share precache (slot 4) sub_181152270 (spas12ex-1.wav, shotgunshell.mdl, event \"spas12\"), the SPAS-12's event; fire handler sub_180F30F50 (dispatcher sub_180F56FA0) branches on iparam1 (a1 + 56): 137 plays fire animation 1 + RandomLong(0,1) (shoot1-2) and spas12-1.wav; 138 / 146 (spas12ex / spas12ex2) play animation 7 (shoot3) and spas12ex-1.wav when bparam1 (a1 + 64) is set, else shoot1-2 and spas12-1.wav (attenuation 0.52); any other iparam1 plays no animation and no sound. shotgunshell.mdl from attachment 1 (forward 22, up -9, right -11 for cl_righthand 0 / +11 otherwise), velocity x1.25 -50, sound type 2, spin 3. Their client fire code (slot 166 sub_1811522C0) sends \"spas12\" with iparam1 = 138 and bparam1 = weapon state (+0x25C) bit 2, the mode the mdl's func_change1 / func_change2 switch (it also picks other spread / damage values). Reload: see \"sequenceEffects\" (mp.dll slot 168 sub_18155BE20: start_reload / insert, + 8 in that mode = start_reload2 / insert2). Weapon ids = Item.csv spas12ex 138, spas12exZHC 642; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    138,
+    642
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "weapon state bit 2 (the func_change mode) sent as bparam1: set -> shoot3 and spas12ex-1, clear -> shoot1-2 and spas12-1",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "normal (shoot1-2)"
+        },
+        {
+          "value": 1,
+          "label": "changed (shoot3)"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shoot3",
+          "value": 1
+        },
+        {
+          "label": "shoot*",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "spas12",
+      "sample": "weapons/spas12-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F30F50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot (iparam1 138, bparam1 clear)"
+    },
+    {
+      "event": "spas12",
+      "sample": "weapons/spas12ex-1.wav",
+      "when": {
+        "bparam1": 1
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F30F50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot (iparam1 138, bparam1 set)"
+    }
+  ],
+  "shells": [
+    {
+      "event": "spas12",
+      "model": "models/shotgunshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "bounce": 2,
+      "velocityScale": 1.25,
+      "upAdd": -50,
+      "note": "sub_180F30F50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "spas12",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F30F50, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

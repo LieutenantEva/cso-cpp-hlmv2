@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "usas-12 y24s2 (CY24S2Usas12 weapon id 578)",
+  "source": "client.dll x64 (build 10977): CY24S2Usas12 precache sub_180E49170 runs CUSAS12's (usas-1.wav, shotgunshell.mdl, event \"usas12\"), then registers its own event \"y24s2usas12\" (handler sub_180F4EEA0, outside the dispatcher) into the fire event slot (+696) and loads y24s2usas12-1.wav, -2.wav, -2_exp.wav, _axe_whirlwind.wav, _ready.wav, the hatchet models and sprite; its fire code sub_180E493A0 runs CUSAS12's sub_18117DFD0, which so sends \"y24s2usas12\". Handler sub_180F4EEA0 sets bparam2 to 6 and calls the shared shotgun helper sub_180F36DF0 with y24s2usas12-1.wav (fire animation 1 + roll = usas_shoot1-2 of this mdl; same shell as usas12). The hatchet attack (-2 samples, models) is other code, not modelled. Weapon id = Item.csv y24s2usas12 578; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    578
+  ],
+  "sounds": [
+    {
+      "event": "y24s2usas12",
+      "sample": "weapons/y24s2usas12-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F36DF0 (from sub_180F4EEA0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "y24s2usas12",
+      "model": "models/shotgunshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "bounce": 2,
+      "velocityScale": 1.25,
+      "upAdd": -50,
+      "note": "sub_180F4EEA0 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/y24s2usas12-2.wav",
+    "weapons/y24s2usas12-2_exp.wav",
+    "weapons/y24s2usas12_axe_whirlwind.wav",
+    "weapons/y24s2usas12_ready.wav"
+  ]
+}

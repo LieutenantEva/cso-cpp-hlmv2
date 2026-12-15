@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_ksg12g.mdl",
+  "source": "mp.dll x64 (build 10977): CKSG12G shares CKSG12's server weapon code (precache sub_18145A650, fire slot 166 sub_18145A6C0, reload slot 168 sub_18145ACD0 -> sub_181958D60); each step's note gives the details.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "insert"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": [
+            "weapons/reload1.wav",
+            "weapons/reload3.wav"
+          ],
+          "channel": 3,
+          "attenuation": 0.8,
+          "pitch": [
+            85,
+            116
+          ],
+          "note": "Server weapon code (mp.dll sub_181958D60, the shared shotgun reload): CKSG12 / CSPAS12 reload slot 168 sub_18145ACD0 passes Src (\"\") and 0, so each shell insert (reload state 1 -> 2) does EMIT_SOUND_DYN(player, CHAN_ITEM 3, RandomLong(0,1) ? reload1.wav : reload3.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)); the mdl's insert sequence also plays m3_insertshell.wav (event 5004)."
+        }
+      ]
+    }
+  ]
+}

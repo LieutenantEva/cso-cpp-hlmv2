@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "triple tactical knife (CThrowingKnifeEx2, weapon id 220)",
+  "source": "client.dll x64 (build 10977): CThrowingKnifeEx2 precache (slot 4) sub_180D7D300 (the \"tknifeex2\" event id and the \"throwingknife_entity\" class, nothing else) and fire (slot 166 sub_180D7C000 -> sub_180D7C1F0, shared by CThrowingKnife, CThrowingKnifeEx and CThrowingKnifeEx2): fire animation 1 (shoot1, body argument = vfunc +1408 != 0) and no client fire event (no PlaybackEvent call, no event handler); the throw is a server entity (its shoot2 sound: servers/v_tknifeex2.server.json) (\"throwingknife_entity\", nullsub_40 on the client). The throw sound tknife_shoot1.wav and the draw sound are 5004 events inside the mdl (shoot1 frame 5, draw). Weapon id = Item.csv tknifeex2 220; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    220
+  ]
+}

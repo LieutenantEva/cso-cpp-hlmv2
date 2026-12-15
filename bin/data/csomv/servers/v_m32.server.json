@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_m32.mdl",
+  "source": "mp.dll x64 (build 10977): the server weapon code that plays the fire sound (sub_1814988F0); the client event handler plays none, each step's note gives the details. CM32Venom (weapon id 400): sub_1811F1BA0, own entry.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shoot1",
+        "shoot2"
+      ],
+      "everyLoop": true,
+      "when": {
+        "weaponId": 170
+      },
+      "steps": [
+        {
+          "sound": "weapons/m32-1.wav",
+          "volume": 0.7,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "Server weapon code: CM32 / CM32BRBot slot 208 (mp.dll sub_1814988F0, called by the attack through vfunc +0x680) spawns the grenade (sub_180BDF070) and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/m32-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly), the same shot the client's m32 event animates with shoot1 / shoot2. Not for CM32Venom (400, own entry below); CY26S1M32 (729) has its own model v_y26s1m32: its slot 208 is the empty sub_180864440 and its attack sub_1816C0050 neither spawns nor sounds."
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "shoot1",
+        "shoot2"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/m32venom-1.wav",
+          "volume": 0.7,
+          "channel": 3,
+          "attenuation": 0.8,
+          "note": "Server weapon code: CM32Venom slot 208 (mp.dll sub_1811F1BA0) spawns the venom grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/m32venom-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly); the attack and the client \"m32\" event are CM32's. The venom has its own item id (400) but no view model of its own in the KR archives (v_m32venom.mdl is named by mp.dll, only @m32venom_* textures and d_m32venom.mdl exist), so it is probably a texture-only variant of v_m32.mdl and fires through this file."
+        }
+      ],
+      "when": {
+        "weaponId": 400
+      }
+    }
+  ]
+}

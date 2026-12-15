@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "ak47 dragon (CAK47DRAGON, weapon id 81)",
+  "source": "client.dll x64 (build 10977): CAK47DRAGON vtable 0x181CC8F10, precache (slot 4) sub_180F68BA0 (ak47-1.wav, ak47-2.wav, rshell.mdl, event \"ak47\"; deploy sub_180F688F0 names models/v_ak47dragon.mdl), so it fires the ak47 handler sub_180EE6F90 (dispatcher sub_180F56FA0): ak47-1.wav (akm-1.wav only for view-model variant id 124 = v_ak47_akm). v_ak47dragon.mdl has v_ak47.mdl's sequence order (plus reloadD at the end). Weapon id = Item.csv AK47Dragon 81; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    81
+  ],
+  "sounds": [
+    {
+      "event": "ak47",
+      "sample": "weapons/ak47-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EE6F90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "ak47",
+      "model": "models/rshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 9,
+      "upAdd": -75,
+      "note": "sub_180EE6F90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "ak47",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.35,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EE6F90, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "precacheOnly": [
+    "weapons/ak47-2.wav"
+  ]
+}
