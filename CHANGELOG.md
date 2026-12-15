@@ -26,12 +26,17 @@
 
 * **Display scaling**: the viewer is per-monitor DPI aware (PerMonitorV2), so Windows no longer stretches it into a blurry bitmap at 125%, 150% and above. Text and controls are drawn sharp at the display's scale and resize when the window moves to a monitor with another scale; the number fields, the Options dialog and the control bar's minimum height scale with it.
 * **Weapon paint on textures with a `bindSpr` sprite** (such as texture 0 of `v_jumpspirit`, whose model JSON binds `ef_jumpspirit_body.spr` in every sequence) is shown: the sprite frame no longer replaces the paint image. As in hw.dll's StudioSetupSkin, a texture replaced by a weapon paint or a character hand texture also ignores the model JSON's `fadeTex` and `colorTex`.
+* **CSO Scale Fix** list (now **Bone scaling** on the CSO Misc tab), for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
+
+### V2.21
+
+#### Fixes
+
 * **Large CSO installs** are now mounted completely. The readers kept one stream open per archive and ran into the MSVC runtime's limit of 512 streams: an x86 NA install (608 packages) mounted 509 packages and no NARs. Archive files are now opened for each read.
 * **Cut-out pixels in replacement textures** stay transparent: palette index 255 of an 8-bit BMP loaded in place of a masked texture gets alpha 0 and is made black, so filtering doesn't bring the key color into the edges.
 * **Forearm-only tattoos** (images smaller than 512x512, such as `tiger` and `tttiger22`) are no longer stretched over the whole hand texture; they go on the bottom left of a 512x512 copy of the model's own skin. This differs from hw.dll, which pastes at the same position but uses the tattoo file itself as the image underneath.
 * **View model parts no longer turn white** while the Attachments, Bones or Hitboxes tab, the wireframe overlay or an `r_show*` overlay is on. The tab's selection is marked on the main model only, and its markers are drawn on top of the parts.
 * The QC strings of the **Attachments** and **Hitboxes** tabs accept bone 0.
-* **CSO Scale Fix** list (now **Bone scaling** on the CSO Misc tab), for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
 
 ### V2.2
 
