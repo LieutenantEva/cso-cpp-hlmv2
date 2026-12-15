@@ -27,6 +27,7 @@
 * **Display scaling**: the viewer is per-monitor DPI aware (PerMonitorV2), so Windows no longer stretches it into a blurry bitmap at 125%, 150% and above. Text and controls are drawn sharp at the display's scale and resize when the window moves to a monitor with another scale; the number fields, the Options dialog and the control bar's minimum height scale with it.
 * **Weapon paint on textures with a `bindSpr` sprite** (such as texture 0 of `v_jumpspirit`, whose model JSON binds `ef_jumpspirit_body.spr` in every sequence) is shown: the sprite frame no longer replaces the paint image. As in hw.dll's StudioSetupSkin, a texture replaced by a weapon paint or a character hand texture also ignores the model JSON's `fadeTex` and `colorTex`.
 * **CSO Scale Fix** list (now **Bone scaling** on the CSO Misc tab), for broken knees and wrong poses in later player sequences (such as `roll` of `buffclass23s2tr`): client.dll reads their animation values with fixed scales (position 1/256, rotation 1/10240) instead of the bone's scales. **Player** does so from sequence 198 on, **Shop** from sequence 14 on and is picked for `-shop` models; **Default** keeps the bone's scales.
+* **Sprites that are not square** (such as the 128x96 `rifle_smoke1-3.spr` of the gun smoke) are drawn right: the frame loader read the pixels column for row, which only works for square frames, so these showed as horizontal white streaks (and read past the frame data).
 
 ### V2.21
 

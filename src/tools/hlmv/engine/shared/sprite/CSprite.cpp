@@ -114,14 +114,17 @@ byte* LoadSpriteFrame( byte* pIn, mspriteframe_t** ppFrame, const int iFrame, co
 
 	byte* out  = rgba.get();
 
-	for( int i = 0; i<iWidth; i++ )
+	//Row by row: the pixels are stored width * height, rows of iWidth. (The old loop ran rows over the width, which only
+	//worked for square frames: a 128x96 frame such as rifle_smoke came out as horizontal streaks, read past its data.)
+	for( int iRow = 0; iRow < iHeight; ++iRow )
 	{
-		for( int j = 0; j<iHeight; j++, out += 4 )
+		for( int iCol = 0; iCol < iWidth; ++iCol, out += 4 )
 		{
-			out[ 0 ] = pRGBAPalette[ pPixelData[ i * pSpriteFrame->width + j ] * 4 ];
-			out[ 1 ] = pRGBAPalette[ pPixelData[ i * pSpriteFrame->width + j ] * 4 + 1 ];
-			out[ 2 ] = pRGBAPalette[ pPixelData[ i * pSpriteFrame->width + j ] * 4 + 2 ];
-			out[ 3 ] = pRGBAPalette[ pPixelData[ i * pSpriteFrame->width + j ] * 4 + 3 ];
+			const byte* const pColor = &pRGBAPalette[ pPixelData[ iRow * iWidth + iCol ] * 4 ];
+			out[ 0 ] = pColor[ 0 ];
+			out[ 1 ] = pColor[ 1 ];
+			out[ 2 ] = pColor[ 2 ];
+			out[ 3 ] = pColor[ 3 ];
 		}
 	}
 
