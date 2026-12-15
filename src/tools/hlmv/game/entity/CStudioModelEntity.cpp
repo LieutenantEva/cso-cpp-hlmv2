@@ -1119,7 +1119,7 @@ float CStudioModelEntity::GetShellFrame( const ShellTempEnt& shell ) const
 		return 0.0f;
 
 	const mstudioseqdesc_t* const pSeq = pHdr->GetSequence( shell.iSequence );
-	const float flElapsed = static_cast<float>( WorldTime.GetCurrentTime() ) - shell.flStart;
+	const float flElapsed = m_flViewEffectClock - shell.flStart;
 	const float flLast = static_cast<float>( std::max( 0, pSeq->numframes - 1 ) );
 	const float flFrame = std::max( 0.0f, flElapsed * pSeq->fps * shell.flFrameRate );
 
@@ -1429,7 +1429,7 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 			tempEnt.bView = true;
 			tempEnt.bPlaced = true;
 			tempEnt.iSequence = PickSequence( pHdr, step.iSequenceMin, step.iSequenceMax, step.sequenceNames );
-			tempEnt.flStart = flTime;
+			tempEnt.flStart = m_flViewEffectClock;
 			tempEnt.flFrameRate = step.flFrameRate;
 			tempEnt.flDie = flTime + ( step.flLife > 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
 
@@ -2603,6 +2603,9 @@ float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
 	if (m_flFrame < (pseqdesc->numframes - 1) || shouldLoop)
 	{
 		m_flFrame += flIncrement;
+
+		//The attached view models play on the weapon's clock: it stops with the sequence (or at speed 0).
+		m_flViewEffectClock += dt * m_flFrameRate;
 	}
 
 	if( pseqdesc->numframes <= 1 )

@@ -486,6 +486,7 @@ private:
 	};
 
 	std::vector<ShellTempEnt> m_Shells;
+	float m_flViewEffectClock = 0;	//!< Seconds the weapon's animation has played (speed applied); the attached view models' clock.
 	float m_flShellTime = -1;
 	std::map<std::string, std::unique_ptr<studiomdl::CStudioModel>> m_ShellModels;	//!< By json name, null if not found.
 
