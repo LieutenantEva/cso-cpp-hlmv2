@@ -1034,7 +1034,14 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 				const mstudioseqdesc_t* const pSeq = pShellHdr->GetSequence( shell.iSequence );
 				const float flElapsed = static_cast<float>( WorldTime.GetCurrentTime() ) - shell.flStart;
 
-				info.flFrame = std::clamp( flElapsed * pSeq->fps * shell.flFrameRate, 0.0f, static_cast<float>( std::max( 0, pSeq->numframes - 1 ) ) );
+				const float flLast = static_cast<float>( std::max( 0, pSeq->numframes - 1 ) );
+				const float flFrame = std::max( 0.0f, flElapsed * pSeq->fps * shell.flFrameRate );
+
+				//A looping sequence (an idle) keeps playing, as the engine animates a model entity.
+				if( ( pSeq->flags & STUDIO_LOOPING ) && flLast > 0.0f )
+					info.flFrame = flFrame - static_cast<int>( flFrame / flLast ) * flLast;
+				else
+					info.flFrame = std::min( flFrame, flLast );
 			}
 		}
 
@@ -1289,6 +1296,9 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 
 	case ClientEffectStep::Type::Remove:
 		removeAttachEffects( step.bRemoveAll );
+		//The remove call (+1680 command 1) also clears the attached model entity.
+		m_Shells.erase( std::remove_if( m_Shells.begin(), m_Shells.end(),
+			[]( const ShellTempEnt& shell ) { return shell.bView; } ), m_Shells.end() );
 		break;
 
 	case ClientEffectStep::Type::LoopSound:
