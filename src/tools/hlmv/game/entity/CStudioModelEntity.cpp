@@ -130,7 +130,7 @@ void ReadSequenceEffects( const util::JsonValue& root, const std::string& jsonFi
 			if( item.HasKey( "sequences" ) && item.Get( "sequences" ).IsArray() )
 			{
 				for( const auto& pattern : item.Get( "sequences" ).AsArray() )
-					effect.sequencePatterns.push_back( pattern.AsString() );
+					effect.sequencePatterns.push_back( CStudioModelEntity::ParseSequenceSpec( pattern ) );
 			}
 
 			//"when" on the entry (all steps) and on single steps, as for sounds; the client's variables (weaponId built in).
@@ -148,12 +148,20 @@ void ReadSequenceEffects( const util::JsonValue& root, const std::string& jsonFi
 				{
 					step.type = stepItem.GetBool( "model", false ) ? ClientEffectStep::Type::AttachModel : ClientEffectStep::Type::Attach;
 
-					//"sequence" (a model effect): one number, or [ min, max ] for RandomLong( min, max ).
+					//"sequence" (a model effect): a sequence name, or a list of names (one at random; a name twice is twice
+					//as likely, like RandomLong's repeated index). Numbers still work: one index, or [ min, max ].
 					if( stepItem.HasKey( "sequence" ) )
 					{
 						const auto& sequence = stepItem.Get( "sequence" );
 
-						if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
+						if( sequence.IsString() )
+							step.sequenceNames.push_back( sequence.AsString() );
+						else if( sequence.IsArray() && !sequence.AsArray().empty() && sequence.AsArray()[ 0 ].IsString() )
+						{
+							for( const auto& name : sequence.AsArray() )
+								step.sequenceNames.push_back( name.AsString() );
+						}
+						else if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
 						{
 							step.iSequenceMin = sequence.AsArray()[ 0 ].AsInt();
 							step.iSequenceMax = sequence.AsArray()[ 1 ].AsInt();
@@ -169,7 +177,8 @@ void ReadSequenceEffects( const util::JsonValue& root, const std::string& jsonFi
 					step.leftHandSprite = stepItem.GetString( "leftHandSprite" );
 					step.iAttachment = stepItem.GetInt( "attachment", 0 );
 					step.flScale = stepItem.GetFloat( "scale", 0.1f );
-					step.flFrameRate = stepItem.GetFloat( "fps", 10.0f );
+					//A sprite animates at "fps" frames per second (default 10); a model plays its sequence at its own rate times "speedMultiplier" (default 1).
+					step.flFrameRate = stepItem.GetBool( "model", false ) ? stepItem.GetFloat( "speedMultiplier", 1.0f ) : stepItem.GetFloat( "fps", 10.0f );
 					step.iFlags = stepItem.GetInt( "flags", 0 );
 					step.flLife = stepItem.GetFloat( "life", 0.0f );
 					step.bSkipIfLast = stepItem.GetBool( "skipIfLast", false );
@@ -276,6 +285,23 @@ bool MatchLabelPattern( const char* pszPattern, const char* pszText )
 }
 }
 
+CStudioModelEntity::SequenceSpec CStudioModelEntity::ParseSequenceSpec( const util::JsonValue& value )
+{
+	SequenceSpec spec;
+
+	if( value.IsNumber() )
+		spec.iIndex = std::max( 0, value.AsInt() );
+	else
+		spec.pattern = value.AsString();
+
+	return spec;
+}
+
+bool CStudioModelEntity::SequenceMatches( const SequenceSpec& spec, const int iSequence, const char* const pszLabel )
+{
+	return spec.iIndex >= 0 ? spec.iIndex == iSequence : MatchLabelPattern( spec.pattern.c_str(), pszLabel ? pszLabel : "" );
+}
+
 std::string CStudioModelEntity::ClientValue::ToString() const
 {
 	if( bString )
@@ -336,7 +362,7 @@ std::map<std::string, CStudioModelEntity::ClientValue> CStudioModelEntity::Evalu
 		else
 		{
 			const auto rule = std::find_if( variable.bySequence.begin(), variable.bySequence.end(),
-				[ pszLabel ]( const ClientVariable::SequenceRule& rule ) { return MatchLabelPattern( rule.labelPattern.c_str(), pszLabel ); } );
+				[ & ]( const ClientVariable::SequenceRule& rule ) { return SequenceMatches( rule.sequence, m_iSequence, pszLabel ); } );
 
 			if( rule != variable.bySequence.end() )
 				value = rule->value;
@@ -667,6 +693,24 @@ int ClientRandomLong( const int iLow, const int iHigh )
 	return iHigh <= iLow ? iLow : iLow + std::rand() % ( iHigh - iLow + 1 );
 }
 
+//The sequence of a tempent model: one of the names at random, or RandomLong( min, max ); clamped to the model's.
+int PickSequence( const studiohdr_t* pHdr, const int iMin, const int iMax, const std::vector<std::string>& names )
+{
+	if( names.empty() )
+		return std::clamp( ClientRandomLong( iMin, iMax ), 0, std::max( 0, pHdr->numseq - 1 ) );
+
+	const std::string& name = names[ ClientRandomLong( 0, static_cast<int>( names.size() ) - 1 ) ];
+
+	for( int i = 0; i < pHdr->numseq; ++i )
+	{
+		if( MatchLabelPattern( name.c_str(), pHdr->GetSequence( i )->label ) )
+			return i;
+	}
+
+	Warning( "Sequence '%s' not found in the effect model\n", name.c_str() );
+	return 0;
+}
+
 //sv_gravity: HUD_TempEntUpdate takes the gravity the engine passes (cl_gravity), 800 by default.
 constexpr float CLIENT_GRAVITY = 800.0f;
 
@@ -795,7 +839,7 @@ void CStudioModelEntity::TriggerShells( const int iMuzzleEvent, const std::map<s
 			iVariations *= std::max( 1, pHdr->GetBodypart( i )->nummodels );
 
 		tempEnt.iBody = ClientRandomLong( 0, iVariations - 1 );
-		tempEnt.iSequence = std::clamp( ClientRandomLong( shell.iSequenceMin, shell.iSequenceMax ), 0, std::max( 0, pHdr->numseq - 1 ) );
+		tempEnt.iSequence = PickSequence( pHdr, shell.iSequenceMin, shell.iSequenceMax, shell.sequenceNames );
 		tempEnt.flDie = flTime + SHELL_LIFE;
 
 		m_Shells.push_back( tempEnt );
@@ -1003,7 +1047,7 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 	if( vecScale.x == 0 || vecScale.y == 0 || vecScale.z == 0 )
 		return;
 
-	for( const auto& shell : m_Shells )
+	for( auto& shell : m_Shells )
 	{
 		if( !shell.bPlaced || !shell.pModel )
 			continue;
@@ -1026,30 +1070,111 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 		info.flFrame = 0;
 
 		if( shell.bView )
-		{
-			const studiohdr_t* const pShellHdr = shell.pModel->GetStudioHeader();
-
-			if( shell.iSequence >= 0 && shell.iSequence < pShellHdr->numseq )
-			{
-				const mstudioseqdesc_t* const pSeq = pShellHdr->GetSequence( shell.iSequence );
-				const float flElapsed = static_cast<float>( WorldTime.GetCurrentTime() ) - shell.flStart;
-
-				const float flLast = static_cast<float>( std::max( 0, pSeq->numframes - 1 ) );
-				const float flFrame = std::max( 0.0f, flElapsed * pSeq->fps * shell.flFrameRate );
-
-				//A looping sequence (an idle) keeps playing, as the engine animates a model entity.
-				if( ( pSeq->flags & STUDIO_LOOPING ) && flLast > 0.0f )
-					info.flFrame = flFrame - static_cast<int>( flFrame / flLast ) * flLast;
-				else
-					info.flFrame = std::min( flFrame, flLast );
-			}
-		}
+			info.flFrame = GetShellFrame( shell );
 
 		info.iBodygroup = shell.iBody;
 		info.iSkin = 0;
 		info.pLocalTransform = &local;
 
+		//The flash of the model's own muzzle events (at its own attachment), drawn for at least one frame.
+		if( shell.bMuzzleFlash )
+		{
+			if( shell.bMuzzleFlashDrawn && static_cast<float>( WorldTime.GetCurrentTime() ) >= shell.flMuzzleFlashEnd )
+				shell.bMuzzleFlash = false;
+			else if( !( flags & renderer::DrawFlag::NODRAW ) )
+				info.pMuzzleFlash = &shell.muzzleFlash;
+		}
+
 		g_pStudioMdlRenderer->DrawModel( &info, flags & ~renderer::DrawFlag::WIREFRAME_OVERLAY );
+
+		if( info.pMuzzleFlash )
+			shell.bMuzzleFlashDrawn = true;
+	}
+}
+
+bool CStudioModelEntity::IsShotMuzzleEvent( const CAnimEvent& event ) const
+{
+	if( m_ShotSkipEvents.empty() )
+		return true;
+
+	const char* pszLabel = "";
+
+	if( m_pModel && event.iSequence >= 0 && event.iSequence < m_pModel->GetStudioHeader()->numseq )
+		pszLabel = m_pModel->GetStudioHeader()->GetSequence( event.iSequence )->label;
+
+	return std::none_of( m_ShotSkipEvents.begin(), m_ShotSkipEvents.end(), [ & ]( const ShotSkipEvent& skip )
+		{
+			if( skip.iEvent != event.iIndex )
+				return false;
+
+			return SequenceMatches( skip.sequence, event.iSequence, pszLabel );
+		} );
+}
+
+float CStudioModelEntity::GetShellFrame( const ShellTempEnt& shell ) const
+{
+	const studiohdr_t* const pHdr = shell.pModel->GetStudioHeader();
+
+	if( shell.iSequence < 0 || shell.iSequence >= pHdr->numseq )
+		return 0.0f;
+
+	const mstudioseqdesc_t* const pSeq = pHdr->GetSequence( shell.iSequence );
+	const float flElapsed = static_cast<float>( WorldTime.GetCurrentTime() ) - shell.flStart;
+	const float flLast = static_cast<float>( std::max( 0, pSeq->numframes - 1 ) );
+	const float flFrame = std::max( 0.0f, flElapsed * pSeq->fps * shell.flFrameRate );
+
+	//A looping sequence (an idle) keeps playing, as the engine animates a model entity.
+	if( ( pSeq->flags & STUDIO_LOOPING ) && flLast > 0.0f )
+		return flFrame - static_cast<int>( flFrame / flLast ) * flLast;
+
+	return std::min( flFrame, flLast );
+}
+
+void CStudioModelEntity::DispatchShellEvents()
+{
+	for( auto& shell : m_Shells )
+	{
+		if( !shell.bView || !shell.pModel )
+			continue;
+
+		const studiohdr_t* const pHdr = shell.pModel->GetStudioHeader();
+
+		if( shell.iSequence < 0 || shell.iSequence >= pHdr->numseq )
+			continue;
+
+		const mstudioseqdesc_t* const pSeq = pHdr->GetSequence( shell.iSequence );
+		const float flFrame = GetShellFrame( shell );
+		const float flFrom = shell.flLastFrame < 0 ? 0.0f : shell.flLastFrame;
+		const bool bWrapped = flFrame < flFrom;
+
+		shell.flLastFrame = flFrame;
+
+		const mstudioevent_t* const pEvents = reinterpret_cast<const mstudioevent_t*>( reinterpret_cast<const byte*>( pHdr ) + pSeq->eventindex );
+
+		for( int i = 0; i < pSeq->numevents; ++i )
+		{
+			const float flEventFrame = static_cast<float>( pEvents[ i ].frame );
+
+			//From the last dispatch up to this frame; a looping animation that went round also takes the start.
+			const bool bFire = bWrapped ? ( flEventFrame >= flFrom || flEventFrame < flFrame )
+										: ( flEventFrame >= flFrom && flEventFrame < flFrame );
+
+			if( !bFire || pEvents[ i ].event < EVENT_CLIENT )
+				continue;
+
+			CAnimEvent event;
+			event.iEvent = pEvents[ i ].event;
+			event.iFrame = pEvents[ i ].frame;
+			event.pszOptions = pEvents[ i ].options;
+
+			if( IsMuzzleEvent( event.iEvent ) )
+			{
+				if( !IsEffectEvent( event.iEvent, event.pszOptions ) )
+					TriggerMuzzleFlash( event.iEvent, event.pszOptions, true, &shell );
+			}
+			else
+				HandleShellSoundEvent( event );
+		}
 	}
 }
 
@@ -1077,7 +1202,7 @@ bool CStudioModelEntity::CheckShotSequence()
 
 	for( size_t i = 0; i < m_ShotSequences.size(); ++i )
 	{
-		if( MatchLabelPattern( m_ShotSequences[ i ].c_str(), pszLabel ) )
+		if( SequenceMatches( m_ShotSequences[ i ], iSequence, pszLabel ) )
 		{
 			m_bShotForceFlash = i < m_ShotForceFlash.size() && m_ShotForceFlash[ i ];
 			return true;
@@ -1133,7 +1258,7 @@ bool CStudioModelEntity::CheckEmptySequence()
 	const char* const pszLabel = pHdr->GetSequence( iSequence )->label;
 
 	return std::any_of( m_EmptySequences.begin(), m_EmptySequences.end(),
-		[ pszLabel ]( const std::string& pattern ) { return MatchLabelPattern( pattern.c_str(), pszLabel ); } );
+		[ & ]( const SequenceSpec& spec ) { return SequenceMatches( spec, iSequence, pszLabel ); } );
 }
 
 void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
@@ -1149,7 +1274,18 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 
 	m_flEffectFrame = m_flFrame;
 
-	if( !bNewSequence && !bStartedOver )
+	//A Misc pick changed on the current sequence: the game's think sends an attached model again when its state changes
+	//(CBloodHunter, sub_18084AF30), so only those steps run again.
+	std::vector<int> picks;
+	picks.reserve( m_ClientVariables.size() );
+
+	for( const auto& variable : m_ClientVariables )
+		picks.push_back( variable.iPicked );
+
+	const bool bPicksChanged = !bNewSequence && !bStartedOver && picks != m_EffectPicks;
+	m_EffectPicks = std::move( picks );
+
+	if( !bNewSequence && !bStartedOver && !bPicksChanged )
 		return;
 
 	m_iEffectSequence = iSequence;
@@ -1185,8 +1321,12 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 		if( bStartedOver && !effect.bEveryLoop )
 			continue;
 
+		if( bPicksChanged && std::none_of( effect.steps.begin(), effect.steps.end(),
+			[]( const ClientEffectStep& step ) { return step.type == ClientEffectStep::Type::AttachModel; } ) )
+			continue;
+
 		if( std::none_of( effect.sequencePatterns.begin(), effect.sequencePatterns.end(),
-			[ pszLabel ]( const std::string& pattern ) { return MatchLabelPattern( pattern.c_str(), pszLabel ); } ) )
+			[ & ]( const SequenceSpec& spec ) { return SequenceMatches( spec, iSequence, pszLabel ); } ) )
 			continue;
 
 		if( !holds( effect.conditions ) )
@@ -1194,6 +1334,9 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 
 		for( const auto& step : effect.steps )
 		{
+			if( bPicksChanged && step.type != ClientEffectStep::Type::AttachModel )
+				continue;
+
 			if( holds( step.conditions ) )
 				RunEffectStep( step, iRightHand );
 		}
@@ -1285,7 +1428,7 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 			tempEnt.pModel = pModel;
 			tempEnt.bView = true;
 			tempEnt.bPlaced = true;
-			tempEnt.iSequence = std::clamp( ClientRandomLong( step.iSequenceMin, step.iSequenceMax ), 0, std::max( 0, pHdr->numseq - 1 ) );
+			tempEnt.iSequence = PickSequence( pHdr, step.iSequenceMin, step.iSequenceMax, step.sequenceNames );
 			tempEnt.flStart = flTime;
 			tempEnt.flFrameRate = step.flFrameRate;
 			tempEnt.flDie = flTime + ( step.flLife > 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
@@ -1393,7 +1536,7 @@ void CStudioModelEntity::ClearClientEffects()
 		[]( const studiomdl::SpriteTempEnt& tempEnt ) { return tempEnt.bAttachEffect; } ), m_SpriteTempEnts.end() );
 }
 
-void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const pszOptions, const bool bViewModel )
+void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const pszOptions, const bool bViewModel, ShellTempEnt* const pShell )
 {
 	if( !IsMuzzleEvent( iEvent ) )
 		return;
@@ -1463,6 +1606,10 @@ void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const
 
 	if( bViewModelOption && iStyle >= 1 && iStyle <= 4 )
 	{
+		//The moving tempents belong to the weapon's model.
+		if( pShell )
+			return;
+
 		//Styles 1 and 4 spawn on every fifth call only: one counter for both (hw.dll dword_181BCEE20).
 		static int s_iCircleCounter = 0;
 
@@ -1510,6 +1657,19 @@ void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const
 		}
 
 		m_SpriteTempEnts.push_back( tempEnt );
+		return;
+	}
+
+	if( pShell )
+	{
+		pShell->muzzleFlash.pSprite = pSprite;
+		pShell->muzzleFlash.iAttachment = iAttachment;
+		pShell->muzzleFlash.flScale = flScale;
+		pShell->muzzleFlash.iFrame = std::rand() % pSprite->numframes;
+		pShell->muzzleFlash.flRoll = flRoll;
+		pShell->bMuzzleFlash = true;
+		pShell->bMuzzleFlashDrawn = false;
+		pShell->flMuzzleFlashEnd = static_cast<float>( WorldTime.GetCurrentTime() ) + 0.01f;
 		return;
 	}
 
@@ -1778,7 +1938,7 @@ void CStudioModelEntity::LoadClientConfig()
 	m_bBuiltInWeaponIdVariable = false;
 	m_MuzzleOptionAdds.clear();
 	m_MuzzleSkipEvents.clear();
-	m_ShotSkipOptions.clear();
+	m_ShotSkipEvents.clear();
 	m_ShotSequences.clear();
 	m_ShotForceFlash.clear();
 	m_bShotForceFlash = false;
@@ -1896,11 +2056,23 @@ void CStudioModelEntity::LoadClientConfig()
 			m_MuzzleSkipEvents.push_back( item.AsInt() );
 	}
 
-	//"shotSkipOptions": [ "125" ]: muzzle events with these options only flash; they are no shot (no fire sound, no shell).
-	if( root.HasKey( "shotSkipOptions" ) && root.Get( "shotSkipOptions" ).IsArray() )
+	//"shotSkipEvents": [ { "sequence": 3, "event": 1 } ]: those muzzle events (sequence index or name, event index in that
+	//sequence's list) only flash; they are no shot (no fire sound, no shell, no smoke).
+	if( root.HasKey( "shotSkipEvents" ) && root.Get( "shotSkipEvents" ).IsArray() )
 	{
-		for( const auto& item : root.Get( "shotSkipOptions" ).AsArray() )
-			m_ShotSkipOptions.push_back( item.AsString() );
+		for( const auto& item : root.Get( "shotSkipEvents" ).AsArray() )
+		{
+			if( !item.IsObject() || !item.HasKey( "sequence" ) || !item.HasKey( "event" ) )
+				continue;
+
+			ShotSkipEvent skip;
+			skip.iEvent = item.GetInt( "event", -1 );
+
+			//"sequence": an index, or a name (a label, '*' = any text).
+			skip.sequence = ParseSequenceSpec( item.Get( "sequence" ) );
+
+			m_ShotSkipEvents.push_back( std::move( skip ) );
+		}
 	}
 
 	//"shotSequences": [ "shoot*" ]: sequences (labels, '*' = any text) whose start stands for a shot, for models without
@@ -1913,12 +2085,12 @@ void CStudioModelEntity::LoadClientConfig()
 		{
 			if( item.IsObject() )
 			{
-				m_ShotSequences.push_back( item.HasKey( "sequence" ) ? item.Get( "sequence" ).AsString() : std::string() );
+				m_ShotSequences.push_back( item.HasKey( "sequence" ) ? ParseSequenceSpec( item.Get( "sequence" ) ) : SequenceSpec() );
 				m_ShotForceFlash.push_back( item.HasKey( "forceDrawMuzzleFlash" ) && item.Get( "forceDrawMuzzleFlash" ).AsBool() );
 			}
 			else
 			{
-				m_ShotSequences.push_back( item.AsString() );
+				m_ShotSequences.push_back( ParseSequenceSpec( item ) );
 				m_ShotForceFlash.push_back( false );
 			}
 		}
@@ -1929,7 +2101,7 @@ void CStudioModelEntity::LoadClientConfig()
 	if( root.HasKey( "emptySequences" ) && root.Get( "emptySequences" ).IsArray() )
 	{
 		for( const auto& item : root.Get( "emptySequences" ).AsArray() )
-			m_EmptySequences.push_back( item.AsString() );
+			m_EmptySequences.push_back( ParseSequenceSpec( item ) );
 	}
 
 	//"variables": { "bparam1": { "note": "...", "default": 1, "values": [ { "value": 1, "label": "silenced" }, 0 ],
@@ -1971,7 +2143,7 @@ void CStudioModelEntity::LoadClientConfig()
 				for( const auto& rule : item.Get( "bySequence" ).AsArray() )
 				{
 					if( rule.IsObject() && rule.HasKey( "label" ) && rule.HasKey( "value" ) )
-						variable.bySequence.push_back( { rule.GetString( "label" ), ReadClientValue( rule.Get( "value" ) ) } );
+						variable.bySequence.push_back( { ParseSequenceSpec( rule.Get( "label" ) ), ReadClientValue( rule.Get( "value" ) ) } );
 				}
 			}
 
@@ -2062,7 +2234,14 @@ void CStudioModelEntity::LoadClientConfig()
 			{
 				const auto& sequence = item.Get( "sequence" );
 
-				if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
+				if( sequence.IsString() )
+					shell.sequenceNames.push_back( sequence.AsString() );
+				else if( sequence.IsArray() && !sequence.AsArray().empty() && sequence.AsArray()[ 0 ].IsString() )
+				{
+					for( const auto& name : sequence.AsArray() )
+						shell.sequenceNames.push_back( name.AsString() );
+				}
+				else if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
 				{
 					shell.iSequenceMin = sequence.AsArray()[ 0 ].AsInt();
 					shell.iSequenceMax = sequence.AsArray()[ 1 ].AsInt();
@@ -2495,6 +2674,8 @@ int CStudioModelEntity::GetAnimationEvent( CAnimEvent& event, float flStart, flo
 			event.iEvent = pevent[ index ].event;
 			event.iFrame = pevent[ index ].frame;
 			event.pszOptions = pevent[ index ].options;
+			event.iSequence = m_iSequence;
+			event.iIndex = index;
 			return index + 1;
 		}
 	}

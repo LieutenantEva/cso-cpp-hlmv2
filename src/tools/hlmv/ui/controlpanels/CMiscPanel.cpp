@@ -430,7 +430,7 @@ void CMiscPanel::UpdateServerData()
 			std::string sequences;
 
 			for( const auto& pattern : effect.sequencePatterns )
-				sequences += ( sequences.empty() ? "" : ", " ) + pattern;
+				sequences += ( sequences.empty() ? "" : ", " ) + pattern.ToString();
 
 			if( effect.bEveryLoop )
 				sequences += " (each loop)";

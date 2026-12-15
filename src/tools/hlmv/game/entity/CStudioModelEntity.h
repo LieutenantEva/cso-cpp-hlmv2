@@ -214,6 +214,21 @@ public:
 	*	roll or the weapon's mode. Its value for a shot: a new roll if "random", else the value picked in the Misc tab,
 	*	else the first "bySequence" rule whose label pattern matches the current sequence, else "default".
 	*/
+	/**
+	*	A sequence given in the client json: an integer is the sequence's index in the model (sequence names can repeat),
+	*	a string a label pattern ('*' matches any text, case ignored).
+	*/
+	struct SequenceSpec
+	{
+		std::string pattern;
+		int iIndex = -1;		//!< >= 0: matches that sequence only.
+
+		std::string ToString() const { return iIndex >= 0 ? std::to_string( iIndex ) : pattern; }
+	};
+
+	static SequenceSpec ParseSequenceSpec( const util::JsonValue& value );
+	static bool SequenceMatches( const SequenceSpec& spec, int iSequence, const char* pszLabel );
+
 	struct ClientVariable
 	{
 		std::string name;
@@ -234,7 +249,7 @@ public:
 
 		struct SequenceRule
 		{
-			std::string labelPattern;	//!< '*' matches any text, case ignored.
+			SequenceSpec sequence;		//!< The sequence the rule is for: an index, or a label pattern.
 			ClientValue value;
 		};
 
@@ -288,6 +303,7 @@ public:
 		int iSpin = 1;					//!< EV_EjectBrass multiplies the random angular velocity by this.
 		int iSequenceMin = 0;			//!< The tempent's sequence is RandomLong( min, max ) (the frame stays 0).
 		int iSequenceMax = 0;
+		std::vector<std::string> sequenceNames;	//!< Instead of min / max: one of these sequence names, picked at random.
 		float flSide[ 2 ] = { 1, -1 };	//!< Sign of the sideways speed along the view's right: cl_righthand 0, other values.
 		int iRoll[ 2 ] = { 0, 0 };		//!< Quarter turn of the view's right / up axes before the velocity: 0 none,
 										//!< 1 right = -up and up = right, -1 right = up and up = -right; cl_righthand 0, other values.
@@ -370,6 +386,7 @@ public:
 		float flLife = 0;				//!< Seconds, 0 = until removed.
 		int iSequenceMin = 0;			//!< AttachModel: the model's sequence is RandomLong( min, max ).
 		int iSequenceMax = 0;
+		std::vector<std::string> sequenceNames;	//!< Instead of min / max: one of these sequence names, picked at random.
 		bool bSkipIfLast = false;		//!< Not added when it is the sprite the last such step added (the weapon remembers it until deployed).
 
 		bool bRemoveAll = false;
@@ -390,7 +407,7 @@ public:
 
 	struct ClientSequenceEffect
 	{
-		std::vector<std::string> sequencePatterns;	//!< Sequence labels, '*' matches any text, case ignored.
+		std::vector<SequenceSpec> sequencePatterns;	//!< Sequences by index or label pattern.
 		std::vector<ClientEffectStep> steps;
 		bool bEveryLoop = false;	//!< Runs again each time the sequence starts over (the game sends the animation again).
 		std::vector<ClientCondition> conditions;	//!< "when": the entry runs only if all hold when its sequence starts.
@@ -415,13 +432,19 @@ private:
 
 	std::vector<ClientMuzzleOptionAdd> m_MuzzleOptionAdds;
 	std::vector<int> m_MuzzleSkipEvents;	//!< "muzzleSkipEvents": muzzle events the client ignores for this weapon id.
-	std::vector<std::string> m_ShotSkipOptions;	//!< "shotSkipOptions": muzzle options that are an extra flash of a shot, not a shot.
-	std::vector<std::string> m_ShotSequences;	//!< "shotSequences": sequences whose start stands for a shot (mdls without muzzle events).
+	struct ShotSkipEvent
+	{
+		SequenceSpec sequence;		//!< The sequence: an index, or a label pattern.
+		int iEvent = -1;			//!< The event's index in the sequence's list.
+	};
+
+	std::vector<ShotSkipEvent> m_ShotSkipEvents;	//!< "shotSkipEvents": the muzzle events that are an extra flash of a shot, not a shot.
+	std::vector<SequenceSpec> m_ShotSequences;	//!< "shotSequences": sequences whose start stands for a shot (mdls without muzzle events).
 	std::vector<bool> m_ShotForceFlash;	//!< Parallel to m_ShotSequences: "forceDrawMuzzleFlash" of that entry (default false).
 	bool m_bShotForceFlash = false;	//!< The entry CheckShotSequence last matched has "forceDrawMuzzleFlash".
 	int m_iShotSequence = -1;	//!< Sequence CheckShotSequence last saw.
 	float m_flShotFrame = 0;
-	std::vector<std::string> m_EmptySequences;	//!< "emptySequences": the "shoot empty" sequences (labels, '*' = any text).
+	std::vector<SequenceSpec> m_EmptySequences;	//!< "emptySequences": the "shoot empty" sequences (labels, '*' = any text).
 	int m_iEmptySequence = -1;	//!< Sequence CheckEmptySequence last saw.
 	float m_flEmptyFrame = 0;
 
@@ -455,6 +478,11 @@ private:
 		float flStart = 0;
 		float flFrameRate = 1;
 		float flDie = 0;
+		float flLastFrame = -1;			//!< View effect: the frame its animation events were last dispatched for, -1 = none yet.
+		studiomdl::MuzzleFlash muzzleFlash;	//!< View effect: the flash of its own muzzle events, at its own attachment.
+		bool bMuzzleFlash = false;
+		bool bMuzzleFlashDrawn = false;
+		float flMuzzleFlashEnd = 0;
 	};
 
 	std::vector<ShellTempEnt> m_Shells;
@@ -468,6 +496,7 @@ private:
 	std::map<std::string, sprite::msprite_t*> m_EffectSprites;	//!< Attach effect sprites by name, null if not found.
 	int m_iEffectSequence = -1;		//!< Sequence the effects last ran for, -1 = none (the helper's +24).
 	float m_flEffectFrame = 0;		//!< Frame seen by the last effects update, to tell when the sequence starts over.
+	std::vector<int> m_EffectPicks;	//!< The Misc picks seen by the last effects update: a change re-sends the attached models.
 	std::string m_LastSkipSprite;	//!< The helper's +20: the sprite the last bSkipIfLast step added.
 
 	//The weapon's idle sound: sample (+392), interval (+424), repeat (+428), played (+429), next play time (+388, < 0 = stopped).
@@ -575,13 +604,11 @@ public:
 	bool CheckEmptySequence();
 
 	/**
-	*	Whether a muzzle event with this option stands for a shot (fire sounds, shell). The game plays those from the
-	*	fire event, once per bullet; the viewer uses the model's muzzle events instead, minus the json's extra flashes.
+	*	Whether a muzzle event stands for a shot (fire sounds, shell, smoke). The game plays those from the fire event,
+	*	once per bullet; the viewer uses the model's muzzle events instead, minus the json's extra flashes
+	*	(shotSkipEvents, by sequence index or name and event index).
 	*/
-	bool IsShotMuzzleOption( const char* pszOptions ) const
-	{
-		return std::find( m_ShotSkipOptions.begin(), m_ShotSkipOptions.end(), pszOptions ? pszOptions : "" ) == m_ShotSkipOptions.end();
-	}
+	bool IsShotMuzzleEvent( const CAnimEvent& event ) const;
 
 	const std::vector<ClientVariable>& GetClientVariables() const { return m_ClientVariables; }
 
@@ -689,7 +716,24 @@ public:
 	*	file sprites/muzzleflash<index + 1>.spr, tens digit = scale / 10, hundreds digit 1 = no roll), draws a random
 	*	frame at a random roll. View model styles 1-4 (thousands digit) make a moving tempent instead, e.g. music notes.
 	*/
-	void TriggerMuzzleFlash( int iEvent, const char* pszOptions, bool bViewModel );
+	void TriggerMuzzleFlash( int iEvent, const char* pszOptions, bool bViewModel, ShellTempEnt* pShell = nullptr );
+
+	/**
+	*	The frame of a view effect model's animation now.
+	*/
+	float GetShellFrame( const ShellTempEnt& shell ) const;
+
+	/**
+	*	Dispatches the animation events of the attached view models (hw.dll animates them as model entities, so their
+	*	muzzle and sound events run like the weapon's): the flash comes at their own attachment.
+	*/
+	void DispatchShellEvents();
+
+	/**
+	*	A sound event (5004 ...) of an attached view model.
+	*/
+	virtual void HandleShellSoundEvent( const CAnimEvent& event ) {}
+
 
 	/**
 	*	Starts the effect of a '#' client event (game/EffectEvents.h), as hw.dll R_MuzzleFlash2 does: a sprite tempent

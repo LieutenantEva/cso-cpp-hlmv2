@@ -21,6 +21,10 @@ public:
 	virtual bool Spawn() override;
 
 	virtual void HandleAnimEvent( const CAnimEvent& event ) override;
+	virtual void HandleShellSoundEvent( const CAnimEvent& event ) override { PlaySoundEvent( event ); }
+
+	//Plays a sound event (5004, 5005, 5007...) of the weapon or of an attached model.
+	void PlaySoundEvent( const CAnimEvent& event );
 
 	/**
 	*	Plays the client json's fire sounds for a muzzle event. Which samples play comes from the json alone: each sound's "when" against the "variables" (event args, random rolls, mode) for this shot.

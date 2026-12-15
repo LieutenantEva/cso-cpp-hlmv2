@@ -149,6 +149,8 @@ struct MaterialOverride
 {
 	MaterialCullMode cull = MaterialCullMode::Unset;
 	MaterialBlendMode blend = MaterialBlendMode::Unset;
+	bool bBaseColor = false;							//!< "BaseColor" is set (Material::FromJson +236..248).
+	float baseColor[ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };	//!< RGBA; the alpha is the glass's 0.3 of v_bloodhunter.
 
 	bool IsTransparent() const { return blend == MaterialBlendMode::Translucent || blend == MaterialBlendMode::Additive; }
 };

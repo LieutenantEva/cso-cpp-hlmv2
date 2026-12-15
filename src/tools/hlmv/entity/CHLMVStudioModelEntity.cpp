@@ -143,8 +143,8 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	}
 
 	//Shots: the game's fire event plays the sound and ejects the shell; the viewer takes the muzzle events for it,
-	//except the json's "shotSkipOptions" (a second flash of the same shot).
-	if( IsMuzzleEvent( event.iEvent ) && IsShotMuzzleOption( event.pszOptions ) )
+	//except the json's "shotSkipEvents" (a second flash of the same shot).
+	if( IsMuzzleEvent( event.iEvent ) && IsShotMuzzleEvent( event ) )
 	{
 		//The handler's inputs for this shot (event args, random rolls, mode) all come from the json's "variables";
 		//its sound and its shell see the same values.
@@ -156,6 +156,40 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	}
 
 	//TODO: move to subclass.
+	switch( event.iEvent )
+	{
+	case SCRIPT_EVENT_SOUND:
+	case SCRIPT_EVENT_SOUND_VOICE:
+	case SCRIPT_CLIENT_EVENT_SOUND:
+	case CSO_CLIENT_EVENT_SOUND_5005:
+	case CSO_CLIENT_EVENT_SOUND_5007:
+	case CSO_CLIENT_EVENT_SOUND_5009:
+	case CSO_CLIENT_EVENT_SOUND_5010:
+	case CSO_CLIENT_EVENT_SOUND_5012:
+	case CSO_CLIENT_EVENT_SOUND_5008:
+		PlaySoundEvent( event );
+		break;
+
+	case CSO_CLIENT_EVENT_SPARKS:
+		TriggerSparkEvent( event.iEvent, event.pszOptions );
+		break;
+
+	case CSO_CLIENT_EVENT_HUD_STATE:
+		//client.dll only stores atoi( option ) in a global when the entity is the local player: no effect to show.
+		break;
+
+	case CSO_CLIENT_EVENT_SENTENCE:
+		//client.dll sub_1814D49B0: "%!name" is looked up in the game's sentence table and played, which needs
+		//the sentence data the viewer does not have (the same sentence names exist in no sample archive).
+		Message( "Event 5050 sentence \"%s\" not played: no sentence table\n", event.pszOptions );
+		break;
+
+	default: break;
+	}
+}
+
+void CHLMVStudioModelEntity::PlaySoundEvent( const CAnimEvent& event )
+{
 	switch( event.iEvent )
 	{
 	case SCRIPT_EVENT_SOUND:			// Play a named wave file
@@ -212,20 +246,6 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 			break;
 		}
 
-	case CSO_CLIENT_EVENT_SPARKS:
-		TriggerSparkEvent( event.iEvent, event.pszOptions );
-		break;
-
-	case CSO_CLIENT_EVENT_HUD_STATE:
-		//client.dll only stores atoi( option ) in a global when the entity is the local player: no effect to show.
-		break;
-
-	case CSO_CLIENT_EVENT_SENTENCE:
-		//client.dll sub_1814D49B0: "%!name" is looked up in the game's sentence table and played, which needs
-		//the sentence data the viewer does not have (the same sentence names exist in no sample archive).
-		Message( "Event 5050 sentence \"%s\" not played: no sentence table\n", event.pszOptions );
-		break;
-
 	default: break;
 	}
 }
@@ -246,6 +266,9 @@ void CHLMVStudioModelEntity::AnimThink()
 {
 	//The weapon's client think: effects for a new view model sequence (stickybomb sprites...).
 	UpdateSequenceEffects( m_pState->GetRightHand() );
+
+	//The attached view models animate as entities of their own: their muzzle and sound events.
+	DispatchShellEvents();
 
 	//Models without muzzle events: the start of a "shotSequences" sequence is the shot (sound, shell, smoke as for a
 	//muzzle event 5001).

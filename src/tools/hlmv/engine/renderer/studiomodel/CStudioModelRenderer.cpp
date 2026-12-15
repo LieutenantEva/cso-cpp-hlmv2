@@ -140,6 +140,15 @@ MeshMaterialState ResolveMeshMaterialState(
 		//Blend char '0'/'b' becomes 'a': alpha blending, drawn in the transparent pass.
 		state.blend = TextureNameBlend::Alpha;
 		state.bUnlit = true;
+		//The material's BaseColor (RGBA) multiplies the texture: v_bloodhunter's glass is { 1, 1, 1, 0.3 }, so the
+		//blood liquid inside shows through.
+		if (material.bBaseColor)
+		{
+			state.modR *= material.baseColor[0];
+			state.modG *= material.baseColor[1];
+			state.modB *= material.baseColor[2];
+			state.modA *= material.baseColor[3];
+		}
 		break;
 
 	case MaterialBlendMode::Additive:

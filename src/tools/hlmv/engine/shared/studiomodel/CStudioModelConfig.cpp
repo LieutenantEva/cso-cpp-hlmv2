@@ -197,6 +197,17 @@ const CommonMaterials& GetCommonMaterials(const std::string& jsonPath)
 		entry.cull = ParseMaterialCullMode(item.GetString("CullMode"));
 		entry.blend = ParseMaterialBlendMode(item.GetString("BlendMode"));
 
+		if (item.HasKey("BaseColor") && item.Get("BaseColor").IsArray())
+		{
+			const auto& color = item.Get("BaseColor").AsArray();
+			if (color.size() >= 4)
+			{
+				entry.bBaseColor = true;
+				for (size_t i = 0; i < 4; ++i)
+					entry.baseColor[i] = static_cast<float>(color[i].AsDouble(1.0));
+			}
+		}
+
 		if (entry.cull == MaterialCullMode::Unset && entry.blend == MaterialBlendMode::Unset)
 			continue;
 
