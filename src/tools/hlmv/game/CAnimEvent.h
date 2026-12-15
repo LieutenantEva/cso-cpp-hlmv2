@@ -7,6 +7,7 @@
 struct CAnimEvent final
 {
 	int			iEvent;
+	int			iFrame;		//The event's frame in the sequence (mstudioevent_t::frame).
 	const char* pszOptions;
 };
 

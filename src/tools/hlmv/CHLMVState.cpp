@@ -29,6 +29,11 @@ bool CHLMVState::IsModelFlipped() const
 	return cl_righthand.GetInt() > 0;
 }
 
+int CHLMVState::GetRightHand() const
+{
+	return cl_righthand.GetInt();
+}
+
 const glm::vec3 CHLMVState::DEFAULT_ROTATION = glm::vec3( -90.0f, 0, -90.0f );
 
 const float CHLMVState::DEFAULT_FOV = 65.0f;

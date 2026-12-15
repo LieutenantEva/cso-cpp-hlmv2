@@ -55,6 +55,11 @@ public:
 	*	Stops all sounds that are currently playing.
 	*/
 	virtual void StopAllSounds() = 0;
+
+	/**
+	*	Stops the playing sounds of this file (as given to PlaySound), like the engine's StopSound for a sample.
+	*/
+	virtual void StopSound( const char* pszFilename ) = 0;
 };
 }
 

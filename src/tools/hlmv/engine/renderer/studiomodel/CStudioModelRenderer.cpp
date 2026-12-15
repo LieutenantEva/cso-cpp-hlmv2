@@ -17,6 +17,8 @@
 #include "shared/studiomodel/CStudioModel.h"
 #include "shared/renderer/studiomodel/IStudioModelRendererListener.h"
 
+#include "engine/shared/sprite/sprite.h"
+
 #include "CStudioModelRenderer.h"
 #include "shared/studiomodel/StudioV2026.h"
 
@@ -490,7 +492,24 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 
 	glScalef( m_pRenderInfo->vecScale.x, m_pRenderInfo->vecScale.y, m_pRenderInfo->vecScale.z );
 
+	if( m_pRenderInfo->pLocalTransform )
+		glMultMatrixf( glm::value_ptr( *m_pRenderInfo->pLocalTransform ) );
+
 	SetUpBones();
+
+	//Where the attachments are this frame, for what starts there later (the shells).
+	if( m_pRenderInfo->pAttachmentOrigins && m_pRenderInfo->piNumAttachmentOrigins )
+	{
+		const int iCount = std::min( m_pStudioHdr->numattachments, m_pRenderInfo->iMaxAttachmentOrigins );
+
+		for( int i = 0; i < iCount; ++i )
+		{
+			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ i ];
+			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], m_pRenderInfo->pAttachmentOrigins[ i ] );
+		}
+
+		*m_pRenderInfo->piNumAttachmentOrigins = iCount;
+	}
 
 	SetupLighting();
 
@@ -526,6 +545,15 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 		}
 
 		m_MeshPass = MeshPass::All;
+
+		if( m_pRenderInfo->pMuzzleFlash )
+			DrawMuzzleFlash( *m_pRenderInfo->pMuzzleFlash );
+
+		if( m_pRenderInfo->pSpriteTempEnts )
+			DrawSpriteTempEnts( m_pRenderInfo->pSpriteTempEnts, m_pRenderInfo->iNumSpriteTempEnts );
+
+		if( m_pRenderInfo->pSparks )
+			DrawSparks( m_pRenderInfo->pSparks, m_pRenderInfo->iNumSparks );
 	}
 
 	//The overlays below turn off texturing, depth testing and so on. Restore the caller's state afterwards:
@@ -592,6 +620,178 @@ unsigned int CStudioModelRenderer::DrawModel( studiomdl::CModelRenderInfo* const
 	m_uiDrawnPolygonsCount += uiDrawnPolys;
 
 	return uiDrawnPolys;
+}
+
+void CStudioModelRenderer::DrawMuzzleFlash( const MuzzleFlash& flash )
+{
+	if( !m_pStudioHdr || !flash.pSprite || flash.pSprite->numframes <= 0 || flash.iAttachment < 0 || flash.iAttachment >= m_pStudioHdr->numattachments )
+		return;
+
+	const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ flash.iAttachment ];
+
+	glm::vec3 vecOrigin;
+	VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], vecOrigin );
+
+	DrawSpriteQuad( flash.pSprite, flash.iFrame, vecOrigin, flash.flScale, flash.flRoll );
+}
+
+void CStudioModelRenderer::DrawSpriteTempEnts( SpriteTempEnt* pTempEnts, const int iCount )
+{
+	if( !m_pStudioHdr )
+		return;
+
+	for( int i = 0; i < iCount; ++i )
+	{
+		SpriteTempEnt& tempEnt = pTempEnts[ i ];
+
+		if( !tempEnt.pSprite || tempEnt.pSprite->numframes <= 0 )
+			continue;
+
+		//The engine spawns it at the attachment's origin of the moment; it does not follow the model afterwards.
+		if( !tempEnt.bPlaced )
+		{
+			if( tempEnt.iAttachment < 0 || tempEnt.iAttachment >= m_pStudioHdr->numattachments )
+				continue;
+
+			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iAttachment ];
+
+			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], tempEnt.vecOrigin );
+			tempEnt.vecBase = tempEnt.vecOrigin;
+			tempEnt.bPlaced = true;
+		}
+
+		//Unless it follows an attachment (R_GetAttachmentPoint from curstate.body): then it is drawn there each frame.
+		glm::vec3 vecOrigin = tempEnt.vecOrigin;
+
+		if( tempEnt.iFollowAttachment >= 0 )
+		{
+			if( tempEnt.iFollowAttachment >= m_pStudioHdr->numattachments )
+				continue;
+
+			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iFollowAttachment ];
+
+			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], vecOrigin );
+		}
+
+		DrawSpriteQuad( tempEnt.pSprite, static_cast<int>( tempEnt.flFrame ), vecOrigin, tempEnt.flScale, tempEnt.flRoll, tempEnt.bAlpha, tempEnt.bOnTop, tempEnt.flAmount );
+	}
+}
+
+void CStudioModelRenderer::DrawSparks( SparkParticle* pSparks, const int iCount )
+{
+	if( !m_pStudioHdr )
+		return;
+
+	for( int i = 0; i < iCount; ++i )
+	{
+		SparkParticle& spark = pSparks[ i ];
+
+		if( !spark.bPlaced )
+		{
+			if( spark.iAttachment < 0 || spark.iAttachment >= m_pStudioHdr->numattachments )
+				continue;
+
+			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ spark.iAttachment ];
+
+			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], spark.vecOrigin );
+			spark.bPlaced = true;
+		}
+	}
+
+	glPushAttrib( GL_ENABLE_BIT | GL_CURRENT_BIT | GL_POINT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT );
+
+	glDisable( GL_TEXTURE_2D );
+	glDisable( GL_LIGHTING );
+	glDisable( GL_CULL_FACE );
+	glEnable( GL_BLEND );
+	glBlendFunc( GL_SRC_ALPHA, GL_ONE );
+	glDepthMask( GL_FALSE );
+	glEnable( GL_POINT_SMOOTH );
+	glPointSize( 3.0f );
+	glColor4f( 1.0f, 0.65f, 0.2f, 1.0f );
+
+	glBegin( GL_POINTS );
+
+	for( int i = 0; i < iCount; ++i )
+	{
+		if( pSparks[ i ].bPlaced )
+			glVertex3fv( glm::value_ptr( pSparks[ i ].vecOrigin ) );
+	}
+
+	glEnd();
+
+	glPopAttrib();
+}
+
+void CStudioModelRenderer::DrawSpriteQuad( const sprite::msprite_t* pSprite, const int iFrame, const glm::vec3& vecOrigin, const float flScale, const float flRoll,
+	const bool bAlpha, const bool bOnTop, const float flAmount )
+{
+	const sprite::mspriteframedesc_t& framedesc = pSprite->frames[ std::clamp( iFrame, 0, pSprite->numframes - 1 ) ];
+
+	const sprite::mspriteframe_t* pFrame = framedesc.type == sprite::spriteframetype_t::SINGLE ? framedesc.frameptr : framedesc.GetGroup()->frames[ 0 ];
+
+	if( !pFrame )
+		return;
+
+	//The camera's right and up in the model's space, from the modelview matrix (the model's scale is divided out of the size).
+	GLfloat modelview[ 16 ];
+	glGetFloatv( GL_MODELVIEW_MATRIX, modelview );
+
+	glm::vec3 vecRight( modelview[ 0 ], modelview[ 4 ], modelview[ 8 ] );
+	glm::vec3 vecUp( modelview[ 1 ], modelview[ 5 ], modelview[ 9 ] );
+
+	const float flModelScale = glm::length( vecRight );
+
+	if( flModelScale <= 0.0f )
+		return;
+
+	vecRight /= flModelScale;
+	vecUp = glm::normalize( vecUp );
+
+	const float flRollRad = glm::radians( flRoll );
+	const glm::vec3 vecRolledRight = vecRight * cosf( flRollRad ) + vecUp * sinf( flRollRad );
+	const glm::vec3 vecRolledUp = vecUp * cosf( flRollRad ) - vecRight * sinf( flRollRad );
+
+	const float flHalfWidth = pFrame->width * flScale * 0.5f / flModelScale;
+	const float flHalfHeight = pFrame->height * flScale * 0.5f / flModelScale;
+
+	const glm::vec3 vecX = vecRolledRight * flHalfWidth;
+	const glm::vec3 vecY = vecRolledUp * flHalfHeight;
+
+	glPushAttrib( GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_TEXTURE_BIT );
+
+	//Render mode 5 (additive), full amount, white (hw.dll sub_180911060); 4 (alpha blend) for the effect events' D.
+	glEnable( GL_TEXTURE_2D );
+	glBindTexture( GL_TEXTURE_2D, pFrame->gl_texturenum );
+	glTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
+	glEnable( GL_BLEND );
+	glBlendFunc( GL_SRC_ALPHA, bAlpha ? GL_ONE_MINUS_SRC_ALPHA : GL_ONE );
+
+	if( bOnTop )
+		glDisable( GL_DEPTH_TEST );
+	glDisable( GL_ALPHA_TEST );
+	glDisable( GL_CULL_FACE );
+	glDisable( GL_LIGHTING );
+	glDepthMask( GL_FALSE );
+	glColor4f( 1, 1, 1, flAmount );
+
+	glBegin( GL_TRIANGLE_STRIP );
+
+	glTexCoord2f( 0, 0 );
+	glVertex3fv( glm::value_ptr( vecOrigin - vecX + vecY ) );
+
+	glTexCoord2f( 1, 0 );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecX + vecY ) );
+
+	glTexCoord2f( 0, 1 );
+	glVertex3fv( glm::value_ptr( vecOrigin - vecX - vecY ) );
+
+	glTexCoord2f( 1, 1 );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecX - vecY ) );
+
+	glEnd();
+
+	glPopAttrib();
 }
 
 void CStudioModelRenderer::DrawSingleBone( const int iBone )

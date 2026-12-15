@@ -2,6 +2,7 @@
 
 #include <wx/sizer.h>
 #include <wx/gbsizer.h>
+#include <wx/arrstr.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
 #include <wx/stattext.h>
@@ -62,6 +63,10 @@ CMiscPanel::CMiscPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	GetMainSizer()->Add( sizer, wxSizerFlags().Border() );
 
+	//Filled per model from the client json's "variables".
+	m_pFireStateSizer = new wxFlexGridSizer( 2, 4, 4 );
+	GetMainSizer()->Add( m_pFireStateSizer, wxSizerFlags().Border() );
+
 	UpdateLeftHandView();
 
 	g_pCVar->InstallGlobalCVarHandler( this );
@@ -95,6 +100,68 @@ void CMiscPanel::InitializeUI()
 	m_pBoneScaling->Enable( pEntity != nullptr );
 
 	UpdateLeftHandView();
+	UpdateFireState();
+}
+
+void CMiscPanel::UpdateFireState()
+{
+	m_pFireStateSizer->Clear( true );
+
+	wxWindow* const pElemParent = GetElementParent();
+
+	auto pEntity = m_pHLMV->GetState()->GetEntity();
+
+	bool bAny = false;
+
+	if( pEntity )
+	{
+		const auto& variables = pEntity->GetClientVariables();
+
+		for( size_t uiVariable = 0; uiVariable < variables.size(); ++uiVariable )
+		{
+			const auto& variable = variables[ uiVariable ];
+
+			//Rolled per shot or nothing to pick: not settable.
+			if( variable.bRandom || variable.values.empty() )
+				continue;
+
+			if( !bAny )
+			{
+				m_pFireStateSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Fire state (client data):" ) );
+				m_pFireStateSizer->AddSpacer( 0 );
+				bAny = true;
+			}
+
+			wxArrayString choices;
+			choices.Add( variable.bySequence.empty()
+				? wxString::Format( "Auto (%s)", wxString::FromUTF8( variable.defaultValue.ToString() ) )
+				: wxString::Format( "Auto (by sequence, else %s)", wxString::FromUTF8( variable.defaultValue.ToString() ) ) );
+
+			for( const auto& choice : variable.values )
+			{
+				const std::string value = choice.value.ToString();
+				choices.Add( wxString::FromUTF8( choice.label.empty() ? value : choice.label + " (" + value + ")" ) );
+			}
+
+			auto pChoice = new wxChoice( pElemParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, choices );
+			pChoice->SetSelection( variable.iPicked + 1 );
+
+			if( !variable.note.empty() )
+				pChoice->SetToolTip( wxString::FromUTF8( variable.note ) );
+
+			pChoice->Bind( wxEVT_CHOICE, [ this, uiVariable, pChoice ]( wxCommandEvent& )
+			{
+				if( auto pEntity = m_pHLMV->GetState()->GetEntity(); pEntity )
+					pEntity->SetClientVariablePick( uiVariable, pChoice->GetSelection() - 1 );
+			} );
+
+			m_pFireStateSizer->Add( new wxStaticText( pElemParent, wxID_ANY, wxString::FromUTF8( variable.name ) + ":" ), wxSizerFlags().CenterVertical() );
+			m_pFireStateSizer->Add( pChoice );
+		}
+	}
+
+	GetMainSizer()->Layout();
+	pElemParent->Layout();
 }
 
 void CMiscPanel::UpdateLeftHandView()

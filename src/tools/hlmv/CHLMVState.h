@@ -77,6 +77,11 @@ public:
 	bool IsModelFlipped() const;
 
 	/**
+	*	cl_righthand as the game's client code reads it (some weapons pick a side or a sprite by whether it is 0).
+	*/
+	int GetRightHand() const;
+
+	/**
 	*	Whether faces are culled: the Backface Culling setting, ignored (off) while the model is mirrored, like hw.dll
 	*	draws a flipped view model.
 	*/

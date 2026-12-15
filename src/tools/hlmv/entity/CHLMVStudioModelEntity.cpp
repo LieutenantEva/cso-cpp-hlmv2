@@ -1,9 +1,19 @@
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+#include "game/EffectEvents.h"
 #include "game/SoundEvents.h"
 
 #include "soundsystem/SoundConstants.h"
 #include "soundsystem/ISoundSystem.h"
 
 #include "cvar/CCVar.h"
+
+#include "shared/CWorldTime.h"
+#include "shared/Logging.h"
 
 #include "../CHLMVState.h"
 
@@ -14,6 +24,9 @@ extern soundsystem::ISoundSystem* g_pSoundSystem;
 
 static cvar::CCVar s_ent_playsounds( "s_ent_playsounds", cvar::CCVarArgsBuilder().FloatValue( 0 ).HelpInfo( "Whether or not to play sounds triggered by animation events" ) );
 static cvar::CCVar s_ent_pitchframerate( "s_ent_pitchframerate", cvar::CCVarArgsBuilder().FloatValue( 0 ).HelpInfo( "If non-zero, event sounds are pitch modulated based on the framerate" ) );
+
+//client.dll byte_182FAF0BE[672 * entindex], set by the server (its readers pick the ZB5 zombie or human gauge art): HUD_StudioEvent draws no muzzle flash while it is set.
+static cvar::CCVar cl_zombie( "cl_zombie", cvar::CCVarArgsBuilder().FloatValue( 0 ).HelpInfo( "If non-zero, the weapon's owner has the client's per-entity zombie flag set: no muzzle flash is drawn" ) );
 
 LINK_ENTITY_TO_CLASS( studiomodel, CHLMVStudioModelEntity );
 
@@ -43,11 +56,99 @@ bool CHLMVStudioModelEntity::Spawn()
 
 	SetSkin( 0 );
 
+
 	return true;
+}
+
+void CHLMVStudioModelEntity::PlayFireSounds( const int iMuzzleEvent, const std::map<std::string, ClientValue>& values )
+{
+	if( !s_ent_playsounds.GetBool() || !g_pSoundSystem || !GetModel() )
+		return;
+
+	for( const auto& sound : GetClientSounds() )
+	{
+		if( !ClientSoundMatches( sound, values ) )
+			continue;
+
+		//Dual weapons have one muzzle event per gun and a sound per gun: the json says which ("muzzleEvent").
+		if( sound.iMuzzleEvent != 0 && sound.iMuzzleEvent != iMuzzleEvent )
+			continue;
+
+		int iPitch;
+
+		if( const auto add = values.find( sound.pitchAdd ); !sound.pitchAdd.empty() && add != values.end() && !add->second.bString )
+		{
+			//The handler reuses a roll for the pitch (anaconda: 94 + the roll that also picks the sample).
+			iPitch = sound.iPitchMin + static_cast<int>( add->second.flNumber );
+		}
+		else
+		{
+			const int iPitchMax = std::max( sound.iPitchMin, sound.iPitchMax );
+			iPitch = sound.iPitchMin + ( iPitchMax > sound.iPitchMin ? std::rand() % ( iPitchMax - sound.iPitchMin + 1 ) : 0 );
+		}
+
+		g_pSoundSystem->PlaySound( sound.sample.c_str(), sound.flVolume * soundsystem::VOLUME_NORM, iPitch );
+	}
+}
+
+bool CHLMVStudioModelEntity::IsRepeatedClientEvent( const CAnimEvent& event )
+{
+	//sub_181441A10( entindex, event, frame ): server events pass untouched.
+	if( event.iEvent < EVENT_CLIENT )
+		return false;
+
+	//The client compares against its own time (cl.time), in which the weapon animates at 1x. The viewer's animation
+	//speed (Sequences tab) plays faster or slower than that, so this uses the animation's clock: 1/30 s of game time.
+	const float flNow = m_flClientEventTime;
+
+	//Walk the list from the oldest entry: an entry older than 1/30 s is removed, a live entry with the same event
+	//and frame drops this one (its time is not refreshed); past the end the event is added and passes.
+	for( auto it = m_RecentClientEvents.begin(); it != m_RecentClientEvents.end(); )
+	{
+		if( flNow > it->flTime + 0.033333335f )
+		{
+			it = m_RecentClientEvents.erase( it );
+			continue;
+		}
+
+		if( it->iEvent == event.iEvent && it->iFrame == event.iFrame )
+			return true;
+
+		++it;
+	}
+
+	m_RecentClientEvents.push_back( { event.iEvent, event.iFrame, flNow } );
+
+	return false;
 }
 
 void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 {
+	//client.dll HUD_StudioEvent drops repeated client events before doing anything else.
+	if( IsRepeatedClientEvent( event ) )
+		return;
+
+	//client.dll HUD_StudioEvent: an option starting with '#' goes to the engine's R_MuzzleFlash2 instead of the
+	//numeric muzzle flash (and without the zombie check), e.g. v_ignitebomb.mdl's fuse sparks.
+	const bool bEffectEvent = IsEffectEvent( event.iEvent, event.pszOptions );
+
+	if( bEffectEvent )
+		TriggerEffectEvent( event.iEvent, event.pszOptions );
+
+	if( IsMuzzleEvent( event.iEvent ) )
+	{
+		//The flash comes from the mdl option; the client adds 10000 for the view entity (Weapon Origin view here).
+		if( !bEffectEvent && !cl_zombie.GetBool() )
+			TriggerMuzzleFlash( event.iEvent, event.pszOptions, m_pState->UsingWeaponOrigin() );
+
+		//The handler's inputs for this shot (event args, random rolls, mode) all come from the json's "variables";
+		//its sound and its shell see the same values.
+		const auto values = EvaluateClientVariables();
+
+		PlayFireSounds( event.iEvent, values );
+		TriggerShells( event.iEvent, values, m_pState->GetRightHand() );
+	}
+
 	//TODO: move to subclass.
 	switch( event.iEvent )
 	{
@@ -56,7 +157,6 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	case SCRIPT_CLIENT_EVENT_SOUND:
 	case CSO_CLIENT_EVENT_SOUND_5005:
 	case CSO_CLIENT_EVENT_SOUND_5007:
-	case CSO_CLIENT_EVENT_SOUND_5008:
 	case CSO_CLIENT_EVENT_SOUND_5009:
 	case CSO_CLIENT_EVENT_SOUND_5010:
 	case CSO_CLIENT_EVENT_SOUND_5012:
@@ -83,16 +183,63 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 			break;
 		}
 
+	case CSO_CLIENT_EVENT_SOUND_5008:
+		{
+			//A footstep picked by the option's number (the viewer entity is never the local player).
+			const char* const pszSound = GetFootstepEventSound( event.pszOptions, std::rand() );
+
+			if( pszSound && s_ent_playsounds.GetBool() && g_pSoundSystem )
+				g_pSoundSystem->PlaySound( pszSound, soundsystem::VOLUME_NORM, soundsystem::PITCH_NORM );
+
+			break;
+		}
+
+	case CSO_CLIENT_EVENT_SPARKS:
+		TriggerSparkEvent( event.iEvent, event.pszOptions );
+		break;
+
+	case CSO_CLIENT_EVENT_HUD_STATE:
+		//client.dll only stores atoi( option ) in a global when the entity is the local player: no effect to show.
+		break;
+
+	case CSO_CLIENT_EVENT_SENTENCE:
+		//client.dll sub_1814D49B0: "%!name" is looked up in the game's sentence table and played, which needs
+		//the sentence data the viewer does not have (the same sentence names exist in no sample archive).
+		Message( "Event 5050 sentence \"%s\" not played: no sentence table\n", event.pszOptions );
+		break;
+
 	default: break;
 	}
 }
 
+void CHLMVStudioModelEntity::StopClientSample( const std::string& sample )
+{
+	if( g_pSoundSystem )
+		g_pSoundSystem->StopSound( sample.c_str() );
+}
+
+void CHLMVStudioModelEntity::PlayClientSample( const std::string& sample, const float flVolume, const int iPitch )
+{
+	if( s_ent_playsounds.GetBool() && g_pSoundSystem )
+		g_pSoundSystem->PlaySound( sample.c_str(), flVolume * soundsystem::VOLUME_NORM, iPitch );
+}
+
 void CHLMVStudioModelEntity::AnimThink()
 {
+	//The weapon's client think: effects for a new view model sequence (stickybomb sprites...).
+	UpdateSequenceEffects( m_pState->GetRightHand() );
+
 	if( !m_pState->playSequence )
 		return;
 
+	//The weapon's idle sound (local sound: channel 0, volume 1, attenuation 0.8, pitch 100).
+	if( const std::string sample = UpdateLoopSound( static_cast<float>( WorldTime.GetCurrentTime() ) ); !sample.empty() && s_ent_playsounds.GetBool() && g_pSoundSystem )
+		g_pSoundSystem->PlaySound( sample.c_str(), soundsystem::VOLUME_NORM, soundsystem::PITCH_NORM );
+
 	const float flTime = AdvanceFrame( 0.0f, 0.1f );
+
+	//Game time as the animation sees it: the frame's time step scaled by the animation speed (1 = the game's).
+	m_flClientEventTime += flTime * GetFrameRate();
 
 	DispatchAnimEvents( true );
 }

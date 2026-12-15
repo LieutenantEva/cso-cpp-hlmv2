@@ -3,6 +3,7 @@
 
 #include <list>
 #include <memory>
+#include <string>
 
 #include <al.h>
 #include <alc.h>
@@ -47,6 +48,8 @@ public:
 
 		ALuint buffer = 0;
 		ALuint source = 0;
+
+		std::string fileName;	//!< As given to PlaySound, for StopSound.
 	};
 
 public:
@@ -67,6 +70,8 @@ public:
 	void PlaySound( const char* pszFilename, float flVolume, int iPitch ) override final;
 
 	void StopAllSounds() override final;
+
+	void StopSound( const char* pszFilename ) override final;
 
 private:
 	size_t GetSoundForPlayback();

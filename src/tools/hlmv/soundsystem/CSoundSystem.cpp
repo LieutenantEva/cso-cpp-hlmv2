@@ -291,6 +291,8 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 	if( pszFilename[ 0 ] == '*' )
 		++pszFilename;
 
+	const std::string fileName = pszFilename;
+
 	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", pszFilename );
 
 	if( iRet < 0 || static_cast<size_t>( iRet ) >= sizeof( szActualFilename ) )
@@ -359,6 +361,8 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 		return;
 	}
 
+	sound->fileName = fileName;
+
 	const size_t uiIndex = GetSoundForPlayback();
 
 	m_Sounds[ uiIndex ] = std::move(sound);
@@ -380,6 +384,26 @@ void CSoundSystem::StopAllSounds()
 	}
 
 	m_SoundsLRU.clear();
+}
+
+void CSoundSystem::StopSound( const char* pszFilename )
+{
+	if( !m_Context || !pszFilename )
+		return;
+
+	if( pszFilename[ 0 ] == '*' )
+		++pszFilename;
+
+	for( size_t uiIndex = 0; uiIndex < MAX_SOUNDS; ++uiIndex )
+	{
+		if( !m_Sounds[ uiIndex ] || m_Sounds[ uiIndex ]->fileName != pszFilename )
+			continue;
+
+		m_Sounds[ uiIndex ].reset();
+
+		if( const auto it = std::find( m_SoundsLRU.begin(), m_SoundsLRU.end(), uiIndex ); it != m_SoundsLRU.end() )
+			m_SoundsLRU.erase( it );
+	}
 }
 
 size_t CSoundSystem::GetSoundForPlayback()

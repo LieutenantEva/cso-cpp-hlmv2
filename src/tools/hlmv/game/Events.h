@@ -23,6 +23,11 @@ enum Event
 	CSO_CLIENT_EVENT_SOUND_5009	= 5009,
 	CSO_CLIENT_EVENT_SOUND_5010	= 5010,
 	CSO_CLIENT_EVENT_SOUND_5012	= 5012,
+
+	//Other client.dll HUD_StudioEvent cases.
+	CSO_CLIENT_EVENT_SPARKS		= 5002,		// Spark shower at attachment 0, the option is the particle count (efx +272)
+	CSO_CLIENT_EVENT_HUD_STATE	= 5013,		// Only sets a client global for the local player (atoi of the option): nothing to show
+	CSO_CLIENT_EVENT_SENTENCE	= 5050,		// "%!name" radio/emotion sentence lookup and playback
 };
 
 #endif //GAME_EVENTS_H
