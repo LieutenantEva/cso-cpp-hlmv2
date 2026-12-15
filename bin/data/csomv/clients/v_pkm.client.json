@@ -6,8 +6,17 @@
   "weaponIds": [
     134
   ],
-  "shotSkipOptions": [
-    "125"
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5001, option \"125\")"
+    }
   ],
   "sounds": [
     {

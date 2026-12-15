@@ -2,13 +2,22 @@
   "version": 1,
   "type": "client",
   "weapon": "mg3 xmas (CMG3XMAS weapon id 77, CMG3XMASZhc 623)",
-  "source": "client.dll x64 (build 10977): CMG3XMAS vtable 0x181D21688 and CMG3XMASZhc vtable 0x181D21D98 share precache (slot 4) sub_1810D6D00, which calls CMG3's precache sub_1810D2AB0 (mg3-1.wav, shell762.mdl, event \"mg3\") and loads mg3-1.wav again, so they fire the mg3 handler sub_180F20080 (dispatcher sub_180F56FA0) = the generic fire helper sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1). v_mg3_xmas.mdl has the same shoot events as v_mg3.mdl: 5001 option 31 / 21 and a second 5001 option 125 (an extra flash of the same shot), so \"shotSkipOptions\" keeps it from playing the sound and ejecting a shell again. Weapon ids = Item.csv MG3_Xmas 77, MG3_XmasZHC 623; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CMG3XMAS vtable 0x181D21688 and CMG3XMASZhc vtable 0x181D21D98 share precache (slot 4) sub_1810D6D00, which calls CMG3's precache sub_1810D2AB0 (mg3-1.wav, shell762.mdl, event \"mg3\") and loads mg3-1.wav again, so they fire the mg3 handler sub_180F20080 (dispatcher sub_180F56FA0) = the generic fire helper sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1). v_mg3_xmas.mdl has the same shoot events as v_mg3.mdl: 5001 option 31 / 21 and a second 5001 option 125 (an extra flash of the same shot), so \"shotSkipEvents\" keeps it from playing the sound and ejecting a shell again. Weapon ids = Item.csv MG3_Xmas 77, MG3_XmasZHC 623; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     77,
     623
   ],
-  "shotSkipOptions": [
-    "125"
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 0, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 0, event 5001, option \"125\")"
+    }
   ],
   "sounds": [
     {

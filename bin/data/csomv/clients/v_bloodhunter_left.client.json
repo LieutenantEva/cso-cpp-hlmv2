@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "bloodhunter left model (CBloodHunter, weapon id 329 / 722)",
+  "source": "client.dll x64 (build 10977): v_bloodhunter_left.mdl is the left model entity of the bloodhunter, attached by the weapon think sub_18084AF30 (see v_bloodhunter.client.json); it has only idle_Left, idle_LeftA-C and changeA-C, no fire event, so this file has no effects.",
+  "weaponIds": [
+    329,
+    722
+  ]
+}

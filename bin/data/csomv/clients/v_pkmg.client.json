@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "pkm (CPKMG, weapon id 231)",
-  "source": "client.dll x64 (build 10977): CPKMG precache (slot 4) sub_180CAFFE0 is a thunk to sub_1810FD830 (pkm-1.wav, shell762.mdl, event \"pkm\") and fire (slot 166 sub_1810FD880 -> sub_1810FD280); fire handler sub_180F284D0 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, pkm-1.wav, 25, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), pkm-1.wav every shot (attenuation 0.52), one gunsmoke puff, shell762.mdl ejected (EV_EjectBrass sound type 1, spin 10, velocity * 1.2, -75 to the vertical speed), shot trace type 25. Weapon id = Item.csv pkmg 231; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CPKMG precache (slot 4) sub_180CAFFE0 is a thunk to sub_1810FD830 (pkm-1.wav, shell762.mdl, event \"pkm\") and fire (slot 166 sub_1810FD880 -> sub_1810FD280); fire handler sub_180F284D0 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, pkm-1.wav, 25, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), pkm-1.wav every shot (attenuation 0.52), one gunsmoke puff, shell762.mdl ejected (EV_EjectBrass sound type 1, spin 10, velocity * 1.2, -75 to the vertical speed), shot trace type 25. Weapon id = Item.csv pkmg 231; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     231
   ],
@@ -52,6 +52,18 @@
         }
       ],
       "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5001, option \"125\")"
     }
   ]
 }

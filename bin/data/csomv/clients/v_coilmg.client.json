@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "coilmg (CCoilmg, weapon id 295)",
+  "source": "client.dll x64 (build 10977): CCoilmg precache (slot 4) sub_1808CBE40 (coilmg-1.wav, coilmg_exp1-2.wav, sprites/ef_coilmg.spr, event \"coilmg\") and fire (slot 166 sub_1808CBEC0); fire handler sub_180EFA550 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; one gunsmoke puff; no shell; coilmg-1.wav every shot (attenuation 0.52). For the local player it also traces a line 8192 units ahead and, when it hits something, spawns a short-lived sprite tempent (not modelled). A shot trace follows (sub_180EDAE80, type 12). Weapon id = Item.csv coilmg; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    295
+  ],
+  "sounds": [
+    {
+      "event": "coilmg",
+      "sample": "weapons/coilmg-1.wav",
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EFA550: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "coilmg",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.26,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EFA550, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

@@ -1,13 +1,25 @@
 {
   "type": "client",
   "weapon": "halogun (CHaloGun)",
-  "source": "client.dll x64 sub_1809418B0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "source": "client.dll x64 sub_1809418B0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents.",
   "uvScroll": [
     {
       "bodypart": 2,
       "u": 255,
       "v": 0,
       "note": "bodypart \"weapon\": $20_halogun_blue.bmp"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "draw",
+      "event": 0,
+      "note": "frame 1, event 5041, option \"#I280 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X4 D0 H1\": a flash effect of the draw sequence, not a shot"
+    },
+    {
+      "sequence": "draw",
+      "event": 1,
+      "note": "frame 3, event 5051, option \"#I290 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X5 D0 H1\": a flash effect of the draw sequence, not a shot"
     }
   ]
 }

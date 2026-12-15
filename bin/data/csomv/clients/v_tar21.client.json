@@ -2,12 +2,26 @@
   "version": 1,
   "type": "client",
   "weapon": "tar21 (CTAR21, weapon id 102)",
-  "source": "client.dll x64 (build 10977): CTAR21 vtable 0x181B01878, precache (slot 4) sub_1811616D0 (tar21-1.wav, rshell.mdl, event \"tar21\"); fire handler sub_180F3D050 (dispatcher sub_180F56FA0) plays tar21-1.wav (attenuation 0.48) and fire animation 3 + RandomLong(0,2) (shoot1-3); rshell.mdl (reverse flag set), velocity x1.25 -122. Each shoot sequence has a 5001 (option 11) and a 5021 (option 115, frame 1) flash: \"shotSkipOptions\" keeps the second from playing the sound and ejecting a shell again. Weapon id = Item.csv TAR21 102; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CTAR21 vtable 0x181B01878, precache (slot 4) sub_1811616D0 (tar21-1.wav, rshell.mdl, event \"tar21\"); fire handler sub_180F3D050 (dispatcher sub_180F56FA0) plays tar21-1.wav (attenuation 0.48) and fire animation 3 + RandomLong(0,2) (shoot1-3); rshell.mdl (reverse flag set), velocity x1.25 -122. Each shoot sequence has a 5001 (option 11) and a 5021 (option 115, frame 1) flash: \"shotSkipEvents\" keeps the second from playing the sound and ejecting a shell again. Weapon id = Item.csv TAR21 102; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     102
   ],
-  "shotSkipOptions": [
-    "115"
+  "shotSkipEvents": [
+    {
+      "sequence": 3,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5021, option \"115\")"
+    },
+    {
+      "sequence": 4,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5021, option \"115\")"
+    },
+    {
+      "sequence": 5,
+      "event": 1,
+      "note": "shoot3 (frame 1, event 5021, option \"115\")"
+    }
   ],
   "sounds": [
     {

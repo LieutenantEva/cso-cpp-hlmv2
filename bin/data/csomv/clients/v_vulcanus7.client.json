@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "vulcanus7 (CVulcanus7 / CVulcanus7Zhc, weapon id 293 (vulcanus7), 706 (vulcanus7zhc))",
+  "source": "client.dll x64 (build 10977): CVulcanus7 / CVulcanus7Zhc precache (slot 4) sub_180DC36D0 (vulcanus7-1.wav, vulcanus7-2.wav, vulcanus_shootc1_change.wav, p_/w_vulcanus7b.mdl, vulcanus7_rocket, rshell.mdl, event \"vulcanus7\") and fire (slot 166 sub_180DC3760 (the same for both classes)); fire handler sub_180F46CB0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) == 1 plays animation 6 (shootA1), else 7 (shootB1), or 8 (shootB2) when bparam2 (a1 + 68) / 1000 is non-zero (the rocket shot); two gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 4, velocity * 0.65, +25 to the vertical speed); vulcanus7-1.wav every shot (volume 0.8, attenuation 0.8) and, with the rocket, vulcanus7-2.wav on channel 4 (a second trace follows; the rocket itself is a server entity). A shot trace follows (sub_180EDAE80, type 25). vulcanus_shootc1_change.wav is the server's (servers/v_vulcanus7.server.json). Zhc (706) is a copy. Weapon id = Item.csv vulcanus7; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    293,
+    706
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64): 1 = the A-mode shot (shootA1)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "B mode"
+        },
+        {
+          "value": 1,
+          "label": "A mode"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shootA*",
+          "value": 1
+        },
+        {
+          "label": "shootB*",
+          "value": 0
+        }
+      ]
+    },
+    "bparam2": {
+      "note": "event_args_t bparam2 (a1 + 68): non-zero = the rocket shot (shootB2, animation 8)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "no rocket"
+        },
+        {
+          "value": 1,
+          "label": "rocket"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shootB2",
+          "value": 1
+        },
+        {
+          "label": "shootB1",
+          "value": 0
+        },
+        {
+          "label": "shootA*",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "vulcanus7",
+      "sample": "weapons/vulcanus7-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F46CB0: engine sound vfunc +8 (channel 1, volume 0.8, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+      "volume": 0.8
+    },
+    {
+      "event": "vulcanus7",
+      "sample": "weapons/vulcanus7-2.wav",
+      "when": {
+        "bparam2": {
+          "!=": 0
+        }
+      },
+      "channel": 4,
+      "attenuation": 0.8,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F46CB0: engine sound vfunc +8 (channel 4, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)) with the rocket shot, when bparam2 (a1 + 68) != 0"
+    }
+  ],
+  "shells": [
+    {
+      "event": "vulcanus7",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 4,
+      "velocityScale": 0.65,
+      "upAdd": 25,
+      "note": "sub_180F46CB0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "vulcanus7",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.2,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.4,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F46CB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

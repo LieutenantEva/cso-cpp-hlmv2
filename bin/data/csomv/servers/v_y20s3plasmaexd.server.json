@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_y20s3plasmaexd.mdl",
+  "source": "mp.dll x64 (build 10977): CPlasmaExD secondary shot sub_180E2D520.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shoot2"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/plasmaexd-2_1.wav",
+          "channel": 1,
+          "attenuation": 0.52,
+          "pitch": [
+            94,
+            109
+          ],
+          "note": "Server weapon code (mp.dll sub_180E2D520) plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, plasmaexd-2_1.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)); the volume argument is not decoded (taken as 1.0). The sequence is taken as shoot2 by name, not traced. plasmaexd-2_exp.wav is the projectile's explosion."
+        }
+      ]
+    }
+  ]
+}

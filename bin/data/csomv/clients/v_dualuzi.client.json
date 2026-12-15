@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "dualuzi (CDualUzi, weapon id 302 (dualuzi), 734 (dualuziw))",
+  "source": "client.dll x64 (build 10977): CDualUzi precache (slot 4) sub_180B70520 (dualuzi-1.wav, events \"dualuzi_left\" and \"dualuzi_right\", pshell.mdl) and fire (slot 166 sub_180B70590); fire handler sub_180F00380 / sub_180F008D0 (dispatcher sub_180F56FA0): the left and right handlers are the same body with the right-hand shell attachment: the animation is chosen from the clip (bparam2, a1 + 68) and a frame counter, shoot_left1-5 / shoot_leftlast (3-8) or shoot_right* (9-14), and the on_shoulder_ pair (19/20, 22/23) when bparam1 (a1 + 64) is 1; one gunsmoke puff; pshell.mdl ejected from attachment 2 (left, this+3268) or 3 (right, this+3280) (EV_EjectBrass sound type 1, spin 10, -45 to the vertical speed); dualuzi-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 12, 2 rays). The dualuziw (734) has no model of its own in the archives, so it joins this json. Weapon id = Item.csv dualuzi; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    302,
+    734
+  ],
+  "variables": {
+    "mode": {
+      "note": "which fire event the game sends: dualuzi_left (sub_180F00380) or dualuzi_right (sub_180F008D0); the animation (shoot_left1-5 / shoot_leftlast, shoot_right*, and the on_shoulder_ variants) is picked from the clip and a counter, so the sequence label tells which",
+      "default": "dualuzi_left",
+      "values": [
+        "dualuzi_left",
+        "dualuzi_right"
+      ],
+      "bySequence": [
+        {
+          "label": "shoot_left*",
+          "value": "dualuzi_left"
+        },
+        {
+          "label": "on_shoulder_shoot_left*",
+          "value": "dualuzi_left"
+        },
+        {
+          "label": "shoot_right*",
+          "value": "dualuzi_right"
+        },
+        {
+          "label": "on_shoulder_shoot_right*",
+          "value": "dualuzi_right"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "dualuzi_left",
+      "sample": "weapons/dualuzi-1.wav",
+      "when": {
+        "mode": "dualuzi_left"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F00380: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "dualuzi_right",
+      "sample": "weapons/dualuzi-1.wav",
+      "when": {
+        "mode": "dualuzi_right"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F008D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "dualuzi_left",
+      "model": "models/pshell.mdl",
+      "attachment": 2,
+      "side": 1,
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F00380: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only (the shell info right offset is -10, a fixed constant: no cl_righthand test)",
+      "when": {
+        "mode": "dualuzi_left"
+      }
+    },
+    {
+      "event": "dualuzi_right",
+      "model": "models/pshell.mdl",
+      "attachment": 3,
+      "side": -1,
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F008D0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only (the shell info right offset is +10, a fixed constant: no cl_righthand test)",
+      "when": {
+        "mode": "dualuzi_right"
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "dualuzi_left",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F00380, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "mode": "dualuzi_left"
+      }
+    },
+    {
+      "event": "dualuzi_right",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F008D0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "mode": "dualuzi_right"
+      }
+    }
+  ]
+}

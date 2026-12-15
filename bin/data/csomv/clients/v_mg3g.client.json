@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "mg3g (CMG3G, weapon id 109)",
-  "source": "client.dll x64 (build 10977): CMG3G vtable 0x181D204D8, precache (slot 4) sub_1810D66B0 calls the CMG3 precache sub_1810D2AB0 (mg3-1.wav, shell762.mdl, event \"mg3\") then mg3-1.wav again, so it fires the mg3 event: handler sub_180F20080 = generic helper sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1). Weapon id = Item.csv mg3g 109; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CMG3G vtable 0x181D204D8, precache (slot 4) sub_1810D66B0 calls the CMG3 precache sub_1810D2AB0 (mg3-1.wav, shell762.mdl, event \"mg3\") then mg3-1.wav again, so it fires the mg3 event: handler sub_180F20080 = generic helper sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1). Weapon id = Item.csv mg3g 109; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     109
   ],
@@ -52,6 +52,18 @@
         }
       ],
       "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 0, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 0, event 5001, option \"125\")"
     }
   ]
 }

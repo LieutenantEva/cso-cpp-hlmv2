@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "spsg (CSPSG, weapon id 327)",
+  "source": "client.dll x64 (build 10977): CSPSG precache (slot 4) sub_180D39530 (spsg-1.wav, spsg-2.wav, shotgunshell.mdl, event \"spsg\") and fire (slot 166 sub_180D395A0); fire handler sub_180F325E0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) clear plays animation 3 + RandomLong(0,1) (shoot1-2), body argument 5, spsg-1.wav; set plays animation 4 (shoot2), spsg-2.wav and the ten steam puffs (whatever the gunsmoke command); two gunsmoke puffs each; no shell although shotgunshell.mdl is precached; attenuation 0.52. A shot trace follows (sub_180EDAE80, type 4). Weapon id = Item.csv spsg; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    327
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64): 1 = the shoot2 shot (spsg-2.wav, steam)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "shoot1"
+        },
+        {
+          "value": 1,
+          "label": "shoot2"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shoot2",
+          "value": 1
+        },
+        {
+          "label": "shoot1",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "spsg",
+      "sample": "weapons/spsg-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F325E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "spsg",
+      "sample": "weapons/spsg-2.wav",
+      "when": {
+        "bparam1": 1
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F325E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "spsg",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F325E0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "bparam1": 0
+      }
+    },
+    {
+      "event": "spsg",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F325E0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "bparam1": 1
+      }
+    },
+    {
+      "event": "spsg",
+      "when": {
+        "bparam1": 1
+      },
+      "attachment": 1,
+      "obey_cvar": false,
+      "puffs": [
+        {
+          "type": 2,
+          "speed": 0,
+          "scale": 0.2,
+          "color": [
+            55,
+            50,
+            50
+          ],
+          "framerate": 30,
+          "forwardVelocity": 50
+        },
+        {
+          "type": 2,
+          "speed": 0,
+          "scale": 0.3,
+          "color": [
+            25,
+            20,
+            20
+          ],
+          "framerate": 25,
+          "forwardVelocity": 50
+        },
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.4,
+          "color": [
+            30,
+            25,
+            25
+          ],
+          "framerate": 25,
+          "forwardVelocity": 50
+        }
+      ],
+      "note": "sub_180F325E0: bparam1 == 1, not behind the gunsmoke test: ten steam puffs from view model attachment 1 (this+3256) in three groups whose base velocity is the view forward * 50, 80 and 30 (the spsmg's shape)"
+    },
+    {
+      "event": "spsg",
+      "when": {
+        "bparam1": 1
+      },
+      "attachment": 1,
+      "obey_cvar": false,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.5,
+          "color": [
+            30,
+            25,
+            25
+          ],
+          "framerate": 35,
+          "forwardVelocity": 80
+        },
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.4,
+          "color": [
+            65,
+            65,
+            65
+          ],
+          "framerate": 35,
+          "forwardVelocity": 80
+        },
+        {
+          "type": 2,
+          "speed": 0,
+          "scale": 0.4,
+          "color": [
+            20,
+            15,
+            15
+          ],
+          "framerate": 25,
+          "forwardVelocity": 80
+        }
+      ],
+      "note": "sub_180F325E0: bparam1 == 1, not behind the gunsmoke test: ten steam puffs from view model attachment 1 (this+3256) in three groups whose base velocity is the view forward * 50, 80 and 30 (the spsmg's shape)"
+    },
+    {
+      "event": "spsg",
+      "when": {
+        "bparam1": 1
+      },
+      "attachment": 1,
+      "obey_cvar": false,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.1,
+          "color": [
+            50,
+            50,
+            50
+          ],
+          "framerate": 30,
+          "forwardVelocity": 30
+        },
+        {
+          "type": 2,
+          "speed": 0,
+          "scale": 0.12,
+          "color": [
+            35,
+            30,
+            35
+          ],
+          "framerate": 30,
+          "forwardVelocity": 30
+        },
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.15,
+          "color": [
+            30,
+            30,
+            25
+          ],
+          "framerate": 30,
+          "forwardVelocity": 30
+        },
+        {
+          "type": 2,
+          "speed": 0,
+          "scale": 0.18,
+          "color": [
+            35,
+            40,
+            40
+          ],
+          "framerate": 30,
+          "forwardVelocity": 30
+        }
+      ],
+      "note": "sub_180F325E0: bparam1 == 1, not behind the gunsmoke test: ten steam puffs from view model attachment 1 (this+3256) in three groups whose base velocity is the view forward * 50, 80 and 30 (the spsmg's shape)"
+    }
+  ]
+}

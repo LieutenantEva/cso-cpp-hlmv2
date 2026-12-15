@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_laserminigun.mdl",
+  "source": "mp.dll x64: the charge start sub_1811A11B0 plays laserminigun-charge_origin.wav and laserminigun-charge_start.wav (flags 32), the charge shot sub_1811A2100 / sub_180B2B6F0 plays laserminigun-charge_shoot.wav (flags 0) and charge_start.wav again. Sequences are matched by name (charge_origin, charge_start, charge_shoot); charge_loop and charge_end sounds are mdl events.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "charge_origin"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/laserminigun-charge_origin.wav",
+          "channel": 1,
+          "attenuation": 0.52,
+          "pitch": [
+            94,
+            109
+          ],
+          "note": "sub_1811A11B0: sub_181920A00(ent, channel 1, sample, volume, attenuation 0.52, flags 32, pitch 94 + RandomLong(0,15)); volume not decoded"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "charge_start"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/laserminigun-charge_start.wav",
+          "channel": 1,
+          "attenuation": 0.52,
+          "pitch": [
+            94,
+            109
+          ],
+          "note": "sub_1811A11B0: sub_181920A00(ent, channel 1, sample, volume, attenuation 0.52, flags 32, pitch 94 + RandomLong(0,15)); volume not decoded"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "charge_shoot"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/laserminigun-charge_shoot.wav",
+          "channel": 1,
+          "attenuation": 0.52,
+          "pitch": [
+            94,
+            109
+          ],
+          "note": "sub_1811A2100: sub_181920A00(ent, channel 1, sample, volume, attenuation 0.52, flags 0, pitch 94 + RandomLong(0,15)); volume not decoded"
+        }
+      ]
+    }
+  ]
+}

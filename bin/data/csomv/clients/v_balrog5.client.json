@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "balrog-v (CBalrog5 weapon id 177, CBalrog5Zhc 675)",
-  "source": "client.dll x64 (build 10977): CBalrog5 vtable 0x181B28F10, precache (slot 4) sub_180FA6BE0 (balrog5-1.wav, balrog5-2.wav, balrog5-3.wav, rshell.mdl, event \"balrog5\"); fire handler sub_180EEE950 (dispatcher sub_180F56FA0): when bparam1 is set it plays fire animation 3 (shoot3) and balrog5-3.wav (attenuation 0.52), else animation 1 + RandomLong(0,1) (shoot1-2) and balrog5-1.wav when a second RandomLong(0,1) is non-zero, else balrog5-2.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. The client fire (slot 166 sub_180FA6C50 -> sub_180FA7F40) passes bparam1 = [this+0x25C] & 2 (a weapon state bit, the critical shot; read from the disassembly). CBalrog5Zhc (vtable 0x181CD4100) has the same precache and fire, so the same event. Weapon ids = Item.csv balrog5 177, balrog5zhc 675; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CBalrog5 vtable 0x181B28F10, precache (slot 4) sub_180FA6BE0 (balrog5-1.wav, balrog5-2.wav, balrog5-3.wav, rshell.mdl, event \"balrog5\"); fire handler sub_180EEE950 (dispatcher sub_180F56FA0): when bparam1 is set it plays fire animation 3 (shoot3) and balrog5-3.wav (attenuation 0.52), else animation 1 + RandomLong(0,1) (shoot1-2) and balrog5-1.wav when a second RandomLong(0,1) is non-zero, else balrog5-2.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. The client fire (slot 166 sub_180FA6C50 -> sub_180FA7F40) passes bparam1 = [this+0x25C] & 2 (a weapon state bit, the critical shot; read from the disassembly). CBalrog5Zhc (vtable 0x181CD4100) has the same precache and fire, so the same event. Weapon ids = Item.csv balrog5 177, balrog5zhc 675; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     177,
     675
@@ -118,6 +118,13 @@
         }
       ],
       "note": "sub_180EEE950, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 3,
+      "event": 1,
+      "note": "shoot3 (frame 0, event 5021, option \"#I20 S0.15 R2 F0 P30 T0.01 A1 L0 O0\")"
     }
   ]
 }

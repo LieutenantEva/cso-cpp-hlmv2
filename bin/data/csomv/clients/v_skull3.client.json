@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "skull-3 (CSKULL3 / CSKULL3D weapon id 142, CSKULL3Zhc / CSKULL3DZhc 644)",
-  "source": "client.dll x64 (build 10977): one weapon in two classes: CSKULL3 (vtable 0x181D36A98) and CSKULL3Zhc (0x181D37120) share precache (slot 4) sub_181137DD0 (skull3-1.wav, rshell.mdl, event \"skull3\") and client fire code (slot 166) sub_181137E20; the dual-gun mode CSKULL3D (0x181D381F8) and CSKULL3DZhc (0x181D38880) share precache sub_18113B2D0 (skull3-1.wav, rshell.mdl, events \"skull3d_left\" and \"skull3d_right\") and fire code sub_18113B340. Handlers (dispatcher sub_180F56FA0): skull3 sub_180F38B30 plays fire animation 3 + RandomLong(0,2) (shoot1-3), skull3-1.wav at attenuation 0.64 and pshell.mdl from attachment 0; skull3d_left sub_180F39010 plays animation 10 (shoot_leftlast) when bparam1 != 0, else 8 + RandomLong(0,1) (shoot_left1-2); skull3d_right sub_180F394A0 plays 13 (shoot_rightlast) when bparam1 <= 1, else 11 + RandomLong(0,1) (shoot_right1-2); both play skull3-1.wav at attenuation 0.4 and eject rshell.mdl, the left gun from attachment 0, the right gun from attachment 2. The mdl's shoot sequences have two muzzle events at frame 0; HUD_StudioEvent drops the second (same event and frame), so one shot each. CSKULL3D has no Item.csv row of its own (the dual mode of skull3). Weapon ids = Item.csv skull3 142, skull3ZHC 644; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): one weapon in two classes: CSKULL3 (vtable 0x181D36A98) and CSKULL3Zhc (0x181D37120) share precache (slot 4) sub_181137DD0 (skull3-1.wav, rshell.mdl, event \"skull3\") and client fire code (slot 166) sub_181137E20; the dual-gun mode CSKULL3D (0x181D381F8) and CSKULL3DZhc (0x181D38880) share precache sub_18113B2D0 (skull3-1.wav, rshell.mdl, events \"skull3d_left\" and \"skull3d_right\") and fire code sub_18113B340. Handlers (dispatcher sub_180F56FA0): skull3 sub_180F38B30 plays fire animation 3 + RandomLong(0,2) (shoot1-3), skull3-1.wav at attenuation 0.64 and pshell.mdl from attachment 0; skull3d_left sub_180F39010 plays animation 10 (shoot_leftlast) when bparam1 != 0, else 8 + RandomLong(0,1) (shoot_left1-2); skull3d_right sub_180F394A0 plays 13 (shoot_rightlast) when bparam1 <= 1, else 11 + RandomLong(0,1) (shoot_right1-2); both play skull3-1.wav at attenuation 0.4 and eject rshell.mdl, the left gun from attachment 0, the right gun from attachment 2. The mdl's shoot sequences have two muzzle events at frame 0; HUD_StudioEvent drops the second (same event and frame), so one shot each. CSKULL3D has no Item.csv row of its own (the dual mode of skull3). Weapon ids = Item.csv skull3 142, skull3ZHC 644; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "weaponIds": [
     142,
     644
@@ -176,6 +176,53 @@
         }
       ],
       "note": "sub_180F394A0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot1",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"21\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot2",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"11\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot3",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"21\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_left1",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"21\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_left2",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"11\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_leftlast",
+      "event": 1,
+      "note": "frame 0, event 5011, option \"21\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_right1",
+      "event": 1,
+      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_right2",
+      "event": 1,
+      "note": "frame 0, event 5021, option \"11\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_rightlast",
+      "event": 1,
+      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
     }
   ]
 }

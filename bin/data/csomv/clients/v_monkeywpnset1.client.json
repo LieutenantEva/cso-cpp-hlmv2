@@ -2,12 +2,66 @@
   "version": 1,
   "type": "client",
   "weapon": "monkey weapon set 1 (CMonkeyWPNSet1, weapon id 237)",
-  "source": "client.dll x64 (build 10977): CMonkeyWPNSet1 precache (slot 4) sub_180C7D360 (m134-1.wav, m134_spindown.wav, m134_spinup.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134\" and \"m134FA\"), the M134's events, and fire (slot 166 sub_180C7D400 -> sub_180C7CF00, the same PlaybackEvent); the fire handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134-1.wav (m134ex-1.wav when bparam2 is set, which this weapon does not send), ejects shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2 and restarts fire animation 4 (shoot) at most once per second; \"m134FA\" (sub_180F16720) only resets that timer. The shoot sequence has a 5001 (option 136) and a 5031 (option 127, attachment 3) flash for every bullet: \"shotSkipOptions\" keeps the 5031 one from playing the sound and ejecting the shells a second time. fire_ready, spin-up (fire_change) and spin-down (idle_change) sounds are mdl events. Weapon id = Item.csv monkeywpnset1 237; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CMonkeyWPNSet1 precache (slot 4) sub_180C7D360 (m134-1.wav, m134_spindown.wav, m134_spinup.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134\" and \"m134FA\"), the M134's events, and fire (slot 166 sub_180C7D400 -> sub_180C7CF00, the same PlaybackEvent); the fire handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134-1.wav (m134ex-1.wav when bparam2 is set, which this weapon does not send), ejects shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2 and restarts fire animation 4 (shoot) at most once per second; \"m134FA\" (sub_180F16720) only resets that timer. The shoot sequence has a 5001 (option 136) and a 5031 (option 127, attachment 3) flash for every bullet: \"shotSkipEvents\" keeps the 5031 one from playing the sound and ejecting the shells a second time. fire_ready, spin-up (fire_change) and spin-down (idle_change) sounds are mdl events. Weapon id = Item.csv monkeywpnset1 237; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     237
   ],
-  "shotSkipOptions": [
-    "127"
+  "shotSkipEvents": [
+    {
+      "sequence": 4,
+      "event": 11,
+      "note": "shoot (frame 0, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 12,
+      "note": "shoot (frame 3, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 13,
+      "note": "shoot (frame 6, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 14,
+      "note": "shoot (frame 9, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 15,
+      "note": "shoot (frame 12, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 16,
+      "note": "shoot (frame 15, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 17,
+      "note": "shoot (frame 18, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 18,
+      "note": "shoot (frame 21, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 19,
+      "note": "shoot (frame 24, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 20,
+      "note": "shoot (frame 27, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 21,
+      "note": "shoot (frame 30, event 5031, option \"127\")"
+    }
   ],
   "sounds": [
     {

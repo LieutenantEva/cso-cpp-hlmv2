@@ -2,14 +2,36 @@
   "version": 1,
   "type": "client",
   "weapon": "guitar (CGuitar, weapon id 65)",
-  "source": "client.dll x64 (build 10977): CGuitar vtable 0x181CED0C8, precache (slot 4) sub_18100C320 (gt-1.wav, rshell.mdl, event \"guitar\"); fire handler sub_180F08B10 (dispatcher sub_180F56FA0) plays gt-1.wav and fire animation 3 + RandomLong(0,2) (shoot1-3). The mdl has extra flashes besides the 5001 shot: 5031 option 1118 in every shoot, 5031 option 2118 in reload and 5021 option 2119 in draw; \"shotSkipOptions\" keeps them from playing the fire sound and ejecting a shell. Weapon id = Item.csv Guitar 65; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CGuitar vtable 0x181CED0C8, precache (slot 4) sub_18100C320 (gt-1.wav, rshell.mdl, event \"guitar\"); fire handler sub_180F08B10 (dispatcher sub_180F56FA0) plays gt-1.wav and fire animation 3 + RandomLong(0,2) (shoot1-3). The mdl has extra flashes besides the 5001 shot: 5031 option 1118 in every shoot, 5031 option 2118 in reload and 5021 option 2119 in draw; \"shotSkipEvents\" keeps them from playing the fire sound and ejecting a shell. Weapon id = Item.csv Guitar 65; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     65
   ],
-  "shotSkipOptions": [
-    "1118",
-    "2118",
-    "2119"
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 0,
+      "note": "reload (frame 72, event 5031, option \"2118\")"
+    },
+    {
+      "sequence": 2,
+      "event": 0,
+      "note": "draw (frame 5, event 5021, option \"2119\")"
+    },
+    {
+      "sequence": 3,
+      "event": 1,
+      "note": "shoot1 (frame 0, event 5031, option \"1118\")"
+    },
+    {
+      "sequence": 4,
+      "event": 1,
+      "note": "shoot2 (frame 0, event 5031, option \"1118\")"
+    },
+    {
+      "sequence": 5,
+      "event": 1,
+      "note": "shoot3 (frame 0, event 5031, option \"1118\")"
+    }
   ],
   "sounds": [
     {

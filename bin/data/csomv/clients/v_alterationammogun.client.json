@@ -10,27 +10,27 @@
       "states": [
         {
           "name": "Ammo gauge (full)",
-          "sequence": "idle",
+          "sequence": 0,
           "frame": 66,
           "frameRate": 0,
           "note": "Frame 66 = full clip; frame rate 0 holds the frame."
         },
         {
           "name": "Ammo gauge (half)",
-          "sequence": "idle",
+          "sequence": 0,
           "frame": 33,
           "frameRate": 0,
           "note": "Frame 33 = half clip."
         },
         {
           "name": "Ammo gauge (empty)",
-          "sequence": "idle",
+          "sequence": 0,
           "frameRate": 0,
           "note": "Frame 0 = empty clip."
         },
         {
           "name": "C-mode shot",
-          "sequence": "shootC",
+          "sequence": 1,
           "note": "Sequence 1 for 1 s after a C-mode shot (sub_180E7D730), then the gauge again."
         }
       ]
@@ -42,25 +42,25 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle"
+          "sequence": 0
         },
         {
           "name": "Change start",
-          "sequence": "change_start",
+          "sequence": 1,
           "note": "0.5 s, weapons/alterationammogun_change_start.wav, then Changed idle."
         },
         {
           "name": "Changed idle",
-          "sequence": "change_idle"
+          "sequence": 2
         },
         {
           "name": "Change end",
-          "sequence": "change_end",
+          "sequence": 3,
           "note": "1 s, weapons/alterationammogun_change_end.wav, then Idle."
         },
         {
           "name": "C-mode shot",
-          "sequence": "shootC",
+          "sequence": 4,
           "note": "1 s after a C-mode shot."
         }
       ]

@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "sfsniper (CSFSniper weapon id 181, CSFSniperZhc 664, CY23S3sfsniper 562)",
-  "source": "client.dll x64 (build 10977): CSFSniper vtable 0x181BCF070, precache (slot 4) sub_181120420 (sfsniper-1.wav, sfsniper_insight1.wav, sfsniper_zoom.wav, event \"sfsniper\"); fire handler sub_180F2E170 (dispatcher sub_180F56FA0): plays sfsniper-1.wav every shot (attenuation 0.52) and a laser beam: sprite laserbeam.spr from the muzzle (origin = local view model muzzle position, 40 forward / -3 or -9 along the player vector) 8192 units along the shot direction (engine beam vfunc, flags |= 0x4C; not modelled). The handler sends no animation and no shell or smoke; the fire animation is the client fire (slot 166 sub_181120480 -> sub_1811217D0) vfunc +1312 (1) = shoot1 (the weapon is put in the 90 FOV zoom state first). Zoom / insight samples (sfsniper_zoom.wav, sfsniper_insight1.wav) are precached only. CSFSniperZhc (vtable 0x181D31720) shares the precache and fire; CY23S3sfsniper (vtable 0x181CA1BA8) precache sub_180E3AE40 is a thunk to sub_181120420 and its fire slot 166 sub_180E3AE70 is a thunk to sub_181120480, so it fires the same event (the sfsniperm event, sub_180F36370, is another class). Weapon ids = Item.csv sfsniper 181, sfsniperzhc 664, y23s3sfsniper 562; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CSFSniper vtable 0x181BCF070, precache (slot 4) sub_181120420 (sfsniper-1.wav, sfsniper_insight1.wav, sfsniper_zoom.wav, event \"sfsniper\"); fire handler sub_180F2E170 (dispatcher sub_180F56FA0): plays sfsniper-1.wav every shot (attenuation 0.52) and a laser beam: sprite laserbeam.spr from the muzzle (origin = local view model muzzle position, 40 forward / -3 or -9 along the player vector) 8192 units along the shot direction (engine beam vfunc, flags |= 0x4C; not modelled). The handler sends no animation and no shell or smoke; the fire animation is the client fire (slot 166 sub_181120480 -> sub_1811217D0) vfunc +1312 (1) = shoot1 (the weapon is put in the 90 FOV zoom state first). Zoom / insight samples (sfsniper_zoom.wav, sfsniper_insight1.wav) are precached only. CSFSniperZhc (vtable 0x181D31720) shares the precache and fire; CY23S3sfsniper (vtable 0x181CA1BA8) precache sub_180E3AE40 is a thunk to sub_181120420 and its fire slot 166 sub_180E3AE70 is a thunk to sub_181120480, so it fires the same event (the sfsniperm event, sub_180F36370, is another class). Weapon ids = Item.csv sfsniper 181, sfsniperzhc 664, y23s3sfsniper 562; no HUD_StudioEvent weapon-id branch. shoot1 has two muzzle events: frame 0 (S0.1) is the shot, frame 2 (S0.2) is a second flash of the same shot, so it is in shotSkipEvents (one sound per shot).",
   "weaponIds": [
     181,
     664,
@@ -24,5 +24,12 @@
   "precacheOnly": [
     "weapons/sfsniper_insight1.wav",
     "weapons/sfsniper_zoom.wav"
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 2, event 5001, option \"#I19 S0.2 R2 F0 P30 T0.01 A1 L0 O0 E20\")"
+    }
   ]
 }

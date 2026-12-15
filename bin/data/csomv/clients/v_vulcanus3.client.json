@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "vulcanus3 (CVulcanus3, weapon id 331)",
+  "source": "client.dll x64 (build 10977): CVulcanus3 precache (slot 4) sub_180DB9550 (vulcanus3-1.wav, vulcanus3-2.wav, pshell.mdl, events \"vulcanus3\", \"vulcanus3addparts\", \"vulcanus3withparts\", \"vulcanus3removeparts\") and fire (slot 166 sub_180DB9610); fire handler sub_180F454D0 / sub_180F45F50 / sub_180F45980 (dispatcher sub_180F56FA0): the base gun (shoot, animation 5): one gunsmoke puff from attachment 2, vulcanus3-1.wav; with parts attached (shootA-D, animations 6-9) and while attaching (changeA-D, 10-13) the handlers play kriss-1.wav (not precached) with no smoke; pshell.mdl ejected every time (EV_EjectBrass sound type 1, spin 10, -45 to the vertical speed); attenuation 0.52. A shot trace follows (sub_180EDAE80, type 12, 2 rays). The withparts handler also spawns muzzleflash12.spr sprites at the part attachments (not modelled). Weapon id = Item.csv vulcanus3; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    331
+  ],
+  "variables": {
+    "mode": {
+      "note": "which fire event: vulcanus3 (shoot, sub_180F454D0), vulcanus3withparts (shootA-D, sub_180F45F50) or vulcanus3addparts (changeA-D, sub_180F45980: the handler plays a full shot with the change animation); the removeparts event (change_emptyA-D, sub_180F45E10) only plays the animation",
+      "default": "vulcanus3",
+      "values": [
+        "vulcanus3",
+        "vulcanus3withparts",
+        "vulcanus3addparts"
+      ],
+      "bySequence": [
+        {
+          "label": "shootA",
+          "value": "vulcanus3withparts"
+        },
+        {
+          "label": "shootB",
+          "value": "vulcanus3withparts"
+        },
+        {
+          "label": "shootC",
+          "value": "vulcanus3withparts"
+        },
+        {
+          "label": "shootD",
+          "value": "vulcanus3withparts"
+        },
+        {
+          "label": "changeA",
+          "value": "vulcanus3addparts"
+        },
+        {
+          "label": "changeB",
+          "value": "vulcanus3addparts"
+        },
+        {
+          "label": "changeC",
+          "value": "vulcanus3addparts"
+        },
+        {
+          "label": "changeD",
+          "value": "vulcanus3addparts"
+        },
+        {
+          "label": "shoot",
+          "value": "vulcanus3"
+        }
+      ]
+    }
+  },
+  "shotSequences": [
+    "changeA",
+    "changeB",
+    "changeC",
+    "changeD"
+  ],
+  "sounds": [
+    {
+      "event": "vulcanus3",
+      "sample": "weapons/vulcanus3-1.wav",
+      "when": {
+        "mode": "vulcanus3"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F454D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "vulcanus3withparts",
+      "sample": "weapons/kriss-1.wav",
+      "when": {
+        "mode": "vulcanus3withparts"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F45F50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "vulcanus3addparts",
+      "sample": "weapons/kriss-1.wav",
+      "when": {
+        "mode": "vulcanus3addparts"
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F45980: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "vulcanus3",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F454D0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+      "when": {
+        "mode": "vulcanus3"
+      }
+    },
+    {
+      "event": "vulcanus3withparts",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F45F50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+      "when": {
+        "mode": "vulcanus3withparts"
+      }
+    },
+    {
+      "event": "vulcanus3addparts",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 10,
+      "upAdd": -45,
+      "note": "sub_180F45980: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+      "when": {
+        "mode": "vulcanus3addparts"
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "vulcanus3",
+      "attachment": 2,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.2,
+          "color": [
+            16,
+            16,
+            16
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F454D0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "mode": "vulcanus3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "thanatos1 (CThanatos1, weapon id 305)",
+  "source": "client.dll x64 (build 10977): CThanatos1 precache (slot 4) sub_180D5EA50 (events \"thanatos1\", \"thanatos1blade\"; thanatos1_shoot1/2/_shoot2_empty/_shoot_empty/_shoot_b.wav; pshell.mdl) and fire (slot 166 sub_180D5EB00); fire handler sub_180F3E540 (dispatcher sub_180F56FA0): fire animation by bparam1 (a1 + 64, the empty-clip shot) and bparam2 (a1 + 68, mode): 2 (shoot1), 3 (shoot2), 5 (shoot_empty), 6 (shoot2_empty), body argument 2; three gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.75, +25 to the vertical speed); thanatos1_shoot1.wav, or thanatos1_shoot2.wav when bparam2 is set (attenuation 0.6). A shot trace follows (sub_180EDAE80, type 13, 2 rays). The thanatos1blade event (sub_180F3F070) only plays animation 4 (shoot_b); its sound is the server's. Weapon id = Item.csv thanatos1; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    305
+  ],
+  "variables": {
+    "bparam2": {
+      "note": "event_args_t bparam2 (a1 + 68): set = the B mode shot (shoot2, thanatos1_shoot2.wav)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "shoot1"
+        },
+        {
+          "value": 1,
+          "label": "shoot2"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shoot2*",
+          "value": 1
+        },
+        {
+          "label": "shoot1",
+          "value": 0
+        },
+        {
+          "label": "shoot_empty",
+          "value": 0
+        }
+      ]
+    },
+    "mode": {
+      "note": "shoot_b is the \"thanatos1blade\" event (sub_180F3F070): animation only, no sound, shell or smoke",
+      "default": "fire",
+      "values": [
+        "fire",
+        "blade"
+      ],
+      "bySequence": [
+        {
+          "label": "shoot_b",
+          "value": "blade"
+        }
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "thanatos1",
+      "sample": "weapons/thanatos1_shoot1.wav",
+      "when": {
+        "bparam2": 0,
+        "mode": "fire"
+      },
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3E540: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "thanatos1",
+      "sample": "weapons/thanatos1_shoot2.wav",
+      "when": {
+        "bparam2": {
+          "!=": 0
+        },
+        "mode": "fire"
+      },
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F3E540: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
+    }
+  ],
+  "shells": [
+    {
+      "event": "thanatos1",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180F3E540: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+      "when": {
+        "mode": "fire"
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "thanatos1",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F3E540, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "mode": "fire"
+      }
+    }
+  ]
+}

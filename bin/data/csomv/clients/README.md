@@ -101,8 +101,8 @@ model, so the part follows the weapon. The viewer does the same.
       "state": "Idle",
       "sequence": "idle",
       "states": [
-        { "name": "Idle", "sequence": "idle", "note": "..." },
-        { "name": "Gauge", "sequence": "idle", "frame": 66, "frameRate": 0, "note": "..." }
+        { "name": "Idle", "sequence": 0, "note": "..." },
+        { "name": "Gauge", "sequence": 0, "frame": 66, "frameRate": 0, "note": "..." }
       ]
     }
   ]
@@ -113,7 +113,7 @@ Both sections are optional.
 
 * `uvScroll`: `bodypart` 0-14, `u` and `v` in 1/255 texture per second (the game's integers).
 * `model`: a path relative to the main model, or a game path (`models/...`), searched like the other game files.
-* `sequence`: an index or a name; `-1` plays the main model's sequence and frame.
+* `sequence`: an index (preferred: names can repeat in a model) or a name (first match, case ignored); `-1` plays the main model's sequence and frame.
 * `skin`: an index, or `"main"` for the main model's skin (the sfboomerang parts copy it).
 * `frame`: the start frame; with `frameRate` 0 the part holds that frame (the alteration ammogun gauge).
 * Defaults: `sequence` 0, `body` 0, `skin` 0, `frame` 0, `frameRate` 1. Each state starts from these defaults (not
@@ -161,10 +161,15 @@ are left out (`volume` 1.0).
   variable too (a range: `{ "roll": { ">=": 2, "<=": 3 } }` on `v_rainbowgun`). An undeclared variable never matches
   (logged).
 * `pitchAdd` on a sound: the pitch is `pitch[0]` + that variable's value instead of a random one.
-* `shotSkipOptions`: muzzle event options that are an extra flash of a shot, not a shot of their own: they flash but
-  play no fire sound and eject no shell (`[ "125" ]` on `v_mg3`, whose shoot sequences have option 31 / 21 at frame 0
-  and 125 at frame 1). The game plays the sound and the shell from the fire event, once per bullet; the viewer stands
-  in the muzzle events for it, which is right for bursts and miniguns (one event per bullet) but not for these.
+* `shotSkipEvents`: `[ { "sequence": 1, "event": 1 } ]`, the muzzle events that are an extra flash of a shot, not a
+  shot of their own: they flash but play no fire sound, eject no shell and make no gun smoke. `sequence` is the
+  sequence's index in the model, or its name (a label, case ignored, `*` = any text: `{ "sequence": "shoot*", "event": 1 }`; use the integer when the model repeats a name, e.g. `v_svd`, `v_linkattacksg`, `v_y21s4janusc`),
+  and `event` the event's 0-based index in that sequence's event list, in the model file's order (an address that
+  tells two events with the same option apart). `note` is free
+  text (the converted files name the sequence, frame, event number and option). The game plays the sound and the
+  shell from the fire event, once per bullet; the viewer stands in the muzzle events for it, which is right for
+  bursts and miniguns (one event per bullet) but not for a second flash, e.g. `v_mg3` (option 31 / 21 at frame 0 and
+  125 at frame 1): `{ "sequence": 1, "event": 1 }` and `{ "sequence": 2, "event": 1 }`.
 * `precacheOnly`: samples the weapon class precaches but no client fire handler plays.
 
 ## Shells
@@ -264,10 +269,10 @@ The server data (`servers/<stem>.server.json`, mp.dll) uses the same format for 
   persistent, 0x20 play once (removed after the last frame, else loops), 0x40 random start frame. Optional
   `leftHandSprite` (used instead when `cl_righthand` is 0) and `skipIfLast` (not added when it is the sprite the last
   such step added; the weapon remembers it until it is deployed, the viewer until the model is loaded again).
-* `{ "attach": "<model>", "model": true, "sequence": [min, max], "fps": f, "life": t }`: the same `+1680` call with
+* `{ "attach": "<model>", "model": true, "sequence": [min, max], "speedMultiplier": m, "life": t }`: the same `+1680` call with
   type 1 (hw.dll `sub_180910070` case 1): a model entity at the view origin with the view's angles (the view model's
-  origin here), no velocity, spin or gravity, playing `sequence` (a number or `[min, max]` for `RandomLong`) from frame 0
-  at the sequence's own rate times `fps` (default 1) for `life` seconds, stopping at its last frame. Like the sprite
+  origin here), no velocity, spin or gravity, playing `sequence` (an index, `[min, max]` for `RandomLong`, or a name / a list of names, one at random; indices are preferred since a name can repeat) from frame 0
+  at the sequence's own fps times `speedMultiplier` (default 1, the game passes 1; not a frames-per-second value, unlike the sprite form's `fps`) for `life` seconds, a looping sequence (an idle) going round and any other stopping at its last frame. The model's own animation events (muzzle flash at its attachment, sound events) run while it plays. Like the sprite
   form it first removes the entity's non-persistent attach effects. The m1887xmas ornaments (`xmas_empty.mdl`, sequences
   shoot1-8) are one: `[0, 8]`, `life` 0.9 (client.dll `sub_180F19070`).
 * `{ "remove": "nonPersistent" }` or `{ "remove": "all" }`: +1680 command 2 or 1.

@@ -10,23 +10,23 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle"
+          "sequence": 0
         },
         {
           "name": "Change start",
-          "sequence": "change_start",
+          "sequence": 1,
           "skin": 1,
           "note": "Charges > 0: sequence 1, skin 1; weapons/linkattacksg_change_start.wav."
         },
         {
           "name": "Charged",
-          "sequence": "change",
+          "sequence": 2,
           "skin": 1,
           "note": "Sequence 2, skin 1, 0.7 s after Change start."
         },
         {
           "name": "Change end",
-          "sequence": "change_end",
+          "sequence": 3,
           "note": "Charges back to 0: sequence 3, skin 0; weapons/linkattacksg_change_end.wav."
         }
       ]

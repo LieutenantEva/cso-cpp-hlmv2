@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "monkey weapon set 2 (CMonkeyWPNSet2, weapon id 238)",
-  "source": "client.dll x64 (build 10977): CMonkeyWPNSet2 precache (slot 4) sub_180C86CE0 (monkeyswpnset2-1.wav, pshell.mdl, events infinity_left/right_rapid0/1 and _single, the INFINITY's) and fire (slot 166 sub_180C86DC0 / slot 167 sub_180C87080 -> sub_180C86310): the INFINITY fire handlers (sub_180F0BF80..sub_180F0C580 -> sub_180ED2BB0, dispatcher sub_180F56FA0) with bparam1 = 1: the sound is monkeyswpnset2-1.wav (attenuation 0.8) and no shell is ejected; bparam2 = 1 from the secondary (rapid) attack never reaches a shell. Animations: shoot_left / shoot_right for single shots, SP_shoot_* for rapid fire, as the INFINITY. Weapon id = Item.csv monkeywpnset2 238; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CMonkeyWPNSet2 precache (slot 4) sub_180C86CE0 (monkeyswpnset2-1.wav, pshell.mdl, events infinity_left/right_rapid0/1 and _single, the INFINITY's) and fire (slot 166 sub_180C86DC0 / slot 167 sub_180C87080 -> sub_180C86310): the INFINITY fire handlers (sub_180F0BF80..sub_180F0C580 -> sub_180ED2BB0, dispatcher sub_180F56FA0) with bparam1 = 1: the sound is monkeyswpnset2-1.wav (attenuation 0.8) and no shell is ejected; bparam2 = 1 from the secondary (rapid) attack never reaches a shell. Animations: shoot_left / shoot_right for single shots, SP_shoot_* for rapid fire, as the INFINITY. Weapon id = Item.csv monkeywpnset2 238; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "weaponIds": [
     238
   ],
@@ -131,6 +131,58 @@
         }
       ],
       "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot_left",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_leftlast",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_right",
+      "event": 1,
+      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_rightlast",
+      "event": 1,
+      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "SP_shoot_left1",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "SP_shoot_left2",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "SP_shoot_right1",
+      "event": 1,
+      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "SP_shoot_right2",
+      "event": 1,
+      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "sp_shoot_leftlast",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "sp_shoot_rightlast",
+      "event": 1,
+      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
     }
   ]
 }

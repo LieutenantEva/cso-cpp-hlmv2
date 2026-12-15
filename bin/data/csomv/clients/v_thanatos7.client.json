@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "thanatos7 (CThanatos7 / CThanatos7Zhc, weapon id 274)",
-  "source": "client.dll x64 (build 10977): CThanatos7 / CThanatos7Zhc precache (slot 4) sub_180D72F50 (thanatos7-1.wav, rshell.mdl, events \"thanatos7\" and \"thanatos7Scythe\") and fire (slot 166 sub_180D72FB0); fire handler sub_180F3FD00 (dispatcher sub_180F56FA0): fire animation: RandomLong(0,1) == 1 picks 5 + a base (the b-mode shoot), else 3 + the base (shoot1 / bshoot1 / shoot2 / bshoot2 by the weapon state); body argument 2; two gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 4); thanatos7-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 11). The scythe event \"thanatos7Scythe\" is a precache only here. Weapon id = Item.csv thanatos7; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CThanatos7 / CThanatos7Zhc precache (slot 4) sub_180D72F50 (thanatos7-1.wav, rshell.mdl, events \"thanatos7\" and \"thanatos7Scythe\") and fire (slot 166 sub_180D72FB0); fire handler sub_180F3FD00 (dispatcher sub_180F56FA0): fire animation: RandomLong(0,1) == 1 picks 5 + a base (the b-mode shoot), else 3 + the base (shoot1 / bshoot1 / shoot2 / bshoot2 by the weapon state); body argument 2; two gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 4); thanatos7-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 11). The scythe event \"thanatos7Scythe\" is a precache only here. Weapon id = Item.csv thanatos7; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     274
   ],
@@ -61,6 +61,28 @@
         }
       ],
       "note": "sub_180F3FD00, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 3,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 4,
+      "event": 1,
+      "note": "bshoot1 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 5,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 6,
+      "event": 1,
+      "note": "bshoot2 (frame 1, event 5001, option \"125\")"
     }
   ]
 }

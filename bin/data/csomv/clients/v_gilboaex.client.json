@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "gilboaex (CGilboaEx / CGilboaExW, weapon id 266)",
-  "source": "client.dll x64 (build 10977): CGilboaEx / CGilboaExW precache (slot 4) sub_180B86AA0 (gilboaex-1.wav, gilboaex-2.wav, rshell.mdl, event \"gilboaex\") and fire (slot 166 sub_180B86B00); fire handler sub_180F07020 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 5 (shoot3, the charged shot) and gilboaex-2.wav, else animation 3 + RandomLong(0,1) (shoot1-2) and gilboaex-1.wav (attenuation 0.4), body argument 2; one gunsmoke puff; rshell.mdl ejected (EV_EjectBrass sound type 1, spin 9, -75 to the vertical speed). A shot trace follows (sub_180EDAE80, type 12). Weapon id = Item.csv gilboaex; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CGilboaEx / CGilboaExW precache (slot 4) sub_180B86AA0 (gilboaex-1.wav, gilboaex-2.wav, rshell.mdl, event \"gilboaex\") and fire (slot 166 sub_180B86B00); fire handler sub_180F07020 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 5 (shoot3, the charged shot) and gilboaex-2.wav, else animation 3 + RandomLong(0,1) (shoot1-2) and gilboaex-1.wav (attenuation 0.4), body argument 2; one gunsmoke puff; rshell.mdl ejected (EV_EjectBrass sound type 1, spin 9, -75 to the vertical speed). A shot trace follows (sub_180EDAE80, type 12). Weapon id = Item.csv gilboaex; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "weaponIds": [
     266
   ],
@@ -92,6 +92,13 @@
         }
       ],
       "note": "sub_180F07020, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot3",
+      "event": 1,
+      "note": "frame 0, event 5021, option \"#I26 S0.05 R1.5 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
     }
   ]
 }

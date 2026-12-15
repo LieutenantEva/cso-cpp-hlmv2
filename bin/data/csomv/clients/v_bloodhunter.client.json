@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "bloodhunter (CBloodHunter / CBloodHunterZhc, weapon id 329 (bloodhunter), 722 (bloodhunterzhc))",
+  "source": "client.dll x64 (build 10977): CBloodHunter / CBloodHunterZhc precache (slot 4) sub_18084A7E0 (precaches v_bloodhunter_left.mdl, v_bloodhunter_left_d3a3.mdl, pshell.mdl, event \"bloodhunter\", the bloodgrenade entity; both classes share it) and fire (slot 166 sub_18084A850); fire handler sub_180EF1CA0 (dispatcher sub_180F56FA0): the animation is a1 + 60 % 100 (the server picks it; shoot, shootA-C, shoot_Right ...), body argument 2; three gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.75, +25 to the vertical speed); bloodhunter-1.wav every shot (attenuation 0.6). A shot trace follows (sub_180EDAE80, type 9, 2 rays). The Zhc class has no model of its own; v_bloodhunter_left and _left_d3a3 are the same weapon (copies of this json). Weapon id = Item.csv bloodhunter; no HUD_StudioEvent weapon-id branch. Left hand (decoded 2026-12-15): the precache loads v_bloodhunter_left.mdl and v_bloodhunter_left_d3a3.mdl for the left model entity; the weapon think sub_18084AF30 attaches it as a model entity (ISharedDataMgr +1680, type 1) playing the sequence of the state; see the state variable. Textures: bloodhunter_glass.bmp has flag 0x20 (additive) in all three models; no other per-hand code was found in the weapon class. The _d3a3 variant has its own model (v_bloodhunter_d3a3.mdl) and json, so this file always uses v_bloodhunter_left.mdl.",
+  "weaponIds": [
+    329,
+    722
+  ],
+  "sounds": [
+    {
+      "event": "bloodhunter",
+      "sample": "weapons/bloodhunter-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EF1CA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "bloodhunter",
+      "model": "models/pshell.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 5,
+      "velocityScale": 0.75,
+      "upAdd": 25,
+      "note": "sub_180EF1CA0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "bloodhunter",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF1CA0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "variables": {
+    "state": {
+      "note": "charge / hand state of CBloodHunter (a1 + 604): 0 = plain, 1-3 = A / B / C. On idle_Right and shoot_Right the left model plays idle_Left / idle_LeftA-C of that state, on shoot_Right_ef changeA-C (sequence index state + 3; 4-6 are the \"change\" states of sub_18084AF30). Viewer-only pick: the game sets it from the grenade type",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "plain"
+        },
+        {
+          "value": 1,
+          "label": "A"
+        },
+        {
+          "value": 2,
+          "label": "B"
+        },
+        {
+          "value": 3,
+          "label": "C"
+        }
+      ]
+    }
+  },
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "idle_Right",
+        "shoot_Right"
+      ],
+      "steps": [
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 0,
+          "when": {
+            "state": 0
+          },
+          "note": "CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left); the timer a1 + 700 sends it again after 1.267 s for states 4-6 (a loop the viewer does not repeat), else after 1000 s. Side: the attach model is a view effect, so it follows cl_righthand like the main model: the main model (idle_Right) and bloodhunter_left are the two hands, and with cl_righthand 1 (mirrored) bloodhunter_left is the right hand, with cl_righthand 0 the left hand. No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 1,
+          "when": {
+            "state": 1
+          },
+          "note": "CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left); the timer a1 + 700 sends it again after 1.267 s for states 4-6 (a loop the viewer does not repeat), else after 1000 s. Side: the attach model is a view effect, so it follows cl_righthand like the main model: the main model (idle_Right) and bloodhunter_left are the two hands, and with cl_righthand 1 (mirrored) bloodhunter_left is the right hand, with cl_righthand 0 the left hand. No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 2,
+          "when": {
+            "state": 2
+          },
+          "note": "CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left); the timer a1 + 700 sends it again after 1.267 s for states 4-6 (a loop the viewer does not repeat), else after 1000 s. Side: the attach model is a view effect, so it follows cl_righthand like the main model: the main model (idle_Right) and bloodhunter_left are the two hands, and with cl_righthand 1 (mirrored) bloodhunter_left is the right hand, with cl_righthand 0 the left hand. No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 3,
+          "when": {
+            "state": 3
+          },
+          "note": "CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left); the timer a1 + 700 sends it again after 1.267 s for states 4-6 (a loop the viewer does not repeat), else after 1000 s. Side: the attach model is a view effect, so it follows cl_righthand like the main model: the main model (idle_Right) and bloodhunter_left are the two hands, and with cl_righthand 1 (mirrored) bloodhunter_left is the right hand, with cl_righthand 0 the left hand. No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "shoot_Right_ef"
+      ],
+      "steps": [
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 0,
+          "when": {
+            "state": 0
+          },
+          "note": "user: while shoot_Right_ef plays, bloodhunter_left plays the charge (change) sequence of the charge state: A / B / C = changeA / changeB / changeC (sequence index 4-6 = state + 3, the +3 states of sub_18084AF30 whose think sends the attach with sequence = a1 + 604); plain (state 0) has no change sequence, so it keeps idle_Left. CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left). No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 4,
+          "when": {
+            "state": 1
+          },
+          "note": "user: while shoot_Right_ef plays, bloodhunter_left plays the charge (change) sequence of the charge state: A / B / C = changeA / changeB / changeC (sequence index 4-6 = state + 3, the +3 states of sub_18084AF30 whose think sends the attach with sequence = a1 + 604); plain (state 0) has no change sequence, so it keeps idle_Left. CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left). No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 5,
+          "when": {
+            "state": 2
+          },
+          "note": "user: while shoot_Right_ef plays, bloodhunter_left plays the charge (change) sequence of the charge state: A / B / C = changeA / changeB / changeC (sequence index 4-6 = state + 3, the +3 states of sub_18084AF30 whose think sends the attach with sequence = a1 + 604); plain (state 0) has no change sequence, so it keeps idle_Left. CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left). No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        },
+        {
+          "attach": "models/v_bloodhunter_left.mdl",
+          "model": true,
+          "sequence": 6,
+          "when": {
+            "state": 3
+          },
+          "note": "user: while shoot_Right_ef plays, bloodhunter_left plays the charge (change) sequence of the charge state: A / B / C = changeA / changeB / changeC (sequence index 4-6 = state + 3, the +3 states of sub_18084AF30 whose think sends the attach with sequence = a1 + 604); plain (state 0) has no change sequence, so it keeps idle_Left. CBloodHunter think sub_18084AF30 (slot 146): while the player field +668 is below 3 and (state >= 4 or the field is 0) it calls ISharedDataMgr +1680 (command 0, type 1) with sequence = state (a1 + 604) and model a1 + 704 (sub_18084AE80: v_bloodhunter_left_d3a3 when a1 + 446 >= 6, else v_bloodhunter_left). No fps: the sequence plays at its own rate (the game passes rate 1, the 8th argument of the +1680 call), like the main model; a looping sequence (idle_Left*) loops"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "draw*",
+        "reload*",
+        "throw*",
+        "shoot",
+        "shootA",
+        "shootB",
+        "shootC"
+      ],
+      "steps": [
+        {
+          "remove": "nonPersistent",
+          "note": "the main model draws both hands in draw, reload, throw and shoot, so the left model entity is removed; idle_Right, shoot_Right and shoot_Right_ef (the last two: maybe) have one hand only and keep bloodhunter_left as the other hand"
+        }
+      ]
+    }
+  ]
+}

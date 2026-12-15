@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "uts-15 pink gold (CUTS15G, weapon id 217)",
-  "source": "client.dll x64 (build 10977): CUTS15G precache (slot 4) sub_180DA92B0 is a thunk to the CUTS15 precache sub_181186290, and its fire (slot 166) is the same function sub_1811862F0, so it fires the \"uts15\" event with bparam1 = [this+0x2C4] = 0 (the CY25S4UTS15 precache is the only one that sets it); it has its own model v_uts15g.mdl. Base data: CUTS15 vtable 0x181AFF438, precache (slot 4) sub_181186290 (uts15-1.wav, uts15_reload.wav, shotgunshell.mdl, event \"uts15\"); fire handler sub_180F42FB0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, not modelled) (four puffs); uts15-1.wav every shot (attenuation 0.48; the handler plays y25s4uts15-1.wav instead when bparam1 (a1 + 64) is not 0, which only CY25S4UTS15 does, see v_y25s4uts15); it never calls EV_EjectBrass (no shell: the shells come out on reload, in the mdl) and passes bparam2 (a1 + 68) only to the bullet traces. The client fire (slot 166 sub_1811862F0) sends bparam1 = [this+0x2C4] (disassembly of the PlaybackEvent call: iparam1 7, bparam1 [this+0x2C4]), which stays 0 for CUTS15 (CY25S4UTS15 sets it to 1 in its precache). The precached shotgunshell.mdl is never ejected by the event. Weapon id = Item.csv uts15g 217; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CUTS15G precache (slot 4) sub_180DA92B0 is a thunk to the CUTS15 precache sub_181186290, and its fire (slot 166) is the same function sub_1811862F0, so it fires the \"uts15\" event with bparam1 = [this+0x2C4] = 0 (the CY25S4UTS15 precache is the only one that sets it); it has its own model v_uts15g.mdl. Base data: CUTS15 vtable 0x181AFF438, precache (slot 4) sub_181186290 (uts15-1.wav, uts15_reload.wav, shotgunshell.mdl, event \"uts15\"); fire handler sub_180F42FB0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, not modelled) (four puffs); uts15-1.wav every shot (attenuation 0.48; the handler plays y25s4uts15-1.wav instead when bparam1 (a1 + 64) is not 0, which only CY25S4UTS15 does, see v_y25s4uts15); it never calls EV_EjectBrass (no shell: the shells come out on reload, in the mdl) and passes bparam2 (a1 + 68) only to the bullet traces. The client fire (slot 166 sub_1811862F0) sends bparam1 = [this+0x2C4] (disassembly of the PlaybackEvent call: iparam1 7, bparam1 [this+0x2C4]), which stays 0 for CUTS15 (CY25S4UTS15 sets it to 1 in its precache). The precached shotgunshell.mdl is never ejected by the event. Weapon id = Item.csv uts15g 217; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     217
   ],
@@ -74,5 +74,17 @@
   ],
   "precacheOnly": [
     "weapons/uts15_reload.wav"
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")"
+    }
   ]
 }

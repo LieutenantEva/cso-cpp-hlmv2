@@ -1,7 +1,7 @@
 {
   "type": "client",
   "weapon": "winggunex (CWingGunEx)",
-  "source": "client.dll x64 sub_180DEC270, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/winggunex_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0), (3, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "source": "client.dll x64 sub_180DEC270, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/winggunex_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0), (3, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index. The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents.",
   "uvScroll": [
     {
       "bodypart": 2,
@@ -14,6 +14,68 @@
       "u": 255,
       "v": 0,
       "note": "bodypart \"laser\": $0b_winggunex_laser01.bmp, $0b_winggunex_laser02.bmp"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot1",
+      "event": 1,
+      "note": "frame 2, event 5001, option \"#I308 S0.075 R2 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot2",
+      "event": 1,
+      "note": "frame 2, event 5001, option \"#I308 S0.075 R2 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingshot1",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I308 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingshot1",
+      "event": 2,
+      "note": "frame 6, event 5001, option \"#I309 S0.075 R30 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingshot2",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I308 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingshot2",
+      "event": 2,
+      "note": "frame 6, event 5001, option \"#I309 S0.075 R30 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingspecialshot",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I308 S0.09 R30 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingspecialshot",
+      "event": 2,
+      "note": "frame 10, event 5001, option \"#I309 S0.12 R30 F0 P30 T999 A1 L0 O0 X0 D1\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "wingspecialshot",
+      "event": 3,
+      "note": "frame 2, event 5001, option \"#I310 S0.09 R30 F0 P30 T999 A1 L0 O0 X3\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "draw",
+      "event": 0,
+      "note": "frame 0, event 5001, option \"#I311 S0.1 R30 F0 P30 T999 A1 L0 O0 X2 D1\": a flash effect of the draw sequence, not a shot"
+    },
+    {
+      "sequence": "draw",
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I311 S0.07 R30 F0 P30 T999 A1 L0 O0 X4 D1\": a flash effect of the draw sequence, not a shot"
+    },
+    {
+      "sequence": "draw",
+      "event": 2,
+      "note": "frame 2, event 5001, option \"#I311 S0.08 R30 F0 P30 T999 A1 L0 O0 X5 D1\": a flash effect of the draw sequence, not a shot"
     }
   ]
 }

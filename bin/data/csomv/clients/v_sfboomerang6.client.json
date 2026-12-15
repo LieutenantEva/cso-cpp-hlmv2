@@ -10,25 +10,25 @@
       "states": [
         {
           "name": "Mode A idle",
-          "sequence": "idleA",
+          "sequence": 0,
           "skin": "main",
           "note": "Sequence 0 when the view model's skin is 0."
         },
         {
           "name": "A to B",
-          "sequence": "changeAB",
+          "sequence": 1,
           "skin": "main",
           "note": "Sequence 1 when the gauge reaches 100."
         },
         {
           "name": "Mode B idle",
-          "sequence": "idleB",
+          "sequence": 2,
           "skin": "main",
           "note": "Sequence 2 when the view model's skin is not 0."
         },
         {
           "name": "B to A",
-          "sequence": "changeBA",
+          "sequence": 3,
           "skin": "main",
           "note": "Sequence 3 when the view model's skin goes back to 0."
         }

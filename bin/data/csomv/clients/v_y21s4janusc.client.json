@@ -1,13 +1,40 @@
 {
   "type": "client",
   "weapon": "y21s4janusc (CY21S4JanusC)",
-  "source": "client.dll x64 sub_180E215F0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
+  "source": "client.dll x64 sub_180E215F0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "uvScroll": [
     {
       "bodypart": 2,
       "u": 255,
       "v": 0,
       "note": "bodypart \"weapon\": $0b_y21s4janus_eyec.bmp"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shootA",
+      "event": 1,
+      "note": "frame 2, event 5001, option \"#I190 S0.04 R2 F0 P30 T999 A1 L0 O0 X0 D0\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shootA_signal",
+      "event": 1,
+      "note": "frame 2, event 5001, option \"#I190 S0.04 R2 F0 P30 T999 A1 L0 O0 X0 D0\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": 8,
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I216 S0.05 R2 F0 P50 T999 A1 L0 O0 X0 D1\": an extra flash (shootB, sequence 8) of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": 9,
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I216 S0.05 R2 F0 P50 T999 A1 L0 O0 X0 D1\": an extra flash (shootB, sequence 9) of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": 10,
+      "event": 1,
+      "note": "frame 1, event 5001, option \"#I216 S0.05 R2 F0 P50 T999 A1 L0 O0 X0 D1\": an extra flash (shootB, sequence 10) of the shot (the fire event is once per shot)"
     }
   ]
 }

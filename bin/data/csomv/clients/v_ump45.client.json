@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "ump45 (CUMP45, weapon id 12)",
-  "source": "client.dll x64 (build 10977): CUMP45 vtable 0x181D4A2B0, precache (slot 4) sub_18117CAC0 (ump45-1.wav, pshell.mdl, event \"ump45\"); fire handler sub_180F423F0 (dispatcher sub_180F56FA0). Weapon id = Item.csv ump45 12; no HUD_StudioEvent weapon-id branch. The mdl (v10 and v20) has two 5001 events at frame 0 in each shoot sequence; the client drops the second (HUD_StudioEvent duplicate filter sub_181441A10: same entity, event and frame within 1/30 s), and the fire sound comes from the fire event, once per shot.",
+  "source": "client.dll x64 (build 10977): CUMP45 vtable 0x181D4A2B0, precache (slot 4) sub_18117CAC0 (ump45-1.wav, pshell.mdl, event \"ump45\"); fire handler sub_180F423F0 (dispatcher sub_180F56FA0). Weapon id = Item.csv ump45 12; no HUD_StudioEvent weapon-id branch. The mdl (v10 and v20) has two 5001 events at frame 0 in each shoot sequence; the client drops the second (HUD_StudioEvent duplicate filter sub_181441A10: same entity, event and frame within 1/30 s), and the fire sound comes from the fire event, once per shot. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "weaponIds": [
     12
   ],
@@ -51,6 +51,23 @@
         }
       ],
       "note": "sub_180F423F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot1",
+      "event": 1,
+      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot2",
+      "event": 1,
+      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot3",
+      "event": 1,
+      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
     }
   ]
 }

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "destroyer (CDestroyer, weapon id 320)",
+  "source": "client.dll x64 (build 10977): CDestroyer precache (slot 4) sub_180B6B260 (destroyer-1.wav, destroyer_exp.wav, zoom.wav, shell_destroyer.mdl, event \"destroyer\"; both classes share it) and fire (slot 166 sub_180B6B2F0); fire handler sub_180EFEF30 (dispatcher sub_180F56FA0): fire animation 1, body argument 2; three gunsmoke puffs; shell_destroyer.mdl ejected after the shot trace (EV_EjectBrass sound type 1, spin 17, velocity * 2.0, -50 to the vertical speed); destroyer-1.wav every shot (attenuation 0.4). A shot trace follows (sub_180EDAE80, type 74, 5 rays). The explosion (destroyer_exp.wav) is the server's. The destroyerb (604) has its own model. Weapon id = Item.csv destroyer; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    320
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5001, option \"#I46 S0.22 R0 F0 P20 T1 A1 L0 O0\")"
+    },
+    {
+      "sequence": 1,
+      "event": 2,
+      "note": "shoot1 (frame 9, event 5021, option \"#I47 S0.08 R0 F0 P30 T1 A1 L0 O0\")"
+    },
+    {
+      "sequence": 1,
+      "event": 3,
+      "note": "shoot1 (frame 9, event 5031, option \"#I48 S0.08 R0 F0 P30 T1 A1 L0 O0\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5001, option \"#I46 S0.22 R0 F0 P20 T1 A1 L0 O0\")"
+    },
+    {
+      "sequence": 2,
+      "event": 2,
+      "note": "shoot2 (frame 9, event 5021, option \"#I47 S0.08 R0 F0 P30 T1 A1 L0 O0\")"
+    },
+    {
+      "sequence": 2,
+      "event": 3,
+      "note": "shoot2 (frame 9, event 5031, option \"#I48 S0.08 R0 F0 P30 T1 A1 L0 O0\")"
+    }
+  ],
+  "sounds": [
+    {
+      "event": "destroyer",
+      "sample": "weapons/destroyer-1.wav",
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EFEF30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "shells": [
+    {
+      "event": "destroyer",
+      "model": "models/shell_destroyer.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 17,
+      "velocityScale": 2.0,
+      "upAdd": -50,
+      "note": "sub_180EFEF30: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 2.0 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only (the shell starts at attachment 1 + the view forward * 20, which the viewer does not add)"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "destroyer",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.3,
+          "color": [
+            35,
+            35,
+            35
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.35,
+          "color": [
+            30,
+            30,
+            30
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.3,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EFEF30, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

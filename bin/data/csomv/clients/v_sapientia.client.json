@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sapientia (CSapientia / CY23S3Sapientia, weapon id 294, 563)",
+  "source": "client.dll x64 (build 10977): CSapientia / CY23S3Sapientia precache (slot 4) sub_180CCFCB0 (ana-1.wav, ana-2.wav, event \"sapientia\"; the Y23S3 class's slot 4 sub_180E3A550 is a thunk to it) and fire (slot 166 sub_180CCFD00, shared); fire handler sub_180F348D0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2), then rolls RandomLong(0,15): odd plays ana-1.wav, even ana-2.wav, pitch 94 + that roll (the anaconda's sounds, attenuation 0.6). It works out shell velocities (x0.75, +25) but never calls EV_EjectBrass: no shell. Three gunsmoke puffs. A shot trace follows (sub_180EDAE80, type 13). The y23s3sapientia (item 563) has baseWpnName sapientia and texPrefix y23s3 (texture skin, no own model), so it joins this json. Weapon id = Item.csv sapientia 294; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    294,
+    563
+  ],
+  "variables": {
+    "roll": {
+      "note": "RandomLong(0,15) the handler sub_180F348D0 rolls per shot: odd plays ana-1, even ana-2; the pitch is 94 + the same roll",
+      "random": [
+        0,
+        15
+      ]
+    }
+  },
+  "sounds": [
+    {
+      "event": "sapientia",
+      "sample": "weapons/ana-1.wav",
+      "when": {
+        "roll": {
+          "mod": 2,
+          "==": 1
+        }
+      },
+      "pitchAdd": "roll",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F348D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)"
+    },
+    {
+      "event": "sapientia",
+      "sample": "weapons/ana-2.wav",
+      "when": {
+        "roll": {
+          "mod": 2,
+          "==": 0
+        }
+      },
+      "pitchAdd": "roll",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F348D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "sapientia",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F348D0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

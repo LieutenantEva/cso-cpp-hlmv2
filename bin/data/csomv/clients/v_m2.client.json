@@ -1,11 +1,10 @@
 {
   "version": 1,
   "type": "client",
-  "weapon": "m2 browning (CM2 weapon id 230, CM2DESERT 550)",
-  "source": "client.dll x64 (build 10977): CM2 precache (slot 4) sub_180C4B6E0 (m2-1.wav, m2-2.wav, rshell.mdl, m2_open.wav, event \"m2\"; CM2DESERT sub_180AAF250 calls it and adds p_m2desert_1/2.mdl) and fire (slot 166 sub_180C4B750, shared); fire handler sub_180F1A960 (dispatcher sub_180F56FA0) reads bparam1 (a1 + 64): set -> fire animation 10 (shootA) and m2-1.wav, clear -> animation 11 (shootB) and m2-2.wav (the two weapon modes), body argument 2, attenuation 0.52, one gunsmoke puff, rshell.mdl ejected (EV_EjectBrass sound type 1, spin 10, forward 20, up -8, right 10, -45 to the vertical speed). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 12). Weapon ids = Item.csv m2 230, m2desert 550; no HUD_StudioEvent weapon-id branch.",
+  "weapon": "m2 browning (CM2 weapon id 230)",
+  "source": "client.dll x64 (build 10977): CM2 precache (slot 4) sub_180C4B6E0 (m2-1.wav, m2-2.wav, rshell.mdl, m2_open.wav, event \"m2\"; CM2DESERT sub_180AAF250 calls it and adds p_m2desert_1/2.mdl) and fire (slot 166 sub_180C4B750, shared); fire handler sub_180F1A960 (dispatcher sub_180F56FA0) reads bparam1 (a1 + 64): set -> fire animation 10 (shootA) and m2-1.wav, clear -> animation 11 (shootB) and m2-2.wav (the two weapon modes), body argument 2, attenuation 0.52, one gunsmoke puff, rshell.mdl ejected (EV_EjectBrass sound type 1, spin 10, forward 20, up -8, right 10, -45 to the vertical speed). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 12). Weapon id = Item.csv m2 230 (v_m2desert.mdl, CM2DESERT 550, has its own json); no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
-    230,
-    550
+    230
   ],
   "variables": {
     "bparam1": {

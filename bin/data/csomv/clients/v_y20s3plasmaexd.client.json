@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "y20s3plasmaexd (CY20S3PlasmaExD, weapon id 491)",
+  "source": "client.dll x64 (build 10977): CPlasmaGun precache (slot 4) sub_180CB1790 (crossbow-1.wav, the \"plasma\" model, event \"plasmagun\") and fire (slot 166 sub_180CB17E0 -> sub_180CB2BE0, PlaybackEvent call disassembly: fparam1 = [this+0x178] (the weapon id), bparam2 = vfunc +0x688 result, bparam1 = 0); fire handler sub_180F29E40 (dispatcher sub_180F56FA0): sound by fparam1 (a1 + 48): 488-489 plasmaexa-1.wav, 490-491 plasmaexc-1.wav, anything else plasmagun-1.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 3 (shoot1), or 8 when bparam2 (a1 + 68) is not 0 (v_plasmagun.mdl has only 6 sequences, so 8 belongs to another model), body argument 1, plus a short dynamic light at the event origin (radius 50, decay 200, colour 100/220/150, 0.1 s; not modelled). No shell, no smoke, no shot trace. The shoot1-3 sequences of the model carry a 5001 muzzle event (\"#I27 S0.11 R2 F15 P120 T0.5 A1 L0.1 O0\", sprite 27, the same one v_balrog11 uses for its secondary shot) that may be the plasma bolt rather than a muzzle flash (unconfirmed); reload / draw / idle sounds are 5004 events in the model. This model (v_y20s3plasmaexd.mdl, own model, single sequence shoot) plays the plasmagun handler's fire event with weapon id 491, so only plasmaexc-1.wav. Weapon id = Item.csv y20s3plasmaexd 491; no HUD_StudioEvent weapon-id branch. Secondary: event \"plasmaExdSecondary\" (handler sub_180F29A80) plays fire animation 7 (charge_shoot), body argument 2, three gunsmoke puffs and plasmaexd-2_2.wav (attenuation 0.35, pitch 94 + RandomLong(0,15)); no shell (rshell.mdl is only precached); shot trace sub_180EDAE80 type 87. plasmaexd_charge_shoot.wav (frame 2) and plasmaexd_charge.wav are mdl events; plasmaexd-2_1.wav (shoot2) is the server's, see servers/v_y20s3plasmaexd.server.json.",
+  "weaponIds": [
+    491
+  ],
+  "sounds": [
+    {
+      "event": "plasmagun",
+      "sample": "weapons/plasmaexc-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F29E40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+      "when": {
+        "mode": "primary"
+      }
+    },
+    {
+      "event": "plasmaExdSecondary",
+      "sample": "weapons/plasmaexd-2_2.wav",
+      "when": {
+        "mode": "charged"
+      },
+      "channel": 1,
+      "attenuation": 0.35,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F29A80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.35, pitch 94 + RandomLong(0,15)) with the charged shot"
+    }
+  ],
+  "variables": {
+    "mode": {
+      "note": "which fire event the sequence is: charge_shoot = \"plasmaExdSecondary\" (sub_180F29A80, the charged shot), shoot2 = the server's secondary shot (no client event), every other sequence = \"plasmagun\" (primary). By name, not traced.",
+      "default": "primary",
+      "values": [
+        "primary",
+        "shoot2",
+        "charged"
+      ],
+      "bySequence": [
+        {
+          "label": "shoot2",
+          "value": "shoot2"
+        },
+        {
+          "label": "charge_shoot",
+          "value": "charged"
+        }
+      ]
+    }
+  },
+  "smoke": [
+    {
+      "event": "plasmaExdSecondary",
+      "when": {
+        "mode": "charged"
+      },
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 4,
+          "speed": 3,
+          "scale": 0.3,
+          "color": [
+            35,
+            35,
+            35
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 35,
+          "scale": 0.35,
+          "color": [
+            30,
+            30,
+            30
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 70,
+          "scale": 0.3,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F29A80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 7,
+      "event": 0,
+      "note": "charge_shoot (frame 1, event 5001, option \"#I157 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\")"
+    }
+  ]
+}

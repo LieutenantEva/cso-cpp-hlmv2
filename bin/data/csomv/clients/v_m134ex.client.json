@@ -2,13 +2,67 @@
   "version": 1,
   "type": "client",
   "weapon": "m134 ex (CM134EX weapon id 125, CM134EXZhc 637)",
-  "source": "client.dll x64 (build 10977): CM134EX vtable 0x181D0B788 and CM134EXZhc vtable 0x181D0BE10 share precache (slot 4) sub_1810816A0 (m134ex-1.wav, m134_spindown.wav, m134_spinup.wav, m134ex_Spin.wav, shell762.mdl, shell762_m134.mdl, shell762_m134_01.mdl, events \"m134\" and \"m134FA\"), the M134's events. Their fire code (slot 166 -> sub_181083E90) sends \"m134\" with bparam2 = 1, so the M134 handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134ex-1.wav instead of m134-1.wav (attenuation 0.52); fire animation 4 (shoot) at most once per second, two shells per bullet (shell762_m134.mdl from attachment 1, shell762_m134_01.mdl from attachment 2), and \"shotSkipOptions\" as for v_m134. The spin sounds are mdl events (fire_loop plays m134ex_spin.wav). Weapon ids = Item.csv m134ex 125, m134exZHC 637; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CM134EX vtable 0x181D0B788 and CM134EXZhc vtable 0x181D0BE10 share precache (slot 4) sub_1810816A0 (m134ex-1.wav, m134_spindown.wav, m134_spinup.wav, m134ex_Spin.wav, shell762.mdl, shell762_m134.mdl, shell762_m134_01.mdl, events \"m134\" and \"m134FA\"), the M134's events. Their fire code (slot 166 -> sub_181083E90) sends \"m134\" with bparam2 = 1, so the M134 handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134ex-1.wav instead of m134-1.wav (attenuation 0.52); fire animation 4 (shoot) at most once per second, two shells per bullet (shell762_m134.mdl from attachment 1, shell762_m134_01.mdl from attachment 2), and \"shotSkipEvents\" as for v_m134. The spin sounds are mdl events (fire_loop plays m134ex_spin.wav). Weapon ids = Item.csv m134ex 125, m134exZHC 637; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     125,
     637
   ],
-  "shotSkipOptions": [
-    "127"
+  "shotSkipEvents": [
+    {
+      "sequence": 4,
+      "event": 11,
+      "note": "shoot (frame 0, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 12,
+      "note": "shoot (frame 3, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 13,
+      "note": "shoot (frame 6, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 14,
+      "note": "shoot (frame 9, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 15,
+      "note": "shoot (frame 12, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 16,
+      "note": "shoot (frame 15, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 17,
+      "note": "shoot (frame 18, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 18,
+      "note": "shoot (frame 21, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 19,
+      "note": "shoot (frame 24, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 20,
+      "note": "shoot (frame 27, event 5031, option \"127\")"
+    },
+    {
+      "sequence": 4,
+      "event": 21,
+      "note": "shoot (frame 30, event 5031, option \"127\")"
+    }
   ],
   "sounds": [
     {

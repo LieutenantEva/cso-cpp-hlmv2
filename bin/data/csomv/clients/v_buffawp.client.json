@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "buffawp (CBuffAWP, weapon id 311)",
+  "source": "client.dll x64 (build 10977): CBuffAWP precache (slot 4) sub_180872F20 (awpbuff-1.wav, zoom.wav, rshell_big.mdl, event \"buffawp\") and fire (slot 166 sub_180872F80); fire handler sub_180EF33A0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,2) (shoot1-3), body argument 2; three gunsmoke puffs; no shell although rshell_big.mdl is precached; awpbuff-1.wav every shot (attenuation 0.28). A shot trace follows (sub_180EDAE80, type 10, 3 rays). Weapon id = Item.csv buffawp; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    311
+  ],
+  "sounds": [
+    {
+      "event": "buffawp",
+      "sample": "weapons/awpbuff-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180EF33A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "buffawp",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EF33A0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

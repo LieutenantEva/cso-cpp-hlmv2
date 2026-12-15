@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sgdrillex (CSGDrillEX, weapon id 529)",
+  "source": "client.dll x64 (build 10977): CSGDrillEX precache (slot 4) sub_180B435D0 (the sgdrill's precache, then sgdrillex_idle1/2, sgdrillex-1, sgdrillex_slash1/2, sgdrillex_charge_slash.wav, ef_sgdrillex sprites, event \"sgdrillex\") and fire (slot 166 sub_180B43730 (calls sub_180CDB0F0)); fire handler sub_180F2F750 (dispatcher sub_180F56FA0): bparam1 = 0 (the shot, no client animation: the server plays it): two gunsmoke puffs; shell_sgdrill.mdl ejected (EV_EjectBrass sound type 2, spin 3, velocity * 1.25, -50 to the vertical speed); sgdrillex-1.wav (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 73). bparam1 = 1 (and 2 where present): animation 2 and the slash sound (attenuation 0.4), no shell or smoke. The slash lightning and slash model effects are not modelled. Weapon id = Item.csv sgdrillex; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    529
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64): 0 = the shot, 1 = the slash (animation 2, the \"slash\" sequence), 2 = the charge slash (\"charge_slash\"); 3 is a viewer-only pick: the game plays sgdrillex_slash2.wav instead of slash1 when the view model skin ([sub_1814466B0() + 800]) is 4, the last of the 5 skins (the viewer has no skin test in `when`, so pick it by hand)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "shot"
+        },
+        {
+          "value": 1,
+          "label": "slash"
+        },
+        {
+          "value": 2,
+          "label": "charge slash"
+        },
+        {
+          "value": 3,
+          "label": "slash on the last skin (sgdrillex_slash2.wav)"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "slash",
+          "value": 1
+        },
+        {
+          "label": "charge_slash",
+          "value": 2
+        },
+        {
+          "label": "shoot*",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "shotSequences": [
+    "slash",
+    "charge_slash"
+  ],
+  "sounds": [
+    {
+      "event": "sgdrillex",
+      "sample": "weapons/sgdrillex-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2F750: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "sgdrillex",
+      "sample": "weapons/sgdrillex_slash1.wav",
+      "when": {
+        "bparam1": 1
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2F750: the slash plays sgdrillex_slash1.wav, or sgdrillex_slash2.wav when a player state ([sub_1814466B0() + 800] == 4, not decoded) holds; only slash1 is modelled"
+    },
+    {
+      "event": "sgdrillex",
+      "sample": "weapons/sgdrillex_charge_slash.wav",
+      "when": {
+        "bparam1": 2
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2F750: the charge slash"
+    },
+    {
+      "event": "sgdrillex",
+      "sample": "weapons/sgdrillex_slash2.wav",
+      "when": {
+        "bparam1": 3
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2F750: the slash plays sgdrillex_slash2.wav, or sgdrillex_slash2.wav when a player state ([sub_1814466B0() + 800] == 4, not decoded) holds; only slash1 is modelled"
+    }
+  ],
+  "shells": [
+    {
+      "event": "sgdrillex",
+      "model": "models/shell_sgdrill.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "velocityScale": 1.25,
+      "upAdd": -50,
+      "note": "sub_180F2F750: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+      "when": {
+        "bparam1": 0
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "sgdrillex",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F2F750, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "bparam1": 0
+      }
+    }
+  ]
+}

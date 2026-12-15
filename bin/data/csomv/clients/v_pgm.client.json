@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "pgm (CHecate2, weapon id 287)",
+  "source": "client.dll x64 (build 10977): CHecate2 precache (slot 4) sub_180B95690 (pgm-1.wav, pgm_clipin.wav, pgm_clipout.wav, zoom.wav, rshell_big.mdl, event \"hecate2\"; CPgmb's slot 4 sub_180AE2450 is a thunk to it) and fire (slot 166 sub_180B95710 (CPgmb shares it)); fire handler sub_180F0AA40 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2; three gunsmoke puffs; no shell although rshell_big.mdl is precached; pgm-1.wav every shot (attenuation 0.28). A shot trace follows (sub_180EDAE80, type 20, 5 rays). v_pgmb.mdl (CPgmb, item 576) has its own json. Weapon id = Item.csv pgm; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    287
+  ],
+  "sounds": [
+    {
+      "event": "hecate2",
+      "sample": "weapons/pgm-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F0AA40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "hecate2",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F0AA40, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

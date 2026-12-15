@@ -64,7 +64,7 @@
             8
           ],
           "life": 0.9,
-          "fps": 1,
+          "speedMultiplier": 1,
           "note": "client.dll sub_180F19070 (the fire handler, once per shot) calls ISharedDataMgr vfunc +1680 (hw.dll sub_180B72A00 -> sub_180910070) with cmd 0, type 1 (a model effect, the sprite attach steps are type 2), entity 0, sequence RandomLong(0,8), the xmas_empty.mdl index, scale 0, rate 1, flags 4, life 9 (= 0.9 s). It is not an ejected shell: the entity of that model gets the random sequence (the mdl has one body and the sequences shoot1-8, the reindeer / Santa figures), the view origin and angles copied from the renderer (sub_180A3EDF0: qword_184BD7E84 / dword_184BD74F0) and no velocity, spin or gravity: it plays its animation in front of the player for 0.9 s. The viewer places it at the view model origin and stops at the sequence end. Local player only. It follows cl_righthand (mirrored with the view model) and plays on every start of the sequence, loops included."
         }
       ],

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_thanatos5.mdl",
+  "source": "mp.dll x64 (build 10977): CThanatos5 grenade launch sub_1815A6930 (spawns the thanatos5_grenade entity).",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shootB2_1"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/thanatos5_shootB2_1.wav",
+          "channel": 3,
+          "attenuation": 0.8,
+          "pitch": [
+            100,
+            100
+          ],
+          "note": "Server weapon code (mp.dll sub_1815A6930, the B-mode grenade shot) plays EMIT_SOUND_DYN(player, CHAN_ITEM 3, thanatos5_shootB2_1.wav, attenuation 0.8, 0, pitch 100); the volume argument is not decoded (taken as 1.0). The explosion samples belong to the grenade entity."
+        }
+      ]
+    }
+  ]
+}

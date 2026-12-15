@@ -10,21 +10,21 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle"
+          "sequence": 0
         },
         {
           "name": "Charge start",
-          "sequence": "change_start",
+          "sequence": 1,
           "note": "Sequence 1 while the gauge rises; weapons/leapstrikegun*_change_start.wav."
         },
         {
           "name": "Charged",
-          "sequence": "change",
+          "sequence": 2,
           "note": "Sequence 2 when the gauge reaches 100."
         },
         {
           "name": "Change end",
-          "sequence": "change_end",
+          "sequence": 3,
           "note": "Sequence 3 when the gauge drops to 0 from charged; then Idle."
         }
       ]

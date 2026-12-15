@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "lightning ar-2 / violingun (CViolingun, weapon id 168)",
-  "source": "client.dll x64 (build 10977): CViolingun vtable 0x181D4D510, precache (slot 4) sub_18118A600 (violingun-1.wav, violingun-2.wav, rshell.mdl, event \"violingun\"); fire handler sub_180F43E50 (dispatcher sub_180F56FA0) plays fire animation 5 - (byte_1829C6310 != 0), then flips that byte: shoot2 and shoot1 by turns, shoot2 first (a client-wide toggle, not per shot data; the viewer plays the chosen sequence); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); violingun-1.wav every shot (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv violingun 168; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CViolingun vtable 0x181D4D510, precache (slot 4) sub_18118A600 (violingun-1.wav, violingun-2.wav, rshell.mdl, event \"violingun\"); fire handler sub_180F43E50 (dispatcher sub_180F56FA0) plays fire animation 5 - (byte_1829C6310 != 0), then flips that byte: shoot2 and shoot1 by turns, shoot2 first (a client-wide toggle, not per shot data; the viewer plays the chosen sequence); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); violingun-1.wav every shot (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv violingun 168; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     168
   ],
@@ -55,5 +55,17 @@
   ],
   "precacheOnly": [
     "weapons/violingun-2.wav"
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 4,
+      "event": 1,
+      "note": "shoot1 (frame 0, event 5011, option \"4118\")"
+    },
+    {
+      "sequence": 5,
+      "event": 1,
+      "note": "shoot2 (frame 0, event 5011, option \"4118\")"
+    }
   ]
 }

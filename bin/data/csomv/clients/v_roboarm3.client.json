@@ -1,7 +1,7 @@
 {
   "type": "client",
   "weapon": "roboarm3 (weapon id 745)",
-  "source": "client.dll: CRoboArm1/2/3 precache sub_180B103F0; deploy vfunc +1152 sub_180B129C0, update vfunc +1168 sub_180B12B40; model table off_181BC3E68[weapon id == 745 ? 6 : 0]",
+  "source": "client.dll: CRoboArm1/2/3 precache sub_180B103F0; deploy vfunc +1152 sub_180B129C0, update vfunc +1168 sub_180B12B40; model table off_181BC3E68[weapon id == 745 ? 6 : 0] The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
   "viewModelParts": [
     {
       "slot": 0,
@@ -10,25 +10,42 @@
       "states": [
         {
           "name": "Idle",
-          "sequence": "idle",
+          "sequence": 0,
           "note": "Sequence 0 (weapon id 743 only ever shows this)."
         },
         {
           "name": "Change start",
-          "sequence": "change_start",
+          "sequence": 1,
           "note": "0.33 s when the weapon's mode turns on (vfunc +1488 0 -> 1)."
         },
         {
           "name": "Change loop",
-          "sequence": "change_loop",
+          "sequence": 2,
           "note": "Up to 7 s while the mode is on."
         },
         {
           "name": "Change end",
-          "sequence": "change_end",
+          "sequence": 3,
           "note": "0.67 s when the mode turns off."
         }
       ]
+    }
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "shoot_A_passive",
+      "event": 1,
+      "note": "frame 0, event 5001, option \"#I551 S0.12 R2 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_B_passive",
+      "event": 1,
+      "note": "frame 0, event 5041, option \"#I554 S0.11 R0 F0 P30 T999 A1 L0 O0 D1 X4 H1 \": an extra flash of the shot (the fire event is once per shot)"
+    },
+    {
+      "sequence": "shoot_C",
+      "event": 1,
+      "note": "frame 0, event 5001, option \"#I553 S0.12 R0 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)"
     }
   ]
 }

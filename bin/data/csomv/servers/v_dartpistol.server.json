@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "mp",
+  "model": "models/v_dartpistol.mdl",
+  "source": "mp.dll x64 (build 10977): CDartPistol dry-fire sub_180F4AC00.",
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shoot_empty"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "sound": "weapons/dartpistol_shoot_empty.wav",
+          "channel": 1,
+          "attenuation": 0.8,
+          "pitch": [
+            100,
+            100
+          ],
+          "note": "Server weapon code (mp.dll sub_180F4AC00) plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, dartpistol_shoot_empty.wav, attenuation 0.8, 0, pitch 100) when this+432 is set (not decoded); the volume argument is passed through (taken as 1.0)."
+        }
+      ]
+    }
+  ]
+}

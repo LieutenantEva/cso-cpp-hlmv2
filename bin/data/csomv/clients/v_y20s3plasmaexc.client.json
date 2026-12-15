@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "y20s3plasmaexc (CY20S3PlasmaExC, weapon id 490)",
+  "source": "client.dll x64 (build 10977): CPlasmaGun precache (slot 4) sub_180CB1790 (crossbow-1.wav, the \"plasma\" model, event \"plasmagun\") and fire (slot 166 sub_180CB17E0 -> sub_180CB2BE0, PlaybackEvent call disassembly: fparam1 = [this+0x178] (the weapon id), bparam2 = vfunc +0x688 result, bparam1 = 0); fire handler sub_180F29E40 (dispatcher sub_180F56FA0): sound by fparam1 (a1 + 48): 488-489 plasmaexa-1.wav, 490-491 plasmaexc-1.wav, anything else plasmagun-1.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 3 (shoot1), or 8 when bparam2 (a1 + 68) is not 0 (v_plasmagun.mdl has only 6 sequences, so 8 belongs to another model), body argument 1, plus a short dynamic light at the event origin (radius 50, decay 200, colour 100/220/150, 0.1 s; not modelled). No shell, no smoke, no shot trace. The shoot1-3 sequences of the model carry a 5001 muzzle event (\"#I27 S0.11 R2 F15 P120 T0.5 A1 L0.1 O0\", sprite 27, the same one v_balrog11 uses for its secondary shot) that may be the plasma bolt rather than a muzzle flash (unconfirmed); reload / draw / idle sounds are 5004 events in the model. This model (v_y20s3plasmaexc.mdl, own model, single sequence shoot) plays the plasmagun handler's fire event with weapon id 490, so only plasmaexc-1.wav. Weapon id = Item.csv y20s3plasmaexc 490; no HUD_StudioEvent weapon-id branch. Secondary: event \"plasmaExcSecondary\" (handler sub_180F29580, dispatcher sub_180F56FA0) plays plasmaexc-2_1.wav, or plasmaexc-2_2.wav when bparam2 (a1 + 68) is set (attenuation 0.52, pitch 94 + RandomLong(0,15)); it also draws a laserbeam.spr beam (bparam2 clear, not modelled) and runs a shot trace (sub_180EDAE80, type 37). The #I157 muzzle events (the beam) are extra flashes (shotSkipEvents). plasmaexc_charge.wav is an mdl event.",
+  "weaponIds": [
+    490
+  ],
+  "sounds": [
+    {
+      "event": "plasmagun",
+      "sample": "weapons/plasmaexc-1.wav",
+      "channel": 1,
+      "attenuation": 0.8,
+      "pitch": [
+        93,
+        108
+      ],
+      "note": "sub_180F29E40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+      "when": {
+        "mode": "primary"
+      }
+    },
+    {
+      "event": "plasmaExcSecondary",
+      "sample": "weapons/plasmaexc-2_1.wav",
+      "when": {
+        "mode": "secondary",
+        "bparam2": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F29580: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) with the secondary shot"
+    },
+    {
+      "event": "plasmaExcSecondary",
+      "sample": "weapons/plasmaexc-2_2.wav",
+      "when": {
+        "mode": "secondary",
+        "bparam2": {
+          "!=": 0
+        }
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F29580: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) with the secondary shot"
+    }
+  ],
+  "variables": {
+    "mode": {
+      "note": "which fire event the sequence is: shoot / reload etc. = \"plasmagun\" (primary), shoot2 and charge_shoot = \"plasmaExcSecondary\" (sub_180F29580). The sequence to event mapping is by name, not traced.",
+      "default": "primary",
+      "values": [
+        "primary",
+        "secondary"
+      ],
+      "bySequence": [
+        {
+          "label": "shoot2",
+          "value": "secondary"
+        },
+        {
+          "label": "charge_shoot",
+          "value": "secondary"
+        }
+      ]
+    },
+    "bparam2": {
+      "note": "event_args_t bparam2 (a1 + 68) of \"plasmaExcSecondary\": clear = plasmaexc-2_1.wav (and the laser beam sprite, not modelled), set = plasmaexc-2_2.wav. Taken as set for the charged shot (charge_shoot), clear for shoot2 (by name, not traced).",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "shoot2"
+        },
+        {
+          "value": 1,
+          "label": "charge_shoot"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "charge_shoot",
+          "value": 1
+        },
+        {
+          "label": "shoot2",
+          "value": 0
+        }
+      ]
+    }
+  },
+  "shotSkipEvents": [
+    {
+      "sequence": 4,
+      "event": 0,
+      "note": "shoot2 (frame 1, event 5001, option \"#I157 S0.1 R0 F0 P30 T0.1 A1 L0 O0 X0\")"
+    },
+    {
+      "sequence": 7,
+      "event": 0,
+      "note": "charge_shoot (frame 1, event 5001, option \"#I157 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\")"
+    }
+  ]
+}

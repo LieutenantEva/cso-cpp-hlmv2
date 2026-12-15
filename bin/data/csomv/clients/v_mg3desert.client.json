@@ -2,12 +2,21 @@
   "version": 1,
   "type": "client",
   "weapon": "mg3 desert (CMG3DESERT, weapon id 549)",
-  "source": "client.dll x64 (build 10977): CMG3DESERT vtable 0x181BB8118, precache (slot 4) sub_180AD11A0 = the CMG3 precache sub_1810D2AB0 (event \"mg3\") + mg3-1.wav again, so it fires event \"mg3\": fire handler sub_180F20080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1), the generic fire helper, which plays the passed sample when it is not null. Each shoot sequence has two 5001 events, option 31 / 21 at frame 0 and 125 at frame 1: the second is an extra flash of the same shot (the game plays the sound once per fire event), so \"shotSkipOptions\" keeps it from playing the sound and ejecting a shell again. The game ships its own v_mg3desert.mdl (same shoot events as v_mg3.mdl). Weapon id = Item.csv mg3desert 549; no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CMG3DESERT vtable 0x181BB8118, precache (slot 4) sub_180AD11A0 = the CMG3 precache sub_1810D2AB0 (event \"mg3\") + mg3-1.wav again, so it fires event \"mg3\": fire handler sub_180F20080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1), the generic fire helper, which plays the passed sample when it is not null. Each shoot sequence has two 5001 events, option 31 / 21 at frame 0 and 125 at frame 1: the second is an extra flash of the same shot (the game plays the sound once per fire event), so \"shotSkipEvents\" keeps it from playing the sound and ejecting a shell again. The game ships its own v_mg3desert.mdl (same shoot events as v_mg3.mdl). Weapon id = Item.csv mg3desert 549; no HUD_StudioEvent weapon-id branch.",
   "weaponIds": [
     549
   ],
-  "shotSkipOptions": [
-    "125"
+  "shotSkipEvents": [
+    {
+      "sequence": 1,
+      "event": 1,
+      "note": "shoot1 (frame 1, event 5001, option \"125\")"
+    },
+    {
+      "sequence": 2,
+      "event": 1,
+      "note": "shoot2 (frame 1, event 5001, option \"125\")"
+    }
   ],
   "sounds": [
     {

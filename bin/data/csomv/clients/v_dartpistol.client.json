@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "dartpistol (CDartPistol / CY23S1CDartPistol, weapon id 290 (dartpistol), 540 (y23s1dartpistol))",
+  "source": "client.dll x64 (build 10977): CDartPistol / CY23S1CDartPistol precache (slot 4) sub_180B61FB0 (dartpistol-1.wav, dartpistol_shoot_empty.wav, dartbomb_entity; the Y23S1 class's slot 4 sub_180E27850 calls it and one more precache) and fire (slot 166 sub_180B62010 (the same for both classes)); fire handler sub_180EFCE20 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2; three gunsmoke puffs; no shell; dartpistol-1.wav every shot (attenuation 0.6, pitch fixed 94). The dart itself is a server entity. The y23s1dartpistol (item 540) has baseWpnName dartpistol and texPrefix y23s1 (texture skin, no own model), so it joins this json. Weapon id = Item.csv dartpistol; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    290,
+    540
+  ],
+  "sounds": [
+    {
+      "event": "dartpistol",
+      "sample": "weapons/dartpistol-1.wav",
+      "channel": 1,
+      "attenuation": 0.6,
+      "pitch": [
+        94,
+        94
+      ],
+      "note": "sub_180EFCE20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch fixed 94), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "dartpistol",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 0,
+          "scale": 0.25,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 25,
+          "scale": 0.3,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 50,
+          "scale": 0.2,
+          "color": [
+            25,
+            25,
+            25
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180EFCE20, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}

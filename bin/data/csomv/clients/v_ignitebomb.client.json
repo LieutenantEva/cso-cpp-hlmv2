@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "ignitebomb (CHEGrenade skin 21)",
-  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 21 of table unk_1823B5090; helper CHEGrenadeImpl_Ignitebomb: only constants differ from CHEGrenadeImpl: deploy timings 0.0 / 1.0, +80 returns 999.9; its fire comes from the mdl's '#' effect events. No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv ignitebomb InGameID 2055 (Category 6 item-side id).",
+  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 21 of table unk_1823B5090; helper CHEGrenadeImpl_Ignitebomb: only constants differ from CHEGrenadeImpl: deploy timings 0.0 / 1.0, +80 returns 999.9; its fire comes from the mdl's '#' effect events. No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv ignitebomb InGameID 2055 (Category 6 item-side id). The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents.",
   "weaponIds": [
     2055
   ],
@@ -15,5 +15,27 @@
     "weapons/hegrenade-2.wav",
     "weapons/he_bounce-1.wav",
     "weapons/pinpull.wav"
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": "pullpin",
+      "event": 0,
+      "note": "frame 30, event 5021, option \"#I331 S0.03 R0 F0 P30 T999 A1 L0 O0 X0 U\": a flash effect of the pullpin sequence, not a shot"
+    },
+    {
+      "sequence": "pullpin",
+      "event": 1,
+      "note": "frame 25, event 5021, option \"#I331 S0.03 R0 F0 P30 T999 A1 L0 O0 X1 U\": a flash effect of the pullpin sequence, not a shot"
+    },
+    {
+      "sequence": "pullpin",
+      "event": 2,
+      "note": "frame 35, event 5021, option \"#I331 S0.03 R0 F0 P30 T999 A1 L0 O0 X2 U\": a flash effect of the pullpin sequence, not a shot"
+    },
+    {
+      "sequence": "pullpin",
+      "event": 3,
+      "note": "frame 10, event 5021, option \"#I332 S0.02 R0 F0 P30 T999 A1 L0 O0 X3 U\": a flash effect of the pullpin sequence, not a shot"
+    }
   ]
 }

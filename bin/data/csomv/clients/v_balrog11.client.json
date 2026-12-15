@@ -2,7 +2,7 @@
   "version": 1,
   "type": "client",
   "weapon": "balrog-xi (CBalrog11 weapon id 203, CBalrog11Zhc 677)",
-  "source": "client.dll x64 (build 10977): CBalrog11 and CBalrog11Zhc share fire (slot 166 sub_1807E3590, PlaybackEvent call disassembly: bparam1 = 0) and the secondary fire (slot 167 sub_1807E3DF0: bparam1 = 1); precache (slot 4) sub_1807E3500 (balrog11-1.wav, balrog11-2.wav, balrog11_insert.wav, balrog9_charge_finish1.wav, the \"balrog11_cannon\" model, shotgunshell.mdl, shell_bcs.mdl, event \"balrog11\"); fire handler sub_180EEDEE0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) is the secondary shot: set -> fire animation 3 (shoot_bcs), balrog11-2.wav (volume fparam1 = a1 + 48, attenuation 0.52) and shell_bcs.mdl; clear -> fire animation 1 + RandomLong(0,1) (shoot1-2), shotgunshell.mdl and the shot trace sub_180EDAE80 (range 8192); body argument 2. The primary shot sound balrog11-1.wav (volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) is played by the client fire itself (sub_1807E3590, local player), not by the handler. Two gunsmoke puffs; the shell (EV_EjectBrass sound type 2, spin 3) is ejected from attachment 1. The shell insert sound of the reload (mp.dll: the shared shotgun reload with balrog11_insert.wav): see servers/v_balrog11.server.json. Weapon ids = Item.csv balrog11 203, balrog11zhc 677 (balrog11b 246 and balrog11wc 358 are other classes); no HUD_StudioEvent weapon-id branch.",
+  "source": "client.dll x64 (build 10977): CBalrog11 and CBalrog11Zhc share fire (slot 166 sub_1807E3590, PlaybackEvent call disassembly: bparam1 = 0) and the secondary fire (slot 167 sub_1807E3DF0: bparam1 = 1); precache (slot 4) sub_1807E3500 (balrog11-1.wav, balrog11-2.wav, balrog11_insert.wav, balrog9_charge_finish1.wav, the \"balrog11_cannon\" model, shotgunshell.mdl, shell_bcs.mdl, event \"balrog11\"); fire handler sub_180EEDEE0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) is the secondary shot: set -> fire animation 3 (shoot_bcs), balrog11-2.wav (volume fparam1 = a1 + 48, attenuation 0.52) and shell_bcs.mdl; clear -> fire animation 1 + RandomLong(0,1) (shoot1-2), shotgunshell.mdl and the shot trace sub_180EDAE80 (range 8192); body argument 2. The primary shot sound balrog11-1.wav (volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) is played by the client fire itself (sub_1807E3590, local player), not by the handler. Two gunsmoke puffs; the shell (EV_EjectBrass sound type 2, spin 3) is ejected from attachment 1. The shell insert sound of the reload (mp.dll: the shared shotgun reload with balrog11_insert.wav): see servers/v_balrog11.server.json. Weapon ids = Item.csv balrog11 203, balrog11zhc 677 (balrog11b 246 and balrog11wc 358 are other classes); no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
   "weaponIds": [
     203,
     677
@@ -133,5 +133,12 @@
   "precacheOnly": [
     "weapons/balrog11_insert.wav",
     "weapons/balrog9_charge_finish1.wav"
+  ],
+  "shotSkipEvents": [
+    {
+      "sequence": 3,
+      "event": 1,
+      "note": "shoot_bcs (frame 0, event 5021, option \"#I27 S0.03 R1 F1 P30 T0.01 A1 L0 O0 U\")"
+    }
   ]
 }

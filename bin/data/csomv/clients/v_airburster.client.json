@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "airburster (CAirBurster / CAirBursterZhc, weapon id 298, 700)",
+  "source": "client.dll x64 (build 10977): CAirBurster / CAirBursterZhc precache (slot 4) sub_1807A8030 (airburster_shoot.wav, airburster_shoot2.wav, airburster_shoot_end.wav, sprites/ef_aircyclone.spr, sprites/ef_airexplosion.spr, event \"airburster\") and fire (slot 166 sub_1807A80B0, shared); fire handler sub_180EEAED0 (dispatcher sub_180F56FA0) plays no animation, sound, shell or smoke: it only spawns the ef_aircyclone.spr sprite tempent in front of the view and a dynamic light (not modelled). The fire sounds airburster_shoot.wav / airburster_shoot2.wav are the server's (servers/v_airburster.server.json), airburster_shoot_end.wav is an mdl event. Zhc (700) is a copy. Weapon id = Item.csv airburster 298; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    298,
+    700
+  ]
+}

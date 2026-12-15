@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "sgdrillvortex (CSGDrillVortex, weapon id 656)",
+  "source": "client.dll x64 (build 10977): CSGDrillVortex precache (slot 4) sub_180B49EC0 (the sgdrill's precache, then sgdrillvortex samples, event \"sgdrillvortex\") and fire (slot 166 sub_180B4A3F0); fire handler sub_180F2FD90 (dispatcher sub_180F56FA0): bparam1 = 0 (the shot, no client animation: the server plays it): two gunsmoke puffs; shell_sgdrill.mdl ejected (EV_EjectBrass sound type 2, spin 3, velocity * 1.25); sgdrillvortex-1.wav (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 73). bparam1 = 1 (and 2 where present): animation 2 and the slash sound (attenuation 0.4), no shell or smoke. The shootb_start / loop / shoot sounds are mdl events. Weapon id = Item.csv sgdrillvortex; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    656
+  ],
+  "variables": {
+    "bparam1": {
+      "note": "event_args_t bparam1 (a1 + 64): 0 = the shot, 1 = the slash (animation 2, the \"slash\" sequence)",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "shot"
+        },
+        {
+          "value": 1,
+          "label": "slash"
+        }
+      ],
+      "bySequence": [
+        {
+          "label": "shootb_slash",
+          "value": 1
+        },
+        {
+          "label": "shoot*",
+          "value": 0
+        }
+      ]
+    },
+    "lastSkin": {
+      "note": "viewer-only pick (the viewer has no skin test in `when`): 1 = the view model is on its last skin (skin 4 of 5, [sub_1814466B0() + 800] == 4), where the B mode charge plays sgdrillvortex_shootb_loop2.wav instead of loop1",
+      "default": 0,
+      "values": [
+        {
+          "value": 0,
+          "label": "other skins"
+        },
+        {
+          "value": 1,
+          "label": "last skin"
+        }
+      ]
+    }
+  },
+  "shotSequences": [
+    "shootb_slash"
+  ],
+  "sounds": [
+    {
+      "event": "sgdrillvortex",
+      "sample": "weapons/sgdrillvortex-1.wav",
+      "when": {
+        "bparam1": 0
+      },
+      "channel": 1,
+      "attenuation": 0.52,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2FD90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
+    },
+    {
+      "event": "sgdrillvortex",
+      "sample": "weapons/sgdrillvortex_shootb_slash.wav",
+      "when": {
+        "bparam1": 1
+      },
+      "channel": 1,
+      "attenuation": 0.4,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F2FD90: the B mode slash (shootb_slash)"
+    }
+  ],
+  "shells": [
+    {
+      "event": "sgdrillvortex",
+      "model": "models/shell_sgdrill.mdl",
+      "attachment": 1,
+      "side": [
+        1,
+        -1
+      ],
+      "spin": 3,
+      "velocityScale": 1.25,
+      "note": "sub_180F2FD90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+      "when": {
+        "bparam1": 0
+      }
+    }
+  ],
+  "smoke": [
+    {
+      "event": "sgdrillvortex",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.45,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.35,
+          "color": [
+            9,
+            9,
+            9
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F2FD90, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+      "when": {
+        "bparam1": 0
+      }
+    }
+  ],
+  "sequenceEffects": [
+    {
+      "sequences": [
+        "shootb_start"
+      ],
+      "steps": [
+        {
+          "sound": "weapons/sgdrillvortex_shootb_start.wav",
+          "note": "client charge think sub_180B4A550 state 0: sub_180EE23A0(\"sgdrillvortex_shootb_start.wav\") (a local sound), animation 5 (shootb_start)"
+        }
+      ],
+      "everyLoop": true
+    },
+    {
+      "sequences": [
+        "shootb_loop"
+      ],
+      "everyLoop": true,
+      "steps": [
+        {
+          "stopSound": [
+            "weapons/sgdrillvortex_shootb_start.wav"
+          ],
+          "note": "sub_180B4A550 state 1: sub_180EE2450(start.wav) stops it"
+        },
+        {
+          "sound": "weapons/sgdrillvortex_shootb_loop1.wav",
+          "when": {
+            "lastSkin": 0
+          },
+          "note": "sub_180B4A550 state 1 (animation 6, shootb_loop): loop1 plays and repeats every 2.566 s; the viewer plays it once per run of the sequence, so it does not continue after the sequence changes"
+        },
+        {
+          "sound": "weapons/sgdrillvortex_shootb_loop2.wav",
+          "when": {
+            "lastSkin": 1
+          },
+          "note": "state 2 of sub_180B4A550 (repeats every 2.764 s) after the hold time; on the last skin per the user. sgdrillvortex_shootb_charge_fx.wav (played at the switch) is not modelled"
+        }
+      ]
+    },
+    {
+      "sequences": [
+        "shootb_shoot"
+      ],
+      "steps": [
+        {
+          "stopSound": [
+            "weapons/sgdrillvortex_shootb_start.wav",
+            "weapons/sgdrillvortex_shootb_loop1.wav",
+            "weapons/sgdrillvortex_shootb_loop2.wav",
+            "weapons/sgdrillvortex_shootb_charge_fx.wav"
+          ],
+          "note": "sub_180B4A870 stops the charge sounds"
+        },
+        {
+          "sound": "weapons/sgdrillvortex-2.wav",
+          "channel": 1,
+          "note": "sub_180B4A130 / sub_180B4CC80 (release, animation 7, shootb_shoot): nullsub_31(ent, channel 1, \"sgdrillvortex-2.wav\"), attenuation 0.8"
+        }
+      ]
+    }
+  ]
+}

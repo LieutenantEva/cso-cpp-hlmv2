@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "type": "client",
+  "weapon": "falcon (CFalcon, weapon id 310)",
+  "source": "client.dll x64 (build 10977): CFalcon precache (slot 4) sub_180B71750 (awp1.wav, falcon-1.wav, zoom.wav, rshell_big.mdl, event \"falcon\") and fire (slot 166 sub_180B717C0); fire handler sub_180F029F0 (dispatcher sub_180F56FA0): fire animation 1, body argument 2; three gunsmoke puffs (the buffawp's); no shell; falcon-1.wav every shot (attenuation 0.28). A shot trace follows (sub_180EDAE80, type 70, 3 rays). The falconex (336) has its own model. Weapon id = Item.csv falcon; no HUD_StudioEvent weapon-id branch.",
+  "weaponIds": [
+    310
+  ],
+  "sounds": [
+    {
+      "event": "falcon",
+      "sample": "weapons/falcon-1.wav",
+      "channel": 1,
+      "attenuation": 0.28,
+      "pitch": [
+        94,
+        109
+      ],
+      "note": "sub_180F029F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
+    }
+  ],
+  "smoke": [
+    {
+      "event": "falcon",
+      "attachment": 0,
+      "puffs": [
+        {
+          "type": 3,
+          "speed": 3,
+          "scale": 0.5,
+          "color": [
+            20,
+            20,
+            20
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 40,
+          "scale": 0.5,
+          "color": [
+            15,
+            15,
+            15
+          ],
+          "framerate": 35
+        },
+        {
+          "type": 2,
+          "speed": 80,
+          "scale": 0.45,
+          "color": [
+            10,
+            10,
+            10
+          ],
+          "framerate": 35
+        }
+      ],
+      "note": "sub_180F029F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+    }
+  ]
+}
