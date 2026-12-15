@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace csoarc
@@ -103,6 +104,132 @@ struct WeaponPaintTable
 *	@return Whether the table was found and had any row.
 */
 bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTable& table );
+
+/**
+*	A weapon of resource/Item.csv: an "Equipment" row, by its InGameID (the client's weapon id).
+*/
+struct WeaponItem
+{
+	std::string name;	//!< Item.csv name, e.g. "xm1014snow".
+	std::string title;	//!< Display name from the locale's cso_<language>.txt (UTF-8), may be empty.
+	std::vector<int> itemIds;	//!< Every "Equipment" row's ;ID (item number) with this InGameID, lowest first.
+};
+
+struct WeaponItemTable
+{
+	std::string file;	//!< Where it was read from, empty if not found.
+
+	std::unordered_map<int, WeaponItem> byInGameId;	//!< The first "Equipment" row (lowest ;ID) of each InGameID.
+
+	const WeaponItem* Find( int iInGameId ) const
+	{
+		const auto it = byInGameId.find( iInGameId );
+		return it != byInGameId.end() ? &it->second : nullptr;
+	}
+};
+
+/**
+*	Builds the weapon table from resource/Item.csv (Name, ClassName "Equipment", InGameID) and resource/cso_<language>.txt.
+*	@return Whether any weapon row was found.
+*/
+bool LoadWeaponItemTable( const csoarc::GameArchives& archives, WeaponItemTable& table );
+
+/**
+*	Model slots of a weapon record, in hw.dll's order: view, player, world, shop.
+*/
+enum WeaponModelSlot
+{
+	WEAPON_MODEL_V = 0,
+	WEAPON_MODEL_P,
+	WEAPON_MODEL_W,
+	WEAPON_MODEL_S,
+	WEAPON_MODEL_COUNT
+};
+
+/**
+*	A weapons/<file>.json record (hw.dll sub_180B51180, 1008 byte records), the parts the viewer uses.
+*/
+struct WeaponData
+{
+	std::string file;			//!< Game name, e.g. "weapons/weapon_as50gs.json".
+	int iInGameId = 0;			//!< "ingameID".
+	std::string resourceName;	//!< "resourceName", e.g. "as50gs".
+	std::string baseName;		//!< "baseWpnName", empty if none.
+
+	//!< models/v_<modelName>.mdl etc. ("modelName", else "resourceName"; "vModelName" etc. replace one slot).
+	std::string models[ WEAPON_MODEL_COUNT ];
+
+	//!< models/v_<baseWpnName>.mdl etc., empty without "baseWpnName".
+	std::string baseModels[ WEAPON_MODEL_COUNT ];
+
+	bool bHasTexPrefix = false;
+	std::string texPrefix;			//!< "texPrefix" (may be empty when present).
+	bool bHasVModelTexPrefix = false;
+	std::string vModelTexPrefix;	//!< "vModelTexPrefix" (present and empty: the view model gets no skin entry).
+
+	int iDrawSeq = 0;			//!< "drawSeq": the view model's draw sequence.
+	std::string pAnimSeq;		//!< "pAnimSeq": the player animation extension.
+	std::string spriteName;		//!< "spriteName", empty if none.
+};
+
+/**
+*	A skin model hw.dll's sub_180550D40 appends to the skin model table at run time from a weapon record: a model name
+*	without a file of its own, drawn with the base model and its textures renamed to <texturePrefix><texture name>.
+*/
+struct WeaponSkinModel
+{
+	std::string model;			//!< e.g. "models/p_as50gs.mdl".
+	std::string baseModel;		//!< e.g. "models/p_as50g.mdl".
+	std::string texturePrefix;	//!< e.g. "as50gs_"; empty = same textures.
+	int iInGameId = 0;
+	std::string file;			//!< The weapon record's game name.
+};
+
+struct WeaponDataTable
+{
+	std::string file;	//!< What was read, empty if nothing.
+
+	std::vector<WeaponData> weapons;			//!< By InGameID.
+	std::vector<WeaponSkinModel> skinModels;	//!< In the order hw.dll appends them (4 slots per weapon with a texPrefix).
+};
+
+/**
+*	Whether hw.dll's weapon loader keeps a record with this InGameID (sub_180B51180 logs "Not Enabled %s." for others).
+*	x64 KR hw.dll: 486, 492, 494, 496-499, 502-507, 509-514, 521-554, 556-753, 755-757, 759.
+*/
+bool IsWeaponDataEnabled( int iInGameId );
+
+/**
+*	Reads every weapons/*.json of the mounted install (lstrike/common/weapons/ in the KR packages), like hw.dll
+*	sub_180B51180: files with "combo_data" and "comboGuideOnly" true and records hw.dll does not enable are skipped.
+*	Then derives the run-time skin models like sub_180550D40: for each record with "texPrefix", the v, p, w and s models
+*	are skin models of the baseWpnName models; the view model takes "vModelTexPrefix" when present (none when it is
+*	empty), the others "texPrefix".
+*	@return Whether any record was read.
+*/
+bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable& table );
+
+/**
+*	resource/WeaponPaint/WeaponPaint_ItemID.csv (hw.dll sub_1806FCE60 -> sub_1806FC7E0): weapon item number (Item.csv ;ID,
+*	not InGameID) -> the paint item numbers it lists. Read as the generic paints a weapon may take (inferred from the
+*	data: the listed weapons are the ones with textures of those paints; the consumer in hw.dll is not traced).
+*/
+struct WeaponPaintItemTable
+{
+	std::string file;	//!< Where it was read from, empty if not found.
+
+	std::unordered_map<int, std::vector<int>> paintsByItemId;
+	std::unordered_set<int> listedPaints;	//!< Every paint any row lists (the generic paints).
+
+	bool IsListed( int iPaint ) const { return listedPaints.count( iPaint ) != 0; }
+
+	/**
+	*	Whether a row of any of itemIds lists iPaint.
+	*/
+	bool Allows( const std::vector<int>& itemIds, int iPaint ) const;
+};
+
+bool LoadWeaponPaintItemTable( const csoarc::GameArchives& archives, WeaponPaintItemTable& table );
 
 /**
 *	Decrypts a ".cso" table in place (hw.dll sub_180DB0420 -> sub_180DB0FB0: TEA, 32 rounds, 8-byte blocks) and drops

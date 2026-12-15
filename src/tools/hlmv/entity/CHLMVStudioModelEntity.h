@@ -28,10 +28,10 @@ public:
 	void PlayFireSounds( int iMuzzleEvent, const std::map<std::string, ClientValue>& values );
 
 	/**
-	*	Stops a sample the client effects started (the weapon's idle sound).
+	*	Stops a sample the client effects started on a channel (the engine's StopSound).
 	*/
-	virtual void StopClientSample( const std::string& sample ) override;
-	virtual void PlayClientSample( const std::string& sample, float flVolume, int iPitch ) override;
+	virtual void StopClientSample( const std::string& sample, int iChannel ) override;
+	virtual void PlayClientSample( const std::string& sample, float flVolume, int iPitch, int iChannel ) override;
 
 	void AnimThink();
 

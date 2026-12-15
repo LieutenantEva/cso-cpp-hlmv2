@@ -87,7 +87,7 @@ void CHLMVStudioModelEntity::PlayFireSounds( const int iMuzzleEvent, const std::
 			iPitch = sound.iPitchMin + ( iPitchMax > sound.iPitchMin ? std::rand() % ( iPitchMax - sound.iPitchMin + 1 ) : 0 );
 		}
 
-		g_pSoundSystem->PlaySound( sound.sample.c_str(), sound.flVolume * soundsystem::VOLUME_NORM, iPitch );
+		g_pSoundSystem->PlaySound( sound.sample.c_str(), sound.flVolume * soundsystem::VOLUME_NORM, iPitch, sound.iChannel );
 	}
 }
 
@@ -140,13 +140,19 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 		//The flash comes from the mdl option; the client adds 10000 for the view entity (Weapon Origin view here).
 		if( !bEffectEvent && !cl_zombie.GetBool() )
 			TriggerMuzzleFlash( event.iEvent, event.pszOptions, m_pState->UsingWeaponOrigin() );
+	}
 
+	//Shots: the game's fire event plays the sound and ejects the shell; the viewer takes the muzzle events for it,
+	//except the json's "shotSkipOptions" (a second flash of the same shot).
+	if( IsMuzzleEvent( event.iEvent ) && IsShotMuzzleOption( event.pszOptions ) )
+	{
 		//The handler's inputs for this shot (event args, random rolls, mode) all come from the json's "variables";
 		//its sound and its shell see the same values.
 		const auto values = EvaluateClientVariables();
 
 		PlayFireSounds( event.iEvent, values );
 		TriggerShells( event.iEvent, values, m_pState->GetRightHand() );
+		TriggerSmoke( event.iEvent, values );
 	}
 
 	//TODO: move to subclass.
@@ -177,7 +183,19 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 					iPitch = static_cast<int>( iPitch * GetFrameRate() );
 				}
 
-				g_pSoundSystem->PlaySound( info.pszSound, info.flVolume * soundsystem::VOLUME_NORM, iPitch );
+				//The channel each event plays on: client.dll HUD_StudioEvent (sub_181443390) plays 5004 / 5005 through
+				//PlaySoundByNameAtLocation (CHAN_AUTO), 5007 on CHAN_WEAPON, 5009 / 5010 / 5012 on CHAN_AUTO; the server
+				//events play on CHAN_BODY (1004) and CHAN_VOICE (1008), as the SDK's CBaseMonster::HandleAnimEvent does.
+				int iChannel = soundsystem::CHAN_AUTO;
+
+				if( event.iEvent == SCRIPT_EVENT_SOUND )
+					iChannel = soundsystem::CHAN_BODY;
+				else if( event.iEvent == SCRIPT_EVENT_SOUND_VOICE )
+					iChannel = soundsystem::CHAN_VOICE;
+				else if( event.iEvent == CSO_CLIENT_EVENT_SOUND_5007 )
+					iChannel = soundsystem::CHAN_WEAPON;
+
+				g_pSoundSystem->PlaySound( info.pszSound, info.flVolume * soundsystem::VOLUME_NORM, iPitch, iChannel );
 			}
 
 			break;
@@ -189,7 +207,7 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 			const char* const pszSound = GetFootstepEventSound( event.pszOptions, std::rand() );
 
 			if( pszSound && s_ent_playsounds.GetBool() && g_pSoundSystem )
-				g_pSoundSystem->PlaySound( pszSound, soundsystem::VOLUME_NORM, soundsystem::PITCH_NORM );
+				g_pSoundSystem->PlaySound( pszSound, soundsystem::VOLUME_NORM, soundsystem::PITCH_NORM, soundsystem::CHAN_AUTO );
 
 			break;
 		}
@@ -212,16 +230,16 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	}
 }
 
-void CHLMVStudioModelEntity::StopClientSample( const std::string& sample )
+void CHLMVStudioModelEntity::StopClientSample( const std::string& sample, const int iChannel )
 {
 	if( g_pSoundSystem )
-		g_pSoundSystem->StopSound( sample.c_str() );
+		g_pSoundSystem->StopSound( sample.c_str(), iChannel );
 }
 
-void CHLMVStudioModelEntity::PlayClientSample( const std::string& sample, const float flVolume, const int iPitch )
+void CHLMVStudioModelEntity::PlayClientSample( const std::string& sample, const float flVolume, const int iPitch, const int iChannel )
 {
 	if( s_ent_playsounds.GetBool() && g_pSoundSystem )
-		g_pSoundSystem->PlaySound( sample.c_str(), flVolume * soundsystem::VOLUME_NORM, iPitch );
+		g_pSoundSystem->PlaySound( sample.c_str(), flVolume * soundsystem::VOLUME_NORM, iPitch, iChannel );
 }
 
 void CHLMVStudioModelEntity::AnimThink()
@@ -229,12 +247,40 @@ void CHLMVStudioModelEntity::AnimThink()
 	//The weapon's client think: effects for a new view model sequence (stickybomb sprites...).
 	UpdateSequenceEffects( m_pState->GetRightHand() );
 
+	//Models without muzzle events: the start of a "shotSequences" sequence is the shot (sound, shell, smoke as for a
+	//muzzle event 5001).
+	if( CheckShotSequence() )
+	{
+		const auto values = EvaluateClientVariables();
+
+		//"forceDrawMuzzleFlash": the flash of the model's first muzzle event, for a sequence without one.
+		if( ShotForcesMuzzleFlash() && !cl_zombie.GetBool() )
+		{
+			int iFlashEvent;
+			const char* pszFlashOptions;
+
+			if( FindFirstMuzzleEvent( iFlashEvent, pszFlashOptions ) && !IsEffectEvent( iFlashEvent, pszFlashOptions ) )
+				TriggerMuzzleFlash( iFlashEvent, pszFlashOptions, m_pState->UsingWeaponOrigin() );
+		}
+
+		PlayFireSounds( 5001, values );
+		TriggerShells( 5001, values, m_pState->GetRightHand() );
+		TriggerSmoke( 5001, values );
+	}
+
+	//A "shoot empty" sequence: the generic dry-fire sound. The game's sample pair is weapons/dryfire_pistol.wav /
+	//dryfire_rifle.wav (precached by mp.dll sub_181875100); only pistols have a shoot_empty sequence in their view model,
+	//so it is the pistol one.
+	if( CheckEmptySequence() )
+		PlayClientSample( "weapons/dryfire_pistol.wav", 0.8f, soundsystem::PITCH_NORM, soundsystem::CHAN_WEAPON );
+
 	if( !m_pState->playSequence )
 		return;
 
-	//The weapon's idle sound (local sound: channel 0, volume 1, attenuation 0.8, pitch 100).
-	if( const std::string sample = UpdateLoopSound( static_cast<float>( WorldTime.GetCurrentTime() ) ); !sample.empty() && s_ent_playsounds.GetBool() && g_pSoundSystem )
-		g_pSoundSystem->PlaySound( sample.c_str(), soundsystem::VOLUME_NORM, soundsystem::PITCH_NORM );
+	//The weapon's idle sound (local sound: channel 0, volume 1, attenuation 0.8, pitch 100), or a loopSound step's own
+	//channel, volume and pitch.
+	if( const auto play = UpdateLoopSound( static_cast<float>( WorldTime.GetCurrentTime() ) ); !play.sample.empty() && s_ent_playsounds.GetBool() && g_pSoundSystem )
+		g_pSoundSystem->PlaySound( play.sample.c_str(), play.flVolume * soundsystem::VOLUME_NORM, play.iPitch, play.iChannel );
 
 	const float flTime = AdvanceFrame( 0.0f, 0.1f );
 

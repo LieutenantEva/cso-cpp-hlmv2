@@ -20,8 +20,10 @@ CWeaponPaintPanel::CWeaponPaintPanel( wxWindow* pParent, CModelViewerApp* const 
 {
 	wxWindow* const pElemParent = GetElementParent();
 
-	m_pPaints = new wxListBox( pElemParent, wxID_ANY, wxDefaultPosition, wxSize( 320, 150 ) );
+	m_pPaints = new wxListBox( pElemParent, wxID_ANY, wxDefaultPosition, wxSize( 320, 130 ) );
 	m_pPaints->Bind( wxEVT_LISTBOX, &CWeaponPaintPanel::OnPaintSelected, this );
+
+	m_pFilter = new wxStaticText( pElemParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 320, -1 ) );
 
 	m_pConfigFile = new wxStaticText( pElemParent, wxID_ANY, "Config: none", wxDefaultPosition, wxSize( 480, wxDefaultSize.GetY() ),
 		wxST_ELLIPSIZE_MIDDLE );
@@ -38,6 +40,7 @@ CWeaponPaintPanel::CWeaponPaintPanel( wxWindow* pParent, CModelViewerApp* const 
 		auto listSizer = new wxBoxSizer( wxVERTICAL );
 		listSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Paint (item id, name):" ) );
 		listSizer->Add( m_pPaints, wxSizerFlags().Expand() );
+		listSizer->Add( m_pFilter, wxSizerFlags().Expand() );
 		sizer->Add( listSizer );
 	}
 
@@ -67,6 +70,11 @@ CStudioModelEntity* CWeaponPaintPanel::GetEntity() const
 }
 
 void CWeaponPaintPanel::InitializeUI()
+{
+	RefreshList();
+}
+
+void CWeaponPaintPanel::PanelActivated()
 {
 	RefreshList();
 }
@@ -104,6 +112,11 @@ void CWeaponPaintPanel::RefreshList()
 	}
 
 	m_pPaints->SetSelection( iSelection );
+
+	const wxString filter = pEntity ? wxString::FromUTF8( pEntity->GetWeaponPaintFilter().c_str() ) : wxString();
+	m_pFilter->SetLabelText( filter );
+	m_pFilter->Wrap( 320 );
+	GetMainSizer()->Layout();
 
 	m_bUpdating = false;
 

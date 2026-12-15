@@ -278,7 +278,7 @@ void CSoundSystem::RunFrame()
 	}
 }
 
-void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitch )
+void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitch, const int iChannel )
 {
 	if( !pszFilename || !( *pszFilename ) )
 		return;
@@ -292,6 +292,20 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 		++pszFilename;
 
 	const std::string fileName = pszFilename;
+
+	//hw.dll S_StartDynamicSound (sub_1809C2E80): a stream sample already playing is not started again, and a busy stream
+	//channel keeps voice sounds out.
+	for( const auto& playing : m_Sounds )
+	{
+		if( !playing )
+			continue;
+
+		if( iChannel == CHAN_STREAM && playing->fileName == fileName )
+			return;
+
+		if( iChannel == CHAN_VOICE && playing->iChannel == CHAN_STREAM )
+			return;
+	}
 
 	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", pszFilename );
 
@@ -362,12 +376,59 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 	}
 
 	sound->fileName = fileName;
+	sound->iChannel = iChannel;
 
-	const size_t uiIndex = GetSoundForPlayback();
+	//The channel the engine takes over (its sound stops), else a free or the least recently started slot.
+	size_t uiIndex = FindChannelToReplace( fileName, iChannel );
+
+	if( uiIndex < MAX_SOUNDS )
+		FreeSound( uiIndex );
+	else
+		uiIndex = GetSoundForPlayback();
 
 	m_Sounds[ uiIndex ] = std::move(sound);
 
 	m_SoundsLRU.push_front( uiIndex );
+}
+
+size_t CSoundSystem::FindChannelToReplace( const std::string& fileName, const int iChannel )
+{
+	//hw.dll sub_1809C2E80's channel loop, for the one entity the viewer plays sounds for: the first channel that
+	//(1) is the requested channel when it is not CHAN_AUTO (or any channel for -1), or (2) plays the same sample on the
+	//same channel and is still within its first 5512 samples (flag 0x800, never passed here, would skip this).
+	//Static sounds take static channels and replace nothing.
+	if( iChannel == CHAN_STATIC )
+		return MAX_SOUNDS;
+
+	for( size_t uiIndex = 0; uiIndex < MAX_SOUNDS; ++uiIndex )
+	{
+		const auto& playing = m_Sounds[ uiIndex ];
+
+		if( !playing )
+			continue;
+
+		if( iChannel != CHAN_AUTO && ( playing->iChannel == iChannel || iChannel == CHAN_ANY ) )
+			return uiIndex;
+
+		if( playing->iChannel == iChannel && playing->fileName == fileName )
+		{
+			ALint iOffset = 0;
+			alGetSourcei( playing->source, AL_SAMPLE_OFFSET, &iOffset );
+
+			if( iOffset <= 5512 )
+				return uiIndex;
+		}
+	}
+
+	return MAX_SOUNDS;
+}
+
+void CSoundSystem::FreeSound( const size_t uiIndex )
+{
+	m_Sounds[ uiIndex ].reset();
+
+	if( const auto it = std::find( m_SoundsLRU.begin(), m_SoundsLRU.end(), uiIndex ); it != m_SoundsLRU.end() )
+		m_SoundsLRU.erase( it );
 }
 
 void CSoundSystem::StopAllSounds()
@@ -386,7 +447,7 @@ void CSoundSystem::StopAllSounds()
 	m_SoundsLRU.clear();
 }
 
-void CSoundSystem::StopSound( const char* pszFilename )
+void CSoundSystem::StopSound( const char* pszFilename, const int iChannel )
 {
 	if( !m_Context || !pszFilename )
 		return;
@@ -394,15 +455,16 @@ void CSoundSystem::StopSound( const char* pszFilename )
 	if( pszFilename[ 0 ] == '*' )
 		++pszFilename;
 
+	//hw.dll S_AlterChannel (sub_1809C10E0) with the stop flag 0x200: every channel with this sample and channel.
 	for( size_t uiIndex = 0; uiIndex < MAX_SOUNDS; ++uiIndex )
 	{
 		if( !m_Sounds[ uiIndex ] || m_Sounds[ uiIndex ]->fileName != pszFilename )
 			continue;
 
-		m_Sounds[ uiIndex ].reset();
+		if( iChannel != CHAN_ANY && m_Sounds[ uiIndex ]->iChannel != iChannel )
+			continue;
 
-		if( const auto it = std::find( m_SoundsLRU.begin(), m_SoundsLRU.end(), uiIndex ); it != m_SoundsLRU.end() )
-			m_SoundsLRU.erase( it );
+		FreeSound( uiIndex );
 	}
 }
 

@@ -107,7 +107,7 @@ private:
 	*	(render mode 5, full amount, white: hw.dll sub_180911060).
 	*/
 	void DrawSpriteQuad( const sprite::msprite_t* pSprite, int iFrame, const glm::vec3& vecOrigin, float flScale, float flRoll,
-		bool bAlpha = false, bool bOnTop = false, float flAmount = 1.0f );
+		bool bAlpha = false, bool bOnTop = false, float flAmount = 1.0f, const glm::vec3& vecColor = glm::vec3( 1.0f ) );
 
 	void DrawEyePosition();
 

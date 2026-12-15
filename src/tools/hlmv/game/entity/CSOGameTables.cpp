@@ -23,6 +23,8 @@
 
 #include "filesystem/DataLookup.h"
 
+#include "utility/Json.h"
+
 #include "CSOGameTables.h"
 
 namespace cso
@@ -759,5 +761,253 @@ bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTabl
 	table.file = "game tables: " + ( tableSource.empty() ? std::string( WEAPON_PAINT_TABLE ) : tableSource ) + ", " + items.Describe();
 
 	return !table.models.empty();
+}
+
+bool LoadWeaponItemTable( const csoarc::GameArchives& archives, WeaponItemTable& table )
+{
+	table = {};
+
+	ItemNames items;
+	items.Load( archives );
+
+	//Columns: ;ID, Name, recourcename, ClassName, Category, InGameID. Some InGameIDs have several rows: lowest ;ID wins.
+	std::map<int, const std::vector<std::string>*> rows;
+
+	for( const auto& [ iId, row ] : items.byId )
+		rows.emplace( iId, &row );
+
+	for( const auto& [ iId, pRow ] : rows )
+	{
+		const auto& row = *pRow;
+
+		if( row[ 3 ] != "Equipment" || !IsSignedDigits( Trim( row[ 5 ] ) ) )
+			continue;
+
+		const int iInGameId = ToInt( Trim( row[ 5 ] ) );
+
+		if( iInGameId <= 0 )
+			continue;
+
+		//Name and title from the lowest ;ID; every ;ID is kept (WeaponPaint_ItemID.csv lists item numbers).
+		auto it = table.byInGameId.find( iInGameId );
+
+		if( it == table.byInGameId.end() )
+			it = table.byInGameId.emplace( iInGameId, WeaponItem{ row[ 1 ], items.TitleOf( pRow ), {} } ).first;
+
+		it->second.itemIds.push_back( iId );
+	}
+
+	table.file = "game tables: " + items.Describe();
+
+	return !table.byInGameId.empty();
+}
+
+bool WeaponPaintItemTable::Allows( const std::vector<int>& itemIds, const int iPaint ) const
+{
+	for( const int iItem : itemIds )
+	{
+		const auto it = paintsByItemId.find( iItem );
+
+		if( it != paintsByItemId.end() && std::find( it->second.begin(), it->second.end(), iPaint ) != it->second.end() )
+			return true;
+	}
+
+	return false;
+}
+
+bool LoadWeaponPaintItemTable( const csoarc::GameArchives& archives, WeaponPaintItemTable& table )
+{
+	table = {};
+
+	static const char WEAPON_PAINT_ITEM_TABLE[] = "resource/WeaponPaint/WeaponPaint_ItemID.csv";
+
+	std::vector<std::uint8_t> data;
+	std::string tableSource;
+
+	if( !ReadGameFile( archives, WEAPON_PAINT_ITEM_TABLE, data, &tableSource ) )
+		return false;
+
+	//";weaponItemId,weaponPaintItemIdList": weapon item number, then its paint item numbers.
+	for( const auto& row : ParseCsv( DecodeGameText( data.data(), data.size() ) ) )
+	{
+		if( row.empty() || !IsDigits( Trim( row[ 0 ] ) ) )
+			continue;
+
+		auto& paints = table.paintsByItemId[ ToInt( Trim( row[ 0 ] ) ) ];
+
+		for( size_t i = 1; i < row.size(); ++i )
+		{
+			if( !IsDigits( Trim( row[ i ] ) ) )
+				continue;
+
+			const int iPaint = ToInt( Trim( row[ i ] ) );
+			paints.push_back( iPaint );
+			table.listedPaints.insert( iPaint );
+		}
+	}
+
+	table.file = "game table: " + ( tableSource.empty() ? std::string( WEAPON_PAINT_ITEM_TABLE ) : tableSource );
+
+	return !table.paintsByItemId.empty();
+}
+
+bool IsWeaponDataEnabled( const int iInGameId )
+{
+	//The case labels of sub_180B51180's switch on "ingameID"; the default logs "Not Enabled %s." and drops the record.
+	static const int RANGES[][ 2 ] =
+	{
+		{ 486, 486 }, { 492, 492 }, { 494, 494 }, { 496, 499 }, { 502, 507 }, { 509, 514 }, { 521, 554 }, { 556, 753 },
+		{ 755, 757 }, { 759, 759 }
+	};
+
+	for( const auto& range : RANGES )
+	{
+		if( iInGameId >= range[ 0 ] && iInGameId <= range[ 1 ] )
+			return true;
+	}
+
+	return false;
+}
+
+bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable& table )
+{
+	table = {};
+
+	//hw.dll lists "weapons" / "*.json" through the file system (lstrike/common/weapons/ in the KR packages).
+	std::set<std::string> names;
+
+	archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
+	{
+		const std::string name = ToLower( archives.RelativeName( file.archivePath ) );
+
+		if( name.size() > 13 && name.compare( 0, 8, "weapons/" ) == 0 && name.find( '/', 8 ) == std::string::npos
+			&& name.compare( name.size() - 5, 5, ".json" ) == 0 )
+		{
+			names.insert( name );
+		}
+	} );
+
+	static const char* const MODEL_FORMATS[ WEAPON_MODEL_COUNT ] =
+	{
+		"models/v_", "models/p_", "models/w_", "models/shop/s_weapon/s_"
+	};
+
+	static const char* const MODEL_KEYS[ WEAPON_MODEL_COUNT ] =
+	{
+		"vModelName", "pModelName", "wModelName", "sModelName"
+	};
+
+	unsigned int uiSkipped = 0;
+
+	for( const auto& name : names )
+	{
+		std::vector<std::uint8_t> data;
+
+		if( !ReadGameFile( archives, name, data ) )
+			continue;
+
+		//jsoncons with default_json_parsing: comments and trailing commas are accepted (util::JsonValue does the same).
+		std::string text( data.begin(), data.end() );
+
+		if( text.size() >= 3 && static_cast<unsigned char>( text[ 0 ] ) == 0xEF && static_cast<unsigned char>( text[ 1 ] ) == 0xBB
+			&& static_cast<unsigned char>( text[ 2 ] ) == 0xBF )
+		{
+			text.erase( 0, 3 );
+		}
+
+		util::JsonValue root;
+
+		if( !util::JsonValue::Parse( text, root ) || !root.IsObject() )
+		{
+			++uiSkipped;
+			continue;
+		}
+
+		//Combo guide files only feed the combo manager.
+		if( root.HasKey( "combo_data" ) && root.GetBool( "comboGuideOnly", false ) )
+			continue;
+
+		//"ingameID", "resourceName" and "wpnClassName" are read without a check: hw.dll throws without them.
+		if( !root.HasKey( "ingameID" ) || !root.HasKey( "resourceName" ) || !root.HasKey( "wpnClassName" ) )
+		{
+			++uiSkipped;
+			continue;
+		}
+
+		WeaponData weapon;
+		weapon.file = name;
+		weapon.iInGameId = root.GetInt( "ingameID" );
+		weapon.resourceName = root.GetString( "resourceName" );
+
+		if( !IsWeaponDataEnabled( weapon.iInGameId ) )
+		{
+			++uiSkipped;
+			continue;
+		}
+
+		if( root.HasKey( "baseWpnName" ) )
+		{
+			weapon.baseName = root.GetString( "baseWpnName" );
+
+			for( int i = 0; i < WEAPON_MODEL_COUNT; ++i )
+				weapon.baseModels[ i ] = std::string( MODEL_FORMATS[ i ] ) + weapon.baseName + ".mdl";
+		}
+
+		//sub_180B29730: every slot from "modelName" (else "resourceName"), then each "<slot>ModelName" replaces its slot.
+		const std::string modelName = root.HasKey( "modelName" ) ? root.GetString( "modelName" ) : weapon.resourceName;
+
+		for( int i = 0; i < WEAPON_MODEL_COUNT; ++i )
+		{
+			weapon.models[ i ] = std::string( MODEL_FORMATS[ i ] )
+				+ ( root.HasKey( MODEL_KEYS[ i ] ) ? root.GetString( MODEL_KEYS[ i ] ) : modelName ) + ".mdl";
+		}
+
+		weapon.bHasTexPrefix = root.HasKey( "texPrefix" );
+		weapon.texPrefix = root.GetString( "texPrefix" );
+		weapon.bHasVModelTexPrefix = root.HasKey( "vModelTexPrefix" );
+		weapon.vModelTexPrefix = root.GetString( "vModelTexPrefix" );
+		weapon.iDrawSeq = root.GetInt( "drawSeq" );
+		weapon.pAnimSeq = root.GetString( "pAnimSeq" );
+		weapon.spriteName = root.GetString( "spriteName" );
+
+		table.weapons.push_back( std::move( weapon ) );
+	}
+
+	//The records are sorted before the indices are built (sub_180B17AC0; by InGameID is assumed, the key is not traced).
+	std::stable_sort( table.weapons.begin(), table.weapons.end(), []( const WeaponData& lhs, const WeaponData& rhs )
+	{
+		return lhs.iInGameId < rhs.iInGameId;
+	} );
+
+	//sub_180550D40: the skin models of the records with a texPrefix (and base models: hw.dll reads them unchecked).
+	for( const auto& weapon : table.weapons )
+	{
+		if( !weapon.bHasTexPrefix || weapon.baseName.empty() )
+			continue;
+
+		for( int i = 0; i < WEAPON_MODEL_COUNT; ++i )
+		{
+			std::string prefix = weapon.texPrefix;
+
+			if( i == WEAPON_MODEL_V && weapon.bHasVModelTexPrefix )
+			{
+				//Present and empty: the view model is a model of its own.
+				if( weapon.vModelTexPrefix.empty() )
+					continue;
+
+				prefix = weapon.vModelTexPrefix;
+			}
+
+			table.skinModels.push_back( WeaponSkinModel{ weapon.models[ i ], weapon.baseModels[ i ], std::move( prefix ), weapon.iInGameId, weapon.file } );
+		}
+	}
+
+	if( table.weapons.empty() )
+		return false;
+
+	table.file = "game files: weapons/*.json (" + std::to_string( table.weapons.size() ) + " weapons, "
+		+ std::to_string( uiSkipped ) + " skipped)";
+
+	return true;
 }
 }

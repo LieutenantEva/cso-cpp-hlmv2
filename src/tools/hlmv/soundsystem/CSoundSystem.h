@@ -50,6 +50,7 @@ public:
 		ALuint source = 0;
 
 		std::string fileName;	//!< As given to PlaySound, for StopSound.
+		int iChannel = CHAN_AUTO;	//!< Engine channel it plays on.
 	};
 
 public:
@@ -67,14 +68,21 @@ public:
 
 	//Sound playback API
 
-	void PlaySound( const char* pszFilename, float flVolume, int iPitch ) override final;
+	void PlaySound( const char* pszFilename, float flVolume, int iPitch, int iChannel ) override final;
 
 	void StopAllSounds() override final;
 
-	void StopSound( const char* pszFilename ) override final;
+	void StopSound( const char* pszFilename, int iChannel ) override final;
 
 private:
 	size_t GetSoundForPlayback();
+
+	/**
+	*	The slot the engine's channel picker would take over for a new sound, or MAX_SOUNDS for none.
+	*/
+	size_t FindChannelToReplace( const std::string& fileName, int iChannel );
+
+	void FreeSound( size_t uiIndex );
 
 private:
 	filesystem::IFileSystem* m_pFileSystem = nullptr;

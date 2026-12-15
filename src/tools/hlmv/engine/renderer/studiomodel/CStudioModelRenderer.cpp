@@ -656,6 +656,7 @@ void CStudioModelRenderer::DrawSpriteTempEnts( SpriteTempEnt* pTempEnts, const i
 			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iAttachment ];
 
 			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], tempEnt.vecOrigin );
+			tempEnt.vecOrigin += tempEnt.vecPlaceOffset;
 			tempEnt.vecBase = tempEnt.vecOrigin;
 			tempEnt.bPlaced = true;
 		}
@@ -673,7 +674,8 @@ void CStudioModelRenderer::DrawSpriteTempEnts( SpriteTempEnt* pTempEnts, const i
 			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], vecOrigin );
 		}
 
-		DrawSpriteQuad( tempEnt.pSprite, static_cast<int>( tempEnt.flFrame ), vecOrigin, tempEnt.flScale, tempEnt.flRoll, tempEnt.bAlpha, tempEnt.bOnTop, tempEnt.flAmount );
+		DrawSpriteQuad( tempEnt.pSprite, static_cast<int>( tempEnt.flFrame ), vecOrigin, tempEnt.flScale, tempEnt.flRoll, tempEnt.bAlpha, tempEnt.bOnTop, tempEnt.flAmount,
+			tempEnt.vecColor );
 	}
 }
 
@@ -724,7 +726,7 @@ void CStudioModelRenderer::DrawSparks( SparkParticle* pSparks, const int iCount 
 }
 
 void CStudioModelRenderer::DrawSpriteQuad( const sprite::msprite_t* pSprite, const int iFrame, const glm::vec3& vecOrigin, const float flScale, const float flRoll,
-	const bool bAlpha, const bool bOnTop, const float flAmount )
+	const bool bAlpha, const bool bOnTop, const float flAmount, const glm::vec3& vecColor )
 {
 	const sprite::mspriteframedesc_t& framedesc = pSprite->frames[ std::clamp( iFrame, 0, pSprite->numframes - 1 ) ];
 
@@ -773,7 +775,8 @@ void CStudioModelRenderer::DrawSpriteQuad( const sprite::msprite_t* pSprite, con
 	glDisable( GL_CULL_FACE );
 	glDisable( GL_LIGHTING );
 	glDepthMask( GL_FALSE );
-	glColor4f( 1, 1, 1, flAmount );
+	//The tempent's render color (white unless set, e.g. the gun smoke's grey).
+	glColor4f( vecColor.r, vecColor.g, vecColor.b, flAmount );
 
 	glBegin( GL_TRIANGLE_STRIP );
 

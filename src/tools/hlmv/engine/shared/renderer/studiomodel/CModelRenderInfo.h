@@ -71,6 +71,14 @@ struct SpriteTempEnt
 	float flAmount = 1.0f;		//!< Render amount / 255 (the attach effects use 250).
 	bool bAttachEffect = false;	//!< Made by an attach effect (ISharedDataMgr +1680, hw.dll sub_180910070): removed by its remove commands.
 	bool bPersistent = false;	//!< Attach effect flag 0x10: kept by the removes that new attach effects and command 2 make.
+
+	//Gun smoke puffs (client.dll sub_180ED95A0, CS 1.6 EV_HLDM_CreateSmoke): they move and tint, see SmokeThink.
+	glm::vec3 vecVelocity{ 0 };	//!< Units per second in the model's draw space (the tempent's baseline.origin).
+	glm::vec3 vecPlaceOffset{ 0 };	//!< Added to the attachment's origin when the tempent is placed (draw space).
+	glm::vec3 vecColor{ 1.0f };	//!< Render color / 255.
+	int iSmokeThink = 0;		//!< 0 none, 1 drift (sub_180EE1680), 2 drift + wind (sub_180EE1770), 3 grow and fade (sub_180EE1A60).
+	float flScaleMax = 0;		//!< SmokeThink 3: the scale grows up to this.
+	bool bFadeSlow = false;		//!< renderfx 5 (kRenderFxFadeSlow): the render amount drops 1/255 each engine frame.
 };
 
 /**

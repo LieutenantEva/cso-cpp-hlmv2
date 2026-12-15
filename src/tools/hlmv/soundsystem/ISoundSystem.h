@@ -48,8 +48,11 @@ public:
 	*	@param pszFilename Sound filename.
 	*	@param flVolume Volume. Expressed as a range between [0, 1].
 	*	@param iPitch Pitch amount. Expressed as a range between [0, 255].
+	*	@param iChannel Engine channel (CHAN_*), picked as hw.dll's S_StartDynamicSound does: a channel other than CHAN_AUTO
+	*		replaces the sound playing on it; the same sample on the same channel within its first 5512 samples is
+	*		restarted instead of played twice.
 	*/
-	virtual void PlaySound( const char* pszFilename, float flVolume, int iPitch ) = 0;
+	virtual void PlaySound( const char* pszFilename, float flVolume, int iPitch, int iChannel ) = 0;
 
 	/**
 	*	Stops all sounds that are currently playing.
@@ -57,9 +60,11 @@ public:
 	virtual void StopAllSounds() = 0;
 
 	/**
-	*	Stops the playing sounds of this file (as given to PlaySound), like the engine's StopSound for a sample.
+	*	Stops the playing sounds of this file (as given to PlaySound) on this channel, like the engine's StopSound
+	*	(hw.dll sub_180929550 -> S_AlterChannel sub_1809C10E0 with flag 0x200: every channel of the entity with that
+	*	channel and sample). CHAN_ANY stops the sample on every channel.
 	*/
-	virtual void StopSound( const char* pszFilename ) = 0;
+	virtual void StopSound( const char* pszFilename, int iChannel ) = 0;
 };
 }
 

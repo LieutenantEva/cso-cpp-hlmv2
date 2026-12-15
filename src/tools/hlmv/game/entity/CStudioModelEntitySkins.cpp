@@ -287,6 +287,152 @@ const cso::WeaponPaintTable& GetWeaponPaintTable( const bool bReload )
 	return g_WeaponPaintTable;
 }
 
+cso::WeaponDataTable g_WeaponDataTable;
+std::string g_WeaponDataTableMount;	//GetArchivesMountKey() when the table was read.
+bool g_bWeaponDataTableLoaded = false;
+
+/**
+*	The weapons/*.json records of the mounted CSO install and the skin models hw.dll derives from them, read once per
+*	mount (or again when bReload is set).
+*/
+const cso::WeaponDataTable& GetWeaponDataTable( const bool bReload )
+{
+	const std::string mount = GetArchivesMountKey();
+
+	if( bReload || !g_bWeaponDataTableLoaded || g_WeaponDataTableMount != mount )
+	{
+		g_WeaponDataTable = {};
+		g_WeaponDataTableMount = mount;
+		g_bWeaponDataTableLoaded = true;
+
+		if( cso::LoadWeaponDataTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponDataTable ) )
+		{
+			Message( "Loaded weapon data from the %s, %u run-time skin models\n", g_WeaponDataTable.file.c_str(),
+				static_cast<unsigned int>( g_WeaponDataTable.skinModels.size() ) );
+		}
+		else
+			g_WeaponDataTable = {};
+	}
+
+	return g_WeaponDataTable;
+}
+
+std::unordered_set<std::string> g_StaticSkinModels;
+bool g_bStaticSkinModelsLoaded = false;
+
+/**
+*	The skin model names (lowercase) of every engine data file in data/csomv/engines/: hw.dll's static table
+*	(sub_1800BD130). sub_180550D40 appends the weapon data's skin models after it and a duplicated name keeps the static
+*	entry (e.g. v_automagw: models/high/v_deagle_automagv.mdl, not v_automag.mdl), whichever model it was written for.
+*/
+const std::unordered_set<std::string>& GetStaticSkinModels()
+{
+	if( !g_bStaticSkinModelsLoaded )
+	{
+		g_bStaticSkinModelsLoaded = true;
+
+		std::error_code error;
+
+		for( std::filesystem::directory_iterator it( filesystem::GetCsomvDataDir() / "engines", error ), end; !error && it != end; it.increment( error ) )
+		{
+			const std::string fileName = it->path().filename().u8string();
+
+			if( fileName.size() <= 12 || ToLower( fileName.substr( fileName.size() - 12 ) ) != ".engine.json" )
+				continue;
+
+			util::JsonValue root;
+
+			if( !ReadJsonFile( it->path().u8string(), root ) || !root.HasKey( "skinModels" ) || !root.Get( "skinModels" ).IsArray() )
+				continue;
+
+			for( const auto& item : root.Get( "skinModels" ).AsArray() )
+			{
+				if( item.IsObject() && !item.GetString( "model" ).empty() )
+					g_StaticSkinModels.insert( ToLower( item.GetString( "model" ) ) );
+			}
+		}
+	}
+
+	return g_StaticSkinModels;
+}
+
+const cso::WeaponItemTable& GetWeaponItemTable( bool bReload );
+
+/**
+*	A choice of the built-in "weaponId" variable, labelled from Item.csv.
+*/
+CStudioModelEntity::ClientVariable::Choice MakeWeaponIdValue( const int iId )
+{
+	CStudioModelEntity::ClientVariable::Choice choice;
+	choice.value.flNumber = iId;
+
+	if( const auto pItem = GetWeaponItemTable( false ).Find( iId ) )
+		choice.label = pItem->title.empty() || pItem->title == pItem->name ? pItem->name : pItem->name + " - " + pItem->title;
+
+	return choice;
+}
+
+cso::WeaponItemTable g_WeaponItemTable;
+std::string g_WeaponItemTableMount;	//GetArchivesMountKey() when the table was read.
+bool g_bWeaponItemTableLoaded = false;
+
+/**
+*	The weapons of the mounted CSO install's Item.csv (InGameID -> name, title), read once per mount (or again when
+*	bReload is set).
+*/
+const cso::WeaponItemTable& GetWeaponItemTable( const bool bReload )
+{
+	const std::string mount = GetArchivesMountKey();
+
+	if( bReload || !g_bWeaponItemTableLoaded || g_WeaponItemTableMount != mount )
+	{
+		g_WeaponItemTable = {};
+		g_WeaponItemTableMount = mount;
+		g_bWeaponItemTableLoaded = true;
+
+		if( cso::LoadWeaponItemTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponItemTable ) )
+		{
+			Message( "Loaded weapon names from the %s (%u weapon ids)\n", g_WeaponItemTable.file.c_str(),
+				static_cast<unsigned int>( g_WeaponItemTable.byInGameId.size() ) );
+		}
+		else
+			g_WeaponItemTable = {};
+	}
+
+	return g_WeaponItemTable;
+}
+
+cso::WeaponPaintItemTable g_WeaponPaintItemTable;
+std::string g_WeaponPaintItemTableMount;	//GetArchivesMountKey() when the table was read.
+bool g_bWeaponPaintItemTableLoaded = false;
+
+/**
+*	The mounted CSO install's WeaponPaint_ItemID.csv (weapon item number -> its generic paints), read once per mount
+*	(or again when bReload is set).
+*/
+const cso::WeaponPaintItemTable& GetWeaponPaintItemTable( const bool bReload )
+{
+	const std::string mount = GetArchivesMountKey();
+
+	if( bReload || !g_bWeaponPaintItemTableLoaded || g_WeaponPaintItemTableMount != mount )
+	{
+		g_WeaponPaintItemTable = {};
+		g_WeaponPaintItemTableMount = mount;
+		g_bWeaponPaintItemTableLoaded = true;
+
+		if( cso::LoadWeaponPaintItemTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponPaintItemTable ) )
+		{
+			Message( "Loaded the weapons' paint lists from the %s (%u weapons, %u paints)\n", g_WeaponPaintItemTable.file.c_str(),
+				static_cast<unsigned int>( g_WeaponPaintItemTable.paintsByItemId.size() ),
+				static_cast<unsigned int>( g_WeaponPaintItemTable.listedPaints.size() ) );
+		}
+		else
+			g_WeaponPaintItemTable = {};
+	}
+
+	return g_WeaponPaintItemTable;
+}
+
 /**
 *	Order, first found wins: <model file stem>.weaponpaint.json next to the model (not for a model opened from the
 *	archives), data/csomv/weaponpaints/<model file stem>.weaponpaint.json (also where tools/gen_skin_configs.py writes),
@@ -410,6 +556,73 @@ bool ReadWeaponPaints( const std::string& modelFileName, std::vector<CStudioMode
 *	Puts paint iId of paints into overrides (sized to the model's textures); the textures and cube maps it creates are
 *	added to textures and cubeTextures.
 */
+/**
+*	Loads image file fileName as the replacement of texture iIndex of model (overrides sized to the model's textures).
+*	name is the game's name of the image: "$" in it sets the texture state, its "@NN" token the environment map.
+*	The texture and cube map it creates are added to textures and cubeTextures; cubes shares cube maps by token id.
+*/
+bool LoadOverrideImage( const studiomdl::CStudioModel& model, const int iIndex, const std::string& fileName, const std::string& name,
+	std::vector<studiomdl::TextureOverride>& overrides, std::vector<GLuint>& textures, std::vector<GLuint>& cubeTextures,
+	std::vector<std::pair<int, GLuint>>& cubes, int& iWidth, int& iHeight )
+{
+	const std::string& modelFileName = model.GetFileName();
+	const mstudiotexture_t* const pTextures = model.GetTextureHeader()->GetTextures();
+
+	std::vector<uint8_t> rgba;
+
+	if( !studiomdl::LoadTextureImageFile( fileName, iWidth, iHeight, rgba ) )
+		return false;
+
+	//TGA images keep their alpha (the "$xa" ones blend with it); BMPs have none.
+	const bool bKeepAlpha = ToLower( std::filesystem::u8path( fileName ).extension().u8string() ) == ".tga";
+
+	const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ iIndex ].flags, bKeepAlpha );
+
+	if( textureId == 0 )
+		return false;
+
+	textures.push_back( textureId );
+
+	auto& textureOverride = overrides[ static_cast<size_t>( iIndex ) ];
+
+	textureOverride.textureId = textureId;
+
+	//"$" anywhere in the name: its state replaces the model texture's (sub_1806FBE00).
+	const studiomdl::TextureNameState nameState = studiomdl::CStudioModelConfig::DecodeTextureNameAnywhere( name.c_str() );
+
+	textureOverride.bNameState = nameState.bPrefixed;
+	textureOverride.nameState = nameState.bPrefixed ? nameState : studiomdl::TextureNameState{};
+
+	//The environment map belongs to the image: its "@NN" token, or none.
+	textureOverride.bEnvMap = true;
+	textureOverride.envCubeTexture = 0;
+
+	if( const int tokenId = studiomdl::GetEnvMapTokenIdAnywhere( name.c_str() ); tokenId >= 0 )
+	{
+		auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
+
+		if( cube == cubes.end() )
+		{
+			GLuint cubeTexture = 0;
+			studiomdl::EnvMapMaterial material;
+
+			if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
+			{
+				cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
+
+				if( cubeTexture != 0 )
+					cubeTextures.push_back( cubeTexture );
+			}
+
+			cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
+		}
+
+		textureOverride.envCubeTexture = cube->second;
+	}
+
+	return true;
+}
+
 void BuildWeaponPaintOverrides( const studiomdl::CStudioModel& model, std::vector<CStudioModelEntity::WeaponPaint>& paints, const int iId,
 	std::vector<studiomdl::TextureOverride>& overrides, std::vector<GLuint>& textures, std::vector<GLuint>& cubeTextures )
 {
@@ -460,61 +673,11 @@ void BuildWeaponPaintOverrides( const studiomdl::CStudioModel& model, std::vecto
 		}
 
 		int iWidth = 0, iHeight = 0;
-		std::vector<uint8_t> rgba;
 
-		if( !studiomdl::LoadTextureImageFile( fileName, iWidth, iHeight, rgba ) )
+		if( !LoadOverrideImage( model, texture.iIndex, fileName, texture.file, overrides, textures, cubeTextures, cubes, iWidth, iHeight ) )
 		{
 			Warning( "Weapon paint %d (%s): could not load \"%s\"\n", it->iId, modelName.c_str(), fileName.c_str() );
 			continue;
-		}
-
-		//TGA paints keep their alpha (the "$xa" ones blend with it); BMPs have none.
-		const bool bKeepAlpha = ToLower( std::filesystem::u8path( fileName ).extension().u8string() ) == ".tga";
-
-		const GLuint textureId = studiomdl::CreateTextureFromRGBA( rgba, iWidth, iHeight, pTextures[ texture.iIndex ].flags, bKeepAlpha );
-
-		if( textureId == 0 )
-			continue;
-
-		textures.push_back( textureId );
-
-		auto& textureOverride = overrides[ static_cast<size_t>( texture.iIndex ) ];
-
-		textureOverride.textureId = textureId;
-
-		//"$" anywhere in the name: its state replaces the model texture's (sub_1806FBE00).
-		const studiomdl::TextureNameState nameState = studiomdl::CStudioModelConfig::DecodeTextureNameAnywhere( texture.file.c_str() );
-
-		if( nameState.bPrefixed )
-		{
-			textureOverride.bNameState = true;
-			textureOverride.nameState = nameState;
-		}
-
-		//The environment map belongs to the image: the paint's "@NN" token, or none.
-		textureOverride.bEnvMap = true;
-
-		if( const int tokenId = studiomdl::GetEnvMapTokenIdAnywhere( texture.file.c_str() ); tokenId >= 0 )
-		{
-			auto cube = std::find_if( cubes.begin(), cubes.end(), [ = ]( const auto& entry ) { return entry.first == tokenId; } );
-
-			if( cube == cubes.end() )
-			{
-				GLuint cubeTexture = 0;
-				studiomdl::EnvMapMaterial material;
-
-				if( studiomdl::LoadEnvMapMaterial( modelFileName, tokenId, material ) )
-				{
-					cubeTexture = studiomdl::LoadEnvCubeMap( modelFileName, material.cubeName );
-
-					if( cubeTexture != 0 )
-						cubeTextures.push_back( cubeTexture );
-				}
-
-				cube = cubes.emplace( cubes.end(), tokenId, cubeTexture );
-			}
-
-			textureOverride.envCubeTexture = cube->second;
 		}
 
 		texture.resolved = fileName;
@@ -542,13 +705,74 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 {
 	m_WeaponPaints.clear();
 	m_WeaponPaintFile.clear();
+	m_WeaponPaintFilter.clear();
 	m_iWeaponPaint = 0;
 
 	if( !m_pModel )
 		return;
 
-	if( !ReadWeaponPaints( m_pModel->GetFileName(), m_WeaponPaints, m_WeaponPaintFile ) )
+	const std::string& modelFileName = m_pModel->GetFileName();
+	const auto modelDir = std::filesystem::u8path( modelFileName ).parent_path();
+
+	//hw.dll sub_1806FB640 keys the paints by the loaded model's file name, then by the name in the model's header. A skin
+	//model is loaded under its own name: its paints, else the header's name (the base model's).
+	if( m_iEngineSkinModel >= 0 && static_cast<size_t>( m_iEngineSkinModel ) < m_EngineSkinModels.size() )
+	{
+		const std::string skinName = std::filesystem::u8path( m_EngineSkinModels[ static_cast<size_t>( m_iEngineSkinModel ) ].model ).filename().u8string();
+
+		if( ReadWeaponPaints( ( modelDir / std::filesystem::u8path( skinName ) ).u8string(), m_WeaponPaints, m_WeaponPaintFile ) )
+			m_WeaponPaintFilter = "Skin " + skinName + "'s own paints.";
+		else
+		{
+			const std::string headerName = std::filesystem::u8path( m_pModel->GetStudioHeader()->name ).filename().u8string();
+
+			ReadWeaponPaints( ( modelDir / std::filesystem::u8path( headerName ) ).u8string(), m_WeaponPaints, m_WeaponPaintFile );
+			m_WeaponPaintFilter = "Skin " + skinName + ": no own paints, " + headerName + "'s.";
+		}
+	}
+	else if( !ReadWeaponPaints( modelFileName, m_WeaponPaints, m_WeaponPaintFile ) )
+	{
+		//No paints under the file name: the header's name when it differs (a renamed or copied model).
+		const std::string headerName = std::filesystem::u8path( m_pModel->GetStudioHeader()->name ).filename().u8string();
+		const std::string fileName = std::filesystem::u8path( modelFileName ).filename().u8string();
+
+		if( !headerName.empty() && ToLower( headerName ) != ToLower( fileName )
+			&& ReadWeaponPaints( ( modelDir / std::filesystem::u8path( headerName ) ).u8string(), m_WeaponPaints, m_WeaponPaintFile ) )
+			m_WeaponPaintFilter = "No paints for " + fileName + ": those of the model header's name " + headerName + ".";
+	}
+
+	if( m_WeaponPaints.empty() )
 		return;
+
+	//The selected weapon id takes the generic paints (those WeaponPaint_ItemID.csv lists) only if its own row lists them.
+	if( const int iWeaponId = GetSelectedWeaponId(); iWeaponId > 0 )
+	{
+		const auto& paintItems = GetWeaponPaintItemTable( false );
+
+		if( !paintItems.paintsByItemId.empty() )
+		{
+			static const std::vector<int> NO_ITEMS;
+
+			const auto pItem = GetWeaponItemTable( false ).Find( iWeaponId );
+			const auto& itemIds = pItem ? pItem->itemIds : NO_ITEMS;
+
+			const auto oldSize = m_WeaponPaints.size();
+
+			m_WeaponPaints.erase( std::remove_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ & ]( const WeaponPaint& paint )
+				{
+					return paintItems.IsListed( paint.iId ) && !paintItems.Allows( itemIds, paint.iId );
+				} ), m_WeaponPaints.end() );
+
+			if( const auto removed = oldSize - m_WeaponPaints.size(); removed > 0 )
+			{
+				if( !m_WeaponPaintFilter.empty() )
+					m_WeaponPaintFilter += " ";
+
+				m_WeaponPaintFilter += std::to_string( removed ) + " generic paint(s) not listed for weapon " + std::to_string( iWeaponId )
+					+ " (WeaponPaint_ItemID.csv).";
+			}
+		}
+	}
 
 	//Keep the paint the user picked last if this model has it too.
 	if( g_iLastWeaponPaint != 0 )
@@ -564,6 +788,8 @@ void CStudioModelEntity::ReloadWeaponPaintConfig()
 
 	//Read the install's table again too.
 	GetWeaponPaintTable( true );
+	GetWeaponItemTable( true );
+	GetWeaponPaintItemTable( true );
 
 	LoadWeaponPaintConfig();
 
@@ -574,6 +800,90 @@ void CStudioModelEntity::ReloadWeaponPaintConfig()
 		m_iWeaponPaint = iPaint;
 
 	RebuildTextureOverrides();
+}
+
+void CStudioModelEntity::AddWeaponIdVariable( const std::vector<int>& weaponIds )
+{
+	//A json may declare its own "weaponId". With one id the Misc tab shows it greyed out.
+	if( weaponIds.empty()
+		|| std::any_of( m_ClientVariables.begin(), m_ClientVariables.end(), []( const ClientVariable& variable ) { return variable.name == "weaponId"; } ) )
+		return;
+
+	ClientVariable variable;
+	variable.name = "weaponId";
+	variable.note = "The weapon using this model (the json's \"weaponIds\", then the game's weapons/*.json and skin models; "
+		"Item.csv InGameID): a class without a model of its own, e.g. a texture skin, has its own id. Sounds and shells may "
+		"test it in \"when\".";
+
+	for( const int iId : weaponIds )
+		variable.values.push_back( MakeWeaponIdValue( iId ) );
+
+	variable.defaultValue = variable.values.front().value;
+
+	m_ClientVariables.insert( m_ClientVariables.begin(), std::move( variable ) );
+	m_bBuiltInWeaponIdVariable = true;
+}
+
+std::vector<int> CStudioModelEntity::GetWeaponDataIds() const
+{
+	std::vector<int> ids;
+
+	if( !m_pModel )
+		return ids;
+
+	const std::string stem = ToLower( std::filesystem::u8path( m_pModel->GetFileName() ).stem().u8string() );
+
+	//The records are sorted by InGameID.
+	for( const auto& weapon : GetWeaponDataTable( false ).weapons )
+	{
+		for( const auto& model : weapon.models )
+		{
+			if( ToLower( std::filesystem::u8path( model ).stem().u8string() ) == stem )
+			{
+				ids.push_back( weapon.iInGameId );
+				break;
+			}
+		}
+	}
+
+	return ids;
+}
+
+void CStudioModelEntity::AddEngineSkinWeaponIds()
+{
+	//Without a client json the weapon data's own ids were not added yet.
+	std::vector<int> ids = GetWeaponDataIds();
+
+	for( const auto& skin : m_EngineSkinModels )
+		ids.insert( ids.end(), skin.weaponIds.begin(), skin.weaponIds.end() );
+
+	if( ids.empty() )
+		return;
+
+	auto it = std::find_if( m_ClientVariables.begin(), m_ClientVariables.end(), []( const ClientVariable& variable ) { return variable.name == "weaponId"; } );
+
+	if( it == m_ClientVariables.end() )
+	{
+		std::vector<int> unique;
+
+		for( const int iId : ids )
+		{
+			if( std::find( unique.begin(), unique.end(), iId ) == unique.end() )
+				unique.push_back( iId );
+		}
+
+		AddWeaponIdVariable( unique );
+		return;
+	}
+
+	if( !m_bBuiltInWeaponIdVariable )
+		return;
+
+	for( const int iId : ids )
+	{
+		if( std::none_of( it->values.begin(), it->values.end(), [ iId ]( const auto& value ) { return static_cast<int>( value.value.flNumber ) == iId; } ) )
+			it->values.push_back( MakeWeaponIdValue( iId ) );
+	}
 }
 
 void CStudioModelEntity::SetWeaponPaint( int iId )
@@ -644,6 +954,9 @@ void CStudioModelEntity::RebuildTextureOverrides()
 		return;
 
 	m_TextureOverrides.resize( static_cast<size_t>( pTexHdr->numtextures ) );
+
+	//The skin model renames the model's textures when the game loads it (sub_18096B610), so paint and hands draw over it.
+	ApplyEngineSkinModel();
 
 	//StudioSetupSkin tries the hand textures before the weapon paint (sub_180B7E400, then sub_180553310), so hands win.
 	ApplyWeaponPaint();
@@ -724,6 +1037,270 @@ void CStudioModelEntity::ApplyEnvMapPreviews()
 	}
 }
 
+void CStudioModelEntity::LoadEngineConfig()
+{
+	m_EngineSkinModels.clear();
+	m_EngineSkinTextures.clear();
+	m_iEngineSkinModel = -1;
+	m_EngineConfigFile.clear();
+	m_EngineConfigSource.clear();
+
+	if( !m_pModel )
+		return;
+
+	const std::string& modelFileName = m_pModel->GetFileName();
+	const auto modelPath = std::filesystem::u8path( modelFileName );
+	const auto fileName = std::filesystem::u8path( modelPath.stem().u8string() + ".engine.json" );
+
+	std::error_code error;
+	std::filesystem::path jsonPath;
+
+	//Same lookup as the client data: next to the model (not for a model opened from the archives), then data/csomv/engines/.
+	if( !filesystem::IsOpenedFromArchives( modelFileName ) )
+	{
+		if( auto local = modelPath.parent_path() / fileName; std::filesystem::is_regular_file( local, error ) )
+			jsonPath = std::move( local );
+	}
+
+	if( jsonPath.empty() )
+	{
+		if( auto shared = filesystem::GetCsomvDataDir() / "engines" / fileName; std::filesystem::is_regular_file( shared, error ) )
+			jsonPath = std::move( shared );
+	}
+
+	//The static table (sub_1800BD130), from the engine data file.
+	if( !jsonPath.empty() )
+	{
+		util::JsonValue root;
+
+		if( ReadJsonFile( jsonPath.u8string(), root ) && CheckDataType( root, DataType::Hw, jsonPath.u8string() ) )
+		{
+			m_EngineConfigFile = jsonPath.u8string();
+			m_EngineConfigSource = root.GetString( "source" );
+
+			if( root.HasKey( "skinModels" ) && root.Get( "skinModels" ).IsArray() )
+			{
+				for( const auto& item : root.Get( "skinModels" ).AsArray() )
+				{
+					if( !item.IsObject() || item.GetString( "model" ).empty() )
+						continue;
+
+					EngineSkinModel skin;
+					skin.model = item.GetString( "model" );
+					skin.texturePrefix = item.GetString( "texturePrefix" );
+					skin.note = item.GetString( "note" );
+
+					if( item.HasKey( "weaponIds" ) && item.Get( "weaponIds" ).IsArray() )
+					{
+						for( const auto& id : item.Get( "weaponIds" ).AsArray() )
+						{
+							if( id.IsNumber() )
+								skin.weaponIds.push_back( id.AsInt() );
+						}
+					}
+
+					m_EngineSkinModels.push_back( std::move( skin ) );
+				}
+			}
+
+			Message( "Loaded engine data from '%s' (%u skin models)\n", m_EngineConfigFile.c_str(), static_cast<unsigned int>( m_EngineSkinModels.size() ) );
+		}
+	}
+
+	const auto& weaponData = GetWeaponDataTable( false );
+
+	//A weapons/*.json record whose own v, p, w or s model is a static skin model (e.g. backfliphg2 739:
+	//models/v_backfliphg_trans.mdl) uses it: its id picks the skin model too.
+	for( auto& skin : m_EngineSkinModels )
+	{
+		const std::string model = ToLower( skin.model );
+
+		for( const auto& weapon : weaponData.weapons )
+		{
+			const bool bUses = std::any_of( std::begin( weapon.models ), std::end( weapon.models ), [ & ]( const std::string& own )
+			{
+				return ToLower( own ) == model;
+			} );
+
+			if( bUses && std::find( skin.weaponIds.begin(), skin.weaponIds.end(), weapon.iInGameId ) == skin.weaponIds.end() )
+				skin.weaponIds.push_back( weapon.iInGameId );
+		}
+	}
+
+	//The run-time entries sub_180550D40 appends from the weapons/*.json records (sub_180B51180) whose base model is this
+	//model. hw.dll indexes the table by the skin model name and keeps the first of a duplicated name ("skin model
+	//duplicated!"), so a name in the static table, for this model or any other, is not added.
+	{
+		const std::string stem = ToLower( modelPath.stem().u8string() );
+		const auto& staticSkinModels = GetStaticSkinModels();
+		const size_t uiStatic = m_EngineSkinModels.size();
+		size_t uiAdded = 0;
+
+		for( const auto& entry : weaponData.skinModels )
+		{
+			if( ToLower( std::filesystem::u8path( entry.baseModel ).stem().u8string() ) != stem )
+				continue;
+
+			const std::string model = ToLower( entry.model );
+
+			//Another model's static entry has the name: that one is drawn.
+			if( staticSkinModels.count( model ) != 0
+				&& std::none_of( m_EngineSkinModels.begin(), m_EngineSkinModels.begin() + uiStatic, [ & ]( const EngineSkinModel& skin ) { return ToLower( skin.model ) == model; } ) )
+			{
+				continue;
+			}
+
+			auto it = std::find_if( m_EngineSkinModels.begin(), m_EngineSkinModels.end(), [ & ]( const EngineSkinModel& skin )
+			{
+				return ToLower( skin.model ) == model;
+			} );
+
+			if( it != m_EngineSkinModels.end() )
+			{
+				//The same model from another record: its weapon id picks it too. A static entry is kept as it is.
+				if( static_cast<size_t>( it - m_EngineSkinModels.begin() ) >= uiStatic
+					&& std::find( it->weaponIds.begin(), it->weaponIds.end(), entry.iInGameId ) == it->weaponIds.end() )
+				{
+					it->weaponIds.push_back( entry.iInGameId );
+				}
+
+				continue;
+			}
+
+			EngineSkinModel skin;
+			skin.model = entry.model;
+			skin.texturePrefix = entry.texturePrefix;
+			skin.weaponIds.push_back( entry.iInGameId );
+			skin.note = entry.file;
+			m_EngineSkinModels.push_back( std::move( skin ) );
+			++uiAdded;
+		}
+
+		if( uiAdded > 0 )
+		{
+			Message( "Added %u skin models of '%s' from the weapon data (weapons/*.json)\n", static_cast<unsigned int>( uiAdded ),
+				modelPath.filename().u8string().c_str() );
+		}
+	}
+
+	//"v_19s1usas12.mdl, @19s1usas12_ (19s1usas12 - title (428))"
+	for( auto& skin : m_EngineSkinModels )
+	{
+		skin.label = std::filesystem::u8path( skin.model ).filename().u8string();
+		skin.label += skin.texturePrefix.empty() ? std::string( ", same textures" ) : ", " + skin.texturePrefix;
+
+		if( !skin.weaponIds.empty() )
+		{
+			const auto& items = GetWeaponItemTable( false );
+
+			std::string weapons;
+
+			for( const int iId : skin.weaponIds )
+			{
+				if( !weapons.empty() )
+					weapons += ", ";
+
+				if( const auto pItem = items.Find( iId ) )
+					weapons += ( pItem->title.empty() || pItem->title == pItem->name ? pItem->name : pItem->name + " - " + pItem->title )
+						+ " (" + std::to_string( iId ) + ")";
+				else
+					weapons += std::to_string( iId );
+			}
+
+			skin.label += " (" + weapons + ")";
+		}
+	}
+}
+
+void CStudioModelEntity::ApplyEngineSkinModel()
+{
+	m_EngineSkinTextures.clear();
+
+	if( m_iEngineSkinModel < 0 || static_cast<size_t>( m_iEngineSkinModel ) >= m_EngineSkinModels.size() )
+		return;
+
+	const auto& skin = m_EngineSkinModels[ static_cast<size_t>( m_iEngineSkinModel ) ];
+
+	if( skin.texturePrefix.empty() )
+		return;
+
+	const studiohdr_t* const pTexHdr = m_pModel->GetTextureHeader();
+	const mstudiotexture_t* const pTextures = pTexHdr->GetTextures();
+	const std::string& modelFileName = m_pModel->GetFileName();
+
+	std::vector<std::pair<int, GLuint>> cubes;
+
+	//sub_18096B610: "<prefix><texture name>" replaces the texture when models/texture/ has it (sub_180553540).
+	for( int i = 0; i < pTexHdr->numtextures; ++i )
+	{
+		EngineSkinTexture entry;
+		entry.iTexture = i;
+		entry.name = skin.texturePrefix + pTextures[ i ].name;
+
+		const std::string fileName = studiomdl::ResolveGameFile( modelFileName, "models/texture/" + entry.name );
+
+		int iWidth = 0, iHeight = 0;
+
+		if( !fileName.empty()
+			&& LoadOverrideImage( *m_pModel, i, fileName, entry.name, m_TextureOverrides, m_OverrideTextures, m_OverrideCubeTextures, cubes, iWidth, iHeight ) )
+		{
+			entry.resolved = fileName;
+			Message( "Skin model %s: texture %d \"%s\" -> \"%s\" (%dx%d)\n", skin.model.c_str(), i, pTextures[ i ].name, fileName.c_str(), iWidth, iHeight );
+		}
+
+		m_EngineSkinTextures.push_back( std::move( entry ) );
+	}
+}
+
+void CStudioModelEntity::SetEngineSkinModel( int iIndex )
+{
+	m_iEngineSkinModel = iIndex >= 0 && static_cast<size_t>( iIndex ) < m_EngineSkinModels.size() ? iIndex : -1;
+
+	//The paints are keyed by the loaded model's name: the skin model's.
+	RefillWeaponPaints();
+}
+
+int CStudioModelEntity::GetSelectedWeaponId() const
+{
+	for( const auto& variable : m_ClientVariables )
+	{
+		if( variable.name != "weaponId" )
+			continue;
+
+		const ClientValue& value = variable.iPicked >= 0 && static_cast<size_t>( variable.iPicked ) < variable.values.size()
+			? variable.values[ static_cast<size_t>( variable.iPicked ) ].value : variable.defaultValue;
+
+		return value.bString ? 0 : static_cast<int>( value.flNumber );
+	}
+
+	return 0;
+}
+
+void CStudioModelEntity::RefillWeaponPaints()
+{
+	const int iPaint = m_iWeaponPaint;
+
+	LoadWeaponPaintConfig();
+
+	if( std::any_of( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ = ]( const WeaponPaint& paint ) { return paint.iId == iPaint; } ) )
+		m_iWeaponPaint = iPaint;
+
+	RebuildTextureOverrides();
+}
+
+int CStudioModelEntity::FindEngineSkinModel( const int iWeaponId ) const
+{
+	for( size_t i = 0; i < m_EngineSkinModels.size(); ++i )
+	{
+		const auto& ids = m_EngineSkinModels[ i ].weaponIds;
+
+		if( std::find( ids.begin(), ids.end(), iWeaponId ) != ids.end() )
+			return static_cast<int>( i );
+	}
+
+	return -1;
+}
+
 void CStudioModelEntity::ApplyWeaponPaint()
 {
 	BuildWeaponPaintOverrides( *m_pModel, m_WeaponPaints, m_iWeaponPaint, m_TextureOverrides, m_OverrideTextures, m_OverrideCubeTextures );
@@ -734,8 +1311,20 @@ void CStudioModelEntity::LoadViewModelPartPaintConfig( ViewModelPart& part )
 	part.paints.clear();
 	part.paintFile.clear();
 
-	if( part.pModel )
-		ReadWeaponPaints( part.pModel->GetFileName(), part.paints, part.paintFile );
+	if( !part.pModel )
+		return;
+
+	const std::string& partFileName = part.pModel->GetFileName();
+
+	if( ReadWeaponPaints( partFileName, part.paints, part.paintFile ) )
+		return;
+
+	//As the main model (hw.dll sub_1806FB640): the header's name when the file name has no paints.
+	const auto partPath = std::filesystem::u8path( partFileName );
+	const std::string headerName = std::filesystem::u8path( part.pModel->GetStudioHeader()->name ).filename().u8string();
+
+	if( !headerName.empty() && ToLower( headerName ) != ToLower( partPath.filename().u8string() ) )
+		ReadWeaponPaints( ( partPath.parent_path() / std::filesystem::u8path( headerName ) ).u8string(), part.paints, part.paintFile );
 }
 
 void CStudioModelEntity::RebuildViewModelPartOverrides( ViewModelPart& part )
