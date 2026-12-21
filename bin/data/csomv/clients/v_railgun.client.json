@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRailGun precache (slot 4) sub_180CC9DA0 (railgun-1.wav, railgun-2.wav, events \"railgun\" (+696) and \"railgun_charge\" (+698)) and fire (slot 166 sub_180CC9E10 -> sub_180CC9F50); fire handler sub_180F2B8D0 (dispatcher sub_180F56FA0): the handler sets no animation (the client fire sub_180CC9F50 plays shoot / shoot_charging / shoot_charged by the charge level, bparam2 = [this+0x25C], bparam1 = clip empty), no shell, no smoke; railgun-2.wav when bparam2 (a1 + 68) is 2 (the charged shot), else railgun-1.wav (attenuation 0.52); a laser beam from the muzzle (sprites/laserbeam.spr, effects api +560, not modelled). A shot trace follows (sub_180EDAE80, type 79, 5 rays). The \"railgun_charge\" event (sub_180EE41D0) only animates: bparam2 0 plays charge (5), 1 charge_finish (6), 2 idle_charged (1), else idle; the charge sounds are mdl events. The fire sequences have no muzzle event, so shotSequences marks them as shots. Weapon id = Item.csv railgun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_railgun.mdl": {
+      "note": "railgun (CRailGun, weapon id 354)",
+      "gameId": [354],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) of the \"railgun\" event: the charge level [this+0x25C] (disassembly of sub_180CC9F50, the PlaybackEvent call); the client fire plays shoot (2) at level 0, shoot_charging (3) at 1 and shoot_charged (4) at 2",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot_charging"
+            },
+            {
+              "value": 2,
+              "name": "shoot_charged"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_charged",
+              "value": 2
+            },
+            {
+              "sequence": "shoot_charging",
+              "value": 1
+            },
+            {
+              "sequence": "shoot",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2B8D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "railgun",
+          "when": { "bparam2": {"!=": 2} },
+          "type": "sound",
+          "path": "weapons/railgun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F2B8D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "railgun",
+          "when": { "bparam2": 2 },
+          "type": "sound",
+          "path": "weapons/railgun-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot*"
+        }
+      ]
+    }
+  }
+}

@@ -1,24 +1,26 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_at4ex.mdl",
-  "source": "mp.dll x64 (build 10977): the server weapon code that plays these sounds (sub_181349D50, sub_181349050, sub_180875640); moved from the client data, each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1",
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the server weapon code that plays these sounds (sub_181349D50, sub_181349050, sub_180875640); moved from the client data, each step's note gives the details."
+  },
+  "models": {
+    "models/v_at4ex.mdl": {
+      "effects": [
         {
-          "sound": "weapons/at4-1.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "note": "Server weapon code: CAT4EX slot 166 (mp.dll sub_181349D50) goes on to slot 208 sub_181349050, which spawns the rocket through sub_180875640 (type 0), which calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/at4-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100), the same shot the client's at4 event animates with shoot1 / shoot2."
+          "sequence": ["shoot1", "shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: CAT4EX slot 166 (mp.dll sub_181349D50) goes on to slot 208 sub_181349050, which spawns the rocket through sub_180875640 (type 0), which calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/at4-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100), the same shot the client's at4 event animates with shoot1 / shoot2.",
+              "type": "sound",
+              "path": "weapons/at4-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

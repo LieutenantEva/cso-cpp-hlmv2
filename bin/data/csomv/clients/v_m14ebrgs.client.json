@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM14EBRGS precache (slot 4) sub_180C3CCF0 -> sub_181088E40 calls the CM14EBR precache (same samples) and registers event \"m14ebrgs\". The fire handler sub_180F17230 -> sub_180F16D80 (dispatcher sub_180F56FA0) is the CM14EBR handler: the data below is the CM14EBR data (v_m14ebr), applied to the own view model v_m14ebrgs.mdl. Weapon id = Item.csv m14ebrgs 420; no HUD_StudioEvent weapon-id branch. Base description: client.dll x64 (build 10977): CM14EBR vtable 0x181C128C0, precache (slot 4) sub_181088E40 (m14-1.wav, rshell.mdl, event \"m14ebr\"); fire handler sub_180F16D80 (dispatcher sub_180F56FA0) plays m14-1.wav (attenuation 0.4) and fire animation 3 (shoot1), rshell.mdl. Weapon id = Item.csv m14ebr 87; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m14ebrgs.mdl": {
+      "note": "m14ebrgs (CM14EBRGS, weapon id 420)",
+      "gameId": [420],
+      "events": [
+        {
+          "note": "sub_180F16D80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m14ebrgs",
+          "type": "sound",
+          "path": "weapons/m14-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F16D80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "m14ebrgs",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F16D80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m14ebrgs",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

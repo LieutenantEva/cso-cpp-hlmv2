@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDivineSpear: no attack code of its own: the primary / secondary and the delayed attacks (slots 7-10) are the shared sub_1810648B0, which hands the attack to the knife-info manager (vfunc +976, run-time data). The helper only plays the holster stop of weapons/divinespear_idle2_2.wav (slot 4, channel 0, SND_STOP). Its samples (divinespear_attack1-4, throw, exp, end_shoot, idle, idle2, win1 / 2.wav) are only precached, so the json puts them on the sequences of the same name (assumed); row 90 has only the wall sample mastercombat_wall.wav and no hit sample, so a body hit stays silent. The client helper precaches the mark / throw / explosion sprites (world effects, not modelled). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_divinespear.mdl": {
+      "effects": [
+        {
+          "note": "primary combo (knife-info driven)",
+          "sequence": "attack_1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_attack1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_attack1.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 90 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary combo (knife-info driven)",
+          "sequence": "attack_2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_attack2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_attack2.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 90 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary combo (knife-info driven)",
+          "sequence": "attack_3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_attack3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_attack3.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 90 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary combo (knife-info driven)",
+          "sequence": "attack_4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_attack4.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_attack4.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 90 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "sequence": "throw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_throw.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_throw.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "the charged throw: the spear explodes where it lands (the explosion sample put here)",
+          "sequence": "charging_shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_exp.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_exp.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "end_shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: divinespear_end_shoot.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/divinespear_end_shoot.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

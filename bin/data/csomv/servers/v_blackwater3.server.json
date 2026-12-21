@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBlackWater1 / 2 / 3. sub_180E93EB0 (the A fire think): 0.37 s after amode_start (view animation 2) it sends animation 3 (amode_loop); when the attack is released it sends animation 4 (amode_end), takes one ammo and plays blackwater-1.wav (sub_181920A00, channel 1, attenuation 0.8, pitch 100). sub_180E93CF0 (the B fire): with ammo it sends animation 5 (bmode) and plays blackwater-3.wav (channel 1, attenuation 0.8, pitch 100); its hit plays blackwater-3_exp1.wav (not the view model)."
+  },
+  "models": {
+    "models/v_blackwater3.mdl": {
+      "effects": [
+        {
+          "sequence": "amode_end",
+          "steps": [
+            {
+              "note": "sub_180E93EB0: the release, sub_181920A00(channel 1, attenuation 0.8, pitch 100) with animation 4",
+              "type": "sound",
+              "path": "weapons/blackwater-1.wav",
+              "channel": 1,
+              "attenuation": 0.8
+            }
+          ]
+        },
+        {
+          "sequence": "bmode",
+          "steps": [
+            {
+              "note": "sub_180E93CF0: sub_181920A00(channel 1, attenuation 0.8, pitch 100) with animation 5",
+              "type": "sound",
+              "path": "weapons/blackwater-3.wav",
+              "channel": 1,
+              "attenuation": 0.8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,23 +1,25 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_tknifeex2.mdl",
-  "source": "mp.dll x64 (build 10977): CThrowingKnifeEx2 throw sub_1815B88A0 (shared by the three throwing knives; each step's note gives the details).",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CThrowingKnifeEx2 throw sub_1815B88A0 (shared by the three throwing knives; each step's note gives the details)."
+  },
+  "models": {
+    "models/v_tknifeex2.mdl": {
+      "effects": [
         {
-          "sound": "weapons/tknifeex2_shoot1.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": 100,
-          "note": "Server weapon code (mp.dll sub_1815B88A0): the throw sends animation 3 (shoot2) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, tknifeex2_shoot1.wav, volume 1.0, attenuation 0.8, 0, pitch 100); the sample depends on the knife kind (vfunc +1664: 0 tknife, 1 tknifeex, 2 tknifeex2) and this is kind 2."
+          "sequence": "shoot2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1815B88A0): the throw sends animation 3 (shoot2) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, tknifeex2_shoot1.wav, volume 1.0, attenuation 0.8, 0, pitch 100); the sample depends on the knife kind (vfunc +1664: 0 tknife, 1 tknifeex, 2 tknifeex2) and this is kind 2.",
+              "type": "sound",
+              "path": "weapons/tknifeex2_shoot1.wav",
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

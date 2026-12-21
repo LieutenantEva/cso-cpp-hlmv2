@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBlackWater3 vtable 0x181B389B0 (CSimpleWpn<CBlackWater3> 0x181B367F0), weapon id 750. The CBlackWater classes register no client event: the shots are server code (see v_blackwater3.server.json) and the client calls of their samples are disabled (nullsub_31). The precache precaches the ef_blackwater_ShtB_* models (the \"x\" set for some ids) and blackwater_idle / -1 / _charging / -2 / -3 / -3_exp1.wav. Spawn (slot 3) calls sub_18082A340, which sets up blackwater_idle.wav through sub_180F55D10 (interval 5.416 s); the base class starts it while idle (the json plays it with the idle animation). The A mode is hold to charge (amode_start, amode_loop, the release amode_end) and its muzzle events, like those of draw and bmode, are effects."
+  },
+  "models": {
+    "models/v_blackwater3.mdl": {
+      "note": "blackwater3 (weapon id 750)",
+      "gameId": [750],
+      "events": [
+        {
+          "note": "draw (frame 1, event 5031, option \"#I567 S0.07 R0 F0 P30 T999 A1 L0 O0 U1 X3 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "amode_start (frame 0, event 5011, option \"#I564 S0.07 R0 F0 P30 T999 A1 L0 O0 X1 D1 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "amode_start",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "amode_loop (frame 0, event 5011, option \"#I565 S0.055R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "amode_loop",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "amode_loop (frame 20, event 5011, option \"#I565 S0.055R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "amode_loop",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "amode_end (frame 0, event 5021, option \"#I566 S0.07 R0 F0 P30 T999 A1 L0 O0 X2 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "amode_end",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "bmode (frame 0, event 5041, option \"#I571 S0.06 R0 F0 P30 T999 A1 L0 O0 U1 X4 H1 \"): an effect: the shots are server code (see the server json)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "bmode",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "sub_18082A340: sub_180F55D10(interval 5.416 s)",
+              "type": "sound",
+              "path": "weapons/blackwater_idle.wav",
+              "mode": 1,
+              "loopInterval": 5.416,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CWingGun vtable 0x181F225A8: slot 167 sub_181644CA0 (the wing start, animation 5 wingstart; sub_181647520 sends message 15 with the sound id [this+808] = 57), the wing think slot 110 sub_181643610 (sub_181646100: the wing end, animation 7, message id 58; sub_181646A70: the special shot, animation 11, sound id [this+812] = 59), slot 209 sub_181645300 (message with \"weapons/winggun_loop.wav\")."
+  },
+  "models": {
+    "models/v_winggun.mdl": {
+      "effects": [
+        {
+          "sequence": "wingstart",
+          "steps": [
+            {
+              "note": "Server weapon code (the wing start, slot 167): a user message (type 15, sound id 57) makes the client play the loop sample (sub_1811C45C0: a looping local sound) while the wing mode runs; it is stopped when the mode ends.",
+              "type": "sound",
+              "path": "weapons/winggun_loop.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "wingend",
+          "steps": [
+            {
+              "note": "sub_181646100 -> slot 209 sub_181645300: the loop sample is stopped",
+              "type": "sound",
+              "path": "weapons/winggun_loop.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "Server weapon code (the wing end, animation 7 wingend, sub_181646100): a user message (type 15, sound id 58) plays winggun_loop_end.wav as a local sound and slot 209 stops the loop.",
+              "type": "sound",
+              "path": "weapons/winggun_loop_end.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "wingspecialshot",
+          "steps": [
+            {
+              "note": "Server weapon code (the special shot, animation 11 wingspecialshot): a user message (type 15, sound id 59) plays winggun_special_on.wav as a local sound (sub_1811C45C0 qword_182C37AB0).",
+              "type": "sound",
+              "path": "weapons/winggun_special_on.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

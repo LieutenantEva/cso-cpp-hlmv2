@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperViperfang1-3 (upgrade levels; they differ in slots 34 / 37-40 and the props). Slot 41 sub_18112C990 is a sample table off_1823EF260 (0 draw, 1-3 shootA1-3, 4 shootA1_end, 5 shootA_end, 6-8 shoot_fx1-3, 9 shootB, 10 shootB_end, 11 shootB_exp, 12 shootC1, 13 shootC2, 14 chage, 15 shootC_FX_loop, 16 shootC_exp, 17 idle). Primary slot 7 sub_18112AFF0: a chain (weapon + 728) shootA1 (2) / shootA2 (4) / shootA3 (5) with table [1] / [2] / [3] (channel 1, pitch 100). Secondary slot 8: shootB (7) with table [9] (channel 1, pitch 100). Slot 35 (the C skill): shootC (8) with table [13] (channel 1, pitch 100). The damage (slots 9 / 17) plays no sound; the rows have only the world sample [7] mastercombat_wall, which the json plays (silent-hit rule). The *_end / shootC1 / chage samples are model events. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_viperfang3.mdl": {
+      "effects": [
+        {
+          "note": "primary chain",
+          "sequence": "shootA1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 table [1]: viperfang_shootA1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/viperfang_shootA1.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 136 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary chain",
+          "sequence": "shootA2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 table [2]: viperfang_shootA2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/viperfang_shootA2.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 136 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary chain",
+          "sequence": "shootA3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 table [3]: viperfang_shootA3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/viperfang_shootA3.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 136 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "secondary",
+          "sequence": "shootB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 table [9]: viperfang_shootB.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/viperfang_shootB.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 136 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "C skill (slot 35)",
+          "sequence": "shootC",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 35 table [13]: viperfang_shootC2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/viperfang_shootC2.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

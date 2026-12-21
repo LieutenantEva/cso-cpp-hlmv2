@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CLaserGuide fire slot 166 sub_1811933A0 (starts the 2.5 s designation, animation 1) and think slot 110 sub_181192E80. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/laserguide_exp.wav (mp.dll sub_180B8B3C0); weapons/laserguide_failed.wav (mp.dll sub_181192E80)."
+  },
+  "models": {
+    "models/v_laserguide.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: the fire (sub_1811933A0) arms a 2.5 s timer (this+468, dword_182401550); when it runs out sub_181192E80 traces from the eye and, when the trace hits something (fraction < 1.0), calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, laserguide_complete.wav, volume, attenuation 0.8, 0, pitch 100) and spawns the laser_missile entity; when the trace hits nothing it plays laserguide_failed.wav (same channel / attenuation / pitch) instead, which the viewer cannot choose (not modelled). The laserguide_shoot.wav (channel 0, attenuation 0, flag 32 when the button is released) is also the mdl event of shoot1 frame 11.",
+              "delay": 2.5,
+              "type": "sound",
+              "path": "weapons/laserguide_complete.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

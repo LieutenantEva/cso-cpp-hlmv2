@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): sub_1812BA9D0 (the weapon think draws the parts model); the sample table is filled by sub_1812BA8D0 (qword_182B8FA80..FAB0). Parts state 0 = idle (sequence 0): the idle sample is the stored loop (sub_180F55D10 / vfunc +1176, 1.659 s); state 1 (change_start) and 2 (change) store the change_idle loop (3.493 s) and state 1 starts with change_start + change_star_fx; leaving state 2 (state 3, change_end) plays change_end + change_fly and goes back to the idle loop. change_start / change_end are also events of the mdl. The change_fly_idle sample (0.969 s loop, while the weapon gauge state is 2 or more, sub_1812BA9D0 +8 >= 2) runs beside the loop and the json holds one loop, so it is not here. Weapon ids 547 / 609 (Item.csv leapstrikegun); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_leapstrikegun_parts.mdl": {
+      "note": "leapstrikegun parts model (models/v_leapstrikegun_parts.mdl)",
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 0: the idle sample, stored with sub_180F55D10 (1.659 s, repeat)",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.659
+            }
+          ]
+        },
+        {
+          "sequence": "change_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "state 1 entry: sub_180EE23A0(change_star_fx) (the change_start sample is the mdl event); volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_star_fx.wav",
+              "channel": 1
+            },
+            {
+              "type": "sound",
+              "path": "weapons/leapstrikegun_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "states 1 and 2: the change_idle loop (3.493 s, repeat)",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_idle.wav",
+              "mode": 1,
+              "loopInterval": 3.493
+            }
+          ]
+        },
+        {
+          "sequence": "change",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/leapstrikegun_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 2: the change_idle loop (3.493 s, repeat)",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_idle.wav",
+              "mode": 1,
+              "loopInterval": 3.493
+            }
+          ]
+        },
+        {
+          "sequence": "change_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "state 2 -> 3: sub_180EE23A0(change_fly) (the change_end sample is the mdl event); the ex weapon also uses the plain leapstrikegun_change_fly.wav; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_fly.wav",
+              "channel": 1
+            },
+            {
+              "type": "sound",
+              "path": "weapons/leapstrikegun_change_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 3: back to the idle loop",
+              "type": "sound",
+              "path": "weapons/leapstrikegun_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.659
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

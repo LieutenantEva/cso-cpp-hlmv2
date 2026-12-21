@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CHaloGunEX inherits the CHaloGun weapon code (the CHaloGun id test is 591); the sounds go out through sub_181920A00(player, channel 0, sample, volume 1.0, attenuation 0.52 (1057300152), flags 0, pitch 94). Secondary fire start (sub_180FEE1A0, animation 4 = shootB_start, once per hold: byte a1 + 700): weapons/halogunex-2.wav (halogun-2.wav for the other weapon id, the id test is 591); the loop is stopped by the user message with byte 79 that sub_180FEFDD0 sends (the sample name follows) when the charge ends or shootC starts. Release (sub_180FEF2A0, animation 6 shootB_end, or 8 shootB_charging_end when the charge is full): weapons/halogun-2_end.wav, then the explosion entity (halogun-2_exp1.wav, a world sound, not modelled). shootC (sub_180FED9F0, animation 9): weapons/halogun-3.wav. The projectile sounds (halogun-1_exp, halogun-2_exp2, halogun_fx) belong to entities and are not modelled."
+  },
+  "models": {
+    "models/v_halogunex.mdl": {
+      "effects": [
+        {
+          "sequence": ["shootB_loop", "shootB_change", "shootB_charging_loop"],
+          "steps": [
+            {
+              "note": "Secondary fire hold (sub_180FEE1A0): weapons/halogunex-2.wav (channel 0, volume 1.0, attenuation 0.52, pitch 94) repeats without a cut over shootB_loop / shootB_change / shootB_charging_loop",
+              "type": "sound",
+              "path": "weapons/halogunex-2.wav",
+              "mode": 1,
+              "loopNoCutting": true,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "reload", "draw", "shootA", "shootB_start", "shootB_end", "shootB_charging_end", "shootC"],
+          "steps": [
+            {
+              "note": "Any other sequence stops the hold's loop",
+              "type": "sound",
+              "path": "weapons/halogunex-2.wav",
+              "mode": 2
+            }
+          ]
+        },
+        {
+          "sequence": ["shootB_end", "shootB_charging_end"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (release, sub_180FEF2A0): weapons/halogun-2_end.wav (channel 0, volume 1.0, attenuation 0.52, pitch 94), animation 6 shootB_end or 8 shootB_charging_end",
+              "type": "sound",
+              "path": "weapons/halogun-2_end.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootC",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (shootC, sub_180FED9F0): animation 9 comes with weapons/halogun-3.wav (channel 0, volume 1.0, attenuation 0.52, pitch 94)",
+              "type": "sound",
+              "path": "weapons/halogun-3.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

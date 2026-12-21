@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSGMissile vtable slot 166 sub_1812D3370 (the shot) and slot 167 sub_1812D3D60 (the missile, calls slot 208 sub_1812D41F0): the shot / missile sounds are server code; the client handler (event \"sgmissile\") plays none."
+  },
+  "models": {
+    "models/v_sgmissile.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot", "shoot_b", "shoot2_b"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1812D3370, slot 166, the shot): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sgmissile-1.wav, attenuation 0.52 (1057300152), 0, pitch 94 + RandomLong(0,15)) through sub_181920A00, then weapon animation 3 (shoot) when the clip is empty after the shot ([this+0x25C] <= 0), else 7 + RandomLong(0,1) (shoot_b / shoot2_b). The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sgmissile-1.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["shoot_missile", "shoot_missile_last"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1812D3D60, slot 167, the missile): animation 9 (shoot_missile) while rounds remain, else 10 (shoot_missile_last), then the virtual slot 208 sub_1812D41F0: EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sgmissile-2.wav, attenuation 0.52 (1057300152), 0, pitch 94 + RandomLong(0,15)) through sub_181920A00. The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sgmissile-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

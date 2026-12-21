@@ -1,96 +1,87 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "lightning mg36 (CLightningMG36, weapon id 708)",
-  "source": "client.dll x64 (build 10977): CLightningMG36 vtable 0x181BA5DB0 (derives from CMG36), precache (slot 4) sub_180A8E0C0: CMG36's precache sub_1810D4060 (mg36-1.wav, zoom.wav, shell762.mdl, event \"mg36\", not used by this class), then lightningmg36-1.wav, -2.wav, _idle1.wav, _idle3.wav, ef_lightningmg36_L2.mdl, shell762.mdl and event \"lightningmg36\" (slot 208 returns it as the fire event), hooked to sub_180F135E0 = sub_180F23C80(args, 3, shell762.mdl, lightningmg36-1.wav, 12, 1, 0): the generic fire helper: fire animation 3 + RandomLong(0,0) (shootA), plays the passed sample when it is not null. shootB, holdB, holdB_finish and holdB_2 belong to the special shot (every N shots slot 166 calls slot 161, a nullsub on the client: the server makes the missile / field); lightningmg36-2.wav is only precached (client and mp.dll). The idle sounds follow the view model sequence, see \"sequenceEffects\". The locale table lists v_mg36.mdl, but the game ships v_lightningmg36.mdl for it. Weapon id = Item.csv lightningmg36 708; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    708
-  ],
-  "sounds": [
-    {
-      "event": "lightningmg36",
-      "sample": "weapons/lightningmg36-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F135E0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "lightningmg36",
-      "model": "models/shell762.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F135E0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/lightningmg36-2.wav",
-    "weapons/mg36-1.wav",
-    "weapons/zoom.wav"
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "idle",
-        "reload",
-        "draw",
-        "shootA",
-        "shootB"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLightningMG36 vtable 0x181BA5DB0 (derives from CMG36), precache (slot 4) sub_180A8E0C0: CMG36's precache sub_1810D4060 (mg36-1.wav, zoom.wav, shell762.mdl, event \"mg36\", not used by this class), then lightningmg36-1.wav, -2.wav, _idle1.wav, _idle3.wav, ef_lightningmg36_L2.mdl, shell762.mdl and event \"lightningmg36\" (slot 208 returns it as the fire event), hooked to sub_180F135E0 = sub_180F23C80(args, 3, shell762.mdl, lightningmg36-1.wav, 12, 1, 0): the generic fire helper: fire animation 3 + RandomLong(0,0) (shootA), plays the passed sample when it is not null. shootB, holdB, holdB_finish and holdB_2 belong to the special shot (every N shots slot 166 calls slot 161, a nullsub on the client: the server makes the missile / field); lightningmg36-2.wav is only precached (client and mp.dll). The idle sounds follow the view model sequence, see \"sequenceEffects\". The locale table lists v_mg36.mdl, but the game ships v_lightningmg36.mdl for it. Weapon id = Item.csv lightningmg36 708; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_lightningmg36.mdl": {
+      "note": "lightning mg36 (CLightningMG36, weapon id 708)",
+      "gameId": [708],
+      "precacheOnly": ["weapons/lightningmg36-2.wav", "weapons/mg36-1.wav", "weapons/zoom.wav"],
+      "events": [
         {
-          "stopSound": [
-            "weapons/lightningmg36_idle3.wav"
-          ],
-          "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: any sequence other than 5-7 with ammo in the clip (vfunc +1488 > 0) and state != 1: vfunc +1192 stops the stored idle sound (idle3 when coming from holdB_finish / holdB_2), then sub_180F55D10(idle1, 3.3, repeat) and +1176 starts it; state 1 keeps it running. With an empty clip it stops the idle sound instead (the viewer assumes a loaded clip)."
+          "note": "sub_180F23C80 (from sub_180F135E0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "lightningmg36",
+          "type": "sound",
+          "path": "weapons/lightningmg36-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "loopSound": "weapons/lightningmg36_idle1.wav",
-          "interval": 3.3,
-          "continue": true
+          "note": "sub_180F135E0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "lightningmg36",
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
         }
-      ]
-    },
-    {
-      "sequences": [
-        "holdB"
       ],
-      "steps": [
+      "effects": [
         {
-          "stopSound": true,
-          "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: sequence 5 (holdB): vfunc +1192 stops the idle sound (state 2)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "holdB_finish",
-        "holdB_2"
-      ],
-      "steps": [
-        {
-          "stopSound": [
-            "weapons/lightningmg36_idle1.wav"
-          ],
-          "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: sequences 6-7 (holdB_finish, holdB_2), state != 3: vfunc +1192 stops the stored idle sound, sub_180F55D10(idle3, 1.116, repeat) and +1176 starts it; state 3 keeps it running."
+          "sequence": ["idle", "reload", "draw", "shootA", "shootB"],
+          "steps": [
+            {
+              "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: any sequence other than 5-7 with ammo in the clip (vfunc +1488 > 0) and state != 1: vfunc +1192 stops the stored idle sound (idle3 when coming from holdB_finish / holdB_2), then sub_180F55D10(idle1, 3.3, repeat) and +1176 starts it; state 1 keeps it running. With an empty clip it stops the idle sound instead (the viewer assumes a loaded clip).",
+              "type": "sound",
+              "path": "weapons/lightningmg36_idle3.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningmg36_idle1.wav",
+              "mode": 1,
+              "loopInterval": 3.3,
+              "loopNoCutting": true
+            }
+          ]
         },
         {
-          "loopSound": "weapons/lightningmg36_idle3.wav",
-          "interval": 1.116,
-          "continue": true
+          "sequence": "holdB",
+          "steps": [
+            {
+              "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: sequence 5 (holdB): vfunc +1192 stops the idle sound (state 2).",
+              "type": "sound",
+              "path": ["weapons/lightningmg36_idle1.wav", "weapons/lightningmg36_idle3.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": ["holdB_finish", "holdB_2"],
+          "steps": [
+            {
+              "note": "CLightningMG36 idle sound think (slot 146, sub_180A8E4D0) runs every frame on the view model sequence: sequences 6-7 (holdB_finish, holdB_2), state != 3: vfunc +1192 stops the stored idle sound, sub_180F55D10(idle3, 1.116, repeat) and +1176 starts it; state 3 keeps it running.",
+              "type": "sound",
+              "path": "weapons/lightningmg36_idle1.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningmg36_idle3.wav",
+              "mode": 1,
+              "loopInterval": 1.116,
+              "loopNoCutting": true
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

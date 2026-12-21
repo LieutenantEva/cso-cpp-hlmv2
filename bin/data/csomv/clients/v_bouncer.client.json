@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBouncer precache (slot 4) sub_1808565E0 (bouncer_bullet01.mdl, event \"bouncer\", the entity name bouncer_bullet) and fire (slot 166 sub_180856630); fire handler sub_180EF2250 (dispatcher sub_180F56FA0): bouncer-1.wav every shot (attenuation 0.48); for the local player fire animation 1 + RandomLong(0,1) (both sequences are named shoot), body argument 2. No shell, no smoke, no shot trace: the pellets are server entities (bouncer_bullet, bouncer_bullet01/02.mdl). The reload / draw sounds are mdl events. Weapon id = Item.csv bouncer; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_bouncer.mdl": {
+      "note": "bouncer (CBouncer, weapon id 381)",
+      "gameId": [381],
+      "events": [
+        {
+          "note": "sub_180EF2250: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "bouncer",
+          "type": "sound",
+          "path": "weapons/bouncer-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        }
+      ]
+    }
+  }
+}

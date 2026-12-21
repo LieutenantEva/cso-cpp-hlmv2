@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSimpleWpn<CY23S1SFSMG> (verified 2026-12-22): the secondary attack (slot 167 sub_181698B00) uses one ammo per call, sends animation 5 (shoot_b) and, the first time ([this+604] turns to 1), plays y23s1sfsmg-2_loop.wav (sub_181920A00, channel 1, attenuation 0.8, pitch 100); on release sub_18169B060 sends animation 6 (shoot_b_end), stops the loop (flags 32) and plays y23s1sfsmg-2_end.wav (channel 1). The deploy (slot 108 sub_181698900) stops the loop too."
+  },
+  "models": {
+    "models/v_y23s1sfsmg.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_b",
+          "steps": [
+            {
+              "note": "slot 167 sub_181698B00: once when the secondary fire starts, channel 1",
+              "type": "sound",
+              "path": "weapons/y23s1sfsmg-2_loop.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_b_end",
+          "steps": [
+            {
+              "note": "sub_18169B060: stop (flags 32)",
+              "type": "sound",
+              "path": ["weapons/y23s1sfsmg-2_loop.wav"],
+              "mode": 2,
+              "channel": 1
+            },
+            {
+              "note": "sub_18169B060: channel 1",
+              "type": "sound",
+              "path": "weapons/y23s1sfsmg-2_end.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

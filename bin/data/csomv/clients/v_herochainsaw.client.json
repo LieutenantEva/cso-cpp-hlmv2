@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHeroChainsaw vtable 0x181BEE528, precache (slot 4) sub_180B97AB0 (herochainsaw_attack_start / _loop / _end / idle / slash1 / slash2 .wav, event \"herochainsaw\", after the knife base precache sub_180B77F10) and fire (slot 166 sub_180B97B30, slot 167 sub_180B97F70); fire handler sub_180F0AE00 (dispatcher sub_180F56FA0) sets no animation (the client fire plays attack1_start 3, attack1_loop 4, attack1_end 5 and slash1-2 6 + counter); one gunsmoke puff from attachment 0 (this+3244), local player; bparam1 (a1 + 64) == 1 = a slash: herochainsaw_slash1.wav, or slash2 when bparam2 (a1 + 68) is set (attenuation 0.4, pitch 94 + RandomLong(0,15)); otherwise herochainsaw_attack_start.wav (bparam2 0) or herochainsaw_attack_loop.wav (bparam2 set), attenuation 1.0, pitch 94. A melee trace follows (sub_180EDAE80, range 85, type 41). The attack sequences have no muzzle event, so shotSequences marks them as shots. The idle loop and attack_end.wav are in \"sequenceEffects\". The hit sounds (chainsaw_hit1-4.wav) and the draw sounds are server / client weapon code or mdl events. Weapon id = Item.csv herochainsaw 406; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_herochainsaw.mdl": {
+      "note": "hero chainsaw (CHeroChainsaw, weapon id 406)",
+      "gameId": [406],
+      "variables": {
+        "mode": {
+          "note": "which PlaybackEvent the client sends (sub_180B97B30 / sub_180B97F70): bparam1 (a1 + 64), bparam2 (a1 + 68) = (0, 0) attack1_start, (0, 1) attack1_loop, (1, 0) slash1 (counter 0), (1, 1) slash2 (counter 1); the slash counter alternates per slash",
+          "values": [
+            {
+              "value": "start",
+              "name": "start",
+              "isDefault": true
+            },
+            {
+              "value": "loop",
+              "name": "loop"
+            },
+            {
+              "value": "slash1",
+              "name": "slash1"
+            },
+            {
+              "value": "slash2",
+              "name": "slash2"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "attack1_start",
+              "value": "start"
+            },
+            {
+              "sequence": "attack1_loop",
+              "value": "loop"
+            },
+            {
+              "sequence": "slash1",
+              "value": "slash1"
+            },
+            {
+              "sequence": "slash2",
+              "value": "slash2"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F0AE00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.0, pitch 94), attack start",
+          "name": "herochainsaw",
+          "when": { "mode": "start" },
+          "type": "sound",
+          "path": "weapons/herochainsaw_attack_start.wav",
+          "channel": 1,
+          "pitch": 94,
+          "attenuation": 1.0
+        },
+        {
+          "note": "sub_180F0AE00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.0, pitch 94), attack loop",
+          "name": "herochainsaw",
+          "when": { "mode": "loop" },
+          "type": "sound",
+          "path": "weapons/herochainsaw_attack_loop.wav",
+          "channel": 1,
+          "pitch": 94,
+          "attenuation": 1.0
+        },
+        {
+          "note": "sub_180F0AE00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "herochainsaw",
+          "when": { "mode": "slash1" },
+          "type": "sound",
+          "path": "weapons/herochainsaw_slash1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F0AE00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "herochainsaw",
+          "when": { "mode": "slash2" },
+          "type": "sound",
+          "path": "weapons/herochainsaw_slash2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F0AE00, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "herochainsaw",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["attack1_start", "attack1_loop", "slash1", "slash2"]
+        }
+      ],
+      "effects": [
+        {
+          "note": "client sub_180B97730 (vtable slot 144, CHeroChainsaw): sets the idle sound weapons/herochainsaw_idle.wav with sub_180F55D10 (repeat flag 1). The interval is passed in by the caller (not found statically); the other chainsaw (chainsawex) uses the wav length (2.79 s / 2.95 s) and herochainsaw_idle.wav is 4.81 s long, so 4.8 s here",
+          "sequence": ["idle1", "draw", "draw_empty", "attack1_start", "attack1_loop", "attack1_end", "slash*", "empty"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/herochainsaw_idle.wav",
+              "mode": 1,
+              "loopInterval": 4.8
+            }
+          ]
+        },
+        {
+          "note": "client sub_180B98220 (vtable slot 169, runs after the base think sub_180B78620): when the attack state (this+604) goes from set to 0 it plays herochainsaw_attack_end.wav on channel 1 with the player entity (nullsub_31, a stub in this client); the server (mp.dll sub_180FF8E70, same test) really plays it: channel 1, attenuation 2.4, pitch 100. Not a looping state, so the viewer plays it at each start over too",
+          "sequence": "attack1_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/herochainsaw_attack_end.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

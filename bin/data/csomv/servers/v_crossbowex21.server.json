@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CCrossbowex21: the weapon think slot 110 sub_180F3C380 (LED mode, zoom)."
+  },
+  "models": {
+    "models/v_crossbowex21.mdl": {
+      "effects": [
+        {
+          "sequence": "idle_led",
+          "steps": [
+            {
+              "note": "Server weapon code (sub_180F3C380, slot 110): when the LED mode turns on (this+604 = 1) sub_181920A00(player, CHAN_AUTO 0, crossbowex21_beep.wav, volume, attenuation 0.8 (1061997773), 0, pitch 100) plays and animation 5 (idle_led) is sent unless a state flag is set. The volume argument (xmm3) is not decoded (taken as 1.0). The zoom sample crossbowex21_zoom.wav (the same call, 0.1 s before the scope timer ends) is not modelled.",
+              "type": "sound",
+              "path": "weapons/crossbowex21_beep.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

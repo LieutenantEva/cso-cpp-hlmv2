@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the rocket spawn sub_180875640 (weapon id 446 selects the y19s3 type)."
+  },
+  "models": {
+    "models/v_y19s3rpg7.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot*",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: the rocket spawn sub_180875640 calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/y19s3_rpg7-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) when the weapon id is 446 (models/y19s3rpg7_rocket.mdl), the shot the client's rpg7 event animates.",
+              "type": "sound",
+              "path": "weapons/y19s3_rpg7-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

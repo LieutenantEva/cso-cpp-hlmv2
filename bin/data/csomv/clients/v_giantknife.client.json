@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_giantknife.mdl (weapon id 4032; only the TW Item.csv lists it: row 596, category 11; no weapons/*.json entry). Neither client.dll nor mp.dll names the model, a class or an event for it: no fire handler, no sample. The json only gives the weapon id and keeps the viewer from counting its effect events as shots."
+  },
+  "models": {
+    "models/v_giantknife.mdl": {
+      "note": "giantknife (weapon id 4032); no dll code",
+      "gameId": [4032]
+    }
+  }
+}

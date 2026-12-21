@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY25S2HK121 vtable 0x181CAF740: precache (slot 4) sub_180E5EFA0 (events \"y25s2hk121\" -> handler sub_180F4F920 and \"y25s2hk121_ufo\" (entity), y25s2hk121-1.wav / -1_exp.wav / -2.wav, ef_y25s2hk121_aline.spr); fire handler sub_180F4F920 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) == 2 is the alternative shot (local view animation 4 = shoot4, y25s2hk121-2.wav only: engine sound vfunc +8 channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15); no shell, smoke or trace); otherwise the normal shot: for the local player the view animation of the shared fire code sub_180E636B0 (shoot1-3), gunsmoke from attachment 0 (type 4, speed 3, scale 0.26, colour 15, 35 fps), a shell762.mdl shell (origin = attachment 1, velocity * 1.2, -75 to the vertical speed, EV_EjectBrass sound type 1, spin 10; local player only), a shot trace (sub_180EDAE80, type 12) and y25s2hk121-1.wav (same sound parameters); when bparam1 == 1 y25s2hk121-1_exp.wav also plays (channel 0, attenuation 0.52, pitch 94 + RandomLong(0,15), at the global position qword_1829C22B0). The playback parameter of the explosive round is set by the fire code that sends the event (not tied to a sequence), so bparam1 1 is a viewer-only pick. The reload / draw samples are mdl events; the aline sprite and the ufo entity are not modelled. Weapon id = Item.csv y25s2hk121 608; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y25s2hk121.mdl": {
+      "note": "y25s2hk121 (CY25S2HK121, weapon id 608)",
+      "gameId": [608],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): 0 normal shot, 1 normal shot with the explosive round sample, 2 the alternative shot (shoot4)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "explosive round"
+            },
+            {
+              "value": 2,
+              "name": "alternative"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot4",
+              "value": 2
+            },
+            {
+              "sequence": "shoot*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F4F920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "y25s2hk121",
+          "when": { "bparam1": {"!=": 2} },
+          "type": "sound",
+          "path": "weapons/y25s2hk121-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F4F920: engine sound vfunc +8 at qword_1829C22B0 (channel 0, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), when bparam1 == 1",
+          "name": "y25s2hk121",
+          "when": { "bparam1": 1 },
+          "type": "sound",
+          "path": "weapons/y25s2hk121-1_exp.wav",
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F4F920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "y25s2hk121",
+          "when": { "bparam1": 2 },
+          "type": "sound",
+          "path": "weapons/y25s2hk121-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F4F920: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "y25s2hk121",
+          "when": { "bparam1": {"!=": 2} },
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F4F920, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "y25s2hk121",
+          "when": { "bparam1": {"!=": 2} },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,129 +1,111 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "compound bow (CBow weapon id 221, CBowW 614)",
-  "source": "client.dll x64 (build 10977): CBow and CBowW share fire (slot 166 sub_180857EC0 -> vfunc +1696 sub_180857230, which builds the \"bow\" event through vfunc +624, bparam1 not decoded) and precache (slot 4: CBow sub_180857E40 (bow_charge_shoot1_empty.wav, bow_charge_shoot2.wav, bow-shoot1.wav, the \"bow_arrow\" class, event \"bow\"); CBowW sub_180858870 calls it and adds p_boww_empty.mdl)); fire handler sub_180EF2320 (dispatcher sub_180F56FA0) reads bparam1 (a1 + 64) as bits: 1 = bit 0, 2 = bit 1, 4 = bit 2. Bit 2 (value 4) clear: a plain shot, fire animation 3 (shoot1_empty) or 2 (shoot1) when bit 1 (value 2) is set, and bow-shoot1.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)). Bit 2 set: a charged shot, fire animation 11 / 10 (charge_shoot1_empty / charge_shoot1) or, with bit 0 set, 13 / 12 (charge_shoot2_empty / charge_shoot2) (bit 1 set picks the second), the sound bow_charge_shoot1_empty.wav when bit 1 is clear else bow_charge_shoot2.wav (same attenuation and pitch); with bit 0 set it also traces 8192 units (shot type 10) and spawns the sprites/smoke.spr arrow tempent (not modelled). No shell, no smoke, no muzzle (v_bow.mdl has no 5001; the shoot sequences carry no events, so the sounds run from the sequence start). HUD_StudioEvent weapon-id branch: ids 221 and 614 drop the muzzle event 5001. Weapon ids = Item.csv bow 221, boww 614",
-  "weaponIds": [
-    221,
-    614
-  ],
-  "muzzleSkipEvents": [
-    5001
-  ],
-  "shotSequences": [
-    "shoot1*",
-    "charge_shoot*"
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64), read as bits: 1 = bit 0 (charge level 2), 2 = bit 1 (not the empty variant), 4 = bit 2 (charged shot). The sequence label tells which",
-      "default": 2,
-      "values": [
-        {
-          "value": 2,
-          "label": "shoot1"
-        },
-        {
-          "value": 0,
-          "label": "shoot1_empty"
-        },
-        {
-          "value": 6,
-          "label": "charge_shoot1"
-        },
-        {
-          "value": 4,
-          "label": "charge_shoot1_empty"
-        },
-        {
-          "value": 7,
-          "label": "charge_shoot2"
-        },
-        {
-          "value": 5,
-          "label": "charge_shoot2_empty"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBow and CBowW share fire (slot 166 sub_180857EC0 -> vfunc +1696 sub_180857230, which builds the \"bow\" event through vfunc +624, bparam1 not decoded) and precache (slot 4: CBow sub_180857E40 (bow_charge_shoot1_empty.wav, bow_charge_shoot2.wav, bow-shoot1.wav, the \"bow_arrow\" class, event \"bow\"); CBowW sub_180858870 calls it and adds p_boww_empty.mdl)); fire handler sub_180EF2320 (dispatcher sub_180F56FA0) reads bparam1 (a1 + 64) as bits: 1 = bit 0, 2 = bit 1, 4 = bit 2. Bit 2 (value 4) clear: a plain shot, fire animation 3 (shoot1_empty) or 2 (shoot1) when bit 1 (value 2) is set, and bow-shoot1.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)). Bit 2 set: a charged shot, fire animation 11 / 10 (charge_shoot1_empty / charge_shoot1) or, with bit 0 set, 13 / 12 (charge_shoot2_empty / charge_shoot2) (bit 1 set picks the second), the sound bow_charge_shoot1_empty.wav when bit 1 is clear else bow_charge_shoot2.wav (same attenuation and pitch); with bit 0 set it also traces 8192 units (shot type 10) and spawns the sprites/smoke.spr arrow tempent (not modelled). No shell, no smoke, no muzzle (v_bow.mdl has no 5001; the shoot sequences carry no events, so the sounds run from the sequence start). HUD_StudioEvent weapon-id branch: ids 221 and 614 drop the muzzle event 5001. Weapon ids = Item.csv bow 221, boww 614"
+  },
+  "models": {
+    "models/v_bow.mdl": {
+      "note": "compound bow (CBow weapon id 221, CBowW 614)",
+      "gameId": [221, 614],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64), read as bits: 1 = bit 0 (charge level 2), 2 = bit 1 (not the empty variant), 4 = bit 2 (charged shot). The sequence label tells which",
+          "values": [
+            {
+              "value": 2,
+              "name": "shoot1",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "shoot1_empty"
+            },
+            {
+              "value": 6,
+              "name": "charge_shoot1"
+            },
+            {
+              "value": 4,
+              "name": "charge_shoot1_empty"
+            },
+            {
+              "value": 7,
+              "name": "charge_shoot2"
+            },
+            {
+              "value": 5,
+              "name": "charge_shoot2_empty"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": 2
+            },
+            {
+              "sequence": "shoot1_empty",
+              "value": 0
+            },
+            {
+              "sequence": "charge_shoot1",
+              "value": 6
+            },
+            {
+              "sequence": "charge_shoot1_empty",
+              "value": 4
+            },
+            {
+              "sequence": "charge_shoot2",
+              "value": 7
+            },
+            {
+              "sequence": "charge_shoot2_empty",
+              "value": 5
+            }
+          ]
         }
-      ],
-      "bySequence": [
+      },
+      "events": [
         {
-          "label": "shoot1",
-          "value": 2
+          "note": "sub_180EF2320: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), bit 2 of bparam1 clear (plain shot)",
+          "name": "bow",
+          "when": { "bparam1": {"mod": 8, "<": 4} },
+          "type": "sound",
+          "path": "weapons/bow-shoot1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
         },
         {
-          "label": "shoot1_empty",
-          "value": 0
+          "note": "sub_180EF2320: attenuation 0.8, pitch 93 + RandomLong(0,15); charged shot (bit 2 set) with bit 1 clear (the empty variants)",
+          "name": "bow",
+          "when": { "bparam1": {"mod": 8, ">=": 4, "<": 6} },
+          "type": "sound",
+          "path": "weapons/bow_charge_shoot1_empty.wav",
+          "channel": 1,
+          "pitch": [93, 108]
         },
         {
-          "label": "charge_shoot1",
-          "value": 6
+          "note": "sub_180EF2320: attenuation 0.8, pitch 93 + RandomLong(0,15); charged shot (bit 2 set) with bit 1 set",
+          "name": "bow",
+          "when": { "bparam1": {"mod": 8, ">=": 6} },
+          "type": "sound",
+          "path": "weapons/bow_charge_shoot2.wav",
+          "channel": 1,
+          "pitch": [93, 108]
         },
         {
-          "label": "charge_shoot1_empty",
-          "value": 4
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "*",
+          "id": 5001
         },
         {
-          "label": "charge_shoot2",
-          "value": 7
-        },
-        {
-          "label": "charge_shoot2_empty",
-          "value": 5
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shoot1*", "charge_shoot*"]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "bow",
-      "sample": "weapons/bow-shoot1.wav",
-      "when": {
-        "bparam1": {
-          "mod": 8,
-          "<": 4
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        93,
-        108
-      ],
-      "note": "sub_180EF2320: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), bit 2 of bparam1 clear (plain shot)"
-    },
-    {
-      "event": "bow",
-      "sample": "weapons/bow_charge_shoot1_empty.wav",
-      "when": {
-        "bparam1": {
-          "mod": 8,
-          ">=": 4,
-          "<": 6
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        93,
-        108
-      ],
-      "note": "sub_180EF2320: attenuation 0.8, pitch 93 + RandomLong(0,15); charged shot (bit 2 set) with bit 1 clear (the empty variants)"
-    },
-    {
-      "event": "bow",
-      "sample": "weapons/bow_charge_shoot2.wav",
-      "when": {
-        "bparam1": {
-          "mod": 8,
-          ">=": 6
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        93,
-        108
-      ],
-      "note": "sub_180EF2320: attenuation 0.8, pitch 93 + RandomLong(0,15); charged shot (bit 2 set) with bit 1 set"
-    }
-  ]
+  }
 }

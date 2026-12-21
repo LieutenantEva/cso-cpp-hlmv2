@@ -1,70 +1,59 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "king cobra gold edition (CKingcobraG, weapon id 202)",
-  "source": "client.dll x64 (build 10977): CKingcobraG precache (slot 4) sub_181053680 (kingcobra-1.wav, kingcobra_shoot_empty.wav, event \"kingcobrag\") and fire (slot 166 sub_1810536D0 -> sub_1810530D0); it has its own model v_kingcobrag.mdl (also in the cstrike archive); fire handler sub_180F0FA20 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), kingcobra-1.wav every shot (attenuation 0.6), three gunsmoke puffs; it computes the default shell info but never calls EV_EjectBrass (no shell). The reload and draw sounds are 5004 events inside v_kingcobrag.mdl (reload frame 17 kingcobra_clipout.wav, frame 65 kingcobra_clipin.wav, draw frame 10 kingcobra_draw.wav); the empty-clip sequence is shoot_empty (animation 3) with kingcobra_shoot_empty.wav played by other code. It then runs the shot trace sub_180EDAE80 (range 8192). Weapon id = Item.csv kingcobrag 202 (kingcobra has its own class and json); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    202
-  ],
-  "emptySequences": [
-    "shoot_empty"
-  ],
-  "sounds": [
-    {
-      "event": "kingcobrag",
-      "sample": "weapons/kingcobra-1.wav",
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0FA20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "kingcobrag",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CKingcobraG precache (slot 4) sub_181053680 (kingcobra-1.wav, kingcobra_shoot_empty.wav, event \"kingcobrag\") and fire (slot 166 sub_1810536D0 -> sub_1810530D0); it has its own model v_kingcobrag.mdl (also in the cstrike archive); fire handler sub_180F0FA20 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), kingcobra-1.wav every shot (attenuation 0.6), three gunsmoke puffs; it computes the default shell info but never calls EV_EjectBrass (no shell). The reload and draw sounds are 5004 events inside v_kingcobrag.mdl (reload frame 17 kingcobra_clipout.wav, frame 65 kingcobra_clipin.wav, draw frame 10 kingcobra_draw.wav); the empty-clip sequence is shoot_empty (animation 3) with kingcobra_shoot_empty.wav played by other code. It then runs the shot trace sub_180EDAE80 (range 8192). Weapon id = Item.csv kingcobrag 202 (kingcobra has its own class and json); no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/kingcobra_shoot_empty.wav (mp.dll sub_18142ACB0)."
+  },
+  "models": {
+    "models/v_kingcobrag.mdl": {
+      "note": "king cobra gold edition (CKingcobraG, weapon id 202)",
+      "gameId": [202],
+      "precacheOnly": ["weapons/kingcobra_shoot_empty.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F0FA20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "kingcobrag",
+          "type": "sound",
+          "path": "weapons/kingcobra-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F0FA20, when byte_182D1E8F8 == 1 (the gunsmoke command) (three puffs)",
+          "name": "kingcobrag",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "type": "weaponFire",
+          "mode": 3,
+          "sequence": "shoot_empty"
         }
-      ],
-      "note": "sub_180F0FA20, when byte_182D1E8F8 == 1 (the gunsmoke command) (three puffs)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/kingcobra_shoot_empty.wav"
-  ]
+  }
 }

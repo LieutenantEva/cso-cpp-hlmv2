@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSpearGunM fire sub_181302350. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/speargunm_empty.wav (client.dll sub_180D29160)."
+  },
+  "models": {
+    "models/v_speargunm.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2", "shoot3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: the fire sub_181302350 calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/speargunm-1.wav, volume 1.0, attenuation 0.8, 0, pitch 93 + RandomLong(0,15)) when it launches the spear.",
+              "type": "sound",
+              "path": "weapons/speargunm-1.wav",
+              "channel": 1,
+              "pitch": [93, 108]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

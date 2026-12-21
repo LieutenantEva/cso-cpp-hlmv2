@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CRocketPistol vtable 0x181E17788: fire slot 166 sub_181286D20 (animation 12 shoot_b_start / 15 shoot2_b_start by the hand function sub_18128CEC0, the 1_1 / 1_2 sample at most every 0.8 s while the loop runs). The sample to sequence mapping below follows the sequence names (user-confirmed). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/rocketpistol-1_end.wav (mp.dll sub_18128DD00); weapons/rocketpistol-2_exp1.wav (mp.dll sub_18128D040); weapons/rocketpistol-2_exp2.wav (mp.dll sub_18128D040)."
+  },
+  "models": {
+    "models/v_rocketpistol.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_b_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (fire, slot 166 sub_181286D20): sub_181920A00(player, channel 1, weapons/rocketpistol-1_1.wav, volume (not decoded, 1.0 taken), attenuation 0.52, 0, pitch 94), at most once per 0.8 s (this+704 + 0.8) while shoot_b_loop runs; the other hand (sub_18128CEC0 != 0) plays rocketpistol-1_2.wav on shoot2_b_loop.",
+              "type": "sound",
+              "path": "weapons/rocketpistol-1_1.wav",
+              "channel": 1,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shoot2_b_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (fire, slot 166 sub_181286D20): the same with weapons/rocketpistol-1_2.wav for the other hand (animation 15 line, shoot2_b_loop).",
+              "type": "sound",
+              "path": "weapons/rocketpistol-1_2.wav",
+              "channel": 1,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["shoot11", "shoot12", "shoot21", "shoot22"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "The single shot sequences shoot11 / shoot12 / shoot21 / shoot22 play weapons/rocketpistol-2.wav (channel 1, attenuation 0.52 and pitch 94 taken from the fire slot; the shot code itself was not decoded).",
+              "type": "sound",
+              "path": "weapons/rocketpistol-2.wav",
+              "channel": 1,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["shoot_31", "shoot_32"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "The shoot_31 / shoot_32 sequences play weapons/rocketpistol-3.wav (channel 1, attenuation 0.52, pitch 94 taken from the fire slot).",
+              "type": "sound",
+              "path": "weapons/rocketpistol-3.wav",
+              "channel": 1,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFunChainsaw vtable 0x181BE3168, precache (slot 4) sub_180FC2CF0 (chainsaw_hit1-4.wav, event \"chainsaw\": the same precache and the same fire handler sub_180EF8280 as CChainsaw, see v_chainsaw.client.json: for the local player it only bumps the view frame counter and adds one gunsmoke puff (when byte_182D1E8F8 == 1); the samples it plays (chainsaw_attack1_start / chainsaw_attack1_loop / chainsaw_hit2.wav, attenuation 0.4) are for other players). The class own slots 166 / 167 (sub_180B77F20 / sub_180B78360) only choose the view animation (attack1_start 3 -> attack1_loop 4 -> attack1_end 5, slash 7-10, empty 11) and store the hit sample pointer (chainsaw_hit1 / hit2 / hit3.wav) for the server hit code; slot 171 sub_180ECFA00 stops chainsaw_idle.wav / chainsaw_attack1_loop.wav (the loops are mdl events of idle1 / attack1_loop). No Item.csv row, so no weapon id; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/chainsaw_hit1.wav (client.dll sub_180B77BF0, client.dll sub_180B77F20, client.dll sub_180B97750); weapons/chainsaw_hit2.wav (client.dll sub_180B77BF0, client.dll sub_180B97750, client.dll sub_180B97B30); weapons/chainsaw_hit3.wav (client.dll sub_180B78360, client.dll sub_180FC3D90, client.dll sub_180B97F70); weapons/chainsaw_hit4.wav (client.dll sub_180B97F70, mp.dll sub_180FF8B40)."
+  },
+  "models": {
+    "models/v_funchainsaw.mdl": {
+      "note": "funchainsaw (CFunChainsaw)",
+      "precacheOnly": [
+        "weapons/chainsaw_hit1.wav",
+        "weapons/chainsaw_hit2.wav",
+        "weapons/chainsaw_hit3.wav",
+        "weapons/chainsaw_hit4.wav"
+      ],
+      "events": [
+        {
+          "note": "sub_180EF8280, local player only, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "chainsaw",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

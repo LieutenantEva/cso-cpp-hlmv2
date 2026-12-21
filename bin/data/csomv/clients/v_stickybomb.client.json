@@ -1,167 +1,182 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "stickybomb (CHEGrenade skin 18)",
-  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 18 of table unk_1823B5090; helper CHEGrenadeImpl_Stickybomb: colour state 0-3 at weapon +604 (0 red, 1 white, 2 green): every animation is base + 6 * state (vtable +56 sub_180B96220); secondary attack plays animation 4 then 5 and cycles the state 0->2, 1->0, 2->1 (sub_180B96400 / sub_180B96590); the think (sub_180B96720) holds idle animation 5 / 11 / 17 for state 0 / 1 / 2; sub_180B96950 attaches state-coloured sprites (sprites/ef_stickybomb_idle_r|g.spr, _transform_r|w|g.spr, _hand_r|w|g(2).spr, hand variant by cl_righthand) through the shared data manager (+1680) and starts weapons/stickybomb_red|white|green_idle.wav (sub_180F55D10) for the state; deploy timings 1.0 / 1.0. The viewer runs it from \"sequenceEffects\" (red / white / green = sequences 0-5 / 6-11 / 12-17; deploys 3 / 9 / 15 do nothing). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv stickybomb InGameID 2052 (Category 6 item-side id).",
-  "weaponIds": [
-    2052
-  ],
-  "skinIndex": [
-    18
-  ],
-  "helperClass": "CHEGrenadeImpl_Stickybomb",
-  "precacheOnly": [
-    "weapons/hegrenade-1.wav",
-    "weapons/hegrenade-2.wav",
-    "weapons/he_bounce-1.wav",
-    "weapons/pinpull.wav"
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "red_idle",
-        "red_pullpin",
-        "red_throw",
-        "red_transform1"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 18 of table unk_1823B5090; helper CHEGrenadeImpl_Stickybomb: colour state 0-3 at weapon +604 (0 red, 1 white, 2 green): every animation is base + 6 * state (vtable +56 sub_180B96220); secondary attack plays animation 4 then 5 and cycles the state 0->2, 1->0, 2->1 (sub_180B96400 / sub_180B96590); the think (sub_180B96720) holds idle animation 5 / 11 / 17 for state 0 / 1 / 2; sub_180B96950 attaches state-coloured sprites (sprites/ef_stickybomb_idle_r|g.spr, _transform_r|w|g.spr, _hand_r|w|g(2).spr, hand variant by cl_righthand) through the shared data manager (+1680) and starts weapons/stickybomb_red|white|green_idle.wav (sub_180F55D10) for the state; deploy timings 1.0 / 1.0. The viewer runs it from \"sequenceEffects\" (red / white / green = sequences 0-5 / 6-11 / 12-17; deploys 3 / 9 / 15 do nothing). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv stickybomb InGameID 2052 (Category 6 item-side id). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/he_bounce-1.wav (mp.dll sub_180C73C50, mp.dll sub_1818908C0, mp.dll sub_18194AE30)."
+  },
+  "models": {
+    "models/v_stickybomb.mdl": {
+      "note": "stickybomb (CHEGrenade skin 18)",
+      "gameId": [2052],
+      "weaponClass": "CHEGrenadeImpl_Stickybomb",
+      "weaponSkinTableIndex": [18],
+      "precacheOnly": ["weapons/hegrenade-1.wav", "weapons/hegrenade-2.wav", "weapons/he_bounce-1.wav", "weapons/pinpull.wav"],
+      "effects": [
         {
-          "attach": "sprites/ef_stickybomb_idle_r.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 10,
-          "flags": 9,
-          "skipIfLast": true
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "red_transform2"
-      ],
-      "steps": [
-        {
-          "attach": "sprites/ef_stickybomb_idle_r.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 10,
-          "flags": 9,
-          "skipIfLast": true
+          "sequence": ["red_idle", "red_pullpin", "red_throw", "red_transform1"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_idle_r.spr",
+              "sizeScale": 0.03,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
         },
         {
-          "attach": "sprites/ef_stickybomb_transform_r.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 20,
-          "flags": 61
+          "sequence": "red_transform2",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_idle_r.spr",
+              "sizeScale": 0.03,
+              "flags": 9,
+              "skipIfLast": true
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_transform_r.spr",
+              "sizeScale": 0.03,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_hand_r.spr",
+              "leftHandPath": "sprites/ef_stickybomb_hand_r2.spr",
+              "attachment": 1,
+              "sizeScale": 0.02,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "sound",
+              "path": ["weapons/stickybomb_white_idle.wav", "weapons/stickybomb_green_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/stickybomb_red_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.97
+            }
+          ]
         },
         {
-          "attach": "sprites/ef_stickybomb_hand_r.spr",
-          "leftHandSprite": "sprites/ef_stickybomb_hand_r2.spr",
-          "attachment": 1,
-          "scale": 0.02,
-          "fps": 20,
-          "flags": 61
+          "sequence": ["white_idle", "white_pullpin", "white_throw", "white_transform1"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove",
+              "removeType": 1
+            }
+          ]
         },
         {
-          "loopSound": "weapons/stickybomb_red_idle.wav",
-          "interval": 2.97
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "white_idle",
-        "white_pullpin",
-        "white_throw",
-        "white_transform1"
-      ],
-      "steps": [
-        {
-          "remove": "nonPersistent"
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "white_transform2"
-      ],
-      "steps": [
-        {
-          "remove": "nonPersistent"
+          "sequence": "white_transform2",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove",
+              "removeType": 1
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_transform_w.spr",
+              "sizeScale": 0.03,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_hand_w.spr",
+              "leftHandPath": "sprites/ef_stickybomb_hand_w2.spr",
+              "attachment": 1,
+              "sizeScale": 0.02,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "sound",
+              "path": ["weapons/stickybomb_red_idle.wav", "weapons/stickybomb_green_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/stickybomb_white_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.97
+            }
+          ]
         },
         {
-          "attach": "sprites/ef_stickybomb_transform_w.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 20,
-          "flags": 61
+          "sequence": ["green_idle", "green_pullpin", "green_throw", "green_transform1"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_idle_g.spr",
+              "sizeScale": 0.03,
+              "fps": 15,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
         },
         {
-          "attach": "sprites/ef_stickybomb_hand_w.spr",
-          "leftHandSprite": "sprites/ef_stickybomb_hand_w2.spr",
-          "attachment": 1,
-          "scale": 0.02,
-          "fps": 20,
-          "flags": 61
-        },
-        {
-          "loopSound": "weapons/stickybomb_white_idle.wav",
-          "interval": 2.97
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "green_idle",
-        "green_pullpin",
-        "green_throw",
-        "green_transform1"
-      ],
-      "steps": [
-        {
-          "attach": "sprites/ef_stickybomb_idle_g.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 15,
-          "flags": 9,
-          "skipIfLast": true
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "green_transform2"
-      ],
-      "steps": [
-        {
-          "attach": "sprites/ef_stickybomb_idle_g.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 15,
-          "flags": 9,
-          "skipIfLast": true
-        },
-        {
-          "attach": "sprites/ef_stickybomb_transform_g.spr",
-          "attachment": 0,
-          "scale": 0.03,
-          "fps": 20,
-          "flags": 61
-        },
-        {
-          "attach": "sprites/ef_stickybomb_hand_g.spr",
-          "leftHandSprite": "sprites/ef_stickybomb_hand_g2.spr",
-          "attachment": 1,
-          "scale": 0.02,
-          "fps": 20,
-          "flags": 61
-        },
-        {
-          "loopSound": "weapons/stickybomb_green_idle.wav",
-          "interval": 2.97
+          "sequence": "green_transform2",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_idle_g.spr",
+              "sizeScale": 0.03,
+              "fps": 15,
+              "flags": 9,
+              "skipIfLast": true
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_transform_g.spr",
+              "sizeScale": 0.03,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_stickybomb_hand_g.spr",
+              "leftHandPath": "sprites/ef_stickybomb_hand_g2.spr",
+              "attachment": 1,
+              "sizeScale": 0.02,
+              "fps": 20,
+              "flags": 61
+            },
+            {
+              "type": "sound",
+              "path": ["weapons/stickybomb_red_idle.wav", "weapons/stickybomb_white_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/stickybomb_green_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.97
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

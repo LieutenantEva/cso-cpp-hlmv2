@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFunAT4 vtable 0x181BE2878, precache (slot 4) sub_180F8CB80 (\"at4rocket\" with nullsub_40, event \"at4\"; no sound is precached by this class). Fire handler sub_180EE9D80 of the CAT4 class is shared (dispatcher sub_180F56FA0): for the local view model it only sets EF_MUZZLEFLASH (sub_181446670) and plays fire animation 1 (shoot1) when iparam1 > 0, else 2 (shoot2); no sound, no shell, no smoke. The slot 167 zoom (sub_180F8CD40) plays weapons/zoom.wav (local sound). The fire sound comes from the server (v_funat4.server.json). No Item.csv row, so no weapon id.; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_funat4.mdl": {
+      "note": "funat4 (CFunAT4)",
+      "precacheOnly": ["weapons/zoom.wav"]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY19S3Coilmg vtable 0x181AFA028, precache (slot 4) sub_180747550 (y19s3_coilmg-1.wav, coilmg_exp1.wav, coilmg_exp2.wav, sprites/ef_coilmg.spr, event \"y19s3coilmg\") and fire (slot 166 sub_1808CBEC0); fire handler sub_180F4B810 (dispatcher sub_180F56FA0): for the local player fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2, EF_MUZZLEFLASH; y19s3_coilmg-1.wav every shot (attenuation 0.52, pitch 94 + RandomLong(0,15)); no shell, no smoke. For the local player it also traces a line 8192 units ahead and, when it hits something, spawns a short-lived sprite tempent (not modelled). A shot trace follows (sub_180EDAE80, range 8192, type 12). Weapon id = Item.csv y19s3coilmg 448; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/coilmg_exp1.wav (mp.dll sub_180F2DD60); weapons/coilmg_exp2.wav (mp.dll sub_180F2DD60)."
+  },
+  "models": {
+    "models/v_y19s3coilmg.mdl": {
+      "note": "y19s3coilmg (CY19S3Coilmg, weapon id 448)",
+      "gameId": [448],
+      "precacheOnly": ["weapons/coilmg_exp1.wav", "weapons/coilmg_exp2.wav"],
+      "events": [
+        {
+          "note": "sub_180F4B810: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "y19s3coilmg",
+          "type": "sound",
+          "path": "weapons/y19s3_coilmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "shoot1 (frame 1, event 5011, option \"#I96 S0.05 R2 F2 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 1, event 5011, option \"#I96 S0.05 R2 F2 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot3 (frame 1, event 5011, option \"#I96 S0.05 R2 F2 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

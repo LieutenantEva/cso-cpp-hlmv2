@@ -1,0 +1,141 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBuffFiveSeven vtable 0x181B4A2C8: precache (slot 4) sub_180878C60 (event \"bufffiveseven\", pshell.mdl, bufffiveseven_ef / _field.mdl, bufffiveseven_exp / _exp2 / _smoke01 / _smoke02 (+ _left).spr, incapacity.spr, bufffiveseven-1 / -1_exp / _beep_AC / _beep_BC / _direct_AB / _direct_BC / _fire_loop / _blue_skill_* / _red_skill_*.wav); fire handler sub_180EF3C60 (dispatcher sub_180F56FA0): for the local player the view animation bparam1 (a1 + 64) + 3 (shootA / shootA_empty / shootB / shootB_empty / shootC / shootC_empty) and a muzzle flash; gunsmoke from attachment 0 when byte_182D1E8F8 == 1: three puffs (type 3 speed 0 scale 0.25 colour 10, type 2 speed 25 scale 0.3 colour 15, type 2 speed 50 scale 0.2 colour 20, 35 fps); a pshell.mdl shell (EV_GetDefaultShellInfo, origin = attachment 1, velocity * 0.75, +35 to the vertical speed, EV_EjectBrass sound type 1, spin 4; local player only); the sample bufffiveseven-1.wav for every player (volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)); a shot trace (sub_180EDAE80, type 14, range 8192). Mode C (this+604 / the mode word sub_180878500 == 2, set by the idle slot 169 sub_180879550 after the change animation) starts the fire loop effect (slot 211 sub_1808778A0): bufffiveseven_smoke01.spr on attachment 2 and bufffiveseven_smoke02.spr on attachment 3 (the _left sprites when cl_righthand is 0; ISharedDataMgr +1680 command 0, scale 17 / 1000, 30 fps, flags 153, life 0) and bufffiveseven_fire_loop.wav (every 1.9 s from the think, slot 146 sub_180877B40: local entity sound, channel 0, attenuation 0.8, pitch 100); any other mode stops it (slot 212 sub_180877D60: +1680 command 1 and StopSound). The mode change (slot 167 sub_180879020) sets the HUD panel SetEffectBinkPanel with bufffiveseven_loop.webm / _loop2.webm (not modelled). The beep / direct / skill samples are server sounds, see ../servers/v_bufffiveseven.server.json. Weapon id = Item.csv bufffiveseven 515; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_bufffiveseven.mdl": {
+      "note": "bufffiveseven (CBuffFiveSeven, weapon id 515)",
+      "gameId": [515],
+      "precacheOnly": [
+        "weapons/bufffiveseven-1_exp.wav",
+        "weapons/bufffiveseven_blue_skill_fx.wav",
+        "weapons/bufffiveseven_blue_skill_start.wav",
+        "weapons/bufffiveseven_red_skill_fx.wav",
+        "weapons/bufffiveseven_red_skill_start.wav"
+      ],
+      "events": [
+        {
+          "note": "sub_180EF3C60: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "bufffiveseven",
+          "type": "sound",
+          "path": "weapons/bufffiveseven-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EF3C60: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +35 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "bufffiveseven",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.75,
+          "upAdd": 35
+        },
+        {
+          "note": "sub_180EF3C60, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "bufffiveseven",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idleC", "drawC", "reloadC", "shootC", "shootC_empty", "shoot_specialC"],
+          "steps": [
+            {
+              "note": "slot 211 sub_1808778A0 is entered once per mode change (flag this+720); the sprites are replaced instead of piled up",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_1808778A0: ISharedDataMgr +1680 (command 0), attachment 2, scale 17 / 1000, 30 fps, flags 153, life 0",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/bufffiveseven_smoke01.spr",
+              "leftHandPath": "sprites/bufffiveseven_smoke01_left.spr",
+              "attachment": 2,
+              "sizeScale": 0.017,
+              "fps": 30,
+              "flags": 153
+            },
+            {
+              "note": "sub_1808778A0: the same on attachment 3 with bufffiveseven_smoke02.spr",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/bufffiveseven_smoke02.spr",
+              "leftHandPath": "sprites/bufffiveseven_smoke02_left.spr",
+              "attachment": 3,
+              "sizeScale": 0.017,
+              "fps": 30,
+              "flags": 153
+            },
+            {
+              "note": "sub_1808778A0 / think sub_180877B40: bufffiveseven_fire_loop.wav as an entity sound (channel 0, attenuation 0.8, pitch 100) at once and then every 1.9 s while the effect flag is set",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_fire_loop.wav",
+              "mode": 1,
+              "loopInterval": 1.9
+            }
+          ]
+        },
+        {
+          "sequence": [
+            "idleA",
+            "idleB",
+            "drawA",
+            "drawB",
+            "reloadA",
+            "reloadB",
+            "shootA",
+            "shootA_empty",
+            "shootB",
+            "shootB_empty",
+            "changeAB",
+            "changeBA",
+            "changeCA",
+            "shoot_specialB"
+          ],
+          "steps": [
+            {
+              "note": "slot 212 sub_180877D60 (idle slot 169 with a mode other than C): +1680 command 1",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "slot 212 sub_180877D60: StopSound for bufffiveseven_fire_loop.wav",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_fire_loop.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

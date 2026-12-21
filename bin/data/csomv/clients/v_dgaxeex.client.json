@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_dgaxeex.server.json. CKnifeHelperDGAXEEX (type 85): the CKnifeHelperDGAXE attack functions, own deploy / idle think / props / p-models. Ready effect (verified 2026-12-22): the client helper think sub_1809B0740 starts it once the gauge (weapon + 504) reaches the table value (helper data + 6040) while the player is not in water ([pev+668] < 2): two effect strings on the view model (\"#I333 S0.18 ... X3\" at attachment 2 and \"#I334 S0.15 ... X4\" at attachment 3, ISharedDataMgr +664, re-sent after 0.62 s; not expressible in this json), dgaxeex_fx_start.wav and dgaxeex_fx_loop.wav (sub_180EE23A0: channel 0, volume 1.0, attenuation 0.8, pitch 100), the loop again every 4.0 s; when the gauge drops (the skill) it removes the effects and 0.1 s later stops the loop (sub_180EE2450) and plays dgaxeex_fx_end.wav. Modelled with the gaugeFull variable."
+  },
+  "models": {
+    "models/v_dgaxeex.mdl": {
+      "note": "dgaxeex (CKnife + CKnifeHelperDGAXEEX, knife type 85)",
+      "gameId": [4083],
+      "weaponClass": "CKnifeHelperDGAXEEX",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "gaugeFull": {
+          "note": "Skill gauge (weapon + 504) full: the deploy / idle think sub_18105E770 then plays the ready laugh. Off by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "not full",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "full (ready laugh)"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "sequence": ["idle1", "idle2", "draw"],
+          "when": { "gaugeFull": 1 },
+          "steps": [
+            {
+              "note": "sub_1809B0740: once when the gauge becomes full",
+              "type": "sound",
+              "path": "weapons/dgaxeex_fx_start.wav"
+            },
+            {
+              "note": "sub_1809B0740: at once and again every 4.0 s while full",
+              "type": "sound",
+              "path": "weapons/dgaxeex_fx_loop.wav",
+              "mode": 1,
+              "loopInterval": 4.0,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["skill1", "skill2"],
+          "steps": [
+            {
+              "note": "sub_1809B0740: the gauge drops, 0.1 s later the loop stops",
+              "type": "sound",
+              "path": "weapons/dgaxeex_fx_loop.wav",
+              "mode": 2,
+              "channel": 0,
+              "delay": 0.1
+            },
+            {
+              "note": "then the end sound",
+              "type": "sound",
+              "path": "weapons/dgaxeex_fx_end.wav",
+              "delay": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

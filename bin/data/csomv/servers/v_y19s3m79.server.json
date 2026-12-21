@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the server weapon code that plays this sound (sub_1814B2520, weapon id 443)."
+  },
+  "models": {
+    "models/v_y19s3m79.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1814B2520) launches the grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/y19s3_m79-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) for weapon id 443, the same shot the client's m79 event animates with shoot1 / shoot2.",
+              "type": "sound",
+              "path": "weapons/y19s3_m79-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

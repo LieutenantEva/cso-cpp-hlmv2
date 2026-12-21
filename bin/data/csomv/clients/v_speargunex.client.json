@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSpeargunEX vtable 0x181C4CF98: precache (slot 4) sub_180D1FC00 (event \"speargun\", models speargunex_spear.mdl / speargunex_spear2.mdl, sprites ef_speargun_explo.spr / smoke.spr, speargun_wood / metal / stone 1-2.wav, speargunex-1 / -2 / _exp / _exp2.wav, speargunex_spin1_1/2 and spin2_1/2.wav); fire handler sub_180F3ADF0 (dispatcher sub_180F56FA0, shared with CSpeargun): for the local player the view animation (1, body 2), then the sample speargunex-1.wav when bparam1 (a1 + 64) != 0 (this weapon) else speargun-1.wav (engine sound vfunc +8: channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)); no shell, no smoke, no trace. The charge spin (think slot 146 sub_180D20310 + 148 sub_180D204A0, keyed by the view animation index): charge_loop (animation 7) stores speargunex_spin1_1.wav (interval 0.396 s, repeat) and plays it, then once its timer ran out speargunex_spin1_2.wav (interval 1.307 s, repeat); charge_finish / charge_finish_loop (animations 8 / 9) the same with speargunex_spin2_1.wav (1.2 s) and speargunex_spin2_2.wav (0.75 s); other animations stop the stored sample. speargunex_charge_start / _charge_shoot and the reload / draw samples are mdl events. The spear entities, speargunex-2 / _exp / _exp2 and the stuck-in samples are entity code (not modelled). Weapon id = Item.csv speargunex 567; no HUD_StudioEvent weapon-id branch. Bolt impact (verified 2026-12-22): speargun_metal1.wav, speargun_metal2.wav, speargun_wood1.wav and speargun_wood2.wav are the bolt entity's wall sounds by texture type (mp.dll), not the view model."
+  },
+  "models": {
+    "models/v_speargunex.mdl": {
+      "note": "speargunex (CSpeargunEX, weapon id 567)",
+      "gameId": [567],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): non-zero for CSpeargunEX (speargunex-1.wav), 0 for the plain CSpeargun (speargun-1.wav)",
+          "values": [
+            {
+              "value": 1,
+              "name": "speargunex",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "speargun"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "*",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "speargun",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/speargunex-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "speargun",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/speargun-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot1"
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "charge_loop",
+          "steps": [
+            {
+              "note": "sub_180D20310 animation 7: the stored speargunex_spin1_1.wav (0.396 s) is played once; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_1.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180D204A0: after the 0.396 s timer the stored sample becomes speargunex_spin1_2.wav, repeated every 1.307 s (the 0.396 s offset is not modelled)",
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_2.wav",
+              "mode": 1,
+              "loopInterval": 1.307
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_finish", "charge_finish_loop"],
+          "steps": [
+            {
+              "note": "sub_180D20310 animations 8 / 9: speargunex_spin2_1.wav (1.2 s) is played once; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_1.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180D204A0: then speargunex_spin2_2.wav every 0.75 s (the 1.2 s offset is not modelled)",
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_2.wav",
+              "mode": 1,
+              "loopInterval": 0.75
+            }
+          ]
+        },
+        {
+          "sequence": ["idle1", "idle_empty", "shoot1", "reload", "draw", "draw_empty", "charge_start", "charge_shoot"],
+          "steps": [
+            {
+              "note": "sub_180D20310: every other animation calls vfunc +1192 (stop the stored sample)",
+              "type": "sound",
+              "path": ["weapons/speargunex_spin1_2.wav", "weapons/speargunex_spin2_2.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

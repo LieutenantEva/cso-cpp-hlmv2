@@ -1,25 +1,137 @@
 {
-  "type": "client",
-  "weapon": "halogun (CHaloGun)",
-  "source": "client.dll x64 sub_1809418B0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents.",
-  "uvScroll": [
-    {
-      "bodypart": 2,
-      "u": 255,
-      "v": 0,
-      "note": "bodypart \"weapon\": $20_halogun_blue.bmp"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 sub_1809418B0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents. sub_180F0A270 (the shot event \"halogun\", registered by the CHaloGun precache sub_180941040; the ex weapon inherits the CHaloGun primary fire): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52 (1057300152), pitch 94 + RandomLong(0,15)) weapons/halogun-1.wav every primary shot, and (gunsmoke on, byte_182D1E8F8 == 1) two puffs at the muzzle. The secondary fire / charge muzzle events (halogunEvent, sub_180EE6440 / sub_180EE64C0 only keep the charge time) are flashes, not shots, so they are in shotSkipEvents."
+  },
+  "models": {
+    "models/v_halogun.mdl": {
+      "note": "halogun (CHaloGun)",
+      "events": [
+        {
+          "note": "sub_180F0A270: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every primary shot (shootA)",
+          "name": "halogun",
+          "type": "sound",
+          "path": "weapons/halogun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0A270, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "halogun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 1, event 5041, option \"#I280 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X4 D0 H1\": a flash effect of the draw sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 3, event 5051, option \"#I290 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X5 D0 H1\": a flash effect of the draw sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 6, event 5011, option \"#I279 S0.032 R0 F0 P30 T999 A1 L0 U1 O0 X1 D1 H1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I282 S0.09 R0 F0 P30 T999 A1 L0 O0 X0 D1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_start",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I282 S0.09 R0 F0 P30 T999 A1 L0 O0 X0 D1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_loop",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I273 S0.09 R0 F0 P30 T999 A1 L0 O0 X0 D1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_charging_loop",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I274 S0.07 R0 F0 P30 T999 A1 L0 O0 X0 D0 H1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_charging_end",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 0, event 5021, option \"#I275 S0.1 R0 F0 P30 T999 A1 L0 O0 X2 D1 H1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_charging_end",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5031, option \"#I276 S0.12 R0 F0 P30 T999 A1 L0 O0 X3 D1 H1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_charging_end",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I277 S0.088 R0 F0 P30 T999 A1 L0 O0 X0 D0 H1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I278 S0.088 R0 F0 P30 T999 A1 L0 O0 X0 D1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I282 S0.07 R0 F0 P30 T999 A1 L0 O0 X0 D1\": a flash of the draw / reload / secondary fire sequences, not a primary shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_change",
+          "overrideEventIndex": 0
+        }
+      ],
+      "bodypartEffects": [
+        {
+          "note": "bodypart \"weapon\": $20_halogun_blue.bmp",
+          "bodypart": 2,
+          "type": "uvScroll",
+          "u": 255
+        }
+      ]
     }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "draw",
-      "event": 0,
-      "note": "frame 1, event 5041, option \"#I280 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X4 D0 H1\": a flash effect of the draw sequence, not a shot"
-    },
-    {
-      "sequence": "draw",
-      "event": 1,
-      "note": "frame 3, event 5051, option \"#I290 S0.062 R0 F0 P30 T999 A1 L0 U1 O0 X5 D0 H1\": a flash effect of the draw sequence, not a shot"
-    }
-  ]
+  }
 }

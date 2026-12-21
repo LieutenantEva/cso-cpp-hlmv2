@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperNormal code (Helper CKnifeHelperNormal (type 5 is not registered)). Primary sub_18144E400: hull trace; miss (sub_18144EDC0) and hit both play weapon animations 6 / 7 in turn (counter weapon + 184), then slot 37 (miss: channel 1, pitch 94), slot 38 (world or machine: channel 1, pitch 98-101) or slot 39 (body: channel 1, pitch 100). Secondary sub_18144D530: miss = animation 5 + slot 40 (the miss samples, channel 1, pitch 94); hit = animation 4 then slot 41 (world or machine: channel 3, pitch 98-101) or slot 42 (body: the stab samples, channel 1, pitch 100). All at once (no think), attenuation 0.8, volume 1. Deploy (slot 2 sub_18144BA80): animation 3, row entry [0] on channel 3, volume 0.3, attenuation 2.4, pitch 100. Sound rows: type 5 = models/v_Axe.mdl."
+  },
+  "models": {
+    "models/v_Axe.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (helper slot 2): row 5 entry [+0], channel 3, volume 0.3, attenuation 2.4, pitch 100",
+              "type": "sound",
+              "path": "weapons/axe_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary attack (weapon animations 6 / 7 alternate on a miss and on a hit)",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 37 miss: row 5 [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/axe_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 38 world or machine: row 5 [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Axe_hitwall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 39 body: row 5 [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/Axe_hit1.wav", "weapons/Axe_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, miss (animation 5)",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 40: row 5 miss samples [+2..], channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/axe_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, hit (animation 4)",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 41 world or machine: row 5 [+7..], channel 3 (CHAN_ITEM), pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Axe_hitwall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 42 body: row 5 stab samples [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/Axe_hit1.wav", "weapons/Axe_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

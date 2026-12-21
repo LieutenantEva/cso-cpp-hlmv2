@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSatelliteMGEx vtable 0x181BCD930 (CSimpleWpn<CSatelliteMGEx> 0x181BC9968), precache (slot 4, inherited, as CSatelliteMG4 / 5) sub_180B28350 (also the ef_satellitemg_shoot / hitB / explosion effects and satellitemg-1_exp / _idle2 / -2 / -2_exp.wav): event \"satellitemg\" -> sub_180F34E50. The handler: weapon animation 1 (shoot1) every shot, satellitemg-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), the bullet effects (sub_180EDAE80); no shell, no smoke. No client code plays the idle samples (they are only precached). Server (mp.dll sub_18129E6A0): when the gauge [this+512] reaches the table cost it plays satellitemg-2.wav (sub_181920A00, channel 1, attenuation 0.8, pitch 100) and fires the B shot (the satellite); the shootB animation and its mdl sound are sent elsewhere: not modelled."
+  },
+  "models": {
+    "models/v_satellitemgex.mdl": {
+      "note": "satellitemgex (weapon id 620)",
+      "gameId": [620],
+      "events": [
+        {
+          "note": "sub_180F34E50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "satellitemgex",
+          "type": "sound",
+          "path": "weapons/satellitemg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "reload (frame 0, event 5001, option \"#I434 S0.06 R2 F0 P30 T999 A1 L0 O0 X1 U1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        }
+      ]
+    }
+  }
+}

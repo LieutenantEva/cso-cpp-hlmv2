@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CLockOnGun secondary fire sub_1811CB170 (slot 167, shared by CY21S2LockOnGunMB; the precache of the base sub_1811CA4C0 names lockongun_shootB.wav)."
+  },
+  "models": {
+    "models/v_y21s2lockongunmb.mdl": {
+      "effects": [
+        {
+          "sequence": ["shootB", "shootB_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1811CB170): sub_181920A00 = EMIT_SOUND_DYN(player, CHAN_AUTO 0, weapons/lockongun_shootB.wav, volume 1.0, attenuation 0.8, 0, pitch 100) when the rockets are launched, with the shootB / shootB_on animation (12 + ammo test).",
+              "type": "sound",
+              "path": "weapons/lockongun_shootB.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

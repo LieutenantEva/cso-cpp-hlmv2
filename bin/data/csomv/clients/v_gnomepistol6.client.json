@@ -1,0 +1,105 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGnomePistol6 vtable 0x181B7D3E0: precache (slot 4) sub_18092B090 / sub_18092BD30 / sub_18092C220 / sub_18092C7E0 (event \"gnomepistol\" -> handler sub_180F080F0, gibs_gnomepistol6_B01 / stickygib, ef_gnomepistolC_* models of classes 4-6, gnomepistol6-1 / _2 / _charging / _charging_start / _exp1 / _exp2 / _spin.wav, gnomepistol_charging.wav); classes 1-6 are a chain (each extends the previous one): 1 pistol shot (shootA, slot 168 = animation 3 of the shared pistol code), 2 adds the secondary shot (slot 167 sub_18092BEB0: animation 4 = shootB, state 2), 4 adds the charged shot (slot 167 sub_18092C3D0: animation 5 = shootC_start, state 3, then the charge states 4 and 5 = loop_ready / loop_available). Handler sub_180F080F0 (dispatcher sub_180F56FA0): for the local player the view animation of the shared fire code, gnomepistol6-1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) and a shot trace (sub_180EDAE80, range 2048, type 136); no shell and no smoke. Class 6 has its own model v_gnomepistol6.mdl and its own charge sounds (slot 146 sub_18092C990, when the state a1 + 604 changes): state 5 (shootC_loop_available) plays gnomepistol6_charging_start.wav (local sound sub_18142F680, volume 1.0) and then starts the gnomepistol6_charging.wav loop (sub_180F55D10, 10.112 s, repeat); states 3 and 4 (shootC_start / shootC_loop_ready) start the gnomepistol6_spin.wav loop (1.557 s, repeat); every other state stops the stored sample (vfunc +1192, sub_180F55C30). The reload / draw / shootC_start samples and flashes are mdl events. Weapon id = Item.csv 699; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_gnomepistol6.mdl": {
+      "note": "gnomepistol6 (CGnomePistol6, weapon id 699)",
+      "gameId": [699],
+      "events": [
+        {
+          "note": "sub_180F080F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "gnomepistol",
+          "type": "sound",
+          "path": "weapons/gnomepistol6-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "reload (frame 16, event 5021, option \"#I462 S0.08 F0 P30 T999 A1 L0 O0 U1 X2 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootC_loop_available (frame 0, event 5031, option \"#I464 S0.035 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC_loop_available",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootC (frame 0, event 5011, option \"#I461 S0.17 F0 P30 T999 A1 L0 O0 X1 D1 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC",
+          "overrideEventIndex": 0
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shootA", "shootB"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["shootC_start", "shootC_loop_ready"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/gnomepistol6_charging.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 sub_18092C990: states 3 / 4 -> sub_180F55D10(gnomepistol6_spin.wav, 1.557 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/gnomepistol6_spin.wav",
+              "mode": 1,
+              "loopInterval": 1.557
+            }
+          ]
+        },
+        {
+          "sequence": "shootC_loop_available",
+          "steps": [
+            {
+              "note": "slot 146 sub_18092C990 state 5: sub_18142F680(gnomepistol6_charging_start.wav, volume 1.0) (local sound)",
+              "type": "sound",
+              "path": "weapons/gnomepistol6_charging_start.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/gnomepistol6_spin.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "then sub_180F55D10(gnomepistol6_charging.wav, 10.112 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/gnomepistol6_charging.wav",
+              "mode": 1,
+              "loopInterval": 10.112
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "reload", "draw", "shootA", "shootB", "shootC"],
+          "steps": [
+            {
+              "note": "sub_18092C990: every other state stops the stored sample (vfunc +1192, sub_180F55C30)",
+              "type": "sound",
+              "path": ["weapons/gnomepistol6_spin.wav", "weapons/gnomepistol6_charging.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

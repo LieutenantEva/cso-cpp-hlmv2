@@ -1,0 +1,228 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBackFlipHG3 vtable 0x181AE8FE8 (class 1; classes 2 / 3 only override slots 78 / 180): precache (slot 4) sub_1806F17D0 (events \"backfliphg\" -> handler sub_180EED4C0 and \"backfliphg_event\" -> sub_180EE3A80, models ef_backfliphg(3)_reloadA / shootAex / shootB2 / shootB2a / shtAex_Trail, sprites ef_backfliphg(3)_shtAex_hit, samples backfliphg-1 / -1_exp / _charge_start / _charge_idle1-2 / _reload_exp / _shootB_2a-e.wav); the view model is chosen by the weapon id in sub_180EE3A80 (bparam2 738 = v_backfliphg3.mdl, 739 = v_backfliphg_trans.mdl, 740 = v_backfliphg3.mdl). Handler sub_180EED4C0 (dispatcher sub_180F56FA0): for the local player the view animation of the shared fire code, a pshell.mdl shell (EV_GetDefaultShellInfo, origin = attachment 1, velocity * 0.65, +25 to the vertical speed, EV_EjectBrass sound type 1, spin 4; local player only), backfliphg-1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) and a shot trace (type 136, range 2048); no smoke. The effect event sub_180EE3A80 (bparam1: 0 reads the mode bits, 1 spawns the shootAex trail entity (ef_backfliphg_shtAex_Trail, local player, weapon id picks the model), 2 clears the flag, 3 spawns the hit entity, 4 draws the muzzle effect #I549 / #I548 on attachment 0, 5 stops an effect) only creates entities and flashes and is not modelled; the shot of the pistol is shootA, the charged shot shootAex (the viewer pick; the same handler). The charge (slot 146 sub_1806F2DC0, state a1 + 604): state 3 plays backfliphg_charge_start.wav at the player (channel 0, volume 1.0, attenuation 0.8, pitch 100) and starts the backfliphg_charge_idle1.wav loop (sub_180F55D10, 2.453 s, repeat); state 4 switches to backfliphg_charge_idle2.wav (2.453 s), only the idle2 loop is modelled, on ChargeB_end; the other states stop the loop (vfunc +1192). shootB_2a-e play backfliphg_shootB_2a-e.wav (precached by both dlls, no string reference: the names are built by the code; the pick by the sequence suffix is the viewer pairing). The reload / draw / shootB_1 samples are mdl events. Weapon id = Item.csv 740; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_backfliphg3.mdl": {
+      "note": "backfliphg3 (CBackFlipHG3, weapon id 740)",
+      "gameId": [740],
+      "events": [
+        {
+          "note": "sub_180EED4C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "backfliphg",
+          "type": "sound",
+          "path": "weapons/backfliphg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EED4C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "backfliphg",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.65,
+          "upAdd": 25
+        },
+        {
+          "note": "ChargeB (frame 0, event 5011, option \"#I530 S0.1 R0 F0 P30 T999 A1 L0 O0 X1 H1 U1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "ChargeB",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "ChargeB_end (frame 0, event 5011, option \"#I531 S0.1 R0 F0 P30 T999 A1 L0 O0 X1 H1 U1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "ChargeB_end",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "draw (frame 6, event 5041, option \"#I532 S0.155 R0 F0 P30 T999 A1 L0 O0 X4 H1 U1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_2a (frame 0, event 5031, option \"#I533 S0.08 R0 F0 P30 T999 A1 L0 O0 X3 H1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_2a",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_2b (frame 0, event 5031, option \"#I533 S0.08 R0 F0 P30 T999 A1 L0 O0 X3 H1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_2b",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_2c (frame 0, event 5031, option \"#I533 S0.08 R0 F0 P30 T999 A1 L0 O0 X3 H1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_2c",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_2d (frame 0, event 5031, option \"#I533 S0.08 R0 F0 P30 T999 A1 L0 O0 X3 H1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_2d",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_2e (frame 0, event 5031, option \"#I533 S0.08 R0 F0 P30 T999 A1 L0 O0 X3 H1 \"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_2e",
+          "overrideEventIndex": 0
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shootA", "shootAex"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "ChargeB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1806F2DC0 state 3: engine sound vfunc +8 at the player (channel 0, volume 1.0, attenuation 0.8, pitch 100)",
+              "type": "sound",
+              "path": "weapons/backfliphg_charge_start.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "ChargeB_end",
+          "steps": [
+            {
+              "note": "sub_1806F2DC0 state 4 stores backfliphg_charge_idle2.wav with sub_180F55D10 (2.453 s, repeat), after state 3 (charge_start, idle1); ChargeB_end as state 4 is inferred from that order",
+              "type": "sound",
+              "path": "weapons/backfliphg_charge_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.453,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "reloadA",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_reload_exp.wav plays on reloadA (channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_reload_exp.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootAex",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg-1_exp.wav plays on shootAex beside backfliphg-1.wav, on channel 0 so it does not cut the shot sample on channel 1 (attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg-1_exp.wav",
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "shootA", "shootAex", "ChargeB", "reloadA", "reloadB", "draw", "shootB_1", "shootB_2a", "shootB_2b", "shootB_2c", "shootB_2d", "shootB_2e"],
+          "steps": [
+            {
+              "note": "sub_1806F2DC0: the other states stop the stored sample (vfunc +1192)",
+              "type": "sound",
+              "path": "weapons/backfliphg_charge_idle2.wav",
+              "mode": 2
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_2a",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_shootB_2a.wav is precached by both dlls and has no string reference; plays on the shootB_2a sequence (the channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_shootB_2a.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_2b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_shootB_2b.wav is precached by both dlls and has no string reference; plays on the shootB_2b sequence (the channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_shootB_2b.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_2c",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_shootB_2c.wav is precached by both dlls and has no string reference; plays on the shootB_2c sequence (the channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_shootB_2c.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_2d",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_shootB_2d.wav is precached by both dlls and has no string reference; plays on the shootB_2d sequence (the channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_shootB_2d.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_2e",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "backfliphg_shootB_2e.wav is precached by both dlls and has no string reference; plays on the shootB_2e sequence (the channel / attenuation / pitch are the shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/backfliphg_shootB_2e.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

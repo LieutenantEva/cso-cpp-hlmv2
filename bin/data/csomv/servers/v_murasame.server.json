@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperMurasame1-6 (upgrade levels): slot 39 is a sample table (0-2 slash1-3, 3 bmode_slash, 4 bmode_fx, 5 cmode, 6 cmode_fx, 7 cmode_exp). Primary slot 7 sub_1810A6DB0: the knife-info attack (vfunc +976, run-time data), then a combo counter (weapon + 184, reset after a pause): slash1 (2) / slash2 (3) / slash3 (4) via sub_1810B62B0 with table [0] / [1] / [2] (channel 0, pitch 100). Secondary slot 8: bmode_start (5) -> bmode_charging (6) -> bmode_end (7) / bmode_slash (8) from the idle think slot 25 (model sound events). Slot 35 (the C mode skill): cmode (9) with table [5] (channel 1, pitch 100). The damage (slots 9 / 10) is the shared knife-info handler sub_1810648B0, so no helper code plays a hit or wall sound: the json plays the row wall sample (silent-hit rule); the rows have no hit sample. Table [3] / [4] / [6] / [7] are put on bmode_slash / cmode as assumed. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_murasame.mdl": {
+      "effects": [
+        {
+          "note": "primary combo",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810B62B0 table [0]: murasame_slash1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_slash1.wav"
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 106 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary combo",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810B62B0 table [1]: murasame_slash2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_slash2.wav"
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 106 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "primary combo",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810B62B0 table [2]: murasame_slash3.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_slash3.wav"
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 106 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "charged slash",
+          "sequence": "bmode_slash",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (in the sample table, but no helper code asks for it): table [3]: murasame_bmode_slash.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_bmode_slash.wav"
+            },
+            {
+              "note": "ASSUMED (in the sample table, but no helper code asks for it): table [4]: murasame_bmode_fx.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_bmode_fx.wav"
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7] world: row 106 wall [+7..], channel 0, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "pitch": [98, 101]
+            }
+          ]
+        },
+        {
+          "note": "C mode skill (slot 35)",
+          "sequence": "cmode",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 35 table [5]: murasame_cmode.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasame_cmode.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (in the sample table, but no helper code asks for it): table [6]: murasameex_cmode_fx.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/murasameex_cmode_fx.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (in the sample table, but no helper code asks for it): table [7], the explosion: murasameex_cmode_exp.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/murasameex_cmode_exp.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

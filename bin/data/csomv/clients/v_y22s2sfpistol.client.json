@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S2SFPistol vtable 0x181C95888 (CSimpleWpn<CY21S2SFPistol> 0x181C951B8), weapon id 527, precache (slot 4) sub_180E24340 (event \"sfpistol\" -> sub_180F2D5C0 via the dispatcher sub_180F56FA0, the ef_y22s2sfpistol sprites / model and the y22s2sfpistol samples). The fire handler is the one of v_sfpistol (animation 1 shoot1, the burst start / continue samples); for weapon id 527 the continue sample is y22s2sfpistol-1.wav and the flash sprites are ef_y22s2sfpistol_laser.spr / muzzleflash240.spr. The idle (slot 169 sub_180E24400) sends animation 2 (shoot_end) after shoot1 / shoot2 and starts y22s2sfpistol_idle.wav (vfunc +1176; set up in slots 3 / 196 through sub_180F55D10, interval 3.242 s) when it is not running; the holster stops it (vfunc +1192). The B fire (shoot2) is server code: see v_y22s2sfpistol.server.json; its muzzle event is an effect here."
+  },
+  "models": {
+    "models/v_y22s2sfpistol.mdl": {
+      "note": "y22s2sfpistol (weapon id 527)",
+      "gameId": [527],
+      "precacheOnly": ["weapons/y22s2sfpistol_shoot-2.wav", "weapons/y22s2sfpistol_shoot2_fx.wav"],
+      "variables": {
+        "burst": {
+          "note": "whether this shot starts a burst (the previous shot is more than 0.15 s old) or continues one",
+          "values": [
+            {
+              "value": "start",
+              "name": "start",
+              "isDefault": true
+            },
+            {
+              "value": "continue",
+              "name": "continue"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))",
+          "name": "sfpistol",
+          "when": { "burst": "start" },
+          "type": "sound",
+          "path": "weapons/sfpistol_shoot_start.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0)); weapon id 527 plays y22s2sfpistol-1.wav instead of sfpistol_shoot1.wav",
+          "name": "sfpistol",
+          "when": { "burst": "continue" },
+          "type": "sound",
+          "path": "weapons/y22s2sfpistol-1.wav",
+          "channel": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot1"
+        },
+        {
+          "note": "shoot2 (frame 0, event 5001, option \"#I241 S0.12 R0 F0 P30 T999 A1 L0 O0 X0 D0\"): the B shot (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle", "shoot_end"],
+          "steps": [
+            {
+              "note": "slot 169: vfunc +1176 when not running (sub_180F55D10, interval 3.242 s)",
+              "type": "sound",
+              "path": "weapons/y22s2sfpistol_idle.wav",
+              "mode": 1,
+              "loopInterval": 3.242,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

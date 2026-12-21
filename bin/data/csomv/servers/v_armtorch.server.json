@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperArmTorch: an input combo (sub_18103F260 records primary = 1 / secondary = 2 presses; the combo table of the props picks the attack id and its animation, sub_18103F3A0). Slot 9 (the think) runs the attack: ids 9 / 10 -> sub_181040180 (the flame: weapons/armtorch_fire2.wav, channel 1, pitch 100; id 9 keeps a 0.02 s think, slot 10, the flame jet), else sub_18103F7D0: weapons/armtorch_fire1.wav (channel 1, pitch 100), a cone, any body = row 56 [17..] armtorch_hit1 / 2.wav (channel 3, pitch 100), nothing hit: a trace, world = row [7] armtorch_wall.wav (channel 3). Which animation each combo id uses is props data (run-time); the json puts fire1 and the results on slash1 / slash2 / slash3 and fire2 on slash3_2 / stab (assumed). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_armtorch.mdl": {
+      "effects": [
+        {
+          "note": "combo attacks (sub_18103F7D0 on the think, props delay)",
+          "sequence": ["slash1", "slash2", "slash3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18103F7D0: armtorch_fire1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/armtorch_fire1.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_18103F7D0 body: row 56 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/armtorch_hit1.wav", "weapons/armtorch_hit2.wav"],
+              "channel": 3
+            },
+            {
+              "note": "sub_18103F7D0 world: row 56 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/armtorch_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "flame combo ids 9 / 10 (the animation mapping is assumed)",
+          "sequence": ["slash3_2", "stab"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181040180: armtorch_fire2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/armtorch_fire2.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

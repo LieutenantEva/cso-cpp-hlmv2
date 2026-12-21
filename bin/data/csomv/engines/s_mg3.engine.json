@@ -1,78 +1,60 @@
 {
-  "version": 1,
-  "type": "hw",
-  "model": "models/shop/s_weapon/s_mg3.mdl",
-  "source": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's.",
-  "skinModels": [
-    {
-      "model": "models/shop/s_weapon/s_mg3kor.mdl",
-      "texturePrefix": "@mg3kor_",
-      "weaponIds": [
-        342
-      ]
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's."
+  },
+  "models": {
+    "models/shop/s_weapon/s_mg3.mdl": {},
+    "models/shop/s_weapon/s_mg3kor.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [342],
+      "texturePrefix": "@mg3kor_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3chn.mdl",
-      "texturePrefix": "@mg3chn_",
-      "weaponIds": [
-        343
-      ]
+    "models/shop/s_weapon/s_mg3chn.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [343],
+      "texturePrefix": "@mg3chn_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3twn.mdl",
-      "texturePrefix": "@mg3twn_",
-      "weaponIds": [
-        344
-      ]
+    "models/shop/s_weapon/s_mg3twn.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [344],
+      "texturePrefix": "@mg3twn_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3jpn.mdl",
-      "texturePrefix": "@mg3jpn_",
-      "weaponIds": [
-        345
-      ]
+    "models/shop/s_weapon/s_mg3jpn.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [345],
+      "texturePrefix": "@mg3jpn_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3idn.mdl",
-      "texturePrefix": "@mg3idn_",
-      "weaponIds": [
-        346
-      ]
+    "models/shop/s_weapon/s_mg3idn.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [346],
+      "texturePrefix": "@mg3idn_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3usa.mdl",
-      "texturePrefix": "@mg3usa_",
-      "weaponIds": [
-        347
-      ]
+    "models/shop/s_weapon/s_mg3usa.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [347],
+      "texturePrefix": "@mg3usa_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3can.mdl",
-      "texturePrefix": "@mg3can_",
-      "weaponIds": [
-        348
-      ]
+    "models/shop/s_weapon/s_mg3can.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [348],
+      "texturePrefix": "@mg3can_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3tur.mdl",
-      "texturePrefix": "@mg3tur_",
-      "weaponIds": [
-        349
-      ]
+    "models/shop/s_weapon/s_mg3tur.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [349],
+      "texturePrefix": "@mg3tur_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3rus.mdl",
-      "texturePrefix": "@mg3rus_",
-      "weaponIds": [
-        350
-      ]
+    "models/shop/s_weapon/s_mg3rus.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [350],
+      "texturePrefix": "@mg3rus_"
     },
-    {
-      "model": "models/shop/s_weapon/s_mg3deu.mdl",
-      "texturePrefix": "@mg3deu_",
-      "weaponIds": [
-        351
-      ]
+    "models/shop/s_weapon/s_mg3deu.mdl": {
+      "basePath": "models/shop/s_weapon/s_mg3.mdl",
+      "gameId": [351],
+      "texturePrefix": "@mg3deu_"
     }
-  ]
+  }
 }

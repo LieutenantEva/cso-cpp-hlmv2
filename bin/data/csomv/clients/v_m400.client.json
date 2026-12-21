@@ -1,64 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m200 (CM400, weapon id 53)",
-  "source": "client.dll x64 (build 10977): CM400 vtable 0x181AFBB30, precache (slot 4) sub_1810AF220 (m400-1.wav, rshell_big.mdl, event \"m400\"); fire handler sub_180F1C860 (dispatcher sub_180F56FA0) plays m400-1.wav and fire animation 1 + RandomLong(0,2) (shoot1-3); it never calls EV_EjectBrass (bolt action, no shell; the shoot sequences' own foley sounds are mdl events). Weapon id = Item.csv M400 53; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    53
-  ],
-  "sounds": [
-    {
-      "event": "m400",
-      "sample": "weapons/m400-1.wav",
-      "channel": 1,
-      "attenuation": 0.28,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1C860: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m400",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM400 vtable 0x181AFBB30, precache (slot 4) sub_1810AF220 (m400-1.wav, rshell_big.mdl, event \"m400\"); fire handler sub_180F1C860 (dispatcher sub_180F56FA0) plays m400-1.wav and fire animation 1 + RandomLong(0,2) (shoot1-3); it never calls EV_EjectBrass (bolt action, no shell; the shoot sequences' own foley sounds are mdl events). Weapon id = Item.csv M400 53; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m400.mdl": {
+      "note": "m200 (CM400, weapon id 53)",
+      "gameId": [53],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F1C860: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m400",
+          "type": "sound",
+          "path": "weapons/m400-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.5,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 80,
-          "scale": 0.45,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F1C860, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m400",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F1C860, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

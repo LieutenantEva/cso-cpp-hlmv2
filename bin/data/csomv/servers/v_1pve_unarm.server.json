@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperVxlKnife: deploy slot 2: draw (0) with row [0] knife_deploy1.wav (channel 3, volume 0.3, attenuation 2.4); idle slot 6: idle (1) every 20 s; primary slot 7 and secondary slot 8 only start the knife-info attack (run-time data) and the cooldowns, no animation or sound. CKnifeHelperStandAloneHands (type 35 in mode 33): deploy slot 2 sub_1810ED360 the same draw (0) and row [0] (channel 3, volume 0.3, attenuation 2.4), idle slot 6 idle (1), no attack slots. The Normal types 63 / 64 (and 35 outside mode 33) play the Normal knife animation numbers (draw = 3, slash = 1 / 2, stab = 4), which on this 5-sequence model are resistance_loop / idle / resistance_start / push, so the json models only the deploy sound on draw. Attenuation 2.4."
+  },
+  "models": {
+    "models/v_1pve_unarm.mdl": {
+      "effects": [
+        {
+          "note": "deploy (VxlKnife slot 2)",
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "VxlKnife deploy slot 2: row 40 [0], channel 3, volume 0.3, attenuation 2.4: row 40 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/knife_deploy1.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFLaser precache (slot 4) sub_180CD7680 (sflaser-1.wav, sflaser-2.wav, sflaser-3.wav, sflaser-1_start.wav, sflaser-shoot_end.wav, muzzleflash56.spr, event \"sflaser\") and fire (slot 166 sub_180CD7700 -> sub_180CD70E0); fire handler sub_180F2CF50 (dispatcher sub_180F56FA0): no shell; bparam2 (a1 + 68) 2 plays nothing; at the start of a burst (bparam2 == 1, or the previous event is older than 0.15 s) the animation 3 + mode (bparam1: shootA / shootB / shootC), body argument 2, sflaser-1_start.wav (attenuation 0.8, pitch 100, channel 1) and a muzzle sprite (sprites/muzzleflash56.spr, a cso_particle, a beam / sprite pair at the muzzle attachment; not modelled); while the burst continues the handler only plays the mode's sample sflaser-1.wav / sflaser-2.wav / sflaser-3.wav (bparam1 0 / 1 / 2; attenuation 0.8, pitch 100, channel 1, flag 128 = change pitch of the sound that already plays) and extends the burst timer by 0.15 s. The fire sequences shootA-C have no muzzle event, so shotSequences marks them as shots. The secondary attack (mp.dll sub_1812B4070) toggles the zoom with zoom.wav (CHAN_ITEM 3), not tied to an animation; sflaser-shoot_end.wav and the reload / draw sounds are mdl events. Weapon id = Item.csv sflaser; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sflaser.mdl": {
+      "note": "sflaser (CSFLaser, weapon id 340)",
+      "gameId": [340],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"sflaser\" event: the mode [this+0x25C] (the client fire sub_180CD70E0 plays shootA / shootB / shootC = 3 + mode)",
+          "values": [
+            {
+              "value": 0,
+              "name": "A",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "B"
+            },
+            {
+              "value": 2,
+              "name": "C"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA",
+              "value": 0
+            },
+            {
+              "sequence": "shootB",
+              "value": 1
+            },
+            {
+              "sequence": "shootC",
+              "value": 2
+            }
+          ]
+        },
+        "burstStart": {
+          "note": "first shot of a burst: bparam2 (a1 + 68) is 1 (the client fire passes [this+0x2BC] != the mode) or, when 0, the previous event of this player is older than 0.15 s (a per-player timer the handler keeps); set plays the start sound and makes the muzzle sprite, clear (the burst continues) plays the mode sound",
+          "values": [
+            {
+              "value": 1,
+              "name": "burst start",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "burst continues"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2CF50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100), at the start of a burst",
+          "name": "sflaser",
+          "when": { "burstStart": 1 },
+          "type": "sound",
+          "path": "weapons/sflaser-1_start.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F2CF50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, flags 128 = change pitch, pitch 100) while the burst continues, mode A",
+          "name": "sflaser",
+          "when": { "burstStart": 0, "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/sflaser-1.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F2CF50: same call, mode B",
+          "name": "sflaser",
+          "when": { "burstStart": 0, "bparam1": 1 },
+          "type": "sound",
+          "path": "weapons/sflaser-2.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F2CF50: same call, mode C (any other mode value)",
+          "name": "sflaser",
+          "when": { "burstStart": 0, "bparam1": {">=": 2} },
+          "type": "sound",
+          "path": "weapons/sflaser-3.wav",
+          "channel": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shootA", "shootB", "shootC"]
+        }
+      ]
+    }
+  }
+}

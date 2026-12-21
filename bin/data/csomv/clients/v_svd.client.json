@@ -1,82 +1,65 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "svd (CSVD, weapon id 35)",
-  "source": "client.dll x64 (build 10977): CSVD vtable 0x181D44540, precache (slot 4) sub_18115F970 (svd-1.wav, zoom.wav, rshell_big.mdl, event \"svd\"); fire handler sub_180F33D20 (dispatcher sub_180F56FA0) plays svd-1.wav and fire animation 1 + RandomLong(0,2) (svd_shoot). Events \"svdex\" / \"svdex2\" belong to CSVDEX. Weapon id = Item.csv svd 35; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    35
-  ],
-  "sounds": [
-    {
-      "event": "svd",
-      "sample": "weapons/svd-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F33D20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "svd",
-      "model": "models/rshell_big.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 17,
-      "velocityScale": 1.5,
-      "upAdd": -50,
-      "note": "sub_180F33D20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "svd",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSVD vtable 0x181D44540, precache (slot 4) sub_18115F970 (svd-1.wav, zoom.wav, rshell_big.mdl, event \"svd\"); fire handler sub_180F33D20 (dispatcher sub_180F56FA0) plays svd-1.wav and fire animation 1 + RandomLong(0,2) (svd_shoot). Events \"svdex\" / \"svdex2\" belong to CSVDEX. Weapon id = Item.csv svd 35; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_svd.mdl": {
+      "note": "svd (CSVD, weapon id 35)",
+      "gameId": [35],
+      "precacheOnly": ["weapons/zoom.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            35,
-            35,
-            35
-          ],
-          "framerate": 35
+          "note": "sub_180F33D20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "svd",
+          "type": "sound",
+          "path": "weapons/svd-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.35,
-          "color": [
-            30,
-            30,
-            30
-          ],
-          "framerate": 35
+          "note": "sub_180F33D20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only",
+          "name": "svd",
+          "type": "shell",
+          "path": "models/rshell_big.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
         },
         {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.3,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F33D20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "svd",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F33D20, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/zoom.wav"
-  ]
+  }
 }

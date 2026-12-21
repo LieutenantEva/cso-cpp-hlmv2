@@ -1,68 +1,55 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m95 christmas (CM95Xmas weapon id 140, CM95XmasZhc 643)",
-  "source": "client.dll x64 (build 10977): CM95Xmas vtable 0x181D1D4A8 and CM95XmasZhc vtable 0x181D1DB30 share precache (slot 4) sub_1810CD0A0, a thunk to CM95's sub_1810CAF10 (m95-1.wav, zoom.wav, rshell_big.mdl, event \"m95\"), and CM95's client fire code (slot 166 sub_1810CAF70; mp.dll slots 166 / 168 are CM95's too); fire handler sub_180F1E1A0 (dispatcher sub_180F56FA0) plays m95-1.wav (attenuation 0.28) and fire animation 1 + RandomLong(0,1) (shoot1-2); it never calls EV_EjectBrass (bolt action: no shell). The game names its own models/v_m95xmas.mdl (same sequences as v_m95.mdl; muzzle option 23 instead of 43). Weapon ids = Item.csv m95xmas 140, m95xmasZHC 643; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    140,
-    643
-  ],
-  "sounds": [
-    {
-      "event": "m95",
-      "sample": "weapons/m95-1.wav",
-      "channel": 1,
-      "attenuation": 0.28,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1E1A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m95",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM95Xmas vtable 0x181D1D4A8 and CM95XmasZhc vtable 0x181D1DB30 share precache (slot 4) sub_1810CD0A0, a thunk to CM95's sub_1810CAF10 (m95-1.wav, zoom.wav, rshell_big.mdl, event \"m95\"), and CM95's client fire code (slot 166 sub_1810CAF70; mp.dll slots 166 / 168 are CM95's too); fire handler sub_180F1E1A0 (dispatcher sub_180F56FA0) plays m95-1.wav (attenuation 0.28) and fire animation 1 + RandomLong(0,1) (shoot1-2); it never calls EV_EjectBrass (bolt action: no shell). The game names its own models/v_m95xmas.mdl (same sequences as v_m95.mdl; muzzle option 23 instead of 43). Weapon ids = Item.csv m95xmas 140, m95xmasZHC 643; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_m95xmas.mdl": {
+      "note": "m95 christmas (CM95Xmas weapon id 140, CM95XmasZhc 643)",
+      "gameId": [140, 643],
+      "precacheOnly": ["weapons/zoom.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F1E1A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m95",
+          "type": "sound",
+          "path": "weapons/m95-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.5,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 80,
-          "scale": 0.45,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F1E1A0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m95",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F1E1A0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/zoom.wav"
-  ]
+  }
 }

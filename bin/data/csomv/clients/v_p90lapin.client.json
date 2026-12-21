@@ -1,57 +1,49 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "p90 lapin (CP90LAPIN, weapon id 110)",
-  "source": "client.dll x64 (build 10977): CP90LAPIN vtable 0x181D298E0, precache (slot 4) sub_1810FC200 (p90-1.wav, rshell.mdl, event \"p90lapin\"); fire handler sub_180F27FD0 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and p90-1.wav (attenuation 0.64); rshell.mdl from attachment 1 with the reverse flag (forward 35, up -16, right -22 for cl_righthand 0 / +22 otherwise), velocity x1.25 -50. Weapon id = Item.csv p90lapin 110; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    110
-  ],
-  "sounds": [
-    {
-      "event": "p90lapin",
-      "sample": "weapons/p90-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F27FD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "p90lapin",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.25,
-      "upAdd": -50,
-      "note": "sub_180F27FD0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "p90lapin",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CP90LAPIN vtable 0x181D298E0, precache (slot 4) sub_1810FC200 (p90-1.wav, rshell.mdl, event \"p90lapin\"); fire handler sub_180F27FD0 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and p90-1.wav (attenuation 0.64); rshell.mdl from attachment 1 with the reverse flag (forward 35, up -16, right -22 for cl_righthand 0 / +22 otherwise), velocity x1.25 -50. Weapon id = Item.csv p90lapin 110; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_p90lapin.mdl": {
+      "note": "p90 lapin (CP90LAPIN, weapon id 110)",
+      "gameId": [110],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.16,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "note": "sub_180F27FD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "p90lapin",
+          "type": "sound",
+          "path": "weapons/p90-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F27FD0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "p90lapin",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F27FD0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "p90lapin",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.16,
+              "forwardSpeed": 3,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F27FD0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

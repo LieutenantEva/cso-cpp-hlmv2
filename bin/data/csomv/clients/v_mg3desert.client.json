@@ -1,69 +1,63 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "mg3 desert (CMG3DESERT, weapon id 549)",
-  "source": "client.dll x64 (build 10977): CMG3DESERT vtable 0x181BB8118, precache (slot 4) sub_180AD11A0 = the CMG3 precache sub_1810D2AB0 (event \"mg3\") + mg3-1.wav again, so it fires event \"mg3\": fire handler sub_180F20080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1), the generic fire helper, which plays the passed sample when it is not null. Each shoot sequence has two 5001 events, option 31 / 21 at frame 0 and 125 at frame 1: the second is an extra flash of the same shot (the game plays the sound once per fire event), so \"shotSkipEvents\" keeps it from playing the sound and ejecting a shell again. The game ships its own v_mg3desert.mdl (same shoot events as v_mg3.mdl). Weapon id = Item.csv mg3desert 549; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    549
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 1,
-      "event": 1,
-      "note": "shoot1 (frame 1, event 5001, option \"125\")"
-    },
-    {
-      "sequence": 2,
-      "event": 1,
-      "note": "shoot2 (frame 1, event 5001, option \"125\")"
-    }
-  ],
-  "sounds": [
-    {
-      "event": "mg3",
-      "sample": "weapons/mg3-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F20080): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "mg3",
-      "model": "models/shell762.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F20080 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "mg3",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMG3DESERT vtable 0x181BB8118, precache (slot 4) sub_180AD11A0 = the CMG3 precache sub_1810D2AB0 (event \"mg3\") + mg3-1.wav again, so it fires event \"mg3\": fire handler sub_180F20080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, mg3-1.wav, 25, 1, 1), the generic fire helper, which plays the passed sample when it is not null. Each shoot sequence has two 5001 events, option 31 / 21 at frame 0 and 125 at frame 1: the second is an extra flash of the same shot (the game plays the sound once per fire event), so \"shotSkipEvents\" keeps it from playing the sound and ejecting a shell again. The game ships its own v_mg3desert.mdl (same shoot events as v_mg3.mdl). Weapon id = Item.csv mg3desert 549; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_mg3desert.mdl": {
+      "note": "mg3 desert (CMG3DESERT, weapon id 549)",
+      "gameId": [549],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F23C80 (from sub_180F20080): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "mg3",
+          "type": "sound",
+          "path": "weapons/mg3-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F20080 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "mg3",
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "mg3",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 1, event 5001, option \"125\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 1, event 5001, option \"125\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
         }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

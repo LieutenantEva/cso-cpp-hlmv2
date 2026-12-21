@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlMarker vtable 0x181C796A8, precache (slot 4) registers vxlbuildmarker-1.wav and event \"vxlmarker\"; fire handler sub_180F47C20 (dispatcher sub_180F56FA0): for the local player the animation number sent in the event (a1 + 60: shoot_l / shoot_r / recover_*); vxlbuildmarker-1.wav every event (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)); no shell, no smoke, no trace. The sequence sounds (vxlbuildmarker_shoot_l / _r, recover_*, draw) are mdl events. Weapon id = Item.csv vxlmarker 485; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxlbuildmarker.mdl": {
+      "note": "vxlbuildmarker (CVxlMarker, weapon id 485)",
+      "gameId": [485],
+      "events": [
+        {
+          "note": "sub_180F47C20: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "vxlmarker",
+          "type": "sound",
+          "path": "weapons/vxlbuildmarker-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        }
+      ]
+    }
+  }
+}

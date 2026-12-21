@@ -1,56 +1,47 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ak74u (CAK74U, weapon id 204)",
-  "source": "client.dll x64 (build 10977): CAK74U precache (slot 4) sub_1807BADA0 (ak74u-1.wav, rshell.mdl, event \"ak74u\") and fire (slot 166 sub_1807BADF0 -> vfunc +1664 = slot 208 sub_1807BA630); fire handler sub_180EE7E60 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2), ak74u-1.wav every shot (attenuation 0.4), one gunsmoke puff, rshell.mdl ejected (EV_EjectBrass sound type 1, spin 9) with -75 to the vertical speed. It then runs the shot trace sub_180EDAE80 (range 8192). Weapon id = Item.csv ak74u 204; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    204
-  ],
-  "sounds": [
-    {
-      "event": "ak74u",
-      "sample": "weapons/ak74u-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EE7E60: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "ak74u",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EE7E60: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ak74u",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAK74U precache (slot 4) sub_1807BADA0 (ak74u-1.wav, rshell.mdl, event \"ak74u\") and fire (slot 166 sub_1807BADF0 -> vfunc +1664 = slot 208 sub_1807BA630); fire handler sub_180EE7E60 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2), ak74u-1.wav every shot (attenuation 0.4), one gunsmoke puff, rshell.mdl ejected (EV_EjectBrass sound type 1, spin 9) with -75 to the vertical speed. It then runs the shot trace sub_180EDAE80 (range 8192). Weapon id = Item.csv ak74u 204; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_ak74u.mdl": {
+      "note": "ak74u (CAK74U, weapon id 204)",
+      "gameId": [204],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180EE7E60: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ak74u",
+          "type": "sound",
+          "path": "weapons/ak74u-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EE7E60: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "ak74u",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EE7E60, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ak74u",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EE7E60, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

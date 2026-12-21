@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlMiniGun precache (slot 4) sub_180DD1E70 (vxllonggun-1.wav, event \"vxlminigun\") and fire (slot 166 sub_180DD1EB0); fire handler sub_180F47CD0 (dispatcher sub_180F56FA0): no animation (the client fire plays the start / loop / end sequences); the long gun's sample: vxllonggun-1.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 87 + RandomLong(0,18)); no shell, no smoke, no shot trace. The start / loop / end sounds are mdl events; client slot 167 sub_180DD2140 and sub_180EE22E0 stop vxlminigun-shootA_start.wav. shootA_start and shootB_start carry two identical muzzle events at frame 18; the second is in shotSkipEvents. Weapon id = Item.csv vxlminigun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxlminigun.mdl": {
+      "note": "vxlminigun (CVxlMiniGun, weapon id 363)",
+      "gameId": [363],
+      "events": [
+        {
+          "note": "sub_180F47CD0: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "vxlminigun",
+          "type": "sound",
+          "path": "weapons/vxllonggun-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        },
+        {
+          "note": "shootA_start (frame 18, event 5001, option \"#I49 S0.05 R0 F0 P30 T999 A1 L0 O0 X0\"): a copy of event 4 at the same frame",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootA_start",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "shootB_start (frame 18, event 5001, option \"#I50 S0.05 R0 F0 P30 T999 A1 L0 O0 X0\"): a copy of event 4 at the same frame",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_start",
+          "overrideEventIndex": 5
+        }
+      ]
+    }
+  }
+}

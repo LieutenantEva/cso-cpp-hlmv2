@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGnomePistol1-5 vtable 0x181B7B2F0 (class 1) / 0x181B7B980 (class 2) / 0x181B7C6B0 (class 4): precache (slot 4) sub_18092B090 / sub_18092BD30 / sub_18092C220 / sub_18092C7E0 (event \"gnomepistol\" -> handler sub_180F080F0, gibs_gnomepistol6_B01 / stickygib, ef_gnomepistolC_* models of classes 4-6, gnomepistol6-1 / _2 / _charging / _charging_start / _exp1 / _exp2 / _spin.wav, gnomepistol_charging.wav); classes 1-6 are a chain (each extends the previous one): 1 pistol shot (shootA, slot 168 = animation 3 of the shared pistol code), 2 adds the secondary shot (slot 167 sub_18092BEB0: animation 4 = shootB, state 2), 4 adds the charged shot (slot 167 sub_18092C3D0: animation 5 = shootC_start, state 3, then the charge states 4 and 5 = loop_ready / loop_available). Handler sub_180F080F0 (dispatcher sub_180F56FA0): for the local player the view animation of the shared fire code, gnomepistol6-1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) and a shot trace (sub_180EDAE80, range 2048, type 136); no shell and no smoke. The charge loop of class 4 / 5 (slot 146 sub_18092C600): when the state a1 + 604 changes to 5 (shootC_loop_available) sub_180F55D10(gnomepistol_charging.wav, 3.76 s, repeat) is started, any other state stops it (vfunc +1192). The reload / draw / flash samples are mdl events; this view model is v_gnomepistol.mdl for ids 694-698 (id 699 has its own v_gnomepistol6.mdl). Weapon id = Item.csv 694/695/696/697/698; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_gnomepistol.mdl": {
+      "note": "gnomepistol (CGnomePistol1-5, weapon id 694/695/696/697/698)",
+      "gameId": [694, 695, 696, 697, 698],
+      "events": [
+        {
+          "note": "sub_180F080F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "gnomepistol",
+          "type": "sound",
+          "path": "weapons/gnomepistol6-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "reload (frame 29, event 5021, option \"#I466 S0.08 F0 P30 T999 A1 L0 O0 X2 U1 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootC_loop_available (frame 0, event 5031, option \"#I467 S0.055 F0 P30 T999 A1 L0 O0 X3 U1 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC_loop_available",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootC_end (frame 0, event 5011, option \"#I465 S0.12 F0 P30 T999 A1 L0 O0 X1 D1 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC_end",
+          "overrideEventIndex": 0
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shootA", "shootB"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "shootC_loop_available",
+          "steps": [
+            {
+              "note": "class 4 / 5 slot 146 sub_18092C600: state 5 -> sub_180F55D10(gnomepistol_charging.wav, 3.76 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/gnomepistol_charging.wav",
+              "mode": 1,
+              "loopInterval": 3.76
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "reload", "draw", "shootA", "shootB", "shootC_start", "shootC_loop_ready", "shootC_end"],
+          "steps": [
+            {
+              "note": "sub_18092C600: every state but 5 stops the stored sample (vfunc +1192, sub_180F55C30)",
+              "type": "sound",
+              "path": "weapons/gnomepistol_charging.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

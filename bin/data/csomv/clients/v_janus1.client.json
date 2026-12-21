@@ -1,53 +1,48 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "janus-1 (CJanus1 weapon id 228, CJanus1Zhc 678)",
-  "source": "client.dll x64 (build 10977): CJanus1 and CJanus1Zhc share precache (slot 4) sub_180B9A150 (janus1-1.wav, janus1-2.wav, the \"janus1_rocket\" class, event \"janus1\") and fire (slot 166 sub_180B9A1B0 -> sub_180B9DF70, PlaybackEvent call disassembly: iparam1 = the animation, everything else 0); fire handler sub_180F0CB40 (dispatcher sub_180F56FA0) plays animation iparam1 (a1 + 56) with body argument 2 and nothing else: no sound, no shell, no smoke, no trace (the rocket is a projectile). The fire code picks the animation by mode ([this+604]): mode 1 shoot1_1 (2) while rounds remain else shoot1_2 (3); mode 7 shoot2_1 (8) or shoot2_2 (9) by the round count; mode 12 shoot1_signal (4) while rounds remain else shoot1_2_signal (13), so the sequence label tells which. janus1-1.wav / janus1-2.wav are precached but no code names them (the fire sounds are not in client.dll or mp.dll). Weapon ids = Item.csv janus1 228, janus1zhc 678; no HUD_StudioEvent weapon-id branch. Fire sounds: neither client.dll nor mp.dll names janus1-1.wav / janus1-2.wav outside the precache; the only projectile sound in mp.dll is the rocket's janus1_exp.wav explosion (CJanus1Rocket::RocketTouch sub_18140C4A0, channel 2, attenuation 0.8), which is not a view model sound.",
-  "weaponIds": [
-    228,
-    678
-  ],
-  "precacheOnly": [
-    "weapons/janus1-1.wav",
-    "weapons/janus1-2.wav"
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1_1",
-        "shoot1_signal"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CJanus1 and CJanus1Zhc share precache (slot 4) sub_180B9A150 (janus1-1.wav, janus1-2.wav, the \"janus1_rocket\" class, event \"janus1\") and fire (slot 166 sub_180B9A1B0 -> sub_180B9DF70, PlaybackEvent call disassembly: iparam1 = the animation, everything else 0); fire handler sub_180F0CB40 (dispatcher sub_180F56FA0) plays animation iparam1 (a1 + 56) with body argument 2 and nothing else: no sound, no shell, no smoke, no trace (the rocket is a projectile). The fire code picks the animation by mode ([this+604]): mode 1 shoot1_1 (2) while rounds remain else shoot1_2 (3); mode 7 shoot2_1 (8) or shoot2_2 (9) by the round count; mode 12 shoot1_signal (4) while rounds remain else shoot1_2_signal (13), so the sequence label tells which. janus1-1.wav / janus1-2.wav are precached but no code names them (the fire sounds are not in client.dll or mp.dll). Weapon ids = Item.csv janus1 228, janus1zhc 678; no HUD_StudioEvent weapon-id branch. Fire sounds: neither client.dll nor mp.dll names janus1-1.wav / janus1-2.wav outside the precache; the only projectile sound in mp.dll is the rocket's janus1_exp.wav explosion (CJanus1Rocket::RocketTouch sub_18140C4A0, channel 2, attenuation 0.8), which is not a view model sound."
+  },
+  "models": {
+    "models/v_janus1.mdl": {
+      "note": "janus-1 (CJanus1 weapon id 228, CJanus1Zhc 678)",
+      "gameId": [228, 678],
+      "precacheOnly": ["weapons/janus1-1.wav", "weapons/janus1-2.wav"],
+      "effects": [
         {
-          "sound": "weapons/janus1-1.wav",
-          "note": "Fire sound janus1-1.wav for shoot1_1 and shoot1_signal (user-specified: no client.dll or mp.dll code names it, the sound is precached by CJanus1 sub_180B9A150 / mp.dll sub_181408BE0 only)."
-        }
-      ],
-      "everyLoop": true
-    },
-    {
-      "sequences": [
-        "shoot1_2*",
-        "shoot2_*"
-      ],
-      "steps": [
+          "sequence": ["shoot1_1", "shoot1_signal"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Fire sound janus1-1.wav for shoot1_1 and shoot1_signal (user-specified: no client.dll or mp.dll code names it, the sound is precached by CJanus1 sub_180B9A150 / mp.dll sub_181408BE0 only).",
+              "type": "sound",
+              "path": "weapons/janus1-1.wav"
+            }
+          ]
+        },
         {
-          "sound": "weapons/janus1-2.wav",
-          "note": "Fire sound janus1-2.wav for shoot1_2* (shoot1_2, shoot1_2_signal) and shoot2_* (user-specified, see janus1-1.wav)."
-        }
-      ],
-      "everyLoop": true
-    },
-    {
-      "sequences": [
-        "shoot1_signal"
-      ],
-      "steps": [
+          "sequence": ["shoot1_2*", "shoot2_*"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Fire sound janus1-2.wav for shoot1_2* (shoot1_2, shoot1_2_signal) and shoot2_* (user-specified, see janus1-1.wav).",
+              "type": "sound",
+              "path": "weapons/janus1-2.wav"
+            }
+          ]
+        },
         {
-          "sound": "weapons/change1_ready.wav",
-          "note": "The signal sound of the janus weapons (user: \"changeq_ready\", read as change1_ready.wav as v_janusmk5 plays it)."
+          "sequence": "shoot1_signal",
+          "steps": [
+            {
+              "note": "The signal sound of the janus weapons (user: \"changeq_ready\", read as change1_ready.wav as v_janusmk5 plays it).",
+              "type": "sound",
+              "path": "weapons/change1_ready.wav"
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

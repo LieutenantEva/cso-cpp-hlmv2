@@ -1,58 +1,54 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_airburster.mdl",
-  "source": "mp.dll x64 (build 10977): CAirBurster fire sub_180E44350 (shoot1, held) and sub_180E3DB50 (shoot2); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CAirBurster fire sub_180E44350 (shoot1, held) and sub_180E3DB50 (shoot2); each step's note gives the details."
+  },
+  "models": {
+    "models/v_airburster.mdl": {
+      "effects": [
         {
-          "loopSound": "weapons/airburster_shoot.wav",
-          "interval": 0.9,
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll sub_180E44350): while the primary attack runs it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, airburster_shoot.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (this+700). The volume argument is not decoded (taken as 1.0)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "shoot1",
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_180E44350): while the primary attack runs it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, airburster_shoot.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (this+700). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/airburster_shoot.wav",
+              "mode": 1,
+              "loopInterval": 0.9,
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
         {
-          "sound": "weapons/airburster_shoot2.wav",
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll sub_180E3DB50, the secondary shot) plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, airburster_shoot2.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)). The volume argument is not decoded (taken as 1.0)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "idle",
-        "shoot_end",
-        "reload",
-        "draw"
-      ],
-      "steps": [
+          "sequence": "shoot2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_180E3DB50, the secondary shot) plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, airburster_shoot2.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/airburster_shoot2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
         {
-          "stopSound": true,
-          "note": "The shoot loop sound is the primary attack's: any other sequence stops it."
+          "sequence": ["idle", "shoot_end", "reload", "draw"],
+          "steps": [
+            {
+              "note": "The shoot loop sound is the primary attack's: any other sequence stops it.",
+              "type": "sound",
+              "path": "weapons/airburster_shoot.wav",
+              "mode": 2,
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

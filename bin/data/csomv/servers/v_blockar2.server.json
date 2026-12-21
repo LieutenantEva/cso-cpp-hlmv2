@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBlockAR missile form: the missile shot (slot 166 chain, sub_180EA4810 -> sub_180EA3630) plays blockar2-1.wav and the weapon animation shoot_end."
+  },
+  "models": {
+    "models/v_blockar2.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "mp.dll sub_180EA3630 (decoded: EMIT_SOUND_DYN(player, CHAN_WEAPON 1, blockar2-1.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00; the volume argument is not decoded, taken as 1.0). The sequence it is tied to comes from the user, not from the decompile.",
+              "type": "sound",
+              "path": "weapons/blockar2-1.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

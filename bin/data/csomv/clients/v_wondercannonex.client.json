@@ -1,0 +1,213 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CWonderCannonEx vtable 0x181C83E18 (the ex class: a subclass of CWonderCannon, id 530), precache (slot 4) sub_180E00E20 (sub_180DFE260, then wonder_cannonex_mine, ef_wondercannonex_chain / light sprites) (event \"wondercannon\", ef_wondercannon(ex)_hit1-4 / chain / light sprites, the comd / bomd / cmod / ex sounds) and fire (slot 166 sub_180DFE3E0 -> sub_180DFDA50); fire handler sub_180F49F30 (dispatcher sub_180F56FA0; the same handler for both classes): bparam1 (a1 + 64) set = the charged shot: animation 9 (cmod_shoot) for the local player and wondercannon_comd_shoot.wav (channel 1, attenuation 0.52, pitch 94 + RandomLong(0,15)), nothing else. Otherwise the generic helper sub_180F23C80(args, 3, rshell.mdl, sample, 25, 1, 2): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2, one gunsmoke puff from attachment 0 (type 4, speed 3, scale 0.26, colour 15), an rshell.mdl shell from attachment 1 (EV_EjectBrass sound type 1, spin 10, velocity * 1.2, -75 to the vertical speed), wondercannonex-1.wav (the handler picks wondercannonex-1.wav when the weapon id is 530; attenuation 0.52, pitch 94 + RandomLong(0,15)). A shot trace follows (sub_180EDAE80, range 8192, type 25). The bomb mode sprites (slot 208 sub_180DFE160) are the sequenceEffects below. The idle loop wondercannon_idle.wav is stored by the spawn (sub_180DFEEC0, sub_180F55D10 interval 0.98 s, repeat) and played by the weapon think. wondercannon_cmod_charging.wav is played by slot 167 (sub_180DFEE20, sub_180EE23A0, while the local player has a target count > 0), a charge sound with no animation of its own (see precacheOnly). The comd / bomd / bmod / cmod explosion sounds, the ef_wondercannon(ex)_hit / chain sprites and the bomb_wondercannon(ex) models are the server's bomb and chain entities (mp.dll sub_18165E5F0 / sub_18165C7C0 / sub_18165F740). The bmod_on / cmod_start / reload / draw sounds are mdl events. Weapon id = Item.csv wondercannonex 530; no HUD_StudioEvent weapon-id branch. Projectile sounds (verified 2026-12-22): wondercannonex_bmod_exp.wav / _cmod_exp.wav belong to the B / C mode bombs (client user messages and mp.dll entities), not the view model. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/wondercannon_comd_drop.wav (mp.dll sub_18165F740); weapons/wondercannon_comd_exp.wav (mp.dll sub_18165C7C0); weapons/wondercannon_bomd_exp.wav (client.dll sub_1811C45C0); weapons/wondercannon_bomd_exp2.wav (client.dll sub_1811C45C0); weapons/wondercannon_cmod_charging.wav (client.dll sub_180DFEE20); weapons/wondercannonex_bmod_exp.wav (client.dll sub_1811C45C0); weapons/wondercannonex_cmod_exp.wav (mp.dll sub_18165C7C0)."
+  },
+  "models": {
+    "models/v_wondercannonex.mdl": {
+      "note": "wondercannonex (CWonderCannonEx, weapon id 530)",
+      "gameId": [530],
+      "precacheOnly": [
+        "weapons/wondercannon_comd_drop.wav",
+        "weapons/wondercannon_comd_exp.wav",
+        "weapons/wondercannon_bomd_exp.wav",
+        "weapons/wondercannon_bomd_exp2.wav",
+        "weapons/wondercannon_cmod_charging.wav",
+        "weapons/wondercannonex_bmod_exp.wav",
+        "weapons/wondercannonex_cmod_exp.wav"
+      ],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"wondercannon\" event: set = the charged shot (cmod_shoot, animation 9, wondercannon_comd_shoot.wav), clear = the normal shot (shoot1-3)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "cmod_shoot"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "cmod_shoot",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            },
+            {
+              "sequence": "shoot3",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F49F30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "wondercannon",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/wondercannonex-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F49F30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "wondercannon",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/wondercannon_comd_shoot.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F23C80 (called by sub_180F49F30): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "wondercannon",
+          "when": { "bparam1": 0 },
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "wondercannon",
+          "when": { "bparam1": 0 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"#I109 S0.05 R0 F0 P30 T999 A1 L0 O0 X1 U1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5021, option \"#I109 S0.05 R0 F0 P30 T999 A1 L0 O0 X2 U1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot3 (frame 0, event 5031, option \"#I109 S0.05 R0 F0 P30 T999 A1 L0 O0 X3 U1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "cmod_shoot"
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "bmod_on",
+          "steps": [
+            {
+              "note": "sub_180DFD8C0 (think) -> sub_180DFD920: while the animation is 6 (bmod_on) the attach effects are removed (+1680 command 1)",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        },
+        {
+          "note": "the bomb mode sprites on attachments 8-11 (wondercannon: ef_wondercannon_bomb_set) / 8-12 (wondercannonex: ef_wondercannonex_light), sub_180DFE160",
+          "sequence": ["draw", "idle", "reload", "shoot1", "shoot2", "shoot3", "cmod_start", "cmod_idle", "cmod_shoot"],
+          "steps": [
+            {
+              "note": "the sprites are made once by the think when they do not exist; the viewer makes them again at every animation change, so the old ones are removed first",
+              "type": "attach",
+              "attachType": "sprite_remove",
+              "removeType": 1
+            },
+            {
+              "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannonex_light.spr on attachment 8, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 530 makes 5 of them (attachments 8-12)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_wondercannonex_light.spr",
+              "attachment": 8,
+              "sizeScale": 0.01,
+              "flags": 77
+            },
+            {
+              "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannonex_light.spr on attachment 9, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 530 makes 5 of them (attachments 8-12)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_wondercannonex_light.spr",
+              "attachment": 9,
+              "sizeScale": 0.01,
+              "flags": 77
+            },
+            {
+              "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannonex_light.spr on attachment 10, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 530 makes 5 of them (attachments 8-12)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_wondercannonex_light.spr",
+              "attachment": 10,
+              "sizeScale": 0.01,
+              "flags": 77
+            },
+            {
+              "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannonex_light.spr on attachment 11, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 530 makes 5 of them (attachments 8-12)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_wondercannonex_light.spr",
+              "attachment": 11,
+              "sizeScale": 0.01,
+              "flags": 77
+            },
+            {
+              "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannonex_light.spr on attachment 12, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 530 makes 5 of them (attachments 8-12)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_wondercannonex_light.spr",
+              "attachment": 12,
+              "sizeScale": 0.01,
+              "flags": 77
+            }
+          ]
+        },
+        {
+          "sequence": ["draw", "idle", "reload", "shoot1", "shoot2", "shoot3"],
+          "steps": [
+            {
+              "note": "sub_180DFEEC0 (spawn) sub_180F55D10(wondercannon_idle.wav, 0.98, repeat), started by the weapon think",
+              "type": "sound",
+              "path": "weapons/wondercannon_idle.wav",
+              "mode": 1,
+              "loopInterval": 0.98,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

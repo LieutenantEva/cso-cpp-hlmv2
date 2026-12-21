@@ -1,103 +1,85 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "cart red (CCartRedL / CCartRedH, weapon id 93)",
-  "source": "client.dll x64 (build 10977): two classes are the two modes of v_cartred.mdl: CCartRedL vtable 0x181CD9470, precache sub_180FBF150 (cartred_mg.wav, rshell.mdl, event \"cartredL\") and CCartRedH 0x181CD8AE0, sub_180FBB4C0 (cartred_rifle.wav, rshell.mdl, event \"cartredH\"). Fire handlers (dispatcher sub_180F56FA0): cartredL sub_180EF7410 plays cartred_mg.wav (attenuation 0.4) and fire animation 3 + RandomLong(0,2) = cso_bazzi_mg_Shoot1-3 (mdl event 5001); cartredH sub_180EF6F30 plays cartred_rifle.wav (attenuation 0.4) and animation 10 + RandomLong(0,2) = cso_bazzi_rifle_Shoot1-3 (mdl event 5021). Both eject rshell.mdl. So the mode follows the sequence and each sound goes with its muzzle event. Weapon id = Item.csv cartred 93 (one item, both modes); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    93
-  ],
-  "sounds": [
-    {
-      "event": "cartredL",
-      "sample": "weapons/cartred_mg.wav",
-      "muzzleEvent": 5001,
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EF7410: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; mg mode (cso_bazzi_mg_Shoot1-3, mdl event 5001)"
-    },
-    {
-      "event": "cartredH",
-      "sample": "weapons/cartred_rifle.wav",
-      "muzzleEvent": 5021,
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EF6F30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; rifle mode (cso_bazzi_rifle_Shoot1-3, mdl event 5021)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "cartredL",
-      "model": "models/rshell.mdl",
-      "muzzleEvent": 5001,
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EF7410: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    },
-    {
-      "event": "cartredH",
-      "model": "models/rshell.mdl",
-      "muzzleEvent": 5021,
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EF6F30: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "cartredL",
-      "muzzleEvent": 5001,
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): two classes are the two modes of v_cartred.mdl: CCartRedL vtable 0x181CD9470, precache sub_180FBF150 (cartred_mg.wav, rshell.mdl, event \"cartredL\") and CCartRedH 0x181CD8AE0, sub_180FBB4C0 (cartred_rifle.wav, rshell.mdl, event \"cartredH\"). Fire handlers (dispatcher sub_180F56FA0): cartredL sub_180EF7410 plays cartred_mg.wav (attenuation 0.4) and fire animation 3 + RandomLong(0,2) = cso_bazzi_mg_Shoot1-3 (mdl event 5001); cartredH sub_180EF6F30 plays cartred_rifle.wav (attenuation 0.4) and animation 10 + RandomLong(0,2) = cso_bazzi_rifle_Shoot1-3 (mdl event 5021). Both eject rshell.mdl. So the mode follows the sequence and each sound goes with its muzzle event. Weapon id = Item.csv cartred 93 (one item, both modes); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_cartred.mdl": {
+      "note": "cart red (CCartRedL / CCartRedH, weapon id 93)",
+      "gameId": [93],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180EF7410, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "cartredH",
-      "muzzleEvent": 5021,
-      "attachment": 0,
-      "puffs": [
+          "note": "sub_180EF7410: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; mg mode (cso_bazzi_mg_Shoot1-3, mdl event 5001)",
+          "name": "cartredL",
+          "id": 5001,
+          "type": "sound",
+          "path": "weapons/cartred_mg.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180EF6F30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; rifle mode (cso_bazzi_rifle_Shoot1-3, mdl event 5021)",
+          "name": "cartredH",
+          "id": 5021,
+          "type": "sound",
+          "path": "weapons/cartred_rifle.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF7410: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "cartredL",
+          "id": 5001,
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF6F30: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "cartredH",
+          "id": 5021,
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF7410, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "cartredL",
+          "id": 5001,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180EF6F30, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "cartredH",
+          "id": 5021,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EF6F30, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

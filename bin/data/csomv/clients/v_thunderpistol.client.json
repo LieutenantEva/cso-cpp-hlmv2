@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CThunderPistol vtable 0x181C63CC8, precache (slot 4) sub_180D7D950 (thundergun-1.wav, thundergun-1-1.wav, thundergun_exp.wav, thundergun_exp2.wav, thundergun_idle.wav, thundergun_2.wav, ef_thunderpistol sprites and model, event \"thunderpistol\") and fire (slot 166 sub_180D7DA40); fire handler sub_180EE6740 (dispatcher sub_180F56FA0): bparam2 (a1 + 68) == 0 is the shot: fire animation 1 + (bparam1 (a1 + 64) != 0) (shootA / shootB), body argument 0, for the local player; no shell, no smoke; thundergun-1.wav, or thundergun-1-1.wav when bparam1 is set (attenuation 0.8, pitch 94 + RandomLong(0,15)); a laser beam sprite (ef_thunderpistol_laserbeam.spr, laserbeamB.spr when bparam1 is set; effects api +560, flags |= 0x4C) from the muzzle (attachment 0) to the trace end is drawn (not modelled). A shot trace follows (sub_180EDAE80, range 8192, type 97). bparam2 == 1 is the transform event: for the local player the ef_thunderpistol_transform (_left when cl_righthand is 0) sprite effect and thundergun_2.wav (channel 0, attenuation 0.8), for others the ef_thunderpistol.mdl entity; it plays no view model sequence, so it is not modelled. The idle / reload / draw sounds are mdl events. Weapon id = Item.csv thunderpistol 431; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/thundergun_exp.wav (mp.dll sub_1815BB940); weapons/thundergun_exp2.wav (mp.dll sub_1815BB940); weapons/thundergun_2.wav (client.dll sub_180EE6740)."
+  },
+  "models": {
+    "models/v_thunderpistol.mdl": {
+      "note": "thunder pistol (CThunderPistol, weapon id 431)",
+      "gameId": [431],
+      "precacheOnly": [
+        "weapons/thundergun_exp.wav",
+        "weapons/thundergun_exp2.wav",
+        "weapons/thundergun_idle.wav",
+        "weapons/thundergun_2.wav"
+      ],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"thunderpistol\" event (bparam2 0 = the shot): the animation is shootA (0) or shootB (set) and the sound thundergun-1.wav or thundergun-1-1.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "shootA",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootB"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootB",
+              "value": 1
+            },
+            {
+              "sequence": "shootA",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EE6740: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "thunderpistol",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/thundergun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EE6740: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "thunderpistol",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/thundergun-1-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        }
+      ]
+    }
+  }
+}

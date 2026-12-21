@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CMaingSG vtable 0x181DF30D8: the think slot 110 sub_181216AB0 (charge while the secondary button is held), slot 168 sub_181217D70 (reload). Charge levels (verified 2026-12-22): while the secondary button is held, sub_181216AB0 raises the charge count [this+512] by one every 0.5 s (aFffFffFffFffFf+14h = 0.5) up to min(dword_182415DCC, clip [this+504]) and plays magicsg_idle_charge1.wav ... _charge5.wav for counts 1 to 5 (sub_181920A00, channel 0, attenuation 0.8, pitch 100). The json plays them at 0, 0.5, 1.0, 1.5 and 2.0 s into v_idle_charge (a full clip, the count starting at 0). sprites/ef_magicsg_glitter.spr is a world sprite the same think spawns at the player (sub_181880D30); sprites/ef_magicsg_star.spr is the MagicSGStar projectile's sprite (mp sub_180DACE10) and its hit effect (client sub_180EDAE80 case 0x67). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/magicsg_shoot2_exp.wav (mp.dll sub_180DAC180)."
+  },
+  "models": {
+    "models/v_magicsg.mdl": {
+      "effects": [
+        {
+          "sequence": "reload",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181217D70, slot 168): the reload helper sub_18194BF30(this, ammo, anim 4, ..., \"weapons/magicsg_reload.wav\") plays the sample with the reload (the mdl reload event 5004 also plays it at frame 2). The helper's sound arguments are not decoded (attenuation 0.8, pitch 100 and volume 1.0 assumed).",
+              "type": "sound",
+              "path": "weapons/magicsg_reload.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "v_idle_charge",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181216AB0, slot 110): when the secondary button (0x800) is held it sends animation 1 (v_idle_charge) and EMIT_SOUND_DYN(player, CHAN_AUTO 0, magicsg_idle_charge_loop.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00.",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge_loop.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "v_idle_charge",
+          "steps": [
+            {
+              "note": "sub_181216AB0: count 1",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge1.wav"
+            },
+            {
+              "note": "sub_181216AB0: count 2",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge2.wav",
+              "delay": 0.5
+            },
+            {
+              "note": "sub_181216AB0: count 3",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge3.wav",
+              "delay": 1.0
+            },
+            {
+              "note": "sub_181216AB0: count 4",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge4.wav",
+              "delay": 1.5
+            },
+            {
+              "note": "sub_181216AB0: count 5",
+              "type": "sound",
+              "path": "weapons/magicsg_idle_charge5.wav",
+              "delay": 2.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

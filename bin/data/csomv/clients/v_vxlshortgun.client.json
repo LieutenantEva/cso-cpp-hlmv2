@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlShortGun precache (slot 4) sub_180DD2D90 (vxllonggun-1.wav, event \"vxlshortgun\") and fire (slot 166 sub_180DD2DD0); fire handler sub_180F47E30 (dispatcher sub_180F56FA0): iparam1 (a1 + 56) set plays animation 3 (shoot2), else 2 (shoot1), body argument 2; the long gun's sample: vxllonggun-1.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 87 + RandomLong(0,18)); no shell, no smoke, no shot trace. Weapon id = Item.csv vxlshortgun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxlshortgun.mdl": {
+      "note": "vxlshortgun (CVxlShortGun, weapon id 335)",
+      "gameId": [335],
+      "events": [
+        {
+          "note": "sub_180F47E30: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "vxlshortgun",
+          "type": "sound",
+          "path": "weapons/vxllonggun-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        }
+      ]
+    }
+  }
+}

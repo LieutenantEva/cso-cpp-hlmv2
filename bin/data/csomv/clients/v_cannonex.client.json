@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCannonEx precache (slot 4) sub_1808AEB30 (events \"cannonex1\" (+696) and \"cannonex2\" (+698), p_cannonexb, w_cannonexb, p_cannonexdragonfx, p_cannonexplo, ef_cannonex.spr, cannonexplo.wav and their _d3a3 models, \"cannonex_dragon\") and fire (slot 166 sub_1808AEC30 -> sub_1808ADDC0); fire handler sub_180EF6420 / sub_180EF6470 (dispatcher sub_180F56FA0): both handlers call sub_180ED6810(args, sample, sprite) (the black dragon cannon's helper, see v_cannon): for the local view model EF_MUZZLEFLASH and, when RandomLong(0,5) == 0, one smoke puff at attachment 0 (without the gunsmoke test, with the wind); the flame particles (sub_180ED8C20; the sprite ef_cannonex_breath_d3a3.spr when bparam2 (a1 + 68) is set) and a dynamic light (not modelled); the sample at attenuation 0.52, no animation, no shell. cannonex1 plays cannonex_shootA.wav (cannonex_ice_shootA.wav when bparam2 is set) and cannonex2 cannonex_D_reload1.wav (cannonex_ice_D_reload1.wav). The client fire (sub_1808ADDC0) sends cannonex1 with shootA (4) in state 0 and shootB (5) in states 1-2 and cannonex2 with D_reload1 (7) in state 3 (the dragon mode); bparam1 = clip empty. The dragon entity (cannonex_dragon, p_cannonexdragonfx.mdl) and its server sounds are not view model effects; D_transform / D_reload2 sounds are mdl events. Weapon id = Item.csv cannonex; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_cannonex.spr / ef_cannonex_d3a3.spr and models/p_cannonexplo_d3a3.mdl are picked by the summoned dragon's level [entity+446] (6 or more = d3a3) in client sub_1808AE3D0 / mp sub_180F0F1A0; cannonex_dragon_fire_end.wav / cannonex_dragon_ice_end.wav are the dragon's end sounds (mp sub_180F11B60 / sub_180F11EA0, at the entity). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/cannonexplo.wav (mp.dll sub_180F0F590, mp.dll sub_18168AC00)."
+  },
+  "models": {
+    "models/v_cannonex.mdl": {
+      "note": "cannonex (CCannonEx, weapon id 367)",
+      "gameId": [367],
+      "precacheOnly": ["weapons/cannonexplo.wav"],
+      "variables": {
+        "mode": {
+          "note": "which fire event the client sends: cannonex1 (the shootA / shootB shots, state 0-2 of sub_1808ADDC0) or cannonex2 (the D_reload1 shot, state 3)",
+          "values": [
+            {
+              "value": "cannonex1",
+              "name": "cannonex1",
+              "isDefault": true
+            },
+            {
+              "value": "cannonex2",
+              "name": "cannonex2"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA",
+              "value": "cannonex1"
+            },
+            {
+              "sequence": "shootB",
+              "value": "cannonex1"
+            },
+            {
+              "sequence": "D_reload1",
+              "value": "cannonex2"
+            }
+          ]
+        },
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): the client fire passes ([this+0x1BE] word >= 6) (disassembly of sub_1808ADDC0, the PlaybackEvent calls); set = the ice samples (the server tests the same word for its dragon ice / fire sounds)",
+          "values": [
+            {
+              "value": 0,
+              "name": "fire",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "ice"
+            }
+          ]
+        },
+        "smokeRoll": {
+          "note": "RandomLong(0,5) sub_180ED6810 rolls each shot: 0 makes its smoke puff",
+          "values": [
+            {
+              "value": [0, 5],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EF6420: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "cannonex1",
+          "when": { "mode": "cannonex1", "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/cannonex_shootA.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF6420: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "cannonex1",
+          "when": { "mode": "cannonex1", "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/cannonex_ice_shootA.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF6470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "cannonex2",
+          "when": { "mode": "cannonex2", "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/cannonex_D_reload1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF6470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "cannonex2",
+          "when": { "mode": "cannonex2", "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/cannonex_ice_D_reload1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180ED6810 (fire handlers sub_180EF6420 and sub_180EF6470): when RandomLong(0,5) == 0, without the gunsmoke test, with the wind",
+          "name": "cannonex1 / cannonex2",
+          "when": { "smokeRoll": 0 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35,
+              "simulateWind": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

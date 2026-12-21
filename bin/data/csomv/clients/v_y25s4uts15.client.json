@@ -1,134 +1,133 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "uts-15 y25s4 (CY25S4UTS15, weapon id 709)",
-  "source": "client.dll x64 (build 10977): CY25S4UTS15 vtable 0x181CB60A0, precache (slot 4) sub_180E6CAC0: calls the CUTS15 precache sub_181186290 and adds y25s4uts15 draw / after_reload / insert / idle / water_start / water_loop / water_end / exp / -1 / -2 wavs, the event \"y25s4uts15\" (handler sub_180F4FFD0, dispatcher sub_180F56FA0) and the particle \"y25s4uts15_btrail\" (plus [this+0x2BC..0x2C4] = 0.65, 0.82, 1). Its fire (slot 166 sub_180E6CCC0) is the CUTS15 fire sub_1811862F0 followed by [this+0x2D4] = 0, so it fires the \"uts15\" event (handler sub_180F42FB0: fire animation 1 + RandomLong(0,1) = shoot1-2, four gunsmoke puffs, y25s4uts15-1.wav instead of uts15-1.wav when bparam1 != 0, attenuation 0.48; see v_uts15 for the smoke). The \"y25s4uts15\" event handler sub_180F4FFD0 plays y25s4uts15-2.wav (attenuation 0.64, pitch 94 + RandomLong(0,15)) and, for the local player, only bumps the view frame counter (dword_182B9DC20) and runs a client vfunc (+128); it is not an animation. The mdl is v_y25s4uts15.mdl (lstrike/common), which the client.dll class map assigns to v_uts15 only because the precache is shared; own model like v_ak47l3. Not modelled: the water_* sounds and the y25s4uts15_btrail particle (other code than the fire event). Weapon id = Item.csv y25s4uts15 709; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
-  "weaponIds": [
-    709
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64) of the \"uts15\" event = [this+0x2C4] (fire sub_1811862F0, PlaybackEvent call disassembly): non-zero plays y25s4uts15-1.wav, 0 uts15-1.wav. The CY25S4UTS15 precache sub_180E6CAC0 stores 1 there, so this model always plays y25s4uts15-1.wav",
-      "default": 1
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY25S4UTS15 vtable 0x181CB60A0, precache (slot 4) sub_180E6CAC0: calls the CUTS15 precache sub_181186290 and adds y25s4uts15 draw / after_reload / insert / idle / water_start / water_loop / water_end / exp / -1 / -2 wavs, the event \"y25s4uts15\" (handler sub_180F4FFD0, dispatcher sub_180F56FA0) and the particle \"y25s4uts15_btrail\" (plus [this+0x2BC..0x2C4] = 0.65, 0.82, 1). Its fire (slot 166 sub_180E6CCC0) is the CUTS15 fire sub_1811862F0 followed by [this+0x2D4] = 0, so it fires the \"uts15\" event (handler sub_180F42FB0: fire animation 1 + RandomLong(0,1) = shoot1-2, four gunsmoke puffs, y25s4uts15-1.wav instead of uts15-1.wav when bparam1 != 0, attenuation 0.48; see v_uts15 for the smoke). The \"y25s4uts15\" event handler sub_180F4FFD0 plays y25s4uts15-2.wav (attenuation 0.64, pitch 94 + RandomLong(0,15)) and, for the local player, only bumps the view frame counter (dword_182B9DC20) and runs a client vfunc (+128); it is not an animation. The mdl is v_y25s4uts15.mdl (lstrike/common), which the client.dll class map assigns to v_uts15 only because the precache is shared; own model like v_ak47l3. Not modelled: the water_* sounds and the y25s4uts15_btrail particle (other code than the fire event). Weapon id = Item.csv y25s4uts15 709; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot. Idle sound (verified 2026-12-22): the deploy (slot 144 sub_180E6CE70) starts y25s4uts15_idle.wav through sub_180F55D10 (interval 8.079 s, xmm2) + vfunc +1176; it runs until the weapon is put away."
   },
-  "sounds": [
-    {
-      "event": "uts15",
-      "sample": "weapons/uts15-1.wav",
-      "when": {
-        "bparam1": 0
-      },
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
+  "models": {
+    "models/v_y25s4uts15.mdl": {
+      "note": "uts-15 y25s4 (CY25S4UTS15, weapon id 709)",
+      "gameId": [709],
+      "precacheOnly": [
+        "weapons/y25s4uts15_draw.wav",
+        "weapons/y25s4uts15_after_reload.wav",
+        "weapons/y25s4uts15_insert.wav",
+        "weapons/y25s4uts15_water_start.wav",
+        "weapons/y25s4uts15_water_loop.wav",
+        "weapons/y25s4uts15_water_end.wav",
+        "weapons/y25s4uts15_exp.wav",
+        "weapons/uts15_reload.wav"
       ],
-      "note": "sub_180F42FB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "uts15",
-      "sample": "weapons/y25s4uts15-1.wav",
-      "when": {
+      "variables": {
         "bparam1": {
-          "!=": 0
+          "note": "event_args_t bparam1 (a1 + 64) of the \"uts15\" event = [this+0x2C4] (fire sub_1811862F0, PlaybackEvent call disassembly): non-zero plays y25s4uts15-1.wav, 0 uts15-1.wav. The CY25S4UTS15 precache sub_180E6CAC0 stores 1 there, so this model always plays y25s4uts15-1.wav",
+          "values": [
+            {
+              "value": 1,
+              "name": "1",
+              "isDefault": true
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F42FB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "y25s4uts15",
-      "sample": "weapons/y25s4uts15-2.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F4FFD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "uts15",
-      "attachment": 0,
-      "puffs": [
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F42FB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "uts15",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/uts15-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F42FB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "uts15",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/y25s4uts15-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F4FFD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "y25s4uts15",
+          "type": "sound",
+          "path": "weapons/y25s4uts15-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
         },
         {
-          "type": 2,
-          "speed": 75,
-          "scale": 0.35,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "note": "sub_180F42FB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "uts15",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
         }
       ],
-      "note": "sub_180F42FB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      "effects": [
+        {
+          "sequence": "test_draw",
+          "steps": [
+            {
+              "note": "slot 144 sub_180E6CE70 -> sub_180F55D10(interval 8.079 s)",
+              "type": "sound",
+              "path": "weapons/y25s4uts15_idle.wav",
+              "mode": 1,
+              "loopInterval": 8.079,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/y25s4uts15_draw.wav",
-    "weapons/y25s4uts15_after_reload.wav",
-    "weapons/y25s4uts15_insert.wav",
-    "weapons/y25s4uts15_idle.wav",
-    "weapons/y25s4uts15_water_start.wav",
-    "weapons/y25s4uts15_water_loop.wav",
-    "weapons/y25s4uts15_water_end.wav",
-    "weapons/y25s4uts15_exp.wav",
-    "weapons/uts15_reload.wav"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 1,
-      "event": 1,
-      "note": "shoot1 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")"
-    },
-    {
-      "sequence": 2,
-      "event": 1,
-      "note": "shoot2 (frame 0, event 5001, option \"#I12 S0.2 R1.5 F0 P30 T0.5 A1 L0 O0\")"
-    }
-  ]
+  }
 }

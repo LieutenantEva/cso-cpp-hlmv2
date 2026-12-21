@@ -1,130 +1,106 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "balrog-v (CBalrog5 weapon id 177, CBalrog5Zhc 675)",
-  "source": "client.dll x64 (build 10977): CBalrog5 vtable 0x181B28F10, precache (slot 4) sub_180FA6BE0 (balrog5-1.wav, balrog5-2.wav, balrog5-3.wav, rshell.mdl, event \"balrog5\"); fire handler sub_180EEE950 (dispatcher sub_180F56FA0): when bparam1 is set it plays fire animation 3 (shoot3) and balrog5-3.wav (attenuation 0.52), else animation 1 + RandomLong(0,1) (shoot1-2) and balrog5-1.wav when a second RandomLong(0,1) is non-zero, else balrog5-2.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. The client fire (slot 166 sub_180FA6C50 -> sub_180FA7F40) passes bparam1 = [this+0x25C] & 2 (a weapon state bit, the critical shot; read from the disassembly). CBalrog5Zhc (vtable 0x181CD4100) has the same precache and fire, so the same event. Weapon ids = Item.csv balrog5 177, balrog5zhc 675; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
-  "weaponIds": [
-    177,
-    675
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64) = the critical shot (weapon state bit 2). sub_180EEE950 plays animation 3 (shoot3) and balrog5-3.wav when set, shoot1-2 and balrog5-1/-2.wav when not, so the sequence label tells which",
-      "default": 0,
-      "values": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBalrog5 vtable 0x181B28F10, precache (slot 4) sub_180FA6BE0 (balrog5-1.wav, balrog5-2.wav, balrog5-3.wav, rshell.mdl, event \"balrog5\"); fire handler sub_180EEE950 (dispatcher sub_180F56FA0): when bparam1 is set it plays fire animation 3 (shoot3) and balrog5-3.wav (attenuation 0.52), else animation 1 + RandomLong(0,1) (shoot1-2) and balrog5-1.wav when a second RandomLong(0,1) is non-zero, else balrog5-2.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. The client fire (slot 166 sub_180FA6C50 -> sub_180FA7F40) passes bparam1 = [this+0x25C] & 2 (a weapon state bit, the critical shot; read from the disassembly). CBalrog5Zhc (vtable 0x181CD4100) has the same precache and fire, so the same event. Weapon ids = Item.csv balrog5 177, balrog5zhc 675; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot."
+  },
+  "models": {
+    "models/v_balrog5.mdl": {
+      "note": "balrog-v (CBalrog5 weapon id 177, CBalrog5Zhc 675)",
+      "gameId": [177, 675],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) = the critical shot (weapon state bit 2). sub_180EEE950 plays animation 3 (shoot3) and balrog5-3.wav when set, shoot1-2 and balrog5-1/-2.wav when not, so the sequence label tells which",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "critical"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot3",
+              "value": 1
+            }
+          ]
+        },
+        "pick": {
+          "note": "RandomLong(0,1) the normal shot rolls: non-zero plays balrog5-1.wav, 0 balrog5-2.wav",
+          "values": [
+            {
+              "value": [0, 1],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "value": 0,
-          "label": "normal"
+          "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "balrog5",
+          "when": { "bparam1": 0, "pick": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/balrog5-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "value": 1,
-          "label": "critical"
-        }
-      ],
-      "bySequence": [
+          "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "balrog5",
+          "when": { "bparam1": 0, "pick": 0 },
+          "type": "sound",
+          "path": "weapons/balrog5-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
         {
-          "label": "shoot3",
-          "value": 1
+          "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "balrog5",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/balrog5-3.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EEE950: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "balrog5",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EEE950, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "balrog5",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot3 (frame 0, event 5021, option \"#I20 S0.15 R2 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
         }
       ]
-    },
-    "pick": {
-      "note": "RandomLong(0,1) the normal shot rolls: non-zero plays balrog5-1.wav, 0 balrog5-2.wav",
-      "random": [
-        0,
-        1
-      ]
     }
-  },
-  "sounds": [
-    {
-      "event": "balrog5",
-      "sample": "weapons/balrog5-1.wav",
-      "when": {
-        "bparam1": 0,
-        "pick": {
-          "!=": 0
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "balrog5",
-      "sample": "weapons/balrog5-2.wav",
-      "when": {
-        "bparam1": 0,
-        "pick": 0
-      },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "balrog5",
-      "sample": "weapons/balrog5-3.wav",
-      "when": {
-        "bparam1": {
-          "!=": 0
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEE950: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "balrog5",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EEE950: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "balrog5",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180EEE950, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 3,
-      "event": 1,
-      "note": "shoot3 (frame 0, event 5021, option \"#I20 S0.15 R2 F0 P30 T0.01 A1 L0 O0\")"
-    }
-  ]
+  }
 }

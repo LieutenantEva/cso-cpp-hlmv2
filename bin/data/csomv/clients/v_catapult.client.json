@@ -1,33 +1,28 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "wild wing (CCatapult, weapon id 136)",
-  "source": "client.dll x64 (build 10977): CCatapult vtable 0x181CD9DB0, precache (slot 4) sub_180FC2590 (catapult-1.wav, catapult-2.wav, no shell model (+540 = 0), event \"catapult\"); its client fire code (slot 166) is a nullsub, so the event comes from the server. Fire handler sub_180EF78F0 (dispatcher sub_180F56FA0) plays fire animation 4 (shoot1) when bparam1 (a1 + 64) > 0, else 5 (shoot2), and catapult-1.wav or catapult-2.wav by RandomLong(0,1) (attenuation 0.8, pitch 94 + RandomLong(0,15)); no shell, no muzzle flash. The mdl's shoot sequences have no muzzle event, so the sound is a sequence effect here (see \"sequenceEffects\"). Weapon id = Item.csv catapult 136; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    136
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1",
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCatapult vtable 0x181CD9DB0, precache (slot 4) sub_180FC2590 (catapult-1.wav, catapult-2.wav, no shell model (+540 = 0), event \"catapult\"); its client fire code (slot 166) is a nullsub, so the event comes from the server. Fire handler sub_180EF78F0 (dispatcher sub_180F56FA0) plays fire animation 4 (shoot1) when bparam1 (a1 + 64) > 0, else 5 (shoot2), and catapult-1.wav or catapult-2.wav by RandomLong(0,1) (attenuation 0.8, pitch 94 + RandomLong(0,15)); no shell, no muzzle flash. The mdl's shoot sequences have no muzzle event, so the sound is a sequence effect here (see \"sequenceEffects\"). Weapon id = Item.csv catapult 136; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_catapult.mdl": {
+      "note": "wild wing (CCatapult, weapon id 136)",
+      "gameId": [136],
+      "effects": [
         {
-          "sound": [
-            "weapons/catapult-1.wav",
-            "weapons/catapult-2.wav"
-          ],
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "sub_180EF78F0: RandomLong(0,1) != 0 picks catapult-1.wav, else catapult-2.wav; engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), with the animation it plays (shoot1 / shoot2), every shot"
+          "sequence": ["shoot1", "shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180EF78F0: RandomLong(0,1) != 0 picks catapult-1.wav, else catapult-2.wav; engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), with the animation it plays (shoot1 / shoot2), every shot",
+              "type": "sound",
+              "path": ["weapons/catapult-1.wav", "weapons/catapult-2.wav"],
+              "channel": 1,
+              "pitch": [94, 109]
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

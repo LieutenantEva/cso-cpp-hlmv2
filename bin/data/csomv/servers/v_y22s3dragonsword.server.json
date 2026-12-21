@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperY22S3Dragonsword: deploy slot 2 sub_18115CB60: draw (3), no sound. Primary slot 7 sub_18115CE40: slash1 (1) / slash2 (2) in turn with row 78 [3] Y22S3dragonsword_slash2.wav (channel 0, pitch 100) at once, think CKnife::DelayPrimaryAttack -> slot 9 sub_18115D2C0 -> sub_18115F390 / sub_18115FBB0: a cone attack, any body = row [17] dragonsword_hit1 / row [18] dragonsword_hit2 (channel 0, pitch 100); nothing hit: a trace, world = row [7] skullaxe_wall.wav (channel 0, pitch 100), a miss is silent. Secondary slot 8 sub_18115D0C0: slash3 (4) with off_182475160 (row [4] Y22S3dragonsword_slash3.wav) or, after its timer ran out, off_182475168 (row [5] Y22S3dragonsword_slash3_1.wav), channel 0, pitch 100, then think CKnife::DelaySecondaryAttack -> slot 10 sub_181160340: any body = row [18] (channel 0), else world = row [7] (channel 0). Attenuation 0.8, volume 1. The think delays come from the props (run-time data), so the result sounds play when the animation starts."
+  },
+  "models": {
+    "models/v_y22s3dragonsword.mdl": {
+      "effects": [
+        {
+          "note": "primary: swing at once, the result after the props delay",
+          "sequence": ["slash1", "slash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [3]: Y22S3dragonsword_slash2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/Y22S3dragonsword_slash2.wav"
+            },
+            {
+              "note": "slot 9 world: row 78 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav"
+            },
+            {
+              "note": "slot 9 cone body row [17] / [18]: dragonsword_hit1.wav, dragonsword_hit2.wav, channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dragonsword_hit1.wav", "weapons/dragonsword_hit2.wav"]
+            }
+          ]
+        },
+        {
+          "note": "secondary: swing at once, the result after the props delay",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [4] or [5] (timer): Y22S3dragonsword_slash3.wav, Y22S3dragonsword_slash3_1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": ["weapons/Y22S3dragonsword_slash3.wav", "weapons/Y22S3dragonsword_slash3_1.wav"]
+            },
+            {
+              "note": "slot 10 world: row 78 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav"
+            },
+            {
+              "note": "slot 10 cone body row [18]: dragonsword_hit2.wav, channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragonsword_hit2.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

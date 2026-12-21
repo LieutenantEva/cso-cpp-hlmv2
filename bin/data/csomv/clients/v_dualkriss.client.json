@@ -1,98 +1,89 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "dual kriss (CDualKriss weapon id 105, CDualKrissZhc 632)",
-  "source": "client.dll x64 (build 10977): CDualKriss vtable 0x181B01F08 and CDualKrissZhc vtable 0x181CE2F28 share precache (slot 4) sub_180FD5F60 (pshell.mdl, events \"dualkriss_left\" / \"dualkriss_right\"; no sample of its own); the fire (slot 166 sub_180FD7500, PlaybackEvent at 0x180FD78BB) sends bparam1 = 0 and bparam2 = whether it is the last round. Fire handlers (dispatcher sub_180F56FA0): dualkriss_left sub_180EFFA20 plays animation 4 (shoot_leftlast) when bparam2 is set, else 2 + RandomLong(0,1) (shoot_left1-2), mdl muzzle 5021; dualkriss_right sub_180EFFED0 plays 7 (shoot_rightlast), else 5 + RandomLong(0,1) (shoot_right1-2), mdl muzzle 5011. Both play kriss-1.wav (attenuation 0.52; dualkrisshero-1.wav only when bparam1 == 1, which this class never sends) and eject pshell.mdl: left from attachment 2 with a right offset of -10, right from attachment 3 with +10, for either cl_righthand, -45 to the vertical speed. Weapon ids = Item.csv dualkriss 105, dualkrissZHC 632 (dualkrissb 584 has its own model); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    105,
-    632
-  ],
-  "sounds": [
-    {
-      "event": "dualkriss_left",
-      "sample": "weapons/kriss-1.wav",
-      "muzzleEvent": 5021,
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EFFA20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; left gun (shoot_left*, mdl event 5021)"
-    },
-    {
-      "event": "dualkriss_right",
-      "sample": "weapons/kriss-1.wav",
-      "muzzleEvent": 5011,
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EFFED0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; right gun (shoot_right*, mdl event 5011)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "dualkriss_left",
-      "model": "models/pshell.mdl",
-      "muzzleEvent": 5021,
-      "attachment": 2,
-      "side": 1,
-      "spin": 10,
-      "upAdd": -45,
-      "note": "sub_180EFFA20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    },
-    {
-      "event": "dualkriss_right",
-      "model": "models/pshell.mdl",
-      "muzzleEvent": 5011,
-      "attachment": 3,
-      "side": -1,
-      "spin": 10,
-      "upAdd": -45,
-      "note": "sub_180EFFED0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "dualkriss_left",
-      "muzzleEvent": 5021,
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDualKriss vtable 0x181B01F08 and CDualKrissZhc vtable 0x181CE2F28 share precache (slot 4) sub_180FD5F60 (pshell.mdl, events \"dualkriss_left\" / \"dualkriss_right\"; no sample of its own); the fire (slot 166 sub_180FD7500, PlaybackEvent at 0x180FD78BB) sends bparam1 = 0 and bparam2 = whether it is the last round. Fire handlers (dispatcher sub_180F56FA0): dualkriss_left sub_180EFFA20 plays animation 4 (shoot_leftlast) when bparam2 is set, else 2 + RandomLong(0,1) (shoot_left1-2), mdl muzzle 5021; dualkriss_right sub_180EFFED0 plays 7 (shoot_rightlast), else 5 + RandomLong(0,1) (shoot_right1-2), mdl muzzle 5011. Both play kriss-1.wav (attenuation 0.52; dualkrisshero-1.wav only when bparam1 == 1, which this class never sends) and eject pshell.mdl: left from attachment 2 with a right offset of -10, right from attachment 3 with +10, for either cl_righthand, -45 to the vertical speed. Weapon ids = Item.csv dualkriss 105, dualkrissZHC 632 (dualkrissb 584 has its own model); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_dualkriss.mdl": {
+      "note": "dual kriss (CDualKriss weapon id 105, CDualKrissZhc 632)",
+      "gameId": [105, 632],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.2,
-          "color": [
-            16,
-            16,
-            16
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180EFFA20, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "dualkriss_right",
-      "muzzleEvent": 5011,
-      "attachment": 0,
-      "puffs": [
+          "note": "sub_180EFFA20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; left gun (shoot_left*, mdl event 5021)",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "sound",
+          "path": "weapons/kriss-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.2,
-          "color": [
-            16,
-            16,
-            16
-          ],
-          "framerate": 35
+          "note": "sub_180EFFED0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; right gun (shoot_right*, mdl event 5011)",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "sound",
+          "path": "weapons/kriss-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFFA20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 2,
+          "side": 1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EFFED0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EFFA20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180EFFED0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EFFED0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

@@ -1,79 +1,61 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m950se (CM950se, weapon id 318)",
-  "source": "client.dll x64 (build 10977): CM950se precache (slot 4) sub_180C66380 (m950se-1.wav, pshell.mdl, event \"m950se\") and fire (slot 166 sub_180C663D0); fire handler sub_180F1EAF0 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; three gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.65, +25 to the vertical speed); m950se-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 1, 2 rays). Weapon id = Item.csv m950se; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    318
-  ],
-  "sounds": [
-    {
-      "event": "m950se",
-      "sample": "weapons/m950se-1.wav",
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1EAF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "m950se",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 5,
-      "velocityScale": 0.65,
-      "upAdd": 25,
-      "note": "sub_180F1EAF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m950se",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM950se precache (slot 4) sub_180C66380 (m950se-1.wav, pshell.mdl, event \"m950se\") and fire (slot 166 sub_180C663D0); fire handler sub_180F1EAF0 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; three gunsmoke puffs; pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.65, +25 to the vertical speed); m950se-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 1, 2 rays). Weapon id = Item.csv m950se; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m950se.mdl": {
+      "note": "m950se (CM950se, weapon id 318)",
+      "gameId": [318],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F1EAF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m950se",
+          "type": "sound",
+          "path": "weapons/m950se-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F1EAF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "m950se",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 5,
+          "velocityScale": 0.65,
+          "upAdd": 25
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F1EAF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m950se",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F1EAF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLaserGuide vtable 0x181C0C4C0, precache (slot 4) sub_180C092D0 (laserguide_complete / draw / exp / failed / shoot.wav, event \"laserguide\"); event handler sub_180F12960 (dispatcher sub_180F56FA0) only draws the guide beam: a trace from the view (qword_182C37978), then a beam temp entity with sprites/smoke.spr (client beam api, 0.15 s refresh) that is moved while the button is held; no animation, no sound, no shell, no smoke, not modelled. The shoot / draw samples are mdl events (shoot1 frame 11, draw frame 5); laserguide_complete.wav / laserguide_failed.wav are played by the server (v_laserguide.server.json), the client think slot 110 (sub_180C08EE0) mirrors the server state but sends its shoot / failed / complete sounds through nullsub_31 (no client sound). No Item.csv row, so no weapon id; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_laserguide.mdl": {
+      "note": "laserguide (CLaserGuide)",
+      "precacheOnly": ["weapons/laserguide_complete.wav", "weapons/laserguide_exp.wav", "weapons/laserguide_failed.wav"]
+    }
+  }
+}

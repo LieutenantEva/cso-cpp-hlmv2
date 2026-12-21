@@ -1,65 +1,56 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "famas (CFamas, weapon id 15)",
-  "source": "client.dll x64 (build 10977): CFamas vtable 0x181CE4638, precache (slot 4) sub_180FE3720 (famas-1.wav, famas-2.wav, rshell.mdl, event \"famas\"); fire handler sub_180F03130 (dispatcher sub_180F56FA0; a second registration sub_180EED430 is a thunk to it) plays fire animation 3 + RandomLong(0,2). For the local view model with view-model variant id dword_183008960 == 130 it plays L85-1.wav / L85-2.wav instead: that belongs to the L85 model, not this one. Weapon id = Item.csv famas 15; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    15
-  ],
-  "variables": {
-    "pick": {
-      "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays famas-1.wav, 0 famas-2.wav",
-      "random": [
-        0,
-        1
-      ]
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFamas vtable 0x181CE4638, precache (slot 4) sub_180FE3720 (famas-1.wav, famas-2.wav, rshell.mdl, event \"famas\"); fire handler sub_180F03130 (dispatcher sub_180F56FA0; a second registration sub_180EED430 is a thunk to it) plays fire animation 3 + RandomLong(0,2). For the local view model with view-model variant id dword_183008960 == 130 it plays L85-1.wav / L85-2.wav instead: that belongs to the L85 model, not this one. Weapon id = Item.csv famas 15; no HUD_StudioEvent weapon-id branch."
   },
-  "sounds": [
-    {
-      "event": "famas",
-      "sample": "weapons/famas-1.wav",
-      "when": {
+  "models": {
+    "models/v_famas.mdl": {
+      "note": "famas (CFamas, weapon id 15)",
+      "gameId": [15],
+      "variables": {
         "pick": {
-          "!=": 0
+          "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays famas-1.wav, 0 famas-2.wav",
+          "values": [
+            {
+              "value": [0, 1],
+              "name": "random"
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F03130: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "famas",
-      "sample": "weapons/famas-2.wav",
-      "when": {
-        "pick": 0
-      },
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F03130: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))"
+      "events": [
+        {
+          "note": "sub_180F03130: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "famas",
+          "when": { "pick": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/famas-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F03130: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "famas",
+          "when": { "pick": 0 },
+          "type": "sound",
+          "path": "weapons/famas-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F03130: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "famas",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        }
+      ]
     }
-  ],
-  "shells": [
-    {
-      "event": "famas",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 8,
-      "velocityScale": 1.25,
-      "upAdd": -122,
-      "note": "sub_180F03130: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only"
-    }
-  ]
+  }
 }

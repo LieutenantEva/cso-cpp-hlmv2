@@ -1,59 +1,47 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "mp5 tiger (CMP5TIGER, weapon id 82)",
-  "source": "client.dll x64 (build 10977): CMP5TIGER vtable 0x181D24AF8, precache (slot 4) sub_1810DC550 is a thunk to the CMP5N precache sub_1810DB850 = CMP5N's (mp5-1.wav, mp5-2.wav, pshell.mdl, event \"mp5n\"), so it fires the mp5n handler sub_180F219C0 (dispatcher sub_180F56FA0; \"mp5n\" is registered twice, the last sub_180EED460 is a thunk to it): mp5-1.wav attenuation 0.64, fire animation 3 + RandomLong(0,2) (shoot1-3), pshell.mdl. The model has v_mp5.mdl's sequences. Deploy sub_1810DC2C0 names models/v_mp5tiger.mdl. Weapon id = Item.csv MP5Tiger 82; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    82
-  ],
-  "sounds": [
-    {
-      "event": "mp5n",
-      "sample": "weapons/mp5-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F219C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "mp5n",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F219C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "mp5n",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMP5TIGER vtable 0x181D24AF8, precache (slot 4) sub_1810DC550 is a thunk to the CMP5N precache sub_1810DB850 = CMP5N's (mp5-1.wav, mp5-2.wav, pshell.mdl, event \"mp5n\"), so it fires the mp5n handler sub_180F219C0 (dispatcher sub_180F56FA0; \"mp5n\" is registered twice, the last sub_180EED460 is a thunk to it): mp5-1.wav attenuation 0.64, fire animation 3 + RandomLong(0,2) (shoot1-3), pshell.mdl. The model has v_mp5.mdl's sequences. Deploy sub_1810DC2C0 names models/v_mp5tiger.mdl. Weapon id = Item.csv MP5Tiger 82; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_mp5tiger.mdl": {
+      "note": "mp5 tiger (CMP5TIGER, weapon id 82)",
+      "gameId": [82],
+      "precacheOnly": ["weapons/mp5-2.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F219C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "mp5n",
+          "type": "sound",
+          "path": "weapons/mp5-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F219C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "mp5n",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F219C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "mp5n",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F219C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/mp5-2.wav"
-  ]
+  }
 }

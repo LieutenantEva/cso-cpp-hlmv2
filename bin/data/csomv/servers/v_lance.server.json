@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperLance: primary slot 7 sub_18109E710: a press counter: slash1 (2) / slash2 (3) / slash3 (4) with off_1823E3060 / 68 / 70 lance_slash1 / 2 / 3.wav (channel 1, pitch 100); the input pattern left-right-right-left gives special_attack (12) with off_1823E30C0 lance_special_attack.wav; think CKnife::DelayPrimaryAttack (props delays) -> the damage sub_1810A1990: any body = row 71 [17..] lance_slash_hit1-3.wav (channel 4, pitch 100); nothing hit: a trace, world = lance_wall_stone1 / 2 or lance_wall_metal1 / 2.wav by the surface (channel 4, volume 0.9); no miss sound. After slash3 the idle think slot 25 runs a second damage (sub_1810A1990 mode 2) with off_1823E3078 lance_slash3_exp.wav (channel 0). Secondary slot 8 sub_18109EC80: field_attack_check (6); a tap -> sub_1810A1320: sndattack (5) with off_1823E3098 lance_snd_attack.wav (channel 1) and the damage on the think; held -> field_attack_start (7) -> field_attack_charge (8) -> field_attack_actuation (9) -> field_attack_Inoperation (10) with off_1823E30B8 lance_field_attack_inoperation.wav (channel 0) -> field_attack_end (11); special_attack_Inoperation (13) / special_attack_end (14) follow the special attack. lance_field_attack_start / charge / charge2 and lance_special_attack_inoperation.wav are only precached (the json puts them on the sequences of the same name, assumed). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_lance.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: lance_slash1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_slash1.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_1810A1990 body row [17..]: row 71 hit [+17..], channel 4, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/lance_slash_hit1.wav", "weapons/lance_slash_hit2.wav", "weapons/lance_slash_hit3.wav"],
+              "channel": 4
+            },
+            {
+              "note": "sub_1810A1990 world: stone or metal by the surface: lance_wall_stone1.wav, lance_wall_stone2.wav, lance_wall_metal1.wav, lance_wall_metal2.wav, channel 4, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/lance_wall_stone1.wav",
+                "weapons/lance_wall_stone2.wav",
+                "weapons/lance_wall_metal1.wav",
+                "weapons/lance_wall_metal2.wav"
+              ],
+              "channel": 4,
+              "volume": 0.9
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: lance_slash2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_slash2.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_1810A1990 body row [17..]: row 71 hit [+17..], channel 4, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/lance_slash_hit1.wav", "weapons/lance_slash_hit2.wav", "weapons/lance_slash_hit3.wav"],
+              "channel": 4
+            },
+            {
+              "note": "sub_1810A1990 world: stone or metal by the surface: lance_wall_stone1.wav, lance_wall_stone2.wav, lance_wall_metal1.wav, lance_wall_metal2.wav, channel 4, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/lance_wall_stone1.wav",
+                "weapons/lance_wall_stone2.wav",
+                "weapons/lance_wall_metal1.wav",
+                "weapons/lance_wall_metal2.wav"
+              ],
+              "channel": 4,
+              "volume": 0.9
+            }
+          ]
+        },
+        {
+          "note": "primary, third press; then the delayed explosion",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: lance_slash3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_slash3.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_1810A1990 body row [17..]: row 71 hit [+17..], channel 4, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/lance_slash_hit1.wav", "weapons/lance_slash_hit2.wav", "weapons/lance_slash_hit3.wav"],
+              "channel": 4
+            },
+            {
+              "note": "sub_1810A1990 world: stone or metal by the surface: lance_wall_stone1.wav, lance_wall_stone2.wav, lance_wall_metal1.wav, lance_wall_metal2.wav, channel 4, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/lance_wall_stone1.wav",
+                "weapons/lance_wall_stone2.wav",
+                "weapons/lance_wall_metal1.wav",
+                "weapons/lance_wall_metal2.wav"
+              ],
+              "channel": 4,
+              "volume": 0.9
+            },
+            {
+              "note": "slot 25 explosion (props delay, not decoded): lance_slash3_exp.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_slash3_exp.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary input pattern",
+          "sequence": "special_attack",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: lance_special_attack.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_special_attack.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_1810A1990 body row [17..]: row 71 hit [+17..], channel 4, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/lance_slash_hit1.wav", "weapons/lance_slash_hit2.wav", "weapons/lance_slash_hit3.wav"],
+              "channel": 4
+            },
+            {
+              "note": "sub_1810A1990 world: stone or metal by the surface: lance_wall_stone1.wav, lance_wall_stone2.wav, lance_wall_metal1.wav, lance_wall_metal2.wav, channel 4, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/lance_wall_stone1.wav",
+                "weapons/lance_wall_stone2.wav",
+                "weapons/lance_wall_metal1.wav",
+                "weapons/lance_wall_metal2.wav"
+              ],
+              "channel": 4,
+              "volume": 0.9
+            }
+          ]
+        },
+        {
+          "note": "secondary tap",
+          "sequence": "sndattack",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810A1320: lance_snd_attack.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_snd_attack.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_1810A1990 body row [17..]: row 71 hit [+17..], channel 4, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/lance_slash_hit1.wav", "weapons/lance_slash_hit2.wav", "weapons/lance_slash_hit3.wav"],
+              "channel": 4
+            },
+            {
+              "note": "sub_1810A1990 world: stone or metal by the surface: lance_wall_stone1.wav, lance_wall_stone2.wav, lance_wall_metal1.wav, lance_wall_metal2.wav, channel 4, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/lance_wall_stone1.wav",
+                "weapons/lance_wall_stone2.wav",
+                "weapons/lance_wall_metal1.wav",
+                "weapons/lance_wall_metal2.wav"
+              ],
+              "channel": 4,
+              "volume": 0.9
+            }
+          ]
+        },
+        {
+          "sequence": "field_attack_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: lance_field_attack_start.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_field_attack_start.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "field_attack_charge",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: lance_field_attack_charge.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_field_attack_charge.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "field_attack_Inoperation",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 25: lance_field_attack_inoperation.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_field_attack_inoperation.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "special_attack_Inoperation",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precache only, matched by name): channel 1: lance_special_attack_inoperation.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/lance_special_attack_inoperation.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

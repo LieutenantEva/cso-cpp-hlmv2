@@ -1,0 +1,276 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CReviveGun vtable 0x181BC2028: precache (slot 4) sub_180B05C70 (event \"revivegun\", ef_revivegun_field.mdl, ef_revivegun_draw1 / draw2 / idle1 / idle2 (+ _left) / expA / expB / laser.spr, revivegun-1 / -1_exp / -2 / _idle1 / _idle2 / _revive_in1 / _revive_out1.wav); fire handler sub_180F2C4C0 (dispatcher sub_180F56FA0): the sample revivegun-1.wav for every player (volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), a muzzle flash for the local player and a shot trace (sub_180EDAE80, type 12, 2 rays); no animation (slot 166 sub_180B05DB0 sets animation 9 shootA / 3 revive_shootA locally), no shell, no smoke. View sprites: deploy (slot 144 sub_180B05000) and the think (slot 146 sub_180B050E0, when the revive mode flag of the player or the hand changed) put one sprite on attachment 5 (sub_180B05BD0: ISharedDataMgr +1680 command 0, flags 9, life 0): the draw sprite ef_revivegun_draw1.spr (scale 28 / 1000, 30 fps) or, in the revive mode, ef_revivegun_draw2.spr (scale 40 / 1000, 30 fps), 1.0 s after the deploy sub_180B06400 swaps it for the idle sprite ef_revivegun_idle1.spr (28 / 1000, 20 fps) / ef_revivegun_idle2.spr (40 / 1000, 30 fps) and sets the idle sound revivegun_idle1.wav / _idle2.wav (sub_180F55D10, interval 2.58 s, repeat); the _left sprites when cl_righthand is 0. Slot 145 sub_180B051C0 (holster, and before every swap) removes the sprites (+1680 command 1). The revive mode is the player flag sub_18145FCB0 (the revive_ sequences). The shootB beam, the revive laser and the field entity are server code (not modelled). Weapon id = Item.csv revivegun 520; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/revivegun-1_exp.wav (mp.dll sub_1812758D0); weapons/revivegun_revive_in1.wav (mp.dll sub_180AC40F0, mp.dll sub_181276090, mp.dll sub_181858960)."
+  },
+  "models": {
+    "models/v_revivegun.mdl": {
+      "note": "revivegun (CReviveGun, weapon id 520)",
+      "gameId": [520],
+      "precacheOnly": ["weapons/revivegun-1_exp.wav", "weapons/revivegun-2.wav", "weapons/revivegun_revive_in1.wav"],
+      "variables": {
+        "mode": {
+          "note": "which shot the sequence is: shootA / revive_shootA = the \"revivegun\" event (revivegun-1.wav); shootB / shootB_start (and the revive_ ones) are the continuous beam, played by the server",
+          "values": [
+            {
+              "value": 0,
+              "name": "beam",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shot"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "*shootA",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2C4C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "revivegun",
+          "when": { "mode": 1 },
+          "type": "sound",
+          "path": "weapons/revivegun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "shootA (frame 0, event 5001, option \"#I224 S0.075 R0 F0 P30 T0.2 A1 L0 O0 X0 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shootA (frame 1, event 5001, option \"#I224 S0.07 R0 F0 P30 T999 A1 L0 O0 X0 D1\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shootB (frame 0, event 5021, option \"#I223 S0.03 R2 F0 P30 T999 A1 L0 O0 X2 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shootB (frame 0, event 5031, option \"#I223 S0.03 R2 F0 P30 T999 A1 L0 O0 X3 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "revive_shootA (frame 0, event 5001, option \"#I224 S0.075 R0 F0 P30 T0.2 A1 L0 O0 X0 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 9,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "revive_shootA (frame 1, event 5001, option \"#I224 S0.07 R0 F0 P30 T999 A1 L0 O0 X0 D1\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 9,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "revive_shootB (frame 0, event 5021, option \"#I223 S0.03 R2 F0 P30 T999 A1 L0 O0 X2 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 11,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "revive_shootB (frame 0, event 5031, option \"#I223 S0.03 R2 F0 P30 T999 A1 L0 O0 X3 D0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 11,
+          "overrideEventIndex": 2
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "slot 145 sub_180B051C0 before the new sprites",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_180B05000 (deploy): sub_180B05BD0(ef_revivegun_draw1.spr, 28, 30) = attachment 5, scale 28 / 1000, 30 fps, flags 9; replaced after 1.0 s by the think",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_draw1.spr",
+              "leftHandPath": "sprites/ef_revivegun_draw1_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.028,
+              "fps": 30,
+              "flags": 9,
+              "life": 1.0
+            },
+            {
+              "note": "sub_180B050E0 -> sub_180B06400 1.0 s after the deploy: ef_revivegun_idle1.spr, attachment 5, scale 28 / 1000, 20 fps, flags 9, life 0",
+              "delay": 1.0,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_idle1.spr",
+              "leftHandPath": "sprites/ef_revivegun_idle1_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.028,
+              "fps": 20,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "sequence": "revive_draw",
+          "steps": [
+            {
+              "note": "slot 145 sub_180B051C0 before the new sprites",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_180B05000 (deploy, revive mode): ef_revivegun_draw2.spr, attachment 5, scale 40 / 1000, 30 fps, flags 9; replaced after 1.0 s by the think",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_draw2.spr",
+              "leftHandPath": "sprites/ef_revivegun_draw2_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.04,
+              "fps": 30,
+              "flags": 9,
+              "life": 1.0
+            },
+            {
+              "note": "sub_180B06400 (revive mode): ef_revivegun_idle2.spr, attachment 5, scale 40 / 1000, 30 fps, flags 9, life 0",
+              "delay": 1.0,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_idle2.spr",
+              "leftHandPath": "sprites/ef_revivegun_idle2_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.04,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "shootA", "shootB_start", "shootB"],
+          "steps": [
+            {
+              "note": "slot 145 sub_180B051C0 before the idle sprite",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_180B06400: ef_revivegun_idle1.spr, attachment 5, scale 28 / 1000, 20 fps, flags 9, life 0 (kept through reload and fire)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_idle1.spr",
+              "leftHandPath": "sprites/ef_revivegun_idle1_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.028,
+              "fps": 20,
+              "flags": 9
+            },
+            {
+              "type": "sound",
+              "path": "weapons/revivegun_idle2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B06400: sub_180F55D10(revivegun_idle1.wav, 2.58 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/revivegun_idle1.wav",
+              "mode": 1,
+              "loopInterval": 2.58
+            }
+          ]
+        },
+        {
+          "sequence": ["reload", "revive_reload"],
+          "steps": [
+            {
+              "note": "the view sprites are removed during the reload (the idle sprite comes back with the idle sequence)",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        },
+        {
+          "sequence": "revive",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "the revive sequence plays weapons/revivegun_revive_out1.wav (precached by the weapon; volume, attenuation and pitch not decoded)",
+              "type": "sound",
+              "path": "weapons/revivegun_revive_out1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "*shootB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "the beam (shootB / revive_shootB) plays weapons/revivegun-2.wav; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/revivegun-2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["revive_idle", "revive_shootA", "revive_shootB_start", "revive_shootB", "revive"],
+          "steps": [
+            {
+              "note": "slot 145 sub_180B051C0 before the idle sprite",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_180B06400 (revive mode): ef_revivegun_idle2.spr, attachment 5, scale 40 / 1000, 30 fps, flags 9, life 0",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_revivegun_idle2.spr",
+              "leftHandPath": "sprites/ef_revivegun_idle2_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.04,
+              "fps": 30,
+              "flags": 9
+            },
+            {
+              "type": "sound",
+              "path": "weapons/revivegun_idle1.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B06400 (revive mode): sub_180F55D10(revivegun_idle2.wav, 2.58 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/revivegun_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.58
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

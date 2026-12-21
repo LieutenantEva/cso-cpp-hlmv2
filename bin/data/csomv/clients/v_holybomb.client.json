@@ -1,20 +1,16 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "holybomb (CHEGrenade skin 8, 22)",
-  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 8 and 22 of table unk_1823B5090; helper CHEGrenadeImpl: animations pass through unchanged (vtable +56), deploy timings 0.75 / 1.5 (+64 / +72). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv holybomb InGameID 2014 (Category 6 item-side id).",
-  "weaponIds": [
-    2014
-  ],
-  "skinIndex": [
-    8,
-    22
-  ],
-  "helperClass": "CHEGrenadeImpl",
-  "precacheOnly": [
-    "weapons/hegrenade-1.wav",
-    "weapons/hegrenade-2.wav",
-    "weapons/he_bounce-1.wav",
-    "weapons/pinpull.wav"
-  ]
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 8 and 22 of table unk_1823B5090; helper CHEGrenadeImpl: animations pass through unchanged (vtable +56), deploy timings 0.75 / 1.5 (+64 / +72). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv holybomb InGameID 2014 (Category 6 item-side id). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/he_bounce-1.wav (mp.dll sub_180C73C50, mp.dll sub_1818908C0, mp.dll sub_18194AE30)."
+  },
+  "models": {
+    "models/v_holybomb.mdl": {
+      "note": "holybomb (CHEGrenade skin 8, 22)",
+      "gameId": [2014],
+      "weaponClass": "CHEGrenadeImpl",
+      "weaponSkinTableIndex": [8, 22],
+      "precacheOnly": ["weapons/hegrenade-1.wav", "weapons/hegrenade-2.wav", "weapons/he_bounce-1.wav", "weapons/pinpull.wav"]
+    }
+  }
 }

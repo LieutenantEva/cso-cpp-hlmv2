@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperKatana: deploy = CKnifeHelperNormal slot 2 (animation 3, row [0] on channel 3, volume 0.3, attenuation 2.4). Primary = CKnifeHelperNormal sub_18144E400 (midslash1 / midslash2, slots 37 / 38 / 39). Secondary slot 8 sub_181440210: stab (4) and think CKnife::DelaySecondaryAttack; slot 10 sub_1814405C0: a cone test for players / monsters in reach: body = row [12..] stab sample (channel 1, pitch 100) and weapons/mastercombat_hit1.wav on the victim (channel 1, volume 0.5, pitch 100); nothing in the cone: a trace, miss (fraction 1) = row [2..] (channel 0, pitch 94), else world = row [7..] (channel 1, pitch 100). stab_miss is not played by the server. The think delay comes from the helper's IWeaponProp values (prop getters slots 52 / 53, +416 / +424 (the smaller one)), which the game fills at run time; they are in no client file, so the result sound plays when the animation starts."
+  },
+  "models": {
+    "models/v_Katana.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 9 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/katana_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary (CKnifeHelperNormal), any result",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) miss: row 9 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/katana_midslash1.wav", "weapons/katana_midslash2.wav", "weapons/katana_stapmiss.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) world or machine: row 9 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) body: row 9 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary: the delayed stab result (slot 10)",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 miss: row 9 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/katana_midslash1.wav", "weapons/katana_midslash2.wav", "weapons/katana_stapmiss.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 world: row 9 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 10 body: row 9 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/katana_stap.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 10 body, played on the victim: mastercombat_hit1.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav",
+              "channel": 1,
+              "volume": 0.5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

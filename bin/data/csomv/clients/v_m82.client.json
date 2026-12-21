@@ -1,67 +1,55 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "parker hale m82 (CM82, weapon id 148)",
-  "source": "client.dll x64 (build 10977): CM82 vtable 0x181D1B3B8, precache (slot 4) sub_1810CA4E0 (m82-1.wav, zoom.wav, rshell_big.mdl, event \"m82\"); fire handler sub_180F1DDD0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot_1-2) and m82-1.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, three smoke puffs (sub_180ED95A0, see \"smoke\"); it never calls EV_EjectBrass (bolt action: no shell). Weapon id = Item.csv m82 148; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    148
-  ],
-  "sounds": [
-    {
-      "event": "m82",
-      "sample": "weapons/m82-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1DDD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m82",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM82 vtable 0x181D1B3B8, precache (slot 4) sub_1810CA4E0 (m82-1.wav, zoom.wav, rshell_big.mdl, event \"m82\"); fire handler sub_180F1DDD0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot_1-2) and m82-1.wav (attenuation 0.4); for the local view model, when byte_182D1E8F8 == 1, three smoke puffs (sub_180ED95A0, see \"smoke\"); it never calls EV_EjectBrass (bolt action: no shell). Weapon id = Item.csv m82 148; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_m82.mdl": {
+      "note": "parker hale m82 (CM82, weapon id 148)",
+      "gameId": [148],
+      "precacheOnly": ["weapons/zoom.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F1DDD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m82",
+          "type": "sound",
+          "path": "weapons/m82-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.45,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.35,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F1DDD0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m82",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 35,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 70,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F1DDD0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/zoom.wav"
-  ]
+  }
 }

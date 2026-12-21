@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSoulReaperEX vtable 0x181C482F0 (CSimpleWpn<CSoulReaperEX> 0x181C47B98), precache (slot 4) sub_180D0E600 (event \"soulreaperex\" -> sub_1812C8840 = sub_1812C7930(sub_1812C8870(), args, 692), the ef_soulreaperex_* models and sprites). The shared handler switches on bparam2 (args + 68): 1 = the A fire, weapon animation 1 (shootA), soulreaper-1.wav (both ids; engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), the bullet effects and the ef_soulreaperex_Amode.mdl flash; 2 = the B fire (no animation sent: shootBA / shootBC come from the server), soulreaper-2.wav at the event origin when bparam1 is set (channel 1, attenuation 0.64, pitch 94 + RandomLong(0,15)) and the screen effect; 3 = the C fire, animation 7 (shootC), soulreaperex-3.wav (channel 1, attenuation 0.64, pitch 94 + RandomLong(0,15)), the ef_soulreaperex_laser.spr beam and the shoot_c models (not modelled); 0 = effects only. No shell, no smoke. The deploy (slot 144 sub_180D0E7D0) starts soulreaperex_idle.wav through sub_180F55D10 (interval 13.441 s) + vfunc +1176."
+  },
+  "models": {
+    "models/v_soulreaperex.mdl": {
+      "note": "soulreaperex (weapon id 692)",
+      "gameId": [692],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (args + 68): the case of sub_1812C7930, 1 A, 2 B, 3 C",
+          "values": [
+            {
+              "value": 1,
+              "name": "A",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "B"
+            },
+            {
+              "value": 3,
+              "name": "C"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA",
+              "value": 1
+            },
+            {
+              "sequence": "shootBA",
+              "value": 2
+            },
+            {
+              "sequence": "shootBC",
+              "value": 2
+            },
+            {
+              "sequence": "shootC",
+              "value": 3
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_1812C7930: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "soulreaperex",
+          "when": { "bparam2": 1 },
+          "type": "sound",
+          "path": "weapons/soulreaper-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_1812C7930: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), at the event origin, when bparam1 is set",
+          "name": "soulreaperex",
+          "when": { "bparam2": 2 },
+          "type": "sound",
+          "path": "weapons/soulreaper-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_1812C7930: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "soulreaperex",
+          "when": { "bparam2": 3 },
+          "type": "sound",
+          "path": "weapons/soulreaperex-3.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "reloadA (frame 0, event 5021, option \"#I450 S0.026 R0 F0 P30 T999 A1 L0 U1 O0 X2 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reloadA",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "drawA (frame 5, event 5061, option \"#I454 S0.05 R0 F0 P30 T999 A1 L0 U1 O0 X6 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "drawA",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootBA (frame 0, event 5051, option \"#I452 S0.067 R0 F0 P30 T999 A1 L0 O0 D1 X5 H1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootBA",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shootBC (frame 0, event 5051, option \"#I452 S0.067 R0 F0 P30 T999 A1 L0 O0 D1 X5 H1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootBC",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shootC (frame 1, event 5001, option \"#I453 S0.09 R0 F0 P30 T999 A1 L0 O0 X0 D1 H1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootC",
+          "overrideEventIndex": 1
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "drawA",
+          "steps": [
+            {
+              "note": "slot 144 sub_180D0E7D0 -> sub_180F55D10(interval 13.441 s)",
+              "type": "sound",
+              "path": "weapons/soulreaperex_idle.wav",
+              "mode": 1,
+              "loopInterval": 13.441,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

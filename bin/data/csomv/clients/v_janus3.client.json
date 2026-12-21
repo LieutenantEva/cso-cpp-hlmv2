@@ -1,113 +1,98 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "janus-3 (CJanus3 / CJanus3Zhc, weapon id 255)",
-  "source": "client.dll x64 (build 10977): CJanus3 and CJanus3Zhc share precache (slot 4) sub_180BA2720 (janusmk5-12.wav, janusmk5-2.wav, rshell.mdl, event \"janus3\") and fire (slot 166 sub_180BA2780); fire handler sub_180F0CE20 (dispatcher sub_180F56FA0) has the JanusMK5's shape: bparam1 (a1 + 64) set (mode 2) plays animation 8 + RandomLong(0,2) (shoot2_1-3) and janusmk5-2.wav (attenuation 0.52), no shell; else animation 4 (shoot1_signal) when bparam2 (a1 + 68) is set, 3 (shoot1_1) when not, janusmk5-12.wav and an rshell.mdl shell (EV_EjectBrass sound type 1, spin 10, -45 to the vertical speed). The signal shot plays change1_ready.wav (as the JanusMK5, the other janus weapons). Weapon ids = Item.csv janus3 255; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    255
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64): 1 from the mode 2 fire (sub_181042450, [this+604] == 2), 0 from mode 1 (sub_1810429B0); PlaybackEvent call disassembly",
-      "default": 0,
-      "values": [
-        {
-          "value": 0,
-          "label": "mode 1"
-        },
-        {
-          "value": 1,
-          "label": "mode 2 (shoot2_*)"
-        }
-      ],
-      "bySequence": [
-        {
-          "label": "shoot2_*",
-          "value": 1
-        }
-      ]
-    },
-    "bparam2": {
-      "note": "event_args_t bparam2 (a1 + 68) = the signal state ([this+0x25C] == 1) of the mode 1 fire: animation 4 (shoot1_signal) when set, 3 (shoot1_1) when not",
-      "default": 0,
-      "values": [
-        {
-          "value": 0,
-          "label": "normal"
-        },
-        {
-          "value": 1,
-          "label": "signal"
-        }
-      ],
-      "bySequence": [
-        {
-          "label": "shoot1_signal",
-          "value": 1
-        }
-      ]
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CJanus3 and CJanus3Zhc share precache (slot 4) sub_180BA2720 (janusmk5-12.wav, janusmk5-2.wav, rshell.mdl, event \"janus3\") and fire (slot 166 sub_180BA2780); fire handler sub_180F0CE20 (dispatcher sub_180F56FA0) has the JanusMK5's shape: bparam1 (a1 + 64) set (mode 2) plays animation 8 + RandomLong(0,2) (shoot2_1-3) and janusmk5-2.wav (attenuation 0.52), no shell; else animation 4 (shoot1_signal) when bparam2 (a1 + 68) is set, 3 (shoot1_1) when not, janusmk5-12.wav and an rshell.mdl shell (EV_EjectBrass sound type 1, spin 10, -45 to the vertical speed). The signal shot plays change1_ready.wav (as the JanusMK5, the other janus weapons). Weapon ids = Item.csv janus3 255; no HUD_StudioEvent weapon-id branch."
   },
-  "sounds": [
-    {
-      "event": "janus3",
-      "sample": "weapons/janusmk5-12.wav",
-      "when": {
-        "bparam1": 0
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0CE20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "janus3",
-      "sample": "weapons/janusmk5-2.wav",
-      "when": {
+  "models": {
+    "models/v_janus3.mdl": {
+      "note": "janus-3 (CJanus3 / CJanus3Zhc, weapon id 255)",
+      "gameId": [255],
+      "variables": {
         "bparam1": {
-          "!=": 0
+          "note": "event_args_t bparam1 (a1 + 64): 1 from the mode 2 fire (sub_181042450, [this+604] == 2), 0 from mode 1 (sub_1810429B0); PlaybackEvent call disassembly",
+          "values": [
+            {
+              "value": 0,
+              "name": "mode 1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "mode 2 (shoot2_*)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2_*",
+              "value": 1
+            }
+          ]
+        },
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) = the signal state ([this+0x25C] == 1) of the mode 1 fire: animation 4 (shoot1_signal) when set, 3 (shoot1_1) when not",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "signal"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1_signal",
+              "value": 1
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0CE20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "janus3",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 10,
-      "upAdd": -45,
-      "note": "sub_180F0CE20: EV_GetDefaultShellInfo sub_1814460F0 (forward 20, up -8, right -10) then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
-      "when": {
-        "bparam1": 0
-      }
-    }
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1_signal"
-      ],
-      "steps": [
+      "events": [
         {
-          "sound": "weapons/change1_ready.wav",
-          "note": "The signal shot (shoot1_signal, animation 4) plays weapons/change1_ready.wav (the sample is in the dstrike archive; client.dll holds it in the sound command 31 of sub_1811C45C0, a local sound). The fire handler itself plays janusmk5-12.wav; the mdl change2 5004 event plays janusmk5_change2.wav."
+          "note": "sub_180F0CE20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "janus3",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/janusmk5-12.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0CE20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "janus3",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/janusmk5-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0CE20: EV_GetDefaultShellInfo sub_1814460F0 (forward 20, up -8, right -10) then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "janus3",
+          "when": { "bparam1": 0 },
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 10,
+          "upAdd": -45
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "shoot1_signal",
+          "steps": [
+            {
+              "note": "The signal shot (shoot1_signal, animation 4) plays weapons/change1_ready.wav (the sample is in the dstrike archive; client.dll holds it in the sound command 31 of sub_1811C45C0, a local sound). The fire handler itself plays janusmk5-12.wav; the mdl change2 5004 event plays janusmk5_change2.wav.",
+              "type": "sound",
+              "path": "weapons/change1_ready.wav"
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

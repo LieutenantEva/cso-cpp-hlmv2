@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperNataKnifeD: deploy slot 2 sub_18144A5B0: draw (1), row 65 [0] nataknife_draw.wav (channel 3, volume 0.3, attenuation 2.4). Primary slot 7 sub_18144A820: slash1 (2) / slash2 (3) in turn (n = weapon + 184 mod 2); world or machine = row [7..] (channel 3, pitch 98-101), body = row [17 + n] (channel 1, pitch 100), miss = row [2 + n] (channel 3, pitch 98-101). Secondary slot 8 sub_18144AE80: hit = stap (4) / stap2 (5) in turn, world or machine = row [7..] (channel 3, pitch 98-101), body = row [12..] (channel 3, pitch 100); miss = row [4] (channel 3, pitch 98-101) and stap_miss (6) / stap_miss2 (7). All at once, attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_nataknifed.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 65 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/nataknife_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary, n = 0",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row 65 [2]: nataknife_slash1.wav, channel 3, pitch 98-101",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/nataknife_slash1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "world or machine: row 65 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "row 65 [17]: nata_hit_1.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/nata_hit_1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary, n = 1",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row 65 [3]: nataknife_slash2.wav, channel 3, pitch 98-101",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/nataknife_slash2.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "world or machine: row 65 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "row 65 [18]: nata_hit_2.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/nata_hit_2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary, hit",
+          "sequence": ["stap", "stap2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "world or machine: row 65 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body: row 65 stab [+12..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/nataknife_stap.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "secondary, miss",
+          "sequence": ["stap_miss", "stap_miss2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row 65 [4]: nataknife_stap_miss.wav, channel 3, pitch 98-101",
+              "type": "sound",
+              "path": "weapons/nataknife_stap_miss.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

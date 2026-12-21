@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBuffFiveSeven vtable 0x181D3FE68: change slot 169 sub_180ED9D30 (animation 15 changeAB + beep_AC when the mode goes A to B or C, 16 changeBC + beep_BC, 17 changeBA, 18 changeCA), secondary fire slot 167 sub_180ED8F40 (the red skill of mode C, animation 20 shoot_specialC, bufffiveseven_red_skill_fx.wav / _red_skill_start.wav; the blue skill of mode B, animation 19 shoot_specialB, the sample of slot 212 = weapons/bufffiveseven_blue_skill_start.wav), reload slot 168 sub_180ED8CE0 (direct_AB / direct_BC when the mode changed since the last reload). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/bufffiveseven-1_exp.wav (mp.dll sub_180ED6540); weapons/bufffiveseven_blue_skill_fx.wav (mp.dll sub_180ED7000); weapons/bufffiveseven_red_skill_start.wav (mp.dll sub_180ED8F40)."
+  },
+  "models": {
+    "models/v_bufffiveseven.mdl": {
+      "effects": [
+        {
+          "sequence": "changeAB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (slot 169 sub_180ED9D30): animation 15 changeAB comes with EMIT_SOUND_DYN(player, channel 0, weapons/bufffiveseven_beep_AC.wav, attenuation 0.8, pitch 100).",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_beep_AC.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "changeBC",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (slot 169): animation 16 changeBC comes with weapons/bufffiveseven_beep_BC.wav (channel 0, attenuation 0.8, pitch 100).",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_beep_BC.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_specialC",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (secondary fire, slot 167 sub_180ED8F40, mode C): the red skill plays weapons/bufffiveseven_red_skill_fx.wav (channel 0, attenuation 0.8, pitch 100) and spawns the bufffivesevenchargeattack entity (its own start sample bufffiveseven_red_skill_start.wav belongs to that entity).",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_red_skill_fx.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_specialB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (secondary fire, slot 167, mode B): the blue skill spawns the bufffivesevenstun entity whose start sample is the string of slot 212 (weapons/bufffiveseven_blue_skill_start.wav).",
+              "type": "sound",
+              "path": "weapons/bufffiveseven_blue_skill_start.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

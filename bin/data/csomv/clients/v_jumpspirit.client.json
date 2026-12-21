@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CJumpSpirit vtable 0x181B8C958: precache (slot 4) sub_180984060 (event \"jumpspirit\", entities jumpspirit_bird / jumpspirit_sentry, models ef_jumpspirit_summon / ef_jumpspirit_jump.mdl, sprite ef_jumpspirit_hit.spr). Event handler sub_180F0DDC0: iparam2 (+68) = 0 is the player's shot: jumpspirit-1.wav (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), muzzle flash and a shot trace; pshell.mdl is only looked up, no shell is ejected, and no smoke. iparam2 != 0 is the bird's shot (jumpspirit_bird_shoot.wav, tracer), an entity's, not modelled. The mdl's own sound events play jumpspirit_shoot / reload / draw / jump_spin.wav beside these. sub_1809851D0 (reset): jumpspirit_idle.wav, 2.0 s, repeat. sub_180985250 (view model animation 5 hold_start / 6 hold_loop): jumpspirit_ready.wav once and jumpspirit_spin.wav every 0.47 s, both stopped by any other animation. The secondary fire (sub_180984E80, animation 7 shootB) calls the stripped client sound stub nullsub_31; its sound comes from the server, see servers/v_jumpspirit.server.json. jumpspirit_jump1 / jump2 / bird_idle.wav are precached, no other reference in the client (jump1 / jump2: see the server json)."
+  },
+  "models": {
+    "models/v_jumpspirit.mdl": {
+      "note": "jumpspirit (CJumpSpirit, weapon id 573)",
+      "gameId": [573],
+      "events": [
+        {
+          "note": "sub_180F0DDC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every primary shot",
+          "name": "jumpspirit",
+          "type": "sound",
+          "path": "weapons/jumpspirit-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "sub_1809851D0: sub_180F55D10(jumpspirit_idle.wav, 2.0 s, repeat) + vfunc +1176; started once on the reset, so a return to idle does not restart it",
+              "type": "sound",
+              "path": "weapons/jumpspirit_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.0,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "hold_start",
+          "steps": [
+            {
+              "note": "sub_180985250: sub_180EE23A0 (local sound: channel 0, volume 1.0, attenuation 0.8, pitch 100) once when animation 5 / 6 starts",
+              "type": "sound",
+              "path": "weapons/jumpspirit_ready.wav"
+            }
+          ]
+        },
+        {
+          "sequence": ["hold_start", "hold_loop"],
+          "steps": [
+            {
+              "note": "sub_180985250: sub_180EE23A0 every 0.47 s during animations 5 / 6",
+              "type": "sound",
+              "path": "weapons/jumpspirit_spin.wav",
+              "mode": 1,
+              "loopInterval": 0.47,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "shoot", "reload", "draw", "jump", "shootB"],
+          "steps": [
+            {
+              "note": "sub_180985250: sub_180EE2450 stops both in any other animation",
+              "type": "sound",
+              "path": ["weapons/jumpspirit_ready.wav", "weapons/jumpspirit_spin.wav"],
+              "mode": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

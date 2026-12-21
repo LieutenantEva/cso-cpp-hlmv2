@@ -1,51 +1,78 @@
 {
-  "type": "client",
-  "weapon": "roboarm3 (weapon id 745)",
-  "source": "client.dll: CRoboArm1/2/3 precache sub_180B103F0; deploy vfunc +1152 sub_180B129C0, update vfunc +1168 sub_180B12B40; model table off_181BC3E68[weapon id == 745 ? 6 : 0] The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "viewModelParts": [
-    {
-      "slot": 0,
-      "model": "models/v_roboarm3_parts.mdl",
-      "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot.",
-      "states": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRoboArm3 vtable 0x181BC6518 (class 3): precache (slot 4) sub_180B103F0 (events \"roboarm_event\" -> sub_180EE65B0 and \"roboarm_event_fanfire\" -> nullsub_23, models ef_roboarm_Amode_trai1-2(x) / Bmode_fire1(x) / Bmode_fireball(x) / Cmode_ring1(x), sprites ef_roboarm_Amode_buff1(x) / hit1-2(x) / Bmode_firehit(x) / Cmode_hit1(x), the sound table off_1822F6260: draw, reload, -1, -2, B_start, B_loop, B_end, exp1, exp1_1, idle1, idle2, charge, -1_2, exp1_3, exp2); the event handler sub_180EE65B0 only stores HUD globals (dword_182483D9C / 183008228 ..., byte_18300817D / E: the combo / gauge values by bparam, local player only) and plays nothing; the deploy slot 144 sub_180B129C0 starts the idle loop (sub_180F55D10): roboarm_idle1.wav (2.668 s, repeat) for weapon id 743 and while the mode is 0, roboarm_idle2.wav (2.149 s) when the mode is on; the think slot 146 sub_180B12B40 (ids 744 / 745) follows the mode (vfunc +1488): 0 -> 1 plays roboarm_charge.wav (local sound sub_180EE23A0) and starts the idle2 loop, parts animation change_start (0.33 s), 1 -> 0 starts the idle1 loop again with change_end (0.67 s). The shots (-1 / -2 / B_start / B_end / exp samples) have no client reference (played by the server entities); the mdl events carry the draw / reload samples. The mode parts model is models/v_roboarm3_parts.mdl. Weapon id = Item.csv 745; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_roboarm3.mdl": {
+      "note": "roboarm3 (CRoboArm3, weapon id 745)",
+      "gameId": [745],
+      "events": [
         {
-          "name": "Idle",
-          "sequence": 0,
-          "note": "Sequence 0 (weapon id 743 only ever shows this)."
+          "note": "frame 0, event 5001, option \"#I551 S0.12 R2 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_A_passive",
+          "overrideEventIndex": 1
         },
         {
-          "name": "Change start",
-          "sequence": 1,
-          "note": "0.33 s when the weapon's mode turns on (vfunc +1488 0 -> 1)."
+          "note": "frame 0, event 5041, option \"#I554 S0.11 R0 F0 P30 T999 A1 L0 O0 D1 X4 H1 \": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_B_passive",
+          "overrideEventIndex": 1
         },
         {
-          "name": "Change loop",
-          "sequence": 2,
-          "note": "Up to 7 s while the mode is on."
-        },
+          "note": "frame 0, event 5001, option \"#I553 S0.12 R0 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_C",
+          "overrideEventIndex": 1
+        }
+      ],
+      "viewModelParts": [
         {
-          "name": "Change end",
-          "sequence": 3,
-          "note": "0.67 s when the mode turns off."
+          "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot.",
+          "slot": 0,
+          "path": "models/v_roboarm3_parts.mdl",
+          "states": [
+            {
+              "note": "Sequence 0 (weapon id 743 only ever shows this).",
+              "name": "Idle"
+            },
+            {
+              "note": "0.33 s when the weapon's mode turns on (vfunc +1488 0 -> 1).",
+              "name": "Change start",
+              "sequence": 1
+            },
+            {
+              "note": "Up to 7 s while the mode is on.",
+              "name": "Change loop",
+              "sequence": 2
+            },
+            {
+              "note": "0.67 s when the mode turns off.",
+              "name": "Change end",
+              "sequence": 3
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "deploy slot 144 sub_180B129C0 (weapon id 743 or mode 0): sub_180F55D10(roboarm_idle1.wav, 2.668 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/roboarm_idle1.wav",
+              "mode": 1,
+              "loopInterval": 2.668
+            }
+          ]
         }
       ]
     }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shoot_A_passive",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"#I551 S0.12 R2 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_B_passive",
-      "event": 1,
-      "note": "frame 0, event 5041, option \"#I554 S0.11 R0 F0 P30 T999 A1 L0 O0 D1 X4 H1 \": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_C",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"#I553 S0.12 R0 F0 P30 T999 A1 L0 O0 X0 H1 \": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

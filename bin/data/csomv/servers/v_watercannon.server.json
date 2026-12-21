@@ -1,79 +1,75 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_watercannon.mdl",
-  "source": "mp.dll x64 (build 10977): CWaterCannon / CWaterCannonZhc server fire sub_181631FB0 (the precache registers the three sounds and the \"watercannon\" event); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot_start"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CWaterCannon / CWaterCannonZhc server fire sub_181631FB0 (the precache registers the three sounds and the \"watercannon\" event); each step's note gives the details."
+  },
+  "models": {
+    "models/v_watercannon.mdl": {
+      "effects": [
         {
-          "sound": "weapons/watercannon_shoot_start.wav",
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            95,
-            100
-          ],
-          "note": "Server weapon code (mp.dll sub_181631FB0): the first round of a burst (flag [this+604] & 2 not set yet) sends animation 1 (shoot_start) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot_start.wav, volume 1.0, attenuation 0.52, 0, pitch 95 + RandomLong(0,5)); the client fire event sends the same animation but its sound call is nullsub_31."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "steps": [
-        {
-          "loopSound": "weapons/watercannon_shoot1.wav",
-          "interval": 0.5,
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            95,
-            100
-          ],
-          "note": "Server weapon code (mp.dll sub_181631FB0): while the button is held (animation 2, shoot1) it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot1.wav, volume 1.0, attenuation 0.52, 0, pitch 95 + RandomLong(0,5)) whenever 0.5 s have passed since the last one (this+700; the start sets it 0.1 s ahead)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot_end"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "stopSound": true,
-          "note": "Firing stops: the 0.5 s fire sound is no longer repeated."
+          "sequence": "shoot_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181631FB0): the first round of a burst (flag [this+604] & 2 not set yet) sends animation 1 (shoot_start) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot_start.wav, volume 1.0, attenuation 0.52, 0, pitch 95 + RandomLong(0,5)); the client fire event sends the same animation but its sound call is nullsub_31.",
+              "type": "sound",
+              "path": "weapons/watercannon_shoot_start.wav",
+              "channel": 1,
+              "pitch": [95, 100],
+              "attenuation": 0.52
+            }
+          ]
         },
         {
-          "sound": "weapons/watercannon_shoot_end.wav",
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll sub_181631FB0): when the button is released after firing (state [player+668] == 2) it sends animation 3 (shoot_end) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot_end.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15))."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "idle",
-        "reload",
-        "draw"
-      ],
-      "steps": [
+          "sequence": "shoot1",
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181631FB0): while the button is held (animation 2, shoot1) it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot1.wav, volume 1.0, attenuation 0.52, 0, pitch 95 + RandomLong(0,5)) whenever 0.5 s have passed since the last one (this+700; the start sets it 0.1 s ahead).",
+              "type": "sound",
+              "path": "weapons/watercannon_shoot1.wav",
+              "mode": 1,
+              "loopInterval": 0.5,
+              "channel": 1,
+              "pitch": [95, 100],
+              "attenuation": 0.52
+            }
+          ]
+        },
         {
-          "stopSound": true,
-          "note": "Not firing: no fire sound repeats."
+          "sequence": "shoot_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Firing stops: the 0.5 s fire sound is no longer repeated.",
+              "type": "sound",
+              "path": "weapons/watercannon_shoot1.wav",
+              "mode": 2,
+              "channel": 1
+            },
+            {
+              "note": "Server weapon code (mp.dll sub_181631FB0): when the button is released after firing (state [player+668] == 2) it sends animation 3 (shoot_end) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, watercannon_shoot_end.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)).",
+              "type": "sound",
+              "path": "weapons/watercannon_shoot_end.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "reload", "draw"],
+          "steps": [
+            {
+              "note": "Not firing: no fire sound repeats.",
+              "type": "sound",
+              "path": "weapons/watercannon_shoot1.wav",
+              "mode": 2,
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

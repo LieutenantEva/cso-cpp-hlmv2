@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDFPISTOL / CY23S2DFPISTOL precache (slot 4) sub_180B6D720 (shotgunshell.mdl, event \"dfpistol\" at +700; the class precaches no sample) and fire (slot 166 sub_180B6D770); fire handler sub_180EFF520 (dispatcher sub_180F56FA0): fire animation 1 (shoot), body argument 5; two gunsmoke puffs; no shell (shotgunshell.mdl is precached but the handler never ejects it); dfpistol-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 80, rays = bparam2 (a1 + 68)). CY23S2DFPISTOL (vtable 0x181C9DC18) has the same precache and fire as CDFPISTOL (vtable 0x181BDE738) and no v_y23s2dfpistol.mdl (texture skin, weapon_y23s2dfpistol.json baseWpnName dfpistol, texPrefix y23s2), so its id is listed here. Weapon ids = Item.csv dfpistol 365, y23s2dfpistol 546; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_dfpistol.mdl": {
+      "note": "dfpistol (CDFPISTOL, weapon id 365; CY23S2DFPISTOL, weapon id 546)",
+      "gameId": [365, 546],
+      "events": [
+        {
+          "note": "sub_180EFF520: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "dfpistol",
+          "type": "sound",
+          "path": "weapons/dfpistol-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFF520, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "dfpistol",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperY22S1HolySwordMB: slash chain sub_18109BC50: slash1 / 2 / 3 with y22s1holyswordmb_slash1 / 2 / 3.wav (channel 1, pitch 100); the result on the think (sub_18109B570): body = row [17] tomahawk_slash1_hit.wav, world = row [7] combatknife_wall.wav (channel 3, pitch 100). Secondary held: charge_start / charge_loop (the holysword_charge_loop.wav loop, client-side); release in the idle think slot 6: the loop stopped, charge_slash with y22s1holyswordmb_charge_slash.wav (channel 1) and holysword_cannon.wav (channel 0, the cannon; its explosion holysword_cannon_exp.wav is on the projectile, not modelled). Parry: paring, a blocked hit -> slot 25: paring_slash with y22s1holyswordmb_paring_slash.wav (channel 1) and holysword_parryattack.wav (channel 0). y22s1holyswordmb_paring_ready.wav is only precached. Client visuals: the charge sprite while charging. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_y22s1holyswordmb.mdl": {
+      "effects": [
+        {
+          "note": "slash chain (sub_18109BC50), the result on the think",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18109BC50: y22s1holyswordmb_slash1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/y22s1holyswordmb_slash1.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_18109B570 body: row 75 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "sub_18109B570 world: row 75 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "slash chain (sub_18109BC50), the result on the think",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18109BC50: y22s1holyswordmb_slash2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/y22s1holyswordmb_slash2.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_18109B570 body: row 75 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "sub_18109B570 world: row 75 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "slash chain (sub_18109BC50), the result on the think",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18109BC50: y22s1holyswordmb_slash3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/y22s1holyswordmb_slash3.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_18109B570 body: row 75 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "sub_18109B570 world: row 75 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "charged release (idle think slot 6, state 5)",
+          "sequence": "charge_slash",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 6 stops the charge loop",
+              "type": "sound",
+              "path": "weapons/holysword_charge_loop.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 6: y22s1holyswordmb_charge_slash.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/y22s1holyswordmb_charge_slash.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 6, the cannon shot: holysword_cannon.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/holysword_cannon.wav"
+            },
+            {
+              "note": "sub_18109B570 body: row 75 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "sub_18109B570 world: row 75 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "parry counter (slot 25)",
+          "sequence": "paring_slash",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 25: y22s1holyswordmb_paring_slash.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/y22s1holyswordmb_paring_slash.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 25: holysword_parryattack.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/holysword_parryattack.wav"
+            },
+            {
+              "note": "sub_18109B570 body: row 75 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "sub_18109B570 world: row 75 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

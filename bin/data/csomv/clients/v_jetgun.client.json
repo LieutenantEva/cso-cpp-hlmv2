@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CJetGun vtable 0x181B8B1B0; the class registers the event \"jetgun\" but its handler is a no-op (nullsub_24) and the client fire (slot 166 sub_180BAA220 -> sub_180BAB510) plays no sample (no-op calls): the shot sounds are server code, see ../servers/v_jetgun.server.json. The client think slot 169 (sub_180BAA550): when the animation (pev weaponanim) is 5-8 (shoot_start / shoot_loop of either mode) and the button is released it plays the sample of slot 208 (index 1, jetgun-1_end.wav) with sub_180EE23A0 (local sound: channel 0, volume 1.0, attenuation 0.8, pitch 100) and sends animation 9 + mode (shoot_end / shoot2_end). The idle sound jetgun_idle.wav (slot 196, sub_180F55D10, interval from the weapon table, not read) and the sprite ef_jetgunhit.spr are not modelled. The reload / draw / start sounds and the muzzle effects are mdl events. Weapon id = Item.csv jetgun 477; no HUD_StudioEvent weapon-id branch. HUD sound (verified 2026-12-22): weapons/jetgun_beep.wav is played by the user-message hub sub_1811C45C0 (case 55, qword_182C37AB0), not tied to an animation."
+  },
+  "models": {
+    "models/v_jetgun.mdl": {
+      "note": "jetgun (CJetGun, weapon id 477)",
+      "gameId": [477],
+      "effects": [
+        {
+          "sequence": ["shoot_end", "shoot2_end"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180BAA550 (slot 169): sub_180EE23A0(slot 208 sample 1 = jetgun-1_end.wav), the local sound played when the shooting ends",
+              "type": "sound",
+              "path": "weapons/jetgun-1_end.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

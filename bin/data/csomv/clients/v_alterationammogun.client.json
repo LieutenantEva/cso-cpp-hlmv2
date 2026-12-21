@@ -1,69 +1,168 @@
 {
-  "type": "client",
-  "weapon": "alterationammogun (weapon id 577)",
-  "source": "client.dll: precache sub_1807BE730; ISharedDataMgr::ViewModelParts slot 0 lambda sub_180E7D7B0, slot 1 sub_180E7CAB0, C-mode shot sub_180E7D130, holster clears both (sub_180E7D4B0)",
-  "viewModelParts": [
-    {
-      "slot": 0,
-      "model": "models/v_alterationammogun_parts01.mdl",
-      "note": "Ammo gauge: client sets sequence 0 with frame rate 0 and frame = 66 / max clip * clip.",
-      "states": [
-        {
-          "name": "Ammo gauge (full)",
-          "sequence": 0,
-          "frame": 66,
-          "frameRate": 0,
-          "note": "Frame 66 = full clip; frame rate 0 holds the frame."
-        },
-        {
-          "name": "Ammo gauge (half)",
-          "sequence": 0,
-          "frame": 33,
-          "frameRate": 0,
-          "note": "Frame 33 = half clip."
-        },
-        {
-          "name": "Ammo gauge (empty)",
-          "sequence": 0,
-          "frameRate": 0,
-          "note": "Frame 0 = empty clip."
-        },
-        {
-          "name": "C-mode shot",
-          "sequence": 1,
-          "note": "Sequence 1 for 1 s after a C-mode shot (sub_180E7D730), then the gauge again."
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAlterationAmmoGun vtable 0x181B19F58: precache (slot 4) sub_1807BE730 (events \"alterationammogun\" / \"alterationammogunex\" -> sub_180E7CD40 / sub_180E7CDA0, models ef_alterationammo_cmode.mdl and the parts01 / parts02 models of both weapons, sprites ef_alterationammo_bmode / cmode / hit.spr, alterationammogun-1 / -2 / -3.wav, _change_start / _change_end / _idle.wav); the ex weapon (746) has no own v_ model in any archive, so it plays this model; the handlers dispatch on bparam2 (a1 + 68): 0 sub_180EEB3D0 / sub_180EEB6E0 (mode A: for the local player the view animation 1, gunsmoke from attachment 0 (type 3, speed 3, scale 0.25, colour 10), alterationammogun-1.wav (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), a shot trace (type 131); pshell.mdl is loaded but no shell is ejected), 1 sub_180E7CE00 (mode B shootB: alterationammogun-2.wav with the same channel / attenuation / pitch, the ef_alterationammo_bmode.spr entity (not modelled), view animation 2), 2 sub_180E7D130 (mode C shootC: alterationammogun-3.wav, the ef_alterationammo_cmode.mdl entity (not modelled), view animation 3 and the parts lambdas). Deploy / idle (slot 144 sub_1807BF750) stores alterationammogun_idle.wav (1.819 s, repeat) and starts it. The parts models (ISharedDataMgr::ViewModelParts slot 0 sub_180E7D7B0 gauge, slot 1 sub_180E7CAB0 mode change with the local change_start / change_end samples) are in viewModelParts; their samples are mdl events of the parts models. Weapon id = Item.csv alterationammogun 577/746; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_alterationammogun.mdl": {
+      "note": "alterationammogun (CAlterationAmmoGun, weapon id 577/746)",
+      "gameId": [577, 746],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): the firing mode, 0 A, 1 B, 2 C",
+          "values": [
+            {
+              "value": 0,
+              "name": "A",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "B"
+            },
+            {
+              "value": 2,
+              "name": "C"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootC",
+              "value": 2
+            },
+            {
+              "sequence": "shootB",
+              "value": 1
+            },
+            {
+              "sequence": "shootA",
+              "value": 0
+            }
+          ]
         }
-      ]
-    },
-    {
-      "slot": 1,
-      "model": "models/v_alterationammogun_parts02.mdl",
-      "note": "Mode change: 0 idle, 1 change_start (0.5 s), 2 change_idle, 3 change_end (1 s), 4 shootC (1 s, sub_180E7D8B0).",
-      "states": [
+      },
+      "events": [
         {
-          "name": "Idle",
-          "sequence": 0
+          "note": "sub_180EEB3D0 / sub_180EEB6E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "alterationammogun",
+          "when": { "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/alterationammogun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
         },
         {
-          "name": "Change start",
-          "sequence": 1,
-          "note": "0.5 s, weapons/alterationammogun_change_start.wav, then Changed idle."
+          "note": "sub_180E7CE00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "alterationammogun",
+          "when": { "bparam2": 1 },
+          "type": "sound",
+          "path": "weapons/alterationammogun-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
         },
         {
-          "name": "Changed idle",
-          "sequence": 2
+          "note": "sub_180E7D130: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "alterationammogun",
+          "when": { "bparam2": 2 },
+          "type": "sound",
+          "path": "weapons/alterationammogun-3.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
         },
         {
-          "name": "Change end",
-          "sequence": 3,
-          "note": "1 s, weapons/alterationammogun_change_end.wav, then Idle."
+          "note": "sub_180EEB3D0 / sub_180EEB6E0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "alterationammogun",
+          "when": { "bparam2": 0 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "viewModelParts": [
+        {
+          "note": "Ammo gauge: client sets sequence 0 with frame rate 0 and frame = 66 / max clip * clip.",
+          "slot": 0,
+          "path": "models/v_alterationammogun_parts01.mdl",
+          "states": [
+            {
+              "note": "Frame 66 = full clip; frame rate 0 holds the frame.",
+              "name": "Ammo gauge (full)",
+              "startFrame": 66,
+              "frameRate": 0
+            },
+            {
+              "note": "Frame 33 = half clip.",
+              "name": "Ammo gauge (half)",
+              "startFrame": 33,
+              "frameRate": 0
+            },
+            {
+              "note": "Frame 0 = empty clip.",
+              "name": "Ammo gauge (empty)",
+              "frameRate": 0
+            },
+            {
+              "note": "Sequence 1 for 1 s after a C-mode shot (sub_180E7D730), then the gauge again.",
+              "name": "C-mode shot",
+              "sequence": 1
+            }
+          ]
         },
         {
-          "name": "C-mode shot",
-          "sequence": 4,
-          "note": "1 s after a C-mode shot."
+          "note": "Mode change: 0 idle, 1 change_start (0.5 s), 2 change_idle, 3 change_end (1 s), 4 shootC (1 s, sub_180E7D8B0).",
+          "slot": 1,
+          "path": "models/v_alterationammogun_parts02.mdl",
+          "states": [
+            {
+              "name": "Idle"
+            },
+            {
+              "note": "0.5 s, weapons/alterationammogun_change_start.wav, then Changed idle.",
+              "name": "Change start",
+              "sequence": 1
+            },
+            {
+              "name": "Changed idle",
+              "sequence": 2
+            },
+            {
+              "note": "1 s, weapons/alterationammogun_change_end.wav, then Idle.",
+              "name": "Change end",
+              "sequence": 3
+            },
+            {
+              "note": "1 s after a C-mode shot.",
+              "name": "C-mode shot",
+              "sequence": 4
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "deploy slot 144 sub_1807BF750: sub_180F55D10(alterationammogun_idle.wav, 1.819 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/alterationammogun_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.819
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

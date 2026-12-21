@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_blockas2.mdl is the missile form model of the CBlockAS (slot 4 sub_180841760, together with v_blockas1.mdl and blockas_missile); the missile form fire: the fire handler (see v_blockas1.client.json, bparam1 set) spawns the block missile temp entity 35 units ahead of the view, no client animation, sound or shell (not modelled). All sounds of the model are mdl events (5004: idle1/2, shoot_start, change1_1/2, change2_1/2, reload, draw1/2); shoot_end has no event and no muzzle event exists, so this file has no effects. Server side: see ../servers/v_blockas2.server.json (the sounds are tied to the sequences by the user). Verified 2026-12-22: weapons/blockas2_idle2.wav is precached and stopped together with blockas2_idle.wav (client sub_180ECF7D0 / sub_180ECF820, engine sound vfunc +16) but nothing in client.dll or mp.dll plays it."
+  },
+  "models": {
+    "models/v_blockas2.mdl": {
+      "note": "blockas2 (CBlockAS missile form, weapon id 297)",
+      "gameId": [297]
+    }
+  }
+}

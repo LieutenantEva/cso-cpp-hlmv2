@@ -1,63 +1,70 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "lightning hz-1 (CHeavyzg, weapon id 176)",
-  "source": "client.dll x64 (build 10977): CHeavyzg precache (slot 4) sub_18100F130 (heavyzg-1.wav, heavyzg_dryfire.wav, event \"heavyzg\"); fire handler sub_180F0A5C0 (dispatcher sub_180F56FA0) is the same code as the lightzg handler: fire animation 4 + RandomLong(0,2) (shoot1-3, body argument 2), one gunsmoke puff, heavyzg-1.wav every shot (attenuation 0.4), no shell, trace 8192 (shot type 35). The client fire (slot 166 sub_18100F180 -> sub_18100EA10) passes bparam1 = bparam2 = 0. HUD_StudioEvent weapon-id branch: ids 175 and 176 add 200004 to the muzzle option. Weapon id = Item.csv heavyzg 176 Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
-  "weaponIds": [
-    176
-  ],
-  "muzzleOptionAdd": 200004,
-  "sounds": [
-    {
-      "event": "heavyzg",
-      "sample": "weapons/heavyzg-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0A5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "heavyzg",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHeavyzg precache (slot 4) sub_18100F130 (heavyzg-1.wav, heavyzg_dryfire.wav, event \"heavyzg\"); fire handler sub_180F0A5C0 (dispatcher sub_180F56FA0) is the same code as the lightzg handler: fire animation 4 + RandomLong(0,2) (shoot1-3, body argument 2), one gunsmoke puff, heavyzg-1.wav every shot (attenuation 0.4), no shell, trace 8192 (shot type 35). The client fire (slot 166 sub_18100F180 -> sub_18100EA10) passes bparam1 = bparam2 = 0. HUD_StudioEvent weapon-id branch: ids 175 and 176 add 200004 to the muzzle option. Weapon id = Item.csv heavyzg 176 Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/heavyzg_dryfire.wav (mp.dll sub_1813E6000)."
+  },
+  "models": {
+    "models/v_heavyzg.mdl": {
+      "note": "lightning hz-1 (CHeavyzg, weapon id 176)",
+      "gameId": [176],
+      "precacheOnly": ["weapons/heavyzg_dryfire.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F0A5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "heavyzg",
+          "type": "sound",
+          "path": "weapons/heavyzg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F0A5C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "heavyzg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1,
+          "muzzleOptionAdd": 200004
+        },
+        {
+          "note": "shoot2 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1,
+          "muzzleOptionAdd": 200004
+        },
+        {
+          "note": "shoot3 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 6,
+          "overrideEventIndex": 1,
+          "muzzleOptionAdd": 200004
+        },
+        {
+          "type": "weaponFire",
+          "sequence": "*",
+          "id": -1,
+          "muzzleOptionAdd": 200004
         }
-      ],
-      "note": "sub_180F0A5C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/heavyzg_dryfire.wav"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 4,
-      "event": 1,
-      "note": "shoot1 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")"
-    },
-    {
-      "sequence": 5,
-      "event": 1,
-      "note": "shoot2 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")"
-    },
-    {
-      "sequence": 6,
-      "event": 1,
-      "note": "shoot3 (frame 0, event 5001, option \"#I23 S0.1 R0 F1 P30 T0.01 A1 L1 O0\")"
-    }
-  ]
+  }
 }

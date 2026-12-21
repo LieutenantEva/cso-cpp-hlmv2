@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBlockMG missile form: the missile shot (sub_180EB1910 -> sub_180EB0570) plays blockmg2-1.wav on shoot1; the empty click plays blockmg2_shoot_empty.wav on shoot_empty."
+  },
+  "models": {
+    "models/v_blockmg2.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "mp.dll sub_180EB0570 (decoded: EMIT_SOUND_DYN(player, CHAN_WEAPON 1, blockmg2-1.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00; the volume argument is not decoded, taken as 1.0). The sequence it is tied to comes from the user, not from the decompile.",
+              "type": "sound",
+              "path": "weapons/blockmg2-1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_empty",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Sample and sequence given by the user; channel, attenuation and pitch are assumed the same as the decoded missile shot sound (not decoded for this sound).",
+              "type": "sound",
+              "path": "weapons/blockmg2_shoot_empty.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

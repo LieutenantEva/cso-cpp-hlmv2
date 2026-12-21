@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSpearGunM vtable 0x181C4F1E0, precache (slot 4) sub_180D28F60 (models/spearm.mdl, spearm2.mdl, the six speargun_wood / metal / stone 1-2.wav impact sounds, speargunm-1.wav, speargunm_empty.wav, event \"speargunm\") and fire (slot 166 sub_180D29160, plays speargunm_empty.wav through sub_180EE23A0 on an empty shot). The \"speargunm\" event handler sub_180F3AFB0 (dispatcher sub_180F56FA0) only computes the shot origin and direction: no animation, no sound, no shell, no smoke. The shot sound speargunm-1.wav and the animation are the server's (servers/v_speargunm.server.json); the spear is a server projectile and its wood / metal / stone sounds are impact sounds. v_speargunm.mdl has no muzzle event, so shotSequences marks shoot1-3 as shots. Weapon id = Item.csv speargunm 432; no HUD_StudioEvent weapon-id branch. Bolt impact (verified 2026-12-22): speargun_metal1.wav, speargun_metal2.wav, speargun_wood1.wav and speargun_wood2.wav are the bolt entity's wall sounds by texture type (mp.dll); speargunm_empty.wav is the client fire code's dry-fire sound (sub_180D29160 -> sub_180EE23A0 when the clip is empty, then 1.0 s until the next try), no animation goes with it."
+  },
+  "models": {
+    "models/v_speargunm.mdl": {
+      "note": "speargun m (CSpearGunM, weapon id 432)",
+      "gameId": [432],
+      "precacheOnly": ["weapons/speargunm_empty.wav"],
+      "events": [
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shoot1", "shoot2", "shoot3"]
+        }
+      ]
+    }
+  }
+}

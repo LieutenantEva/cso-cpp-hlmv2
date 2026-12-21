@@ -1,69 +1,56 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "spas-12 desert (CSPAS12DESERT, weapon id 551)",
-  "source": "client.dll x64 (build 10977): CSPAS12DESERT vtable 0x181C49BE8, precache (slot 4) sub_180D0F4D0 is a thunk to CSPAS12's sub_1811503E0 (spas12-1.wav, shotgunshell.mdl, event \"spas12\"); fire handler sub_180F30F50 (dispatcher sub_180F56FA0) branches on iparam1 (a1 + 56): 137 plays fire animation 1 + RandomLong(0,1) (shoot1-2) and spas12-1.wav; 138 / 146 (spas12ex / spas12ex2) play animation 7 (shoot3) and spas12ex-1.wav when bparam1 (a1 + 64) is set, else shoot1-2 and spas12-1.wav (attenuation 0.52); any other iparam1 plays no animation and no sound. shotgunshell.mdl from attachment 1 (forward 22, up -9, right -11 for cl_righthand 0 / +11 otherwise), velocity x1.25 -50, sound type 2, spin 3. The client fire code (slot 166 sub_181150430, shared by CSPAS12 / CSPAS12DESERT / CSPAS12Zhc) sends \"spas12\" with iparam1 = 137 (constant) and bparam1 = 0. Reload: see \"sequenceEffects\" (mp.dll slot 168 sub_18145ACD0, shared with CKSG12). The game ships its own v_spas12desert.mdl (same sequences and events as v_spas12.mdl). Weapon id = Item.csv spas12desert 551; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    551
-  ],
-  "sounds": [
-    {
-      "event": "spas12",
-      "sample": "weapons/spas12-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F30F50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot (iparam1 137)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "spas12",
-      "model": "models/shotgunshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 3,
-      "bounce": 2,
-      "velocityScale": 1.25,
-      "upAdd": -50,
-      "note": "sub_180F30F50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "spas12",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSPAS12DESERT vtable 0x181C49BE8, precache (slot 4) sub_180D0F4D0 is a thunk to CSPAS12's sub_1811503E0 (spas12-1.wav, shotgunshell.mdl, event \"spas12\"); fire handler sub_180F30F50 (dispatcher sub_180F56FA0) branches on iparam1 (a1 + 56): 137 plays fire animation 1 + RandomLong(0,1) (shoot1-2) and spas12-1.wav; 138 / 146 (spas12ex / spas12ex2) play animation 7 (shoot3) and spas12ex-1.wav when bparam1 (a1 + 64) is set, else shoot1-2 and spas12-1.wav (attenuation 0.52); any other iparam1 plays no animation and no sound. shotgunshell.mdl from attachment 1 (forward 22, up -9, right -11 for cl_righthand 0 / +11 otherwise), velocity x1.25 -50, sound type 2, spin 3. The client fire code (slot 166 sub_181150430, shared by CSPAS12 / CSPAS12DESERT / CSPAS12Zhc) sends \"spas12\" with iparam1 = 137 (constant) and bparam1 = 0. Reload: see \"sequenceEffects\" (mp.dll slot 168 sub_18145ACD0, shared with CKSG12). The game ships its own v_spas12desert.mdl (same sequences and events as v_spas12.mdl). Weapon id = Item.csv spas12desert 551; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_spas12desert.mdl": {
+      "note": "spas-12 desert (CSPAS12DESERT, weapon id 551)",
+      "gameId": [551],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F30F50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot (iparam1 137)",
+          "name": "spas12",
+          "type": "sound",
+          "path": "weapons/spas12-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.35,
-          "color": [
-            9,
-            9,
-            9
-          ],
-          "framerate": 35
+          "note": "sub_180F30F50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "spas12",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F30F50, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "spas12",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F30F50, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

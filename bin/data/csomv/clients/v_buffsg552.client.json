@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBuffSG552 / CBuffSG552Zhc precache (slot 4) sub_180891820 (buffsg552-1.wav, rshell.mdl, event \"buffsg552\") and fire (slot 166 sub_180891870 -> sub_180895C60 / sub_180895DD0); fire handler sub_180EF4F20 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot, shoot2, shoot3), body argument 2; three gunsmoke puffs; an rshell.mdl shell (EV_EjectBrass sound type 1, spin 17, velocity * 1.5, then * 1.5 - 50 to the vertical speed); buffsg552-1.wav every shot (attenuation 0.4). A shot trace follows (sub_180EDAE80, type 12, 2 rays). CBuffSG552Zhc (buffsg552zhc 723) has the same precache and fire and no v_buffsg552zhc.mdl, so its id is listed here. The buffsg552ex (514) has its own handler. Weapon ids = Item.csv buffsg552 338, buffsg552zhc 723; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_buffsg552.mdl": {
+      "note": "buffsg552 (CBuffSG552, weapon id 338; CBuffSG552Zhc, weapon id 723)",
+      "gameId": [338, 723],
+      "events": [
+        {
+          "note": "sub_180EF4F20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "buffsg552",
+          "type": "sound",
+          "path": "weapons/buffsg552-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF4F20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only",
+          "name": "buffsg552",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180EF4F20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "buffsg552",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot (frame 1, event 5001, option \"#I52 S0.1 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot (frame 2, event 5001, option \"#I53 S0.1 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2 (frame 1, event 5001, option \"#I52 S0.12 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 2, event 5001, option \"#I53 S0.1 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot3 (frame 1, event 5001, option \"#I52 S0.14 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot3 (frame 2, event 5001, option \"#I53 S0.1 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 2
+        }
+      ]
+    }
+  }
+}

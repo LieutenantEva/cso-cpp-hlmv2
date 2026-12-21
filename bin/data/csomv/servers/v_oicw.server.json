@@ -1,38 +1,39 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_oicw.mdl",
-  "source": "mp.dll x64 (build 10977): the server weapon code that plays the fire sound (sub_1814EB080); the client event handler plays none, each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "grenade_shoot1"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the server weapon code that plays the fire sound (sub_1814EB080); the client event handler plays none, each step's note gives the details."
+  },
+  "models": {
+    "models/v_oicw.mdl": {
+      "effects": [
         {
-          "sound": "weapons/oicw_grenade_shoot1.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "note": "Server weapon code: COICW / COICWZhc slot 166 sub_1814E5890 -> grenade launch sub_1814EB080 (mp.dll) spawns the grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/oicw_grenade_shoot1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly, as for the M32): oicw_grenade_shoot1.wav while grenades are left after the shot, oicw_grenade_shoot2.wav for the last one; the client \"oicw2\" event animates grenade_shoot1 / grenade_shoot2 accordingly."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "grenade_shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "grenade_shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: COICW / COICWZhc slot 166 sub_1814E5890 -> grenade launch sub_1814EB080 (mp.dll) spawns the grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/oicw_grenade_shoot1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly, as for the M32): oicw_grenade_shoot1.wav while grenades are left after the shot, oicw_grenade_shoot2.wav for the last one; the client \"oicw2\" event animates grenade_shoot1 / grenade_shoot2 accordingly.",
+              "type": "sound",
+              "path": "weapons/oicw_grenade_shoot1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        },
         {
-          "sound": "weapons/oicw_grenade_shoot2.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "note": "Server weapon code: COICW / COICWZhc slot 166 sub_1814E5890 -> grenade launch sub_1814EB080 (mp.dll) spawns the grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/oicw_grenade_shoot2.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly, as for the M32): oicw_grenade_shoot1.wav while grenades are left after the shot, oicw_grenade_shoot2.wav for the last one; the client \"oicw2\" event animates grenade_shoot1 / grenade_shoot2 accordingly."
+          "sequence": "grenade_shoot2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: COICW / COICWZhc slot 166 sub_1814E5890 -> grenade launch sub_1814EB080 (mp.dll) spawns the grenade and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/oicw_grenade_shoot2.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (volume xmm3 = dword_181BE8EA0 and attenuation dword_181BE278C read from the disassembly, as for the M32): oicw_grenade_shoot1.wav while grenades are left after the shot, oicw_grenade_shoot2.wav for the last one; the client \"oicw2\" event animates grenade_shoot1 / grenade_shoot2 accordingly.",
+              "type": "sound",
+              "path": "weapons/oicw_grenade_shoot2.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

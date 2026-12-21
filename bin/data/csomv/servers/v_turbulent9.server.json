@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperTurbulent9: deploy slot 2: draw (3), no helper sound. Primary slot 7 sub_181121DC0: slash1 (1) / slash2 (2) in turn with off_182475150 row [2 + n] turbulent9_slash1 / 2.wav (channel 1, pitch 100), think after 0.2 s -> slot 9 -> sub_181122840: a cone, any body = row [17..] turbulent9_hit1 / 2.wav (channel 1, pitch 100); nothing hit: a trace, world = turbulent9_metal1 / 2 (metal / grate / vent surfaces), turbulent9_wood1 / 2 (wood) or turbulent9_stone1 / 2.wav (else), played at the hit point (sub_18193AC80); no miss sound. Secondary slot 8 sub_181121F90: slash3_ready (4), after 0.6 s slot 10: slash3_idle (5) while the button is held; on release slash3_hit_start (6), 0.14 s later slash3_hit_idle (7): the damage (sub_181122840) every 0.13 s, each round with weapons/turbulent9_slash3_hit_idle.wav (channel 1, pitch 100), for the props number of rounds; then slash3_hit_end (8). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_turbulent9.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [2]: turbulent9_slash1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/turbulent9_slash1.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 body row [17..]: row 52 hit [+17..], channel 1, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/turbulent9_hit1.wav", "weapons/turbulent9_hit2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 world: stone / metal / wood pair by the surface (sub_18193AC80 at the hit point, attenuation 0.8): turbulent9_stone1.wav, turbulent9_stone2.wav, turbulent9_metal1.wav, turbulent9_metal2.wav, turbulent9_wood1.wav, turbulent9_wood2.wav, channel 0, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/turbulent9_stone1.wav",
+                "weapons/turbulent9_stone2.wav",
+                "weapons/turbulent9_metal1.wav",
+                "weapons/turbulent9_metal2.wav",
+                "weapons/turbulent9_wood1.wav",
+                "weapons/turbulent9_wood2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [3]: turbulent9_slash2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/turbulent9_slash2.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 body row [17..]: row 52 hit [+17..], channel 1, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/turbulent9_hit1.wav", "weapons/turbulent9_hit2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 world: stone / metal / wood pair by the surface (sub_18193AC80 at the hit point, attenuation 0.8): turbulent9_stone1.wav, turbulent9_stone2.wav, turbulent9_metal1.wav, turbulent9_metal2.wav, turbulent9_wood1.wav, turbulent9_wood2.wav, channel 0, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/turbulent9_stone1.wav",
+                "weapons/turbulent9_stone2.wav",
+                "weapons/turbulent9_metal1.wav",
+                "weapons/turbulent9_metal2.wav",
+                "weapons/turbulent9_wood1.wav",
+                "weapons/turbulent9_wood2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "the spinning hits (the first round)",
+          "sequence": "slash3_hit_idle",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 case 6: turbulent9_slash3_hit_idle.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/turbulent9_slash3_hit_idle.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 body row [17..]: row 52 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/turbulent9_hit1.wav", "weapons/turbulent9_hit2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "sub_181122840 world: stone / metal / wood pair by the surface (sub_18193AC80 at the hit point, attenuation 0.8): turbulent9_stone1.wav, turbulent9_stone2.wav, turbulent9_metal1.wav, turbulent9_metal2.wav, turbulent9_wood1.wav, turbulent9_wood2.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/turbulent9_stone1.wav",
+                "weapons/turbulent9_stone2.wav",
+                "weapons/turbulent9_metal1.wav",
+                "weapons/turbulent9_metal2.wav",
+                "weapons/turbulent9_wood1.wav",
+                "weapons/turbulent9_wood2.wav"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

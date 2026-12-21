@@ -1,0 +1,56 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCrow11 precache (slot 4) sub_180B59FC0 (crow11-1.wav, shotgunshell.mdl, event \"crow11\") and fire (slot 166 sub_180B5A010); fire handler sub_180EFBD10 (dispatcher sub_180F56FA0) is the shared shotgun helper sub_180F36DF0(args, 1, shotgunshell.mdl, crow11-1.wav, 18) and sets no argument itself (the spread and the pellet count come from the event): fire animation 1 + RandomLong(0,1) (both sequences are named shoot), body argument 2, two gunsmoke puffs and a shotgunshell.mdl ejected (EV_EjectBrass sound type 2, spin 3, velocity * 1.25, -50 to the vertical speed); crow11-1.wav every shot (attenuation 0.52). The reload sounds are mdl events. Weapon id = Item.csv crow11 341; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_crow11.mdl": {
+      "note": "crow11 (CCrow11, weapon id 341)",
+      "gameId": [341],
+      "events": [
+        {
+          "note": "sub_180F36DF0 (from sub_180EFBD10): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "crow11",
+          "type": "sound",
+          "path": "weapons/crow11-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFBD10 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "crow11",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "crow11",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

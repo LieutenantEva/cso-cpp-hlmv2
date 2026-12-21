@@ -1,38 +1,39 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_firecracker.mdl",
-  "source": "mp.dll x64 (build 10977): the firecracker fire code sub_1813C0000 / sub_1813C0500 (CFireCracker precache sub_1813BFF60).",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the firecracker fire code sub_1813C0000 / sub_1813C0500 (CFireCracker precache sub_1813BFF60). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/firecracker_explode.wav (mp.dll sub_180A71340, mp.dll sub_180C5FA30, mp.dll sub_1813BD550); weapons/firecracker-wick.wav (mp.dll sub_180BDD390, mp.dll sub_1813BE540)."
+  },
+  "models": {
+    "models/v_firecracker.mdl": {
+      "effects": [
         {
-          "sound": "weapons/firecracker-1.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "note": "mp.dll fire code sub_1813C0000 (sub_1813C0500 is the same for other game modes) decrements the clip, spawns the firecracker_rocket (sub_180BDD170), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/firecracker-1.wav while the clip is not empty, volume 0.7, attenuation 0.8, 0, pitch 100) and PLAYBACK_EVENT_FULL \"firecracker\" with bparam1 = the clip left (> 0 -> client animation 1 = shoot1)"
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "mp.dll fire code sub_1813C0000 (sub_1813C0500 is the same for other game modes) decrements the clip, spawns the firecracker_rocket (sub_180BDD170), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/firecracker-1.wav while the clip is not empty, volume 0.7, attenuation 0.8, 0, pitch 100) and PLAYBACK_EVENT_FULL \"firecracker\" with bparam1 = the clip left (> 0 -> client animation 1 = shoot1)",
+              "type": "sound",
+              "path": "weapons/firecracker-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        },
         {
-          "sound": "weapons/firecracker-2.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "note": "mp.dll fire code sub_1813C0000 (sub_1813C0500 is the same for other game modes) decrements the clip, spawns the firecracker_rocket (sub_180BDD170), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/firecracker-2.wav when this shot empties the clip, volume 0.7, attenuation 0.8, 0, pitch 100) and PLAYBACK_EVENT_FULL \"firecracker\" with bparam1 = the clip left (0 -> client animation 2 = shoot2)"
+          "sequence": "shoot2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "mp.dll fire code sub_1813C0000 (sub_1813C0500 is the same for other game modes) decrements the clip, spawns the firecracker_rocket (sub_180BDD170), then EMIT_SOUND_DYN (sub_181920A00: player, CHAN_ITEM 3, weapons/firecracker-2.wav when this shot empties the clip, volume 0.7, attenuation 0.8, 0, pitch 100) and PLAYBACK_EVENT_FULL \"firecracker\" with bparam1 = the clip left (0 -> client animation 2 = shoot2)",
+              "type": "sound",
+              "path": "weapons/firecracker-2.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

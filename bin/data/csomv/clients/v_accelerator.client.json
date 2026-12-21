@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAccelerator vtable 0x181B11E18 (CSimpleWpn<CAccelerator> 0x181B11710), precache (slot 4) sub_1807A2060 (event \"accelerator\" -> sub_180EEAD90, accelerator_shot, ef_accelerator.mdl, accelerator_idle.wav). The handler: weapon animation 5 (shoot_b) when bparam2 is set, 9 (shoot_last) when bparam1 is set, else 3 + RandomLong(0,1) (shoot_a1 / shoot_a2), then one sample through the engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)): iparam1 <= 0 -> accelerator_a-1.wav (accelerator_a-2.wav with bparam2), iparam1 > 0 -> accelerator_b-1.wav (accelerator_b-2.wav with bparam2). No shell, no smoke. The think (slot 146 sub_1807A2A30) starts accelerator_idle.wav through sub_180F55D10 (interval 4.887 s) + vfunc +1176 when the weapon state [this+604] turns 1 and stops it (vfunc +1192, sub_180F55C30) when it leaves 1: the variable state604."
+  },
+  "models": {
+    "models/v_accelerator.mdl": {
+      "note": "accelerator (weapon id 579)",
+      "gameId": [579],
+      "variables": {
+        "iparam1": {
+          "note": "event_args_t iparam1 (a1 + 56): above 0 picks the b samples (accelerator_b-1 / -2.wav)",
+          "values": [
+            {
+              "value": 0,
+              "name": "0 (a samples)",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1 (b samples)"
+            }
+          ]
+        },
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): animation 9 (shoot_last)",
+          "values": [
+            {
+              "value": 0,
+              "name": "no",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot_last"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_last",
+              "value": 1
+            }
+          ]
+        },
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): animation 5 (shoot_b) and the -2 samples",
+          "values": [
+            {
+              "value": 0,
+              "name": "no",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot_b"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_b",
+              "value": 1
+            }
+          ]
+        },
+        "state604": {
+          "note": "Weapon state [this+604]; 1 runs the idle sound (slot 146). What sets it is server code",
+          "values": [
+            {
+              "value": 0,
+              "name": "other",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1 (idle sound)"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EEAD90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "accelerator",
+          "when": { "iparam1": {"<=": 0}, "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/accelerator_a-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EEAD90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "accelerator",
+          "when": { "iparam1": {"<=": 0}, "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/accelerator_a-2.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EEAD90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "accelerator",
+          "when": { "iparam1": {">": 0}, "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/accelerator_b-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EEAD90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "accelerator",
+          "when": { "iparam1": {">": 0}, "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/accelerator_b-2.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "the fire event sends these animations, which have no muzzle event: one shot at their start",
+          "type": "weaponFire",
+          "sequence": ["shoot_a1", "shoot_a2", "shoot_last"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "*",
+          "when": { "state604": 1 },
+          "steps": [
+            {
+              "note": "slot 146 sub_1807A2A30 -> sub_180F55D10(interval 4.887 s)",
+              "type": "sound",
+              "path": "weapons/accelerator_idle.wav",
+              "mode": 1,
+              "loopInterval": 4.887,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "*",
+          "when": { "state604": 0 },
+          "steps": [
+            {
+              "note": "slot 146: the state left 1, vfunc +1192 stops it",
+              "type": "sound",
+              "path": ["weapons/accelerator_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

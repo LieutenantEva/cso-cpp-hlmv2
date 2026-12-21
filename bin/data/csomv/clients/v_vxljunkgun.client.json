@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlJunkGun precache (slot 4) sub_180DD0820 (vxllonggun-1.wav, vxljunkgun_slash.wav, vxljunkgun_slash_miss.wav, event \"vxljunkgun\") and fire (slot 166 sub_180DD0880); fire handler sub_180F47AB0 (dispatcher sub_180F56FA0): animation 1 (shoot), body argument 2; the long gun's sample: vxllonggun-1.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 87 + RandomLong(0,18)); no shell, no smoke, no shot trace. The shoot sequence also has the mdl event vxljunkgun_shoot.wav, and idle vxljunkgun_idle.wav (client slot 167 sub_180EE2290 stops both). The slash (slash 3 / slash_miss 4) sends no event: its sounds are server code, see ../servers/v_vxljunkgun.server.json. Weapon id = Item.csv vxljunkgun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxljunkgun.mdl": {
+      "note": "vxljunkgun (CVxlJunkGun, weapon id 366)",
+      "gameId": [366],
+      "precacheOnly": ["weapons/vxljunkgun_slash.wav", "weapons/vxljunkgun_slash_miss.wav"],
+      "events": [
+        {
+          "note": "sub_180F47AB0: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "vxljunkgun",
+          "type": "sound",
+          "path": "weapons/vxllonggun-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        }
+      ]
+    }
+  }
+}

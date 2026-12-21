@@ -1,22 +1,23 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "crossbow cls (CCrossBowCls, weapon id 572)",
-  "source": "client.dll x64 (build 10977): CCrossBowCls vtable 0x181B6A8E8, precache (slot 4) sub_1808D1740 is a thunk to CCrossbow's sub_180FC90D0 (crossbow-1.wav, event \"crossbow1\"). fire handler sub_180EFAD30 (dispatcher sub_180F56FA0) plays crossbow-1.wav (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)) and, for the local view model, fire animation 1 (shoot); it never calls EV_EjectBrass (no shell) and \"crossbow_bolt\" only goes to a stubbed precache. The game ships its own v_crossbowcls.mdl (same sequences and events as v_crossbow.mdl); build 10977's client names no models/v_crossbowcls.mdl (the deploy is CCrossbow's, models/v_crossbow.mdl). Weapon id = Item.csv crossbowcls 572; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    572
-  ],
-  "sounds": [
-    {
-      "event": "crossbow1",
-      "sample": "weapons/crossbow-1.wav",
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        93,
-        108
-      ],
-      "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCrossBowCls vtable 0x181B6A8E8, precache (slot 4) sub_1808D1740 is a thunk to CCrossbow's sub_180FC90D0 (crossbow-1.wav, event \"crossbow1\"). fire handler sub_180EFAD30 (dispatcher sub_180F56FA0) plays crossbow-1.wav (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)) and, for the local view model, fire animation 1 (shoot); it never calls EV_EjectBrass (no shell) and \"crossbow_bolt\" only goes to a stubbed precache. The game ships its own v_crossbowcls.mdl (same sequences and events as v_crossbow.mdl); build 10977's client names no models/v_crossbowcls.mdl (the deploy is CCrossbow's, models/v_crossbow.mdl). Weapon id = Item.csv crossbowcls 572; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_crossbowcls.mdl": {
+      "note": "crossbow cls (CCrossBowCls, weapon id 572)",
+      "gameId": [572],
+      "events": [
+        {
+          "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot",
+          "name": "crossbow1",
+          "type": "sound",
+          "path": "weapons/crossbow-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        }
+      ]
     }
-  ]
+  }
 }

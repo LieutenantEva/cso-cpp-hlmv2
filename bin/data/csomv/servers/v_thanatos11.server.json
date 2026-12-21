@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CThanatos11 / CThanatos11Zhc reload (CSimpleWpn<CThanatos11Zhc> vtable slot 168) sub_181592860, in reload state 1, calls the shared shotgun reload sub_181958D60 with the animation 11 (insert_reload) when [this+0x210] != 0, else 13 (start_reload), and its own sample \"weapons/thanatos11_insert_reload.wav\" with the no-sound flag 0, so the sample plays on each insert (as balrog11). The mdl's insert_reload event plays ksg12_insert.wav beside it."
+  },
+  "models": {
+    "models/v_thanatos11.mdl": {
+      "effects": [
+        {
+          "sequence": "insert_reload",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181958D60, state 1 of the shotgun reload): EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/thanatos11_insert_reload.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)) sent just before the insert animation",
+              "type": "sound",
+              "path": "weapons/thanatos11_insert_reload.wav",
+              "channel": 3,
+              "pitch": [85, 116]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

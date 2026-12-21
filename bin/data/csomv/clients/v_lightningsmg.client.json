@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLightningSMG precache (slot 4) sub_180A9E870 (calls the bison precache sub_180823900, registers event \"lightningsmg\" itself, loads ef_lightningsmg.mdl, ef_lightningsmg_missile.spr, ef_lightningsmg_explo.spr, lightningsmg-1.wav, lightningsmg-2.wav, lightningsmg-2_exp.wav, lightningsmg_idle.wav, _idle2.wav, _idle3.wav) and fire (slot 166 sub_180A9EB00 (calls the bison fire sub_180823950, then sets the charge counters)); fire handler sub_180F13620 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; one gunsmoke puff; a pshell.mdl shell (EV_EjectBrass sound type 1, spin 13, -50 to the vertical speed); lightningsmg-1.wav every shot (attenuation 0.64). A shot trace follows (sub_180EDAE80, type 1, 2 rays). The handler is the bison's with the sample changed. The charge sequences (6 charge1, 7 charge_finish, 8 charge2, 9 charge_shoot) are not this event: it always plays shoot1-3, so their muzzle events are in shotSkipEvents; the client only plays the looping idle sounds for them, see \"sequenceEffects\" (the charged shot's missile and its sounds, lightningsmg-2.wav and -2_exp.wav, are not played by any client or mp.dll code that references them). Weapon id = Item.csv lightningsmg; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_lightningsmg.mdl": {
+      "note": "lightningsmg (CLightningSMG, weapon id 565)",
+      "gameId": [565],
+      "precacheOnly": ["weapons/lightningsmg-2.wav"],
+      "events": [
+        {
+          "note": "sub_180F13620: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "lightningsmg",
+          "type": "sound",
+          "path": "weapons/lightningsmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F13620: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "lightningsmg",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F13620, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "lightningsmg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "charge_finish (frame 0, event 5001, option \"#I350 S0.1 R0 F0 P30 T999 A1 L0 O0 X0 H1\"): the end of the charge, not a shot; the \"lightningsmg\" fire event always starts a shoot1 animation (3 + RandomLong(0,2)), so no fire sound, shell or smoke",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 7,
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_finish (frame 0, event 5011, option \"#I348 S0.05 R0 F0 P30 T999 A1 L0 O0 X1 U1 H1\"): not a shot: effect only, the \"lightningsmg\" fire event always starts shoot1-3",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 7,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge2 (frame 0, event 5011, option \"#I348 S0.05 R0 F0 P30 T999 A1 L0 O0 X1 U1 H1\"): not a shot: effect only, the \"lightningsmg\" fire event always starts shoot1-3",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 8,
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge2 (frame 15, event 5011, option \"#I351 S0.05 R0 F0 P30 T999 A1 L0 O0 X1 U1 H1\"): not a shot: effect only, the \"lightningsmg\" fire event always starts shoot1-3",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 8,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shoot (frame 0, event 5001, option \"#I349 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): the charged shot is not the \"lightningsmg\" fire event (that one starts shoot1-3), so it plays no lightningsmg-1.wav, shell or smoke here; lightningsmg-2.wav / -2_exp.wav are only precached (client and mp.dll)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 9,
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle", "reload", "draw", "shoot1", "charge_shoot"],
+          "steps": [
+            {
+              "note": "CLightningSMG idle sound think (sub_180A9EDC0) runs on the view model sequence (view entity +668): any sequence other than 6-8 with ammo in the clip (vfunc +1488 > 0) and state != 1: vfunc +1192 stops the stored idle sound, sub_180F55D10(idle, 3.7, repeat) and +1176 starts it; state 1 keeps it running. With an empty clip it stops the idle sound instead (the viewer assumes a loaded clip). The deploy (sub_180A9ED90) starts the same sound.",
+              "type": "sound",
+              "path": ["weapons/lightningsmg_idle2.wav", "weapons/lightningsmg_idle3.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningsmg_idle.wav",
+              "mode": 1,
+              "loopInterval": 3.7,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "charge1",
+          "steps": [
+            {
+              "note": "CLightningSMG idle sound think (sub_180A9EDC0) runs on the view model sequence (view entity +668): sequence 6 (charge1), state != 2: vfunc +1192 stops the stored idle sound, sub_180F55D10(idle2, 2.758, repeat) and +1176 starts it.",
+              "type": "sound",
+              "path": ["weapons/lightningsmg_idle.wav", "weapons/lightningsmg_idle3.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningsmg_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.758,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_finish", "charge2"],
+          "steps": [
+            {
+              "note": "CLightningSMG idle sound think (sub_180A9EDC0) runs on the view model sequence (view entity +668): sequences 7-8 (charge_finish, charge2), state != 3: vfunc +1192 stops the stored idle sound, sub_180F55D10(idle3, 2.467, repeat) and +1176 starts it.",
+              "type": "sound",
+              "path": ["weapons/lightningsmg_idle.wav", "weapons/lightningsmg_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningsmg_idle3.wav",
+              "mode": 1,
+              "loopInterval": 2.467,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_finish", "charge_shoot"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "user: lightningsmg-2_exp.wav plays each time charge_finish or charge_shoot starts, every loop (no client or mp.dll code references the sample, it is only precached)",
+              "type": "sound",
+              "path": "weapons/lightningsmg-2_exp.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

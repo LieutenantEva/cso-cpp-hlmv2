@@ -1,188 +1,186 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "monkey weapon set 2 (CMonkeyWPNSet2, weapon id 238)",
-  "source": "client.dll x64 (build 10977): CMonkeyWPNSet2 precache (slot 4) sub_180C86CE0 (monkeyswpnset2-1.wav, pshell.mdl, events infinity_left/right_rapid0/1 and _single, the INFINITY's) and fire (slot 166 sub_180C86DC0 / slot 167 sub_180C87080 -> sub_180C86310): the INFINITY fire handlers (sub_180F0BF80..sub_180F0C580 -> sub_180ED2BB0, dispatcher sub_180F56FA0) with bparam1 = 1: the sound is monkeyswpnset2-1.wav (attenuation 0.8) and no shell is ejected; bparam2 = 1 from the secondary (rapid) attack never reaches a shell. Animations: shoot_left / shoot_right for single shots, SP_shoot_* for rapid fire, as the INFINITY. Weapon id = Item.csv monkeywpnset2 238; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "weaponIds": [
-    238
-  ],
-  "variables": {
-    "fire": {
-      "note": "single shot or rapid fire: the infinity_*_single events play shoot_left / shoot_right (and *last), the infinity_*_rapid0/1 events SP_shoot_* / sp_shoot_*last, so the sequence label tells which; the shells differ",
-      "default": "single",
-      "values": [
-        "single",
-        "rapid"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMonkeyWPNSet2 precache (slot 4) sub_180C86CE0 (monkeyswpnset2-1.wav, pshell.mdl, events infinity_left/right_rapid0/1 and _single, the INFINITY's) and fire (slot 166 sub_180C86DC0 / slot 167 sub_180C87080 -> sub_180C86310): the INFINITY fire handlers (sub_180F0BF80..sub_180F0C580 -> sub_180ED2BB0, dispatcher sub_180F56FA0) with bparam1 = 1: the sound is monkeyswpnset2-1.wav (attenuation 0.8) and no shell is ejected; bparam2 = 1 from the secondary (rapid) attack never reaches a shell. Animations: shoot_left / shoot_right for single shots, SP_shoot_* for rapid fire, as the INFINITY. Weapon id = Item.csv monkeywpnset2 238; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index."
+  },
+  "models": {
+    "models/v_monkeywpnset2.mdl": {
+      "note": "monkey weapon set 2 (CMonkeyWPNSet2, weapon id 238)",
+      "gameId": [238],
+      "variables": {
+        "fire": {
+          "note": "single shot or rapid fire: the infinity_*_single events play shoot_left / shoot_right (and *last), the infinity_*_rapid0/1 events SP_shoot_* / sp_shoot_*last, so the sequence label tells which; the shells differ",
+          "values": [
+            {
+              "value": "single",
+              "name": "single",
+              "isDefault": true
+            },
+            {
+              "value": "rapid",
+              "name": "rapid"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "sp_shoot_*",
+              "value": "rapid"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "sp_shoot_*",
-          "value": "rapid"
+          "note": "sub_180ED2BB0 (left gun; also infinity_left_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)) (CMonkeyWPNSet2 sends bparam1 = 1: monkeyswpnset2-1.wav instead of infi-1.wav)",
+          "name": "infinity_left_single",
+          "id": 5001,
+          "type": "sound",
+          "path": "weapons/monkeyswpnset2-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180ED2BB0 (right gun; also infinity_right_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)) (CMonkeyWPNSet2 sends bparam1 = 1: monkeyswpnset2-1.wav instead of infi-1.wav)",
+          "name": "infinity_right_single",
+          "id": 5011,
+          "type": "sound",
+          "path": "weapons/monkeyswpnset2-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "infinity_left_single",
+          "id": 5001,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "infinity_right_single",
+          "id": 5011,
+          "type": "smoke",
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_left",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_leftlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_right",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_rightlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "SP_shoot_left1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "SP_shoot_left2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "SP_shoot_right1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "SP_shoot_right2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "sp_shoot_leftlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "sp_shoot_rightlast",
+          "overrideEventIndex": 1
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "infinity_left_single",
-      "sample": "weapons/monkeyswpnset2-1.wav",
-      "muzzleEvent": 5001,
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180ED2BB0 (left gun; also infinity_left_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)) (CMonkeyWPNSet2 sends bparam1 = 1: monkeyswpnset2-1.wav instead of infi-1.wav)"
-    },
-    {
-      "event": "infinity_right_single",
-      "sample": "weapons/monkeyswpnset2-1.wav",
-      "muzzleEvent": 5011,
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180ED2BB0 (right gun; also infinity_right_rapid0/1): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)) (CMonkeyWPNSet2 sends bparam1 = 1: monkeyswpnset2-1.wav instead of infi-1.wav)"
-    }
-  ],
-  "shells": [],
-  "smoke": [
-    {
-      "event": "infinity_left_single",
-      "muzzleEvent": 5001,
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "infinity_right_single",
-      "muzzleEvent": 5011,
-      "attachment": 1,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180ED2BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shoot_left",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_leftlast",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_right",
-      "event": 1,
-      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_rightlast",
-      "event": 1,
-      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "SP_shoot_left1",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "SP_shoot_left2",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "SP_shoot_right1",
-      "event": 1,
-      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "SP_shoot_right2",
-      "event": 1,
-      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "sp_shoot_leftlast",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "sp_shoot_rightlast",
-      "event": 1,
-      "note": "frame 1, event 5011, option \"#I31 S0.06 R2 F1 P30 T0.01 A1 L1 O2\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_monkeywpnset3.server.json. CKnifeHelperMonkeyWPNSet3 (type 29). The model has its own sound events (idle, slash1 / 2, draw, stab, stab_hit)."
+  },
+  "models": {
+    "models/v_monkeywpnset3.mdl": {
+      "note": "monkeywpnset3 (CKnife + CKnifeHelperMonkeyWPNSet3, knife type 29)",
+      "gameId": [4028],
+      "weaponClass": "CKnifeHelperMonkeyWPNSet3",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

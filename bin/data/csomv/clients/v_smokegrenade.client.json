@@ -1,13 +1,14 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "smokegrenade (CSmokeGrenade, weapon id 2004)",
-  "source": "client.dll x64 (build 10977): CSmokeGrenade vtable 0x181D3F0C8, precache (slot 4) sub_18114FB40 (pinpull.wav, sg_explode.wav, event \"createsmoke\" -> sub_180EE4300 = the thrown grenade's smoke, not the view model). Weapon id = Item.csv SmokeGrenade InGameID 2004 (Category 6 item-side id).",
-  "weaponIds": [
-    2004
-  ],
-  "precacheOnly": [
-    "weapons/pinpull.wav",
-    "weapons/sg_explode.wav"
-  ]
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSmokeGrenade vtable 0x181D3F0C8, precache (slot 4) sub_18114FB40 (pinpull.wav, sg_explode.wav, event \"createsmoke\" -> sub_180EE4300 = the thrown grenade's smoke, not the view model). Weapon id = Item.csv SmokeGrenade InGameID 2004 (Category 6 item-side id). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/sg_explode.wav (mp.dll sub_180C790D0, mp.dll sub_181806FE0, mp.dll sub_181893640)."
+  },
+  "models": {
+    "models/v_smokegrenade.mdl": {
+      "note": "smokegrenade (CSmokeGrenade, weapon id 2004)",
+      "gameId": [2004],
+      "precacheOnly": ["weapons/pinpull.wav", "weapons/sg_explode.wav"]
+    }
+  }
 }

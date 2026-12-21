@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY19S3M200 vtable 0x181AFC1B8, precache (slot 4) sub_18074ADB0 (y19s3_m200-1.wav, rshell_big.mdl, event \"y19s3m200\") and fire (slot 166 sub_1810AF270); fire handler sub_180F4C270 (dispatcher sub_180F56FA0): for the local player fire animation 1 + RandomLong(0,2) (shoot1-3), body argument 2, EF_MUZZLEFLASH; y19s3_m200-1.wav every shot (attenuation 0.28, pitch 94 + RandomLong(0,15)); no shell (the precached rshell_big.mdl is never ejected by the event), no smoke. A shot trace follows (sub_180EDAE80, range 8192, type 10). Weapon id = Item.csv y19s3m200 447; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y19s3m200.mdl": {
+      "note": "y19s3m200 (CY19S3M200, weapon id 447)",
+      "gameId": [447],
+      "events": [
+        {
+          "note": "sub_180F4C270: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "y19s3m200",
+          "type": "sound",
+          "path": "weapons/y19s3_m200-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
+        }
+      ]
+    }
+  }
+}

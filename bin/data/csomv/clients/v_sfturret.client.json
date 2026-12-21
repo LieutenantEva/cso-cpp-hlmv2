@@ -1,0 +1,174 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFTurret vtable 0x181BD0DE8: precache (slot 4) sub_180B3B7F0 (entity sfturret_grenade, p_ / v_ / w_sfturret.mdl, ef_sfturret_explotion / _fire_attack / _fire_hit / _lightning_attack / _lightning_hit.spr, ef_stickybomb_explosion_r.spr, sfturret_draw / _drop / _throw / _pullpin / _mode_change / _mode_change_FX / _fire_loop / _spark_loop / _idle_pullpin_fire / _idle_pullpin_spark / _fire_exp / _spark_exp / _exp_beep / _exp_end.wav); it registers no playback event, so the client has no fire handler. Deploy (slot 196 sub_180B3B9F0) stores sfturret_fire_loop.wav as the weapon idle sound (sub_180F55D10, interval 2.0 s, repeat); the think (slot 146 sub_180B3BF90) follows the mode word [this+604] and, when it changes, stops the idle sample and stores the one of the new mode: 0 sfturret_fire_loop.wav, 1 sfturret_spark_loop.wav (interval 2.0 s), 2 sfturret_idle_pullpin_fire.wav, 3 sfturret_idle_pullpin_spark.wav (interval 4.0 s); the think also plays sfturret_mode_change_FX.wav as a local sound 2.0 s after the deploy and 2.5 s after the throw (the timer [this+704]); the 0.69 s after the mode change animation sample is a server sound. The mode word is the fire / lightning mode (animations idle_fire / idle_lightning); the pullpin ones follow the mode too. The grenade, the fire and lightning sprites and the explosion are entity code (not modelled). The pullpin / draw / mode_change samples in the mdl are mdl events. Weapon id = Item.csv sfturret 541; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sfturret.mdl": {
+      "note": "sfturret (CSFTurret, weapon id 541)",
+      "gameId": [541],
+      "precacheOnly": [
+        "weapons/sfturret_drop.wav",
+        "weapons/sfturret_throw.wav",
+        "weapons/sfturret_exp_beep.wav",
+        "weapons/sfturret_exp_end.wav",
+        "weapons/sfturret_fire_exp.wav",
+        "weapons/sfturret_spark_exp.wav"
+      ],
+      "variables": {
+        "mode": {
+          "note": "the mode word [this+604]: fire (0 / 2) or lightning (1 / 3); selects the idle sample of idle_pullpin (sfturret_idle_pullpin_fire.wav / _spark.wav)",
+          "values": [
+            {
+              "value": 0,
+              "name": "fire",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "lightning"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "*lightning",
+              "value": 1
+            },
+            {
+              "sequence": "idle_fire",
+              "value": 0
+            },
+            {
+              "sequence": "mode_change_fire",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "sequence": ["idle_fire", "mode_change_fire", "draw"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_spark_loop.wav",
+                "weapons/sfturret_idle_pullpin_fire.wav",
+                "weapons/sfturret_idle_pullpin_spark.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B3B9F0 (deploy) / sub_180B3BF90 mode 0: sub_180F55D10(sfturret_fire_loop.wav, 2.0 s, repeat)",
+              "type": "sound",
+              "path": "weapons/sfturret_fire_loop.wav",
+              "mode": 1,
+              "loopInterval": 2.0
+            }
+          ]
+        },
+        {
+          "sequence": ["idle_lightning", "mode_change_lightning"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_fire_loop.wav",
+                "weapons/sfturret_idle_pullpin_fire.wav",
+                "weapons/sfturret_idle_pullpin_spark.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B3BF90 mode 1: sub_180F55D10(sfturret_spark_loop.wav, 2.0 s, repeat)",
+              "type": "sound",
+              "path": "weapons/sfturret_spark_loop.wav",
+              "mode": 1,
+              "loopInterval": 2.0
+            }
+          ]
+        },
+        {
+          "sequence": "idle_pullpin",
+          "steps": [
+            {
+              "when": { "mode": 0 },
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_fire_loop.wav",
+                "weapons/sfturret_spark_loop.wav",
+                "weapons/sfturret_idle_pullpin_spark.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B3BF90 mode 2 (the fire mode): sub_180F55D10(sfturret_idle_pullpin_fire.wav, 4.0 s, repeat)",
+              "when": { "mode": 0 },
+              "type": "sound",
+              "path": "weapons/sfturret_idle_pullpin_fire.wav",
+              "mode": 1,
+              "loopInterval": 4.0
+            },
+            {
+              "when": { "mode": 1 },
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_fire_loop.wav",
+                "weapons/sfturret_spark_loop.wav",
+                "weapons/sfturret_idle_pullpin_fire.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180B3BF90 mode 3 (the lightning mode): sub_180F55D10(sfturret_idle_pullpin_spark.wav, 4.0 s, repeat)",
+              "when": { "mode": 1 },
+              "type": "sound",
+              "path": "weapons/sfturret_idle_pullpin_spark.wav",
+              "mode": 1,
+              "loopInterval": 4.0
+            }
+          ]
+        },
+        {
+          "sequence": "pullpin",
+          "steps": [
+            {
+              "note": "sub_180B3BF90: the stored idle sample is stopped (vfunc +1192) when the mode word changes",
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_fire_loop.wav",
+                "weapons/sfturret_spark_loop.wav",
+                "weapons/sfturret_idle_pullpin_fire.wav",
+                "weapons/sfturret_idle_pullpin_spark.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": "throw",
+          "steps": [
+            {
+              "note": "sub_180B3BF90: the stored idle sample is stopped (vfunc +1192) when the mode word changes",
+              "type": "sound",
+              "path": [
+                "weapons/sfturret_fire_loop.wav",
+                "weapons/sfturret_spark_loop.wav",
+                "weapons/sfturret_idle_pullpin_fire.wav",
+                "weapons/sfturret_idle_pullpin_spark.wav"
+              ],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

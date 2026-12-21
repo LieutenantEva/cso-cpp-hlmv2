@@ -1,0 +1,136 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY23S3BuffM249 vtable 0x181C9FB30 (CSimpleWpn<CY23S3BuffM249> 0x181C9F230), precache (slot 4) sub_180E36180 (event \"y23s3buffm249\" -> sub_180F4DE80, the samples, ef_y23s3buffm249_fire.spr, y23s3buffm249_fireball). The handler is the generic helper sub_180F23C80(args, 1, rshell.mdl, y23s3buffm249-1.wav, 19, 1, 1) as in v_buffm249: weapon animation 1 + RandomLong(0,1) (shoot1 / shoot2), the sample (channel 1, attenuation 0.52, pitch 94 + RandomLong(0,15)), one smoke puff when byte_182D1E8F8 == 1, the rshell (velocity * 1.2, -75 up, spin 10). The primary attack (slot 166 sub_180E364A0) calls sub_180E39550, which starts y23s3buffm249_idle.wav through sub_180F55D10 (interval 2.595 s) + vfunc +1176 when it is not running: a firing loop; slot 104 sub_180E35E10 calls sub_180E39690, which stops it (vfunc +1192) and plays y23s3buffm249_end.wav (sub_180EE23A0); the archives ship neither y23s3buffm249_end.wav nor y23s3buffm249_start.wav (precached only), so nothing is heard. The fireball (shoot_fireball) is server code: see v_y23s3buffm249.server.json; its muzzle event is an effect here. The second muzzle event of shoot1 / shoot2 is an extra flash."
+  },
+  "models": {
+    "models/v_y23s3buffm249.mdl": {
+      "note": "y23s3buffm249 (weapon id 560)",
+      "gameId": [560],
+      "precacheOnly": [
+        "weapons/y23s3buffm249-2.wav",
+        "weapons/y23s3buffm249_start.wav",
+        "weapons/y23s3buffm249_end.wav",
+        "weapons/y23s3buffm249_exp.wav"
+      ],
+      "events": [
+        {
+          "note": "sub_180F23C80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "y23s3buffm249",
+          "type": "sound",
+          "path": "weapons/y23s3buffm249-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "y23s3buffm249",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "y23s3buffm249",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 1, event 5001, option \"#I337 S0.05 R2 F2 P30 T0.3 A1 L0 X0 O0 D1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 1, event 5001, option \"#I337 S0.05 R2 F2 P30 T0.3 A1 L0 X0 O0 D1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "reload (frame 0, event 5021, option \"#I339 S0.05 R0 F0 P30 T999 A1 L0 U1 O0 X2 H1 D0\"): the fireball (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 7
+        },
+        {
+          "note": "reload (frame 117, event 5021, option \"#I338 S0.05 R0 F0 P30 T999 A1 L0 U1 O0 X2 H1 D0\"): the fireball (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 8
+        },
+        {
+          "note": "draw (frame 31, event 5021, option \"#I338 S0.05 R0 F0 P30 T999 A1 L0 U1 O0 X2 H1 D0\"): the fireball (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_fireball (frame 0, event 5001, option \"#I309 S0.08 R0 F0 P30 T999 A1 L0 X0 O0 D0\"): the fireball (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_fireball",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2"],
+          "steps": [
+            {
+              "note": "slot 166 -> sub_180E39550: sub_180F55D10(interval 2.595 s) + vfunc +1176 when not running",
+              "type": "sound",
+              "path": "weapons/y23s3buffm249_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.595,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "slot 104 -> sub_180E39690: vfunc +1192 (it then plays y23s3buffm249_end.wav, which the archives do not ship)",
+              "type": "sound",
+              "path": ["weapons/y23s3buffm249_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": ["reload", "draw", "shoot_fireball"],
+          "steps": [
+            {
+              "note": "the firing stopped",
+              "type": "sound",
+              "path": ["weapons/y23s3buffm249_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

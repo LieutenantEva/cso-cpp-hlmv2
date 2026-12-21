@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "Weapon id 521 (y22s1waterpistolma, baseWpnName waterpistol) has its own view model with the same sequences: the dll does not name it; it uses the CWaterPistol code. Unlike v_waterpistol, shoot and shoot2 have a second muzzle event at frame 5: an extra flash. The rest is copied from v_waterpistol.client.json: client.dll x64 (build 10977): CWaterPistol vtable 0x181D4FCC0, precache (slot 4) sub_18119ED30 (water-1.wav, pshell.mdl, event \"waterpistol\"); fire handler sub_180F48D20 (dispatcher sub_180F56FA0) plays fire animation 3 (shoot_empty) when bparam1 (a1 + 64) is set, else 1 (shoot), and water-1.wav (attenuation 0.8); it loads pshell.mdl but never calls EV_EjectBrass (no shell). After the shot it stops the idle sounds with the engine's StopSound (vfunc +16, channel 0): y22s1waterpistol_idle.wav and waterpistol_idle.wav (the latter is the mdl's idle1 5004 event), see \"sequenceEffects\". Weapon id = Item.csv WaterPistol 97; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y22s1waterpistolma.mdl": {
+      "note": "y22s1waterpistolma (weapon id 521); handlers as in v_waterpistol",
+      "gameId": [521],
+      "events": [
+        {
+          "note": "sub_180F48D20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "waterpistol",
+          "type": "sound",
+          "path": "weapons/water-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180F48D20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "waterpistol",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.2,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.4,
+              "forwardSpeed": 40,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot_empty"
+        },
+        {
+          "note": "shoot (frame 5, event 5001, option \"#I229 S0.043 R2 F5 P30 T999 A1 L0 O0 X0 D1\"): an extra flash of the shot, not a shot of its own (this model only)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 5, event 5001, option \"#I229 S0.043 R2 F5 P30 T999 A1 L0 O0 X0 D1\"): an extra flash of the shot, not a shot of its own (this model only)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 1
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["shoot", "shoot_empty"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180F48D20 ends every shot with engine StopSound (vfunc +16)(entity, channel 0, sample) for both idle samples, so the idle1 sound (mdl event 5004 waterpistol_idle.wav) is cut when the gun fires.",
+              "type": "sound",
+              "path": ["weapons/y22s1waterpistol_idle.wav", "weapons/waterpistol_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

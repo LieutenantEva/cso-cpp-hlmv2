@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBalrog11WC (vtable 0x181B260D8) shares precache and fire with CBalrog11 and CBalrog11Zhc: fire (slot 166 sub_1807E3590, PlaybackEvent call disassembly: bparam1 = 0) and the secondary fire (slot 167 sub_1807E3DF0: bparam1 = 1); precache (slot 4) sub_1807E3500 (balrog11-1.wav, balrog11-2.wav, balrog11_insert.wav, balrog9_charge_finish1.wav, the \"balrog11_cannon\" model, shotgunshell.mdl, shell_bcs.mdl, event \"balrog11\"); fire handler sub_180EEDEE0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) is the secondary shot: set -> fire animation 3 (shoot_bcs), balrog11-2.wav (volume fparam1 = a1 + 48, attenuation 0.52) and shell_bcs.mdl; clear -> fire animation 1 + RandomLong(0,1) (shoot1-2), shotgunshell.mdl and the shot trace sub_180EDAE80 (range 8192); body argument 2. The primary shot sound balrog11-1.wav (volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) is played by the client fire itself (sub_1807E3590, local player), not by the handler. Two gunsmoke puffs; the shell (EV_EjectBrass sound type 2, spin 3) is ejected from attachment 1. The shell insert sound of the reload (mp.dll: the shared shotgun reload with balrog11_insert.wav): see servers/v_balrog11.server.json. Weapon id = Item.csv balrog11wc 358 (the game ships its own v_balrog11wc.mdl with the same sequences as v_balrog11.mdl); no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot."
+  },
+  "models": {
+    "models/v_balrog11wc.mdl": {
+      "note": "balrog-xi csowc (CBalrog11WC, weapon id 358)",
+      "gameId": [358],
+      "precacheOnly": ["weapons/balrog11_insert.wav", "weapons/balrog9_charge_finish1.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"balrog11\" event: 0 from the primary fire (slot 166 sub_1807E3590), 1 from the secondary fire (slot 167 sub_1807E3DF0), PlaybackEvent call disassembly",
+          "values": [
+            {
+              "value": 0,
+              "name": "primary",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "secondary (shoot_bcs)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_bcs",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_1807E3590 (the client fire, local player): engine sound (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), not part of the event handler",
+          "name": "balrog11",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/balrog11-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EEDEE0: engine sound vfunc +8 (channel 1, volume = fparam1 (a1 + 48), attenuation 0.52, pitch 94 + RandomLong(0,15)), secondary shot only",
+          "name": "balrog11",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/balrog11-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EEDEE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "balrog11",
+          "when": { "bparam1": 0 },
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180EEDEE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "balrog11",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "shell",
+          "path": "models/shell_bcs.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180EEDEE0, when byte_182D1E8F8 == 1 (the gunsmoke command) (two puffs)",
+          "name": "balrog11",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot_bcs (frame 0, event 5021, option \"#I27 S0.03 R1 F1 P30 T0.01 A1 L0 O0 U\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

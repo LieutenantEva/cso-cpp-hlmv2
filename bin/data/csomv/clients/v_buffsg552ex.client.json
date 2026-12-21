@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBuffSG552EX vtable 0x181B536D0 (CSimpleWpn<CBuffSG552EX> 0x181B53010), precache (slot 4) sub_180897120 (event \"buffsg552ex\" -> sub_180EF54F0 via the dispatcher sub_180F56FA0, the ef_buffsg552ex_slash sprites, buffsg552ex_idle / -1 / _claw_1-4.wav). The handler: weapon animation 3 (shoot) every shot; for the local view model, when byte_182D1E8F8 == 1, three smoke puffs; for the local player EV_GetDefaultShellInfo (right offset -10 / +10 by cl_righthand) and the rshell at view attachment 1 (velocity * 1.5, -50 up), EV_EjectBrass (sound type 1, spin 17); buffsg552ex-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)); then the bullet effects (sub_180EDAE80). The think (slot 146 sub_180897890) plays buffsg552ex_idle.wav (sub_180EE23A0) every 9 s while the gauge [this+604] is at least the table value (weapon data + 2968) and stops it below (the variable gaugeFull); slot 145 sub_180897940 (holster) stops it. buffsg552ex_claw_1.wav ... _claw_4.wav are played by mp.dll for the claw slash entity (string \"weapons/buffsg552ex_claw_{}.wav\"), not the view model."
+  },
+  "models": {
+    "models/v_buffsg552ex.mdl": {
+      "note": "buffsg552ex (weapon id 514)",
+      "gameId": [514],
+      "precacheOnly": [
+        "weapons/buffsg552ex_claw_1.wav",
+        "weapons/buffsg552ex_claw_2.wav",
+        "weapons/buffsg552ex_claw_3.wav",
+        "weapons/buffsg552ex_claw_4.wav"
+      ],
+      "variables": {
+        "gaugeFull": {
+          "note": "Gauge [this+604] at the weapon-table value: slot 146 repeats buffsg552ex_idle.wav every 9 s. Off by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "not full",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "full"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EF54F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "buffsg552ex",
+          "type": "sound",
+          "path": "weapons/buffsg552ex-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF54F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only (right offset by cl_righthand)",
+          "name": "buffsg552ex",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180EF54F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "buffsg552ex",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "*",
+          "when": { "gaugeFull": 1 },
+          "steps": [
+            {
+              "note": "slot 146 sub_180897890: sub_180EE23A0 every 9 s",
+              "type": "sound",
+              "path": "weapons/buffsg552ex_idle.wav",
+              "mode": 1,
+              "loopInterval": 9.0,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "*",
+          "when": { "gaugeFull": 0 },
+          "steps": [
+            {
+              "note": "slot 146: below the table value it stops",
+              "type": "sound",
+              "path": ["weapons/buffsg552ex_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

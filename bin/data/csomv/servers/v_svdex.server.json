@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the launcher rocket spawn sub_18158B1D0."
+  },
+  "models": {
+    "models/v_svdex.mdl": {
+      "effects": [
+        {
+          "sequence": ["grenade_shoot1", "grenade_shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: the rocket spawn sub_18158B1D0 (svd_rocket2) calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/svdex-launcher.wav, volume 0.7, attenuation 0.8, 0, pitch 100), the shot the client's svdex2 event animates.",
+              "type": "sound",
+              "path": "weapons/svdex-launcher.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

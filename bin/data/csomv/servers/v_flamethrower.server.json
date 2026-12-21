@@ -1,60 +1,60 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_flamethrower.mdl",
-  "source": "mp.dll x64 (build 10977): the server weapon code that plays these sounds (sub_1813C8360, sub_1813C9060); moved from the client data, each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the server weapon code that plays these sounds (sub_1813C8360, sub_1813C9060); moved from the client data, each step's note gives the details."
+  },
+  "models": {
+    "models/v_flamethrower.mdl": {
+      "effects": [
         {
-          "loopSound": "weapons/flamegun-1.wav",
-          "interval": 0.9,
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll): the fire code sub_1813C8360 sends animation 1 (shoot1) when the current one is not 1, and while firing plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-1.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (a1 + 700), first at the first shot."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot_end"
-      ],
-      "steps": [
-        {
-          "stopSound": true,
-          "note": "Firing stops: the 0.9 s fire sound is no longer repeated."
+          "sequence": "shoot1",
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll): the fire code sub_1813C8360 sends animation 1 (shoot1) when the current one is not 1, and while firing plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-1.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (a1 + 700), first at the first shot.",
+              "type": "sound",
+              "path": "weapons/flamegun-1.wav",
+              "mode": 1,
+              "loopInterval": 0.9,
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
         },
         {
-          "sound": "weapons/flamegun-2.wav",
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll): the idle code sub_1813C9060 (and the fire code with an empty clip) sends animation 2 (shoot_end) when the current one is 1 and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-2.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)), which takes over the channel of the fire sound."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "idle",
-        "reload",
-        "draw"
-      ],
-      "steps": [
+          "sequence": "shoot_end",
+          "steps": [
+            {
+              "note": "Firing stops: the 0.9 s fire sound is no longer repeated.",
+              "type": "sound",
+              "path": "weapons/flamegun-1.wav",
+              "mode": 2,
+              "channel": 1
+            },
+            {
+              "note": "Server weapon code (mp.dll): the idle code sub_1813C9060 (and the fire code with an empty clip) sends animation 2 (shoot_end) when the current one is 1 and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-2.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)), which takes over the channel of the fire sound.",
+              "type": "sound",
+              "path": "weapons/flamegun-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
         {
-          "stopSound": true,
-          "note": "Not firing: no fire sound repeats (the game only leaves shoot1 through shoot_end)."
+          "sequence": ["idle", "reload", "draw"],
+          "steps": [
+            {
+              "note": "Not firing: no fire sound repeats (the game only leaves shoot1 through shoot_end).",
+              "type": "sound",
+              "path": "weapons/flamegun-1.wav",
+              "mode": 2,
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

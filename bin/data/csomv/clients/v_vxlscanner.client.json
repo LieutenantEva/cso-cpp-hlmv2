@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlScanner precache (slot 4) sub_180DD2720 (vxscaner-1.wav, event \"vxlscanner\") and fire (slot 166 sub_180DD2760); fire handler sub_180F47D70 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 1 (scan), else 2 (scan2), body argument 2; vxscaner-1.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 94 + RandomLong(0,15)); no shell, no smoke, no shot trace. The scan sequences have no muzzle event, so shotSequences marks them as shots. Weapon id = Item.csv vxlscanner; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxlscanner.mdl": {
+      "note": "vxlscanner (CVxlScanner, weapon id 364)",
+      "gameId": [364],
+      "events": [
+        {
+          "note": "sub_180F47D70: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "vxlscanner",
+          "type": "sound",
+          "path": "weapons/vxscaner-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [94, 109]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "scan*"
+        }
+      ]
+    }
+  }
+}

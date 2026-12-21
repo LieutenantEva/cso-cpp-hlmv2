@@ -1,52 +1,52 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "sfpistol (CSFPistol, weapon id 235)",
-  "source": "client.dll x64 (build 10977): CSFPistol precache (slot 4) sub_180CDA4C0 (sfpistol_shoot1.wav, sprites/muzzleflash27.spr, pshell.mdl, event \"sfpistol\"); fire handler sub_180F2D5C0 (dispatcher sub_180F56FA0) plays fire animation 1 (body argument 2), then: when the burst timer is still running (the previous shot was less than 0.15 s ago) sfpistol_shoot1.wav (channel 1, attenuation 0.8, flags 128 = change pitch, pitch 100) and no effect; otherwise sfpistol_shoot_start.wav (attenuation 0.8, pitch 100) and a new smoke.spr / muzzleflash27 beam sprite pair that lives until the burst ends (not modelled). sfpistol_shoot_end.wav and the idle / reload / draw sounds are mdl events. CY21S2SFPistol (weapon id 527, y22s2sfpistol) has no view model of its own. Weapon id = Item.csv sfpistol 235; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    235
-  ],
-  "shotSequences": [
-    "shoot1"
-  ],
-  "variables": {
-    "burst": {
-      "note": "whether this shot starts a burst (the previous shot is more than 0.15 s old) or continues one",
-      "default": "start",
-      "values": [
-        "start",
-        "continue"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFPistol precache (slot 4) sub_180CDA4C0 (sfpistol_shoot1.wav, sprites/muzzleflash27.spr, pshell.mdl, event \"sfpistol\"); fire handler sub_180F2D5C0 (dispatcher sub_180F56FA0) plays fire animation 1 (body argument 2), then: when the burst timer is still running (the previous shot was less than 0.15 s ago) sfpistol_shoot1.wav (channel 1, attenuation 0.8, flags 128 = change pitch, pitch 100) and no effect; otherwise sfpistol_shoot_start.wav (attenuation 0.8, pitch 100) and a new smoke.spr / muzzleflash27 beam sprite pair that lives until the burst ends (not modelled). sfpistol_shoot_end.wav and the idle / reload / draw sounds are mdl events. CY21S2SFPistol (weapon id 527, y22s2sfpistol) has no view model of its own. Weapon id = Item.csv sfpistol 235; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sfpistol.mdl": {
+      "note": "sfpistol (CSFPistol, weapon id 235)",
+      "gameId": [235],
+      "variables": {
+        "burst": {
+          "note": "whether this shot starts a burst (the previous shot is more than 0.15 s old) or continues one",
+          "values": [
+            {
+              "value": "start",
+              "name": "start",
+              "isDefault": true
+            },
+            {
+              "value": "continue",
+              "name": "continue"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))",
+          "name": "sfpistol",
+          "when": { "burst": "start" },
+          "type": "sound",
+          "path": "weapons/sfpistol_shoot_start.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))",
+          "name": "sfpistol",
+          "when": { "burst": "continue" },
+          "type": "sound",
+          "path": "weapons/sfpistol_shoot1.wav",
+          "channel": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot1"
+        }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "sfpistol",
-      "sample": "weapons/sfpistol_shoot_start.wav",
-      "when": {
-        "burst": "start"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        100,
-        100
-      ],
-      "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))"
-    },
-    {
-      "event": "sfpistol",
-      "sample": "weapons/sfpistol_shoot1.wav",
-      "when": {
-        "burst": "continue"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        100,
-        100
-      ],
-      "note": "sub_180F2D5C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))"
-    }
-  ]
+  }
 }

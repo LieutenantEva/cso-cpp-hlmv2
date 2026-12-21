@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY22S1Crossbowex21MC vtable 0x181B10AB0 (a subclass of CCrossbowex21: its precache sub_180799920 adds the y22s1crossbowex samples and the ef_y22s1crossbowex21mc_* sprites), the event \"crossbowex21\" (fire handler sub_180EFAE00, dispatcher sub_180F56FA0): the sample by bparam2 (a1 + 68) (set = the Y22S1 class) and the scope (bparam1 (a1 + 64) is 2 or 3): y22s1crossbowex-1.wav (normal) / y22s1crossbowex-2.wav (scoped), volume 0.8, attenuation 0.52, pitch 94 + RandomLong(0,15); for the local player the fire animation 12 (zoom_shoot) when scoped, else 6 (shoot_led) when bparam1 is 1, else 1 (shoot), then sub_181528AD0(0); a gunsmoke puff (type 4, speed 3, scale 0.26 (dword_181BA04F0), colour 15) from attachment 0 for the scoped shot only; the scoped shot also draws a laserbeam.spr beam and the normal one a tracer (not modelled). A shot trace follows (sub_180EDAE80, range 8192, type 123, +1 for the scope). The rshell.mdl shell is precached but not ejected. The reload / draw / zoom_in / zoom_out sounds are mdl events; the LED beep and the zoom sound are server code, see ../servers/v_y22s1crossbowex21mc.server.json. Weapon id = Item.csv y22s1crossbowex21mc 522; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y22s1crossbowex21mc.mdl": {
+      "note": "y22s1crossbowex21mc (CY22S1Crossbowex21MC, weapon id 522)",
+      "gameId": [522],
+      "variables": {
+        "zoom": {
+          "note": "bparam1 (a1 + 64) of the \"crossbowex21\" event: 2 or 3 = the scoped shot (animation 12, zoom_shoot, the second sample, a gunsmoke puff, trace type 124), 1 = the LED mode shot (animation 6, shoot_led), 0 = the normal shot (animation 1, shoot)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "zoom"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "zoom_shoot",
+              "value": 1
+            },
+            {
+              "sequence": "shoot*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EFAE00: engine sound vfunc +8 (channel 1, volume 0.8, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "crossbowex21",
+          "when": { "zoom": 0 },
+          "type": "sound",
+          "path": "weapons/y22s1crossbowex-1.wav",
+          "channel": 1,
+          "volume": 0.8,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFAE00: engine sound vfunc +8 (channel 1, volume 0.8, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "crossbowex21",
+          "when": { "zoom": 1 },
+          "type": "sound",
+          "path": "weapons/y22s1crossbowex-2.wav",
+          "channel": 1,
+          "volume": 0.8,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFAE00, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "crossbowex21",
+          "when": { "zoom": 1 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

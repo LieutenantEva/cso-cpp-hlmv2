@@ -1,0 +1,151 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_holysword.server.json. CKnifeHelperHolySword (type 57). Normal form below 5 stacks, the fullstack_* sequences (13 later) at 5. The model has draw / slash_change / charge_start / paring sound events."
+  },
+  "models": {
+    "models/v_holysword.mdl": {
+      "note": "holysword (CKnife + CKnifeHelperHolySword, knife type 57)",
+      "gameId": [4055],
+      "weaponClass": "CKnifeHelperHolySword",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "stack": {
+          "note": "Holy stack count (weapon + 604, 0-5): the client puts ef_holysword_stack1-4.spr on attachment 0 (sub_180BBCE70: scale 30 / 1000, fps 30, flags 9); at 5 the weapon uses the fullstack_* sequences. 0 by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "0",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1"
+            },
+            {
+              "value": 2,
+              "name": "2"
+            },
+            {
+              "value": 3,
+              "name": "3"
+            },
+            {
+              "value": 4,
+              "name": "4"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "note": "charging: ef_holysword_charge.spr on attachment 0 (client sub_180BBC6B0: +1680 type 0, scale 50 / 1000, fps 30, flags 13)",
+          "sequence": ["charge_start", "charge_loop", "fullstack_charge_start", "fullstack_charge_loop"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_holysword_charge.spr",
+              "sizeScale": 0.05,
+              "fps": 30,
+              "flags": 13,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "release: the client removes the charge sprite (+1680 command 1)",
+          "sequence": ["charge_slash", "charge_slash2", "fullstack_charge_slash", "fullstack_charge_slash2"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        },
+        {
+          "note": "stack 1 sprite",
+          "sequence": ["idle", "draw", "slash1", "slash2", "slash3", "slash_change", "paring", "paring_slash"],
+          "when": { "stack": 1 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_holysword_stack1.spr",
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "stack 2 sprite",
+          "sequence": ["idle", "draw", "slash1", "slash2", "slash3", "slash_change", "paring", "paring_slash"],
+          "when": { "stack": 2 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_holysword_stack2.spr",
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "stack 3 sprite",
+          "sequence": ["idle", "draw", "slash1", "slash2", "slash3", "slash_change", "paring", "paring_slash"],
+          "when": { "stack": 3 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_holysword_stack3.spr",
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "stack 4 sprite",
+          "sequence": ["idle", "draw", "slash1", "slash2", "slash3", "slash_change", "paring", "paring_slash"],
+          "when": { "stack": 4 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_holysword_stack4.spr",
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

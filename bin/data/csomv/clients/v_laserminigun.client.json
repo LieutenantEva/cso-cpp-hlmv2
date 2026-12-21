@@ -1,43 +1,39 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "laserminigun (CLaserMinigun, weapon id 303 (laserminigun), 566 (y24s1laserminigun))",
-  "source": "client.dll x64 (build 10977): CLaserMinigun precache (slot 4) sub_180C18E50 (nine events laserminigun, laserminigunS, laserminigunT, laserminigunSecond, Second2, Second3, SecondStop, Charge, Charge2, Charge3; samples, sprites, shell762 variants) and fire (slot 166 sub_180C190A0); fire handler sub_180F12D00 / sub_180F12D40 / sub_180F12E00 (thunks to sub_180ED7FD0) (dispatcher sub_180F56FA0): the fire events laserminigun / laserminigunS / laserminigunT call sub_180ED7FD0(args, 0 / 1 / 2): fire animation bparam1 + 7 (shoot1-3, the three beam styles), body argument 2; one gunsmoke puff; no shell; laserminigun-1.wav every shot (attenuation 0.52); the laser beam tracer sprite (laserminigun1-3.spr) and the shot trace (sub_180EDAE80, type 25, 2 rays) are not modelled. The charge events (Charge*, Second*) and their sprites are not modelled; the charge_* sounds are mdl events or server sounds. The y24s1laserminigun (566) has no model of its own in the archives, so it joins this json. Weapon id = Item.csv laserminigun; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    303,
-    566
-  ],
-  "sounds": [
-    {
-      "event": "laserminigun",
-      "sample": "weapons/laserminigun-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180ED7FD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "laserminigun",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLaserMinigun precache (slot 4) sub_180C18E50 (nine events laserminigun, laserminigunS, laserminigunT, laserminigunSecond, Second2, Second3, SecondStop, Charge, Charge2, Charge3; samples, sprites, shell762 variants) and fire (slot 166 sub_180C190A0); fire handler sub_180F12D00 / sub_180F12D40 / sub_180F12E00 (thunks to sub_180ED7FD0) (dispatcher sub_180F56FA0): the fire events laserminigun / laserminigunS / laserminigunT call sub_180ED7FD0(args, 0 / 1 / 2): fire animation bparam1 + 7 (shoot1-3, the three beam styles), body argument 2; one gunsmoke puff; no shell; laserminigun-1.wav every shot (attenuation 0.52); the laser beam tracer sprite (laserminigun1-3.spr) and the shot trace (sub_180EDAE80, type 25, 2 rays) are not modelled. The charge events (Charge*, Second*) and their sprites are not modelled; the charge_* sounds are mdl events or server sounds. The y24s1laserminigun (566) has its own model and json (v_y24s1laserminigun). Weapon id = Item.csv laserminigun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_laserminigun.mdl": {
+      "note": "laserminigun (CLaserMinigun, weapon id 303 (laserminigun), 566 (y24s1laserminigun))",
+      "gameId": [303],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180ED7FD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "laserminigun",
+          "type": "sound",
+          "path": "weapons/laserminigun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180ED7FD0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "laserminigun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180ED7FD0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

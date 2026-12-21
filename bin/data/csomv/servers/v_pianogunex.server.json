@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CPianoGunEX vtable 0x181E099F8 shares slots 166 / 167 with CPianoGun; its think sub_18124FBF0 calls sub_181250F40 (the special shots)."
+  },
+  "models": {
+    "models/v_pianogunex.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_a",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (CPianoGun sub_18124CA40, slot 166, shared): weapon animation 2 (shoot_a), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-1.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (CPianoGun sub_18124D050, slot 167, shared): weapon animation 3 (shoot_b), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-2.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["shoot_c1", "shoot_c2", "shoot_c3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181250F40, called by the think sub_18124FBF0 with 0 / 1 / 2): weapon animation 4 + n (shoot_c1-3), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogunex-3.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogunex-3.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

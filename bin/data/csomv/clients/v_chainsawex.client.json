@@ -1,236 +1,237 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ripper ex chainsaw (CChainsawEX, weapon id 525)",
-  "source": "client.dll x64 (build 10977): CChainsawEX vtable 0x181B62C08, precache (slot 4) sub_1808BB1C0: calls the CChainsaw precache sub_180FC2CF0 and adds ef_chaincharging.spr, ef_chainattack.spr, the chainsawex idle / idle_reload / 1_start / 1 / 1_end / charge / charge_end / 2 / slash1-4 / hit1-2 / wall wavs and the event \"chainsawex\"; its fire (slot 166) is the CChainsaw fire sub_180FC2D50 (bparam1 = 0; bparam2 = 0 for the attack start, 1 for the loop). Fire handler sub_180EF85C0 (dispatcher sub_180F56FA0): for the local player it bumps the view frame counter and, when byte_182D1E8F8 != 0, adds one gunsmoke puff; then, unless bparam1 (a1 + 64) is 1, it returns when bparam2 (a1 + 68) is 0 and otherwise plays chainsawex-1.wav (attenuation 0.4); then the shot trace sub_180EDAE80 (range 150). No animation, no shell. The class map assigns v_chainsaw.mdl to the class because the precache is shared; the own model is v_chainsawex.mdl (own model like v_ak47l3). Not modelled: the charge skill, its sprites and sounds (other code than the fire event). Weapon id = Item.csv chainsawex 525; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    525
-  ],
-  "shotSequences": [
-    "attack1_loop"
-  ],
-  "variables": {
-    "bparam2": {
-      "note": "event_args_t bparam2 (a1 + 68) of the \"chainsawex\" event (sub_180FC2D50 PlaybackEvent call disassembly): 0 for the attack-start call (silent), 1 for the loop call (chainsawex-1.wav)",
-      "default": 1
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CChainsawEX vtable 0x181B62C08, precache (slot 4) sub_1808BB1C0: calls the CChainsaw precache sub_180FC2CF0 and adds ef_chaincharging.spr, ef_chainattack.spr, the chainsawex idle / idle_reload / 1_start / 1 / 1_end / charge / charge_end / 2 / slash1-4 / hit1-2 / wall wavs and the event \"chainsawex\"; its fire (slot 166) is the CChainsaw fire sub_180FC2D50 (bparam1 = 0; bparam2 = 0 for the attack start, 1 for the loop). Fire handler sub_180EF85C0 (dispatcher sub_180F56FA0): for the local player it bumps the view frame counter and, when byte_182D1E8F8 != 0, adds one gunsmoke puff; then, unless bparam1 (a1 + 64) is 1, it returns when bparam2 (a1 + 68) is 0 and otherwise plays chainsawex-1.wav (attenuation 0.4); then the shot trace sub_180EDAE80 (range 150). No animation, no shell. The class map assigns v_chainsaw.mdl to the class because the precache is shared; the own model is v_chainsawex.mdl (own model like v_ak47l3). Not modelled: the charge skill, its sprites and sounds (other code than the fire event). Weapon id = Item.csv chainsawex 525; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/chainsawex_hit1.wav (mp.dll sub_180F1A750); weapons/chainsawex_hit2.wav (mp.dll sub_180F1A750); weapons/chainsawex_wall.wav (mp.dll sub_180F1A7C0)."
   },
-  "sounds": [
-    {
-      "event": "chainsawex",
-      "sample": "weapons/chainsawex-1.wav",
-      "when": {
+  "models": {
+    "models/v_chainsawex.mdl": {
+      "note": "ripper ex chainsaw (CChainsawEX, weapon id 525)",
+      "gameId": [525],
+      "precacheOnly": [
+        "weapons/chainsawex_idle.wav",
+        "weapons/chainsawex_idle_reload.wav",
+        "weapons/chainsawex-1_start.wav",
+        "weapons/chainsawex-1_end.wav",
+        "weapons/chainsawex_charge.wav",
+        "weapons/chainsawex_charge_end.wav",
+        "weapons/chainsawex-2.wav",
+        "weapons/chainsawex_slash1.wav",
+        "weapons/chainsawex_slash2.wav",
+        "weapons/chainsawex_slash3.wav",
+        "weapons/chainsawex_slash4.wav",
+        "weapons/chainsawex_hit1.wav",
+        "weapons/chainsawex_hit2.wav",
+        "weapons/chainsawex_wall.wav"
+      ],
+      "variables": {
         "bparam2": {
-          "!=": 0
+          "note": "event_args_t bparam2 (a1 + 68) of the \"chainsawex\" event (sub_180FC2D50 PlaybackEvent call disassembly): 0 for the attack-start call (silent), 1 for the loop call (chainsawex-1.wav)",
+          "values": [
+            {
+              "value": 1,
+              "name": "1",
+              "isDefault": true
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EF85C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "chainsawex",
-      "attachment": 0,
-      "puffs": [
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
+          "note": "sub_180EF85C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "chainsawex",
+          "when": { "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/chainsawex-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF85C0, local player only, when byte_182D1E8F8 != 0 (the gunsmoke command)",
+          "name": "chainsawex",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "attack1_loop"
+        }
+      ],
+      "effects": [
+        {
+          "note": "sub_1808BB810 (think, slot 1168): in every animation except 13 and 4 the attach effects are removed (ISharedDataMgr +1680 command 1)",
+          "sequence": "*",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove",
+              "removeType": 1
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animations 6, 12, 13 and 14 set the idle sound chainsawex_idle_reload.wav (sub_180F55D10: interval 2.95 s, repeat)",
+          "sequence": ["reload", "skill_start", "skill_loop", "skill_charging_loop"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_idle_reload.wav",
+              "mode": 1,
+              "loopInterval": 2.95
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): every other animation sets the idle sound chainsawex_idle.wav (interval 2.79 s, repeat)",
+          "sequence": [
+            "idle1",
+            "draw",
+            "draw_empty",
+            "attack1_start",
+            "attack1_loop",
+            "attack1_end",
+            "slash*",
+            "empty",
+            "skill_end"
           ],
-          "framerate": 35
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_idle_reload.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.79
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animation 3 (attack1_start) plays chainsawex-1_start.wav (nullsub_31 with the player entity: channel 1, volume 1, attenuation 0.8, pitch 100) once when it starts. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too",
+          "sequence": "attack1_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex-1_start.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animation 5 (attack1_end) plays chainsawex-1_end.wav, same call. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too",
+          "sequence": "attack1_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex-1_end.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animations 7-10 (slash1-4) play one of chainsawex_slash1-4.wav, picked by RandomLong(0,3) from the table at off_181B63518 (not the slash number), same call. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too",
+          "sequence": ["slash1", "slash2", "slash3", "slash4"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": [
+                "weapons/chainsawex_slash1.wav",
+                "weapons/chainsawex_slash2.wav",
+                "weapons/chainsawex_slash3.wav",
+                "weapons/chainsawex_slash4.wav"
+              ],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB810: chainsawex_charge.wav (sub_180EE23A0: local sound, volume 1, attenuation 0.8) plays every time animation 13 (skill_loop) is sent, so the viewer plays it at each start over of the looping sequence, not only the first",
+          "sequence": "skill_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_charge.wav"
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB810: animation 13 (skill_loop, the charge) attaches ef_chaincharging.spr to attachment 1 (command 0: scale 100/1000, 30 fps, flags 9 = one attachment + view pass; flags 521 = 0x209 when cl_righthand is 0, which only adds a bit the viewer does not use) The viewer runs it at each start over of the looping sequence too (flags 9 has no 0x4, so the previous sprite is removed and the new one starts at frame 0), to stay in step with the sound.",
+          "sequence": "skill_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_chaincharging.spr",
+              "attachment": 1,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB810: leaving animation 13 for 14 (skill_charging_loop, charged) plays chainsawex_charge_end.wav and removes the charge sprite",
+          "sequence": "skill_charging_loop",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex_charge_end.wav"
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BFBD0 (the charged release): plays animation 15 (skill_end) and then weapons/chainsawex-2.wav on channel 1 (nullsub_31 with the player entity, a stub in this client; the server CChainsawProjectile spawns the thrown saw, model ef_chainsawex.mdl, which has no events). The viewer plays it at the start of skill_end. The projectile also uses chainsawex-2_spin.wav / chainsawex-2_spin_end.wav (mp.dll, not the client). skill_end is not a looping state like skill_loop, so with the \"always loop\" setting the viewer plays the sound at each start over too",
+          "sequence": "skill_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/chainsawex-2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "sub_1808BB810: animation 4 (attack1_loop) attaches ef_chainattack.spr (yellow sparks) to attachment 2, same parameters",
+          "sequence": "attack1_loop",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_chainattack.spr",
+              "attachment": 2,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
         }
-      ],
-      "note": "sub_180EF85C0, local player only, when byte_182D1E8F8 != 0 (the gunsmoke command)"
+      ]
     }
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "*"
-      ],
-      "steps": [
-        {
-          "remove": "nonPersistent"
-        }
-      ],
-      "note": "sub_1808BB810 (think, slot 1168): in every animation except 13 and 4 the attach effects are removed (ISharedDataMgr +1680 command 1)"
-    },
-    {
-      "sequences": [
-        "reload",
-        "skill_start",
-        "skill_loop",
-        "skill_charging_loop"
-      ],
-      "steps": [
-        {
-          "loopSound": "weapons/chainsawex_idle_reload.wav",
-          "interval": 2.95,
-          "repeat": true
-        }
-      ],
-      "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animations 6, 12, 13 and 14 set the idle sound chainsawex_idle_reload.wav (sub_180F55D10: interval 2.95 s, repeat)"
-    },
-    {
-      "sequences": [
-        "idle1",
-        "draw",
-        "draw_empty",
-        "attack1_start",
-        "attack1_loop",
-        "attack1_end",
-        "slash*",
-        "empty",
-        "skill_end"
-      ],
-      "steps": [
-        {
-          "loopSound": "weapons/chainsawex_idle.wav",
-          "interval": 2.79,
-          "repeat": true
-        }
-      ],
-      "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): every other animation sets the idle sound chainsawex_idle.wav (interval 2.79 s, repeat)"
-    },
-    {
-      "sequences": [
-        "attack1_start"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "sound": "weapons/chainsawex-1_start.wav",
-          "channel": 1
-        }
-      ],
-      "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animation 3 (attack1_start) plays chainsawex-1_start.wav (nullsub_31 with the player entity: channel 1, volume 1, attenuation 0.8, pitch 100) once when it starts. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too"
-    },
-    {
-      "sequences": [
-        "attack1_end"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "sound": "weapons/chainsawex-1_end.wav",
-          "channel": 1
-        }
-      ],
-      "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animation 5 (attack1_end) plays chainsawex-1_end.wav, same call. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too"
-    },
-    {
-      "sequences": [
-        "slash1",
-        "slash2",
-        "slash3",
-        "slash4"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "sound": [
-            "weapons/chainsawex_slash1.wav",
-            "weapons/chainsawex_slash2.wav",
-            "weapons/chainsawex_slash3.wav",
-            "weapons/chainsawex_slash4.wav"
-          ],
-          "channel": 1
-        }
-      ],
-      "note": "sub_1808BB5F0 (the weapon's animation change, slot 1176 region; runs when the animation differs from the current one): animations 7-10 (slash1-4) play one of chainsawex_slash1-4.wav, picked by RandomLong(0,3) from the table at off_181B63518 (not the slash number), same call. Not a looping state, so with the \"always loop\" setting the viewer plays it at each start over too"
-    },
-    {
-      "sequences": [
-        "skill_loop"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "sound": "weapons/chainsawex_charge.wav"
-        }
-      ],
-      "note": "sub_1808BB810: chainsawex_charge.wav (sub_180EE23A0: local sound, volume 1, attenuation 0.8) plays every time animation 13 (skill_loop) is sent, so the viewer plays it at each start over of the looping sequence, not only the first"
-    },
-    {
-      "sequences": [
-        "skill_loop"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "attach": "sprites/ef_chaincharging.spr",
-          "attachment": 1,
-          "scale": 0.1,
-          "fps": 30,
-          "flags": 9
-        }
-      ],
-      "note": "sub_1808BB810: animation 13 (skill_loop, the charge) attaches ef_chaincharging.spr to attachment 1 (command 0: scale 100/1000, 30 fps, flags 9 = one attachment + view pass; flags 521 = 0x209 when cl_righthand is 0, which only adds a bit the viewer does not use) The viewer runs it at each start over of the looping sequence too (flags 9 has no 0x4, so the previous sprite is removed and the new one starts at frame 0), to stay in step with the sound."
-    },
-    {
-      "sequences": [
-        "skill_charging_loop"
-      ],
-      "steps": [
-        {
-          "sound": "weapons/chainsawex_charge_end.wav"
-        }
-      ],
-      "note": "sub_1808BB810: leaving animation 13 for 14 (skill_charging_loop, charged) plays chainsawex_charge_end.wav and removes the charge sprite"
-    },
-    {
-      "sequences": [
-        "skill_end"
-      ],
-      "everyLoop": true,
-      "steps": [
-        {
-          "sound": "weapons/chainsawex-2.wav",
-          "channel": 1
-        }
-      ],
-      "note": "sub_1808BFBD0 (the charged release): plays animation 15 (skill_end) and then weapons/chainsawex-2.wav on channel 1 (nullsub_31 with the player entity, a stub in this client; the server CChainsawProjectile spawns the thrown saw, model ef_chainsawex.mdl, which has no events). The viewer plays it at the start of skill_end. The projectile also uses chainsawex-2_spin.wav / chainsawex-2_spin_end.wav (mp.dll, not the client). skill_end is not a looping state like skill_loop, so with the \"always loop\" setting the viewer plays the sound at each start over too"
-    },
-    {
-      "sequences": [
-        "attack1_loop"
-      ],
-      "steps": [
-        {
-          "attach": "sprites/ef_chainattack.spr",
-          "attachment": 2,
-          "scale": 0.1,
-          "fps": 30,
-          "flags": 9
-        }
-      ],
-      "note": "sub_1808BB810: animation 4 (attack1_loop) attaches ef_chainattack.spr (yellow sparks) to attachment 2, same parameters"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/chainsawex_idle.wav",
-    "weapons/chainsawex_idle_reload.wav",
-    "weapons/chainsawex-1_start.wav",
-    "weapons/chainsawex-1_end.wav",
-    "weapons/chainsawex_charge.wav",
-    "weapons/chainsawex_charge_end.wav",
-    "weapons/chainsawex-2.wav",
-    "weapons/chainsawex_slash1.wav",
-    "weapons/chainsawex_slash2.wav",
-    "weapons/chainsawex_slash3.wav",
-    "weapons/chainsawex_slash4.wav",
-    "weapons/chainsawex_hit1.wav",
-    "weapons/chainsawex_hit2.wav",
-    "weapons/chainsawex_wall.wav"
-  ]
+  }
 }

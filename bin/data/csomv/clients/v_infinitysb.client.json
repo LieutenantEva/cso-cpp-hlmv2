@@ -1,86 +1,69 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "infinitysb (CInfinitySB, weapon id 84)",
-  "source": "client.dll x64 (build 10977): CInfinitySB vtable 0x181CF6FE0, precache (slot 4) sub_181035C20 (ana-1.wav, ana-2.wav, pshell.mdl, event \"infinitysb\"); fire handler sub_180F0B9D0 (dispatcher sub_180F56FA0) plays infi-1.wav (attenuation 0.6) and fire animation 1 + RandomLong(0,1) (shoot1-2; shoot_empty is not played by it), pshell.mdl from attachment 1 with a right offset of +16 for cl_righthand 0 and -16 otherwise, velocity x0.75 +25. The precache's ana-1.wav / ana-2.wav are not played by the client handler. Weapon id = Item.csv infinitysb 84; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    84
-  ],
-  "emptySequences": [
-    "shoot_empty"
-  ],
-  "sounds": [
-    {
-      "event": "infinitysb",
-      "sample": "weapons/infi-1.wav",
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0B9D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "infinitysb",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180F0B9D0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "infinitysb",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CInfinitySB vtable 0x181CF6FE0, precache (slot 4) sub_181035C20 (ana-1.wav, ana-2.wav, pshell.mdl, event \"infinitysb\"); fire handler sub_180F0B9D0 (dispatcher sub_180F56FA0) plays infi-1.wav (attenuation 0.6) and fire animation 1 + RandomLong(0,1) (shoot1-2; shoot_empty is not played by it), pshell.mdl from attachment 1 with a right offset of +16 for cl_righthand 0 and -16 otherwise, velocity x0.75 +25. The precache's ana-1.wav / ana-2.wav are not played by the client handler. Weapon id = Item.csv infinitysb 84; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_infinitysb.mdl": {
+      "note": "infinitysb (CInfinitySB, weapon id 84)",
+      "gameId": [84],
+      "precacheOnly": ["weapons/ana-1.wav", "weapons/ana-2.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F0B9D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "infinitysb",
+          "type": "sound",
+          "path": "weapons/infi-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F0B9D0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "infinitysb",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F0B9D0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "infinitysb",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 3,
+          "sequence": "shoot_empty"
         }
-      ],
-      "note": "sub_180F0B9D0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/ana-1.wav",
-    "weapons/ana-2.wav"
-  ]
+  }
 }

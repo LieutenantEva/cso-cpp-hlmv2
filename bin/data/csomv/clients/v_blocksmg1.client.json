@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBlockSMG precache (slot 4) sub_1808498D0 (w_/p_/v_blocksmg1.mdl, w_/p_/v_blocksmg2.mdl, v_blockchange.mdl, block_shell.mdl, blocksmg1-1.wav, blocksmg2-1.wav, blocksmg2_idleA1.wav, blocksmg2_idelB1.wav, \"blockmg_missile\", events \"blocksmg_left\" (+696) and \"blocksmg_right\" (+698)) and fire (slot 166 sub_1808499F0 -> sub_180848EF0 (the SMG form, state bit 2; the missile form is server code)); fire handler sub_180EF0DB0 / sub_180EF1220 (dispatcher sub_180F56FA0): left: bparam1 (a1 + 64) set plays animation 3 (shoot_leftlast) else 2 (shoot_left); right: 5 (shoot_rightlast) else 4 (shoot_right); the client fire passes bparam1 = (clip <= 1). Both handlers: one gunsmoke puff from attachment 0; a block_shell.mdl shell (EV_EjectBrass sound type 1, spin 10, -45 to the vertical speed) from attachment 2 (left, right offset -10) or 3 (right, +10); blocksmg1-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 83, 2 rays). The fire sequences have no muzzle event, so shotSequences marks them as shots. v_blocksmg2.mdl (the missile form) and v_blockchange.mdl get no client json: the missile shot is server code (see ../servers/v_blocksmg2.server.json) and v_blockchange only plays its mdl sound. Weapon id = Item.csv blocksmg 369; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_blocksmg1.mdl": {
+      "note": "blocksmg (CBlockSMG, weapon id 369)",
+      "gameId": [369],
+      "precacheOnly": ["weapons/blocksmg2-1.wav", "weapons/blocksmg2_idleA1.wav"],
+      "variables": {
+        "mode": {
+          "note": "which fire event the client sends: blocksmg_left (+696, bit 0 of the weapon state set) or blocksmg_right (+698), alternating each shot (sub_180848EF0); the animation is shoot_left / shoot_leftlast or shoot_right / shoot_rightlast",
+          "values": [
+            {
+              "value": "blocksmg_left",
+              "name": "blocksmg_left",
+              "isDefault": true
+            },
+            {
+              "value": "blocksmg_right",
+              "name": "blocksmg_right"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_left*",
+              "value": "blocksmg_left"
+            },
+            {
+              "sequence": "shoot_right*",
+              "value": "blocksmg_right"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EF0DB0 / sub_180EF1220: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "blocksmg_left / blocksmg_right",
+          "type": "sound",
+          "path": "weapons/blocksmg1-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF0DB0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "blocksmg_left",
+          "when": { "mode": "blocksmg_left" },
+          "type": "shell",
+          "path": "models/block_shell.mdl",
+          "attachment": 2,
+          "side": 1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EF1220: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "blocksmg_right",
+          "when": { "mode": "blocksmg_right" },
+          "type": "shell",
+          "path": "models/block_shell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EF0DB0 / sub_180EF1220, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "blocksmg_left / blocksmg_right",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shoot_left*", "shoot_right*"]
+        }
+      ]
+    }
+  }
+}

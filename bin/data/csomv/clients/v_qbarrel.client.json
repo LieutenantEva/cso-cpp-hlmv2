@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CQBarrel vtable 0x181C35A08 and CQBarrel2 vtable 0x181C360E0 share precache (slot 4) sub_1811004B0 (qbarrel-1.wav, shotgunshell.mdl (stored in this+540, not used by the event), event \"qbarrel\") and fire (slot 166 sub_181100510, PlaybackEvent with the barrel count in iparam1); fire handler sub_180F2ADA0 (dispatcher sub_180F56FA0): iparam1 (a1 + 56) 1-3: animation 1 (shoot1), 4: animation 2 (shoot2) for the local player, body argument 5; the muzzle effect (effects api +664, tables unk_181CC4278 / 42A0 / 42C8 / 42F0 at attachment 0, not modelled); two gunsmoke puffs from attachment 0 (this+3244): speed 3 / scale 0.45 / colour 15 / type 3 and speed 40 / scale 0.35 / colour 9 / type 2; qbarrel-1.wav (attenuation 0.52, pitch 94 + RandomLong(0,15)) every shot. A shot trace follows (sub_180EDAE80, range 8192, type 4). (the barrel count is the ray count). No shell is thrown by the event (the shotgun shells come out with the reload animation, an mdl event 5004 is absent: the model has none). The reload / draw sounds are mdl events. Weapon ids = Item.csv qbarrel 465, class id 123 of CQBarrel; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_qbarrel.mdl": {
+      "note": "qbarrel (CQBarrel, weapon id 123; CQBarrel2, weapon id 465)",
+      "gameId": [123, 465],
+      "events": [
+        {
+          "note": "sub_180F2ADA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "qbarrel",
+          "type": "sound",
+          "path": "weapons/qbarrel-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F2ADA0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "qbarrel",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

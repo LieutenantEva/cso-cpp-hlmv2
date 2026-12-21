@@ -1,175 +1,144 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "dual elites (CELITE, weapon id 10)",
-  "source": "client.dll x64 (build 10977): CELITE vtable 0x181CE3888, precache (slot 4) sub_180FDD0C0 (elite_fire.wav, pshell.mdl, events \"elite_left\" and \"elite_right\"); fire handlers sub_180F00E20 (elite_left) and sub_180F01410 (elite_right) in dispatcher sub_180F56FA0. Weapon id = Item.csv Elites 10; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    10
-  ],
-  "variables": {
-    "mode": {
-      "note": "which fire event the game sends. elite_left plays animation 2-7 (shoot_left1-5, shoot_leftlast; picked by clip and a random float), elite_right 8-13 (shoot_right*), so the sequence label tells which. Both play the same sample",
-      "default": "elite_right",
-      "values": [
-        "elite_left",
-        "elite_right"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CELITE vtable 0x181CE3888, precache (slot 4) sub_180FDD0C0 (elite_fire.wav, pshell.mdl, events \"elite_left\" and \"elite_right\"); fire handlers sub_180F00E20 (elite_left) and sub_180F01410 (elite_right) in dispatcher sub_180F56FA0. Weapon id = Item.csv Elites 10; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_elite.mdl": {
+      "note": "dual elites (CELITE, weapon id 10)",
+      "gameId": [10],
+      "variables": {
+        "mode": {
+          "note": "which fire event the game sends. elite_left plays animation 2-7 (shoot_left1-5, shoot_leftlast; picked by clip and a random float), elite_right 8-13 (shoot_right*), so the sequence label tells which. Both play the same sample",
+          "values": [
+            {
+              "value": "elite_left",
+              "name": "elite_left"
+            },
+            {
+              "value": "elite_right",
+              "name": "elite_right",
+              "isDefault": true
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_left*",
+              "value": "elite_left"
+            },
+            {
+              "sequence": "shoot_right*",
+              "value": "elite_right"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shoot_left*",
-          "value": "elite_left"
+          "note": "sub_180F00E20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "elite_left",
+          "when": { "mode": "elite_left" },
+          "type": "sound",
+          "path": "weapons/elite_fire.wav",
+          "channel": 1,
+          "pitch": [94, 109]
         },
         {
-          "label": "shoot_right*",
-          "value": "elite_right"
+          "note": "sub_180F01410: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "elite_right",
+          "when": { "mode": "elite_right" },
+          "type": "sound",
+          "path": "weapons/elite_fire.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180F00E20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "elite_left",
+          "when": { "mode": "elite_left" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 2,
+          "side": 1,
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F01410: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "elite_right",
+          "when": { "mode": "elite_right" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F00E20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "elite_left",
+          "when": { "mode": "elite_left" },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F01410, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "elite_right",
+          "when": { "mode": "elite_right" },
+          "type": "smoke",
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "elite_left",
-      "sample": "weapons/elite_fire.wav",
-      "when": {
-        "mode": "elite_left"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F00E20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "elite_right",
-      "sample": "weapons/elite_fire.wav",
-      "when": {
-        "mode": "elite_right"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F01410: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "elite_left",
-      "model": "models/pshell.mdl",
-      "when": {
-        "mode": "elite_left"
-      },
-      "attachment": 2,
-      "side": 1,
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180F00E20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    },
-    {
-      "event": "elite_right",
-      "model": "models/pshell.mdl",
-      "when": {
-        "mode": "elite_right"
-      },
-      "attachment": 3,
-      "side": -1,
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180F01410: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "elite_left",
-      "when": {
-        "mode": "elite_left"
-      },
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F00E20, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "elite_right",
-      "when": {
-        "mode": "elite_right"
-      },
-      "attachment": 1,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F01410, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ]
+  }
 }

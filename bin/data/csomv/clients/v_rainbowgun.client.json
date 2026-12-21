@@ -1,167 +1,137 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "rainbow gun (CRainbowGun, weapon id 126)",
-  "source": "client.dll x64 (build 10977): CRainbowGun vtable 0x181D2BD68, precache (slot 4) sub_18110ECF0 (rainbowgun-1.wav, -2.wav, -3.wav, shotgunshell.mdl, event \"rainbowgun\"); fire handler sub_180F2BE10 (dispatcher sub_180F56FA0), for the local view model, rolls RandomLong(0,4), plays fire animation roll + 1 (shoot1-5, body 5) and picks the sound from the same roll: 1 -> rainbowgun-2.wav, 4 -> rainbowgun-3.wav, else rainbowgun-1.wav (attenuation 0.52); shotgunshell.mdl like the shotgun helper (forward 25 / up -9 / right -11 for cl_righthand 0 / +11 otherwise, velocity x1.25 -50, sound type 2, spin 3). Reload: mp.dll slot 168 sub_181514BB0 calls the shared shotgun reload sub_181958D60(w, 8, t, \"\", 1, 0): no server insert sound (the mdl's insert plays rainbowgun_insert.wav). Weapon id = Item.csv rainbowgun 126; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    126
-  ],
-  "variables": {
-    "roll": {
-      "note": "RandomLong(0,4) sub_180F2BE10 rolls per shot: fire animation roll + 1 (shoot1-5) and the sample, so the sequence tells it",
-      "default": 0,
-      "values": [
-        {
-          "value": 0,
-          "label": "shoot1"
-        },
-        {
-          "value": 1,
-          "label": "shoot2"
-        },
-        {
-          "value": 2,
-          "label": "shoot3"
-        },
-        {
-          "value": 3,
-          "label": "shoot4"
-        },
-        {
-          "value": 4,
-          "label": "shoot5"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRainbowGun vtable 0x181D2BD68, precache (slot 4) sub_18110ECF0 (rainbowgun-1.wav, -2.wav, -3.wav, shotgunshell.mdl, event \"rainbowgun\"); fire handler sub_180F2BE10 (dispatcher sub_180F56FA0), for the local view model, rolls RandomLong(0,4), plays fire animation roll + 1 (shoot1-5, body 5) and picks the sound from the same roll: 1 -> rainbowgun-2.wav, 4 -> rainbowgun-3.wav, else rainbowgun-1.wav (attenuation 0.52); shotgunshell.mdl like the shotgun helper (forward 25 / up -9 / right -11 for cl_righthand 0 / +11 otherwise, velocity x1.25 -50, sound type 2, spin 3). Reload: mp.dll slot 168 sub_181514BB0 calls the shared shotgun reload sub_181958D60(w, 8, t, \"\", 1, 0): no server insert sound (the mdl's insert plays rainbowgun_insert.wav). Weapon id = Item.csv rainbowgun 126; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_rainbowgun.mdl": {
+      "note": "rainbow gun (CRainbowGun, weapon id 126)",
+      "gameId": [126],
+      "variables": {
+        "roll": {
+          "note": "RandomLong(0,4) sub_180F2BE10 rolls per shot: fire animation roll + 1 (shoot1-5) and the sample, so the sequence tells it",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot2"
+            },
+            {
+              "value": 2,
+              "name": "shoot3"
+            },
+            {
+              "value": 3,
+              "name": "shoot4"
+            },
+            {
+              "value": 4,
+              "name": "shoot5"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": 0
+            },
+            {
+              "sequence": "shoot2",
+              "value": 1
+            },
+            {
+              "sequence": "shoot3",
+              "value": 2
+            },
+            {
+              "sequence": "shoot4",
+              "value": 3
+            },
+            {
+              "sequence": "shoot5",
+              "value": 4
+            }
+          ]
         }
-      ],
-      "bySequence": [
+      },
+      "events": [
         {
-          "label": "shoot1",
-          "value": 0
+          "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 0 (shoot1)",
+          "name": "rainbowgun",
+          "when": { "roll": 0 },
+          "type": "sound",
+          "path": "weapons/rainbowgun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot2",
-          "value": 1
+          "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 1 (shoot2)",
+          "name": "rainbowgun",
+          "when": { "roll": 1 },
+          "type": "sound",
+          "path": "weapons/rainbowgun-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot3",
-          "value": 2
+          "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 2-3 (shoot3-4)",
+          "name": "rainbowgun",
+          "when": { "roll": {">=": 2, "<=": 3} },
+          "type": "sound",
+          "path": "weapons/rainbowgun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot4",
-          "value": 3
+          "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 4 (shoot5)",
+          "name": "rainbowgun",
+          "when": { "roll": 4 },
+          "type": "sound",
+          "path": "weapons/rainbowgun-3.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot5",
-          "value": 4
+          "note": "sub_180F2BE10: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "rainbowgun",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F2BE10, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "rainbowgun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "rainbowgun",
-      "sample": "weapons/rainbowgun-1.wav",
-      "when": {
-        "roll": 0
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 0 (shoot1)"
-    },
-    {
-      "event": "rainbowgun",
-      "sample": "weapons/rainbowgun-2.wav",
-      "when": {
-        "roll": 1
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 1 (shoot2)"
-    },
-    {
-      "event": "rainbowgun",
-      "sample": "weapons/rainbowgun-1.wav",
-      "when": {
-        "roll": {
-          ">=": 2,
-          "<=": 3
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 2-3 (shoot3-4)"
-    },
-    {
-      "event": "rainbowgun",
-      "sample": "weapons/rainbowgun-3.wav",
-      "when": {
-        "roll": 4
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2BE10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the sample follows the roll that picks the fire animation: roll 4 (shoot5)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "rainbowgun",
-      "model": "models/shotgunshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 3,
-      "bounce": 2,
-      "velocityScale": 1.25,
-      "upAdd": -50,
-      "note": "sub_180F2BE10: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "rainbowgun",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.35,
-          "color": [
-            9,
-            9,
-            9
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F2BE10, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ]
+  }
 }

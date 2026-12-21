@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGunKata / CGunKataZhc precache (slot 4) sub_180B91470 (gunkata-1.wav, pshell.mdl, event \"gunkata\"; the Zhc class lists the same functions) and fire (slot 166 sub_180B91580 -> sub_180B934A0); fire handler sub_180F08FE0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) is the animation the weapon plays (2 shoot, 3 shoot_last, 4 shoot2, 5 shoot2_last, and 12 / 13 the skill_03 / skill_04 shots), body argument 2: for the local player EF_MUZZLEFLASH, three gunsmoke puffs at attachment 0, a pshell.mdl shell (EV_EjectBrass sound type 1, spin 5, velocity * 0.75, +25 to the vertical speed) from attachment 1 when bparam1 is 2 or 3, else attachment 2 (the other gun); gunkata-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 90, 2 rays). The reload / draw / skill_last sounds are mdl events. The second event \"gunkata_effect\" (sub_180ED6C20) plays gunkata_skill_01-05.wav with the skill_01-05 animations and stops the skill_03 / 04 samples at the skill end (see \"sequenceEffects\"); the skill hit effects (ef_gunkata*.mdl, ef_scorpion_hole.mdl, gunkata_skill_last_exp.wav, a gunkata-1.wav at the hit) are world-position effects, not modelled. gunkata_idle.wav loops every 2.0 s. Weapon id = Item.csv gunkata; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_gunkata.mdl": {
+      "note": "gunkata (CGunKata / CGunKataZhc, weapon id 395 (gunkata), 733 (gunkatazhc))",
+      "gameId": [395, 733],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): the animation index the weapon plays (it picks the shell attachment: 2-3 attachment 1, the rest attachment 2)",
+          "values": [
+            {
+              "value": 2,
+              "name": "shoot",
+              "isDefault": true
+            },
+            {
+              "value": 3,
+              "name": "shoot_last"
+            },
+            {
+              "value": 4,
+              "name": "shoot2"
+            },
+            {
+              "value": 5,
+              "name": "shoot2_last"
+            },
+            {
+              "value": 12,
+              "name": "skill_03"
+            },
+            {
+              "value": 13,
+              "name": "skill_04"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2_last",
+              "value": 5
+            },
+            {
+              "sequence": "shoot2",
+              "value": 4
+            },
+            {
+              "sequence": "shoot_last",
+              "value": 3
+            },
+            {
+              "sequence": "shoot",
+              "value": 2
+            },
+            {
+              "sequence": "skill_03",
+              "value": 12
+            },
+            {
+              "sequence": "skill_04",
+              "value": 13
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F08FE0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "gunkata",
+          "type": "sound",
+          "path": "weapons/gunkata-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180F08FE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1 (the right gun), velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "gunkata",
+          "when": { "bparam1": {"<=": 3} },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F08FE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2 (the left gun), velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "gunkata",
+          "when": { "bparam1": {">": 3} },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 2,
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F08FE0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "gunkata",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "skill_01",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): with iparam2 (a1 + 68) == 1 the skill start plays animation iparam1 (a1 + 56) = 10 (skill_01) and, in the same call, the sample table entry iparam1 - 10 = weapons/gunkata_skill_01.wav through the engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8 (1061997773), pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/gunkata_skill_01.wav",
+              "channel": 6,
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "sequence": "skill_02",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): with iparam2 (a1 + 68) == 1 the skill start plays animation iparam1 (a1 + 56) = 11 (skill_02) and, in the same call, the sample table entry iparam1 - 10 = weapons/gunkata_skill_02.wav through the engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8 (1061997773), pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/gunkata_skill_02.wav",
+              "channel": 6,
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "sequence": "skill_03",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): with iparam2 (a1 + 68) == 1 the skill start plays animation iparam1 (a1 + 56) = 12 (skill_03) and, in the same call, the sample table entry iparam1 - 10 = weapons/gunkata_skill_03.wav through the engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8 (1061997773), pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/gunkata_skill_03.wav",
+              "channel": 6,
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "sequence": "skill_04",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): with iparam2 (a1 + 68) == 1 the skill start plays animation iparam1 (a1 + 56) = 13 (skill_04) and, in the same call, the sample table entry iparam1 - 10 = weapons/gunkata_skill_04.wav through the engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8 (1061997773), pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/gunkata_skill_04.wav",
+              "channel": 6,
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "sequence": "skill_05",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): with iparam2 (a1 + 68) == 1 the skill start plays animation iparam1 (a1 + 56) = 14 (skill_05) and, in the same call, the sample table entry iparam1 - 10 = weapons/gunkata_skill_05.wav through the engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8 (1061997773), pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/gunkata_skill_05.wav",
+              "channel": 6,
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "sequence": "skill_last",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180ED6C20(args, 395) (event \"gunkata_effect\", dispatcher stub sub_180F09550): iparam2 == 5 (the skill end) stops gunkata_skill_03.wav and gunkata_skill_04.wav with the engine StopSound (vfunc +16); the server plays skill_last (15) at the same point",
+              "type": "sound",
+              "path": ["weapons/gunkata_skill_03.wav", "weapons/gunkata_skill_04.wav"],
+              "mode": 2,
+              "channel": 6
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "idle2"],
+          "steps": [
+            {
+              "note": "client sub_180B92170 (deploy) plays gunkata_idle.wav (sub_180EE23A0) and sets the next play to time + 2.0; the think sub_180B921B0 repeats it every 2.0 s; the holster sub_180B92200 stops it",
+              "type": "sound",
+              "path": "weapons/gunkata_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.0,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

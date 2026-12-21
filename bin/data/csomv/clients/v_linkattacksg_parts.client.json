@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLinkAttackSG update slot 1168 sub_180AA39C0 (holster sub_180AA3C60 stops all four samples): state 0 idle, 1 change_start, 2 change, 3 change_end; the charge count > 0 enters state 1 (local sound linkattacksg_change_start.wav, sub_180EE23A0) and 0.7 s later state 2, the count back to 0 enters state 3 (local sound linkattacksg_change_end.wav) and then state 0. The idle loop sample is linkattacksg_idle2.wav in states 1 / 2 and linkattacksg_idle1.wav in states 0 / 3, repeated every 2.4 s (dword_1827BECA4 = 2.4) while the local player is the view owner. The parts model has no mdl events."
+  },
+  "models": {
+    "models/v_linkattacksg_parts.mdl": {
+      "note": "linkattacksg parts model (models/v_linkattacksg_parts.mdl)",
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 0: the idle1 sample every 2.4 s (sub_180AA39C0)",
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle1.wav",
+              "mode": 1,
+              "loopInterval": 2.4
+            }
+          ]
+        },
+        {
+          "sequence": "change_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "state 1 entry: sub_180EE23A0(linkattacksg_change_start.wav); volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/linkattacksg_change_start.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle1.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "states 1 and 2: the idle2 sample every 2.4 s",
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.4
+            }
+          ]
+        },
+        {
+          "sequence": "change",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle1.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 2: the idle2 sample every 2.4 s",
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.4
+            }
+          ]
+        },
+        {
+          "sequence": "change_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "state 3 entry: sub_180EE23A0(linkattacksg_change_end.wav); volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/linkattacksg_change_end.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state 3: back to the idle1 sample every 2.4 s",
+              "type": "sound",
+              "path": "weapons/linkattacksg_idle1.wav",
+              "mode": 1,
+              "loopInterval": 2.4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

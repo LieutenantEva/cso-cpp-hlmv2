@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the CLockOnGun secondary fire sub_1811CB170 (precache sub_1811CA4C0 names lockongun_shootB.wav and the missile entities lockongun_missile / lockongunm_missile): it plays the animation 12 + (ammo test) (shootB / shootB_on) and the launch sound; the missile itself is queued by the weapon (sub_1811CDA30 lockongun_missile), the projectile has no launch sound of its own."
+  },
+  "models": {
+    "models/v_lockongun.mdl": {
+      "effects": [
+        {
+          "sequence": ["shootB", "shootB_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1811CB170): sub_181920A00 = EMIT_SOUND_DYN(player, CHAN_AUTO 0, weapons/lockongun_shootB.wav, volume 1.0, attenuation 0.8, 0, pitch 100) when the rockets are launched, with the shootB / shootB_on animation; the mdl events shootB_on1 / shootB_on2 are separate.",
+              "type": "sound",
+              "path": "weapons/lockongun_shootB.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY25S3SFLaser vtable 0x181CB4E78: precache (slot 4) sub_180E68EF0 (event \"y25s3sflaser\" -> handler sub_180F4FF00, sprites ef_y25s3sflaser_Line1-3 / hit01 / hit02.spr, samples y25s3sflaser-1 / -1_end / -2 / -2_start1 / -2_start2 / -2_end / _fx / _idle.wav); the event handler sub_180F4FF00 (dispatcher sub_180F56FA0) only runs the shot trace (sub_1814466B0 + the trace function at qword_182C37978): it plays no sample, no shell and no smoke; the beam sprites (Line1-3, hit01 / hit02, sub_1816B03F0 / sub_1816B0650 / sub_1816B0B60...) are drawn by the beam entity code and are not modelled; y25s3sflaser_fx.wav is a server user-message sound (sub_1811C45C0 case 73, local play); the -1 / -2 samples have no client reference (played by the server). The deploy slot 144 sub_180E69510 stores y25s3sflaser_idle.wav (6.326 s, repeat) and starts it; the think slot 146 sub_180E69560 stops it (vfunc +1192) when the weapon state (sub_18142F660) becomes 6 (firing) and restarts it (vfunc +1176) when the state leaves 6. The reload / draw samples are mdl events. Weapon id = Item.csv 657; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y25s3sflaser.mdl": {
+      "note": "y25s3sflaser (CY25S3SFLaser, weapon id 657)",
+      "gameId": [657],
+      "effects": [
+        {
+          "sequence": ["idle", "draw", "reload", "returnA", "emptyA"],
+          "steps": [
+            {
+              "note": "deploy slot 144 sub_180E69510: sub_180F55D10(y25s3sflaser_idle.wav, 6.326 s, repeat) + vfunc +1176; restarted by slot 146 when the firing state ends",
+              "type": "sound",
+              "path": "weapons/y25s3sflaser_idle.wav",
+              "mode": 1,
+              "loopInterval": 6.326
+            }
+          ]
+        },
+        {
+          "sequence": ["startA", "shoot_loopA", "shoot_loopB", "shootB"],
+          "steps": [
+            {
+              "note": "slot 146 sub_180E69560: state 6 (firing) calls vfunc +1192, the stored idle sample is stopped; the firing sequences are the viewer pick for state 6",
+              "type": "sound",
+              "path": "weapons/y25s3sflaser_idle.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRestrictionPistol vtable 0x181BC3378: precache (slot 4) sub_180B07B50 (event \"restrictionpistol\", ef_restrictionpistol_cmode.mdl, ef_restrictionpistol_hit.spr, restrictionpistol-1 / -2 / -2_end / -3 / _idle / _kill.wav, janus7-2.wav); event handler sub_180F2C3D0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) clear = the primary shot: restrictionpistol-1.wav for every player (volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)); set = only stores iparam1 (a1 + 56) in the player word [player+4080] (the charge state, [player+4100] = time). No animation, no shell, no smoke (slot 166 sub_180B080C0 / 167 sub_180B081D0 set the view animation 4 shoot2_start / 5-9 shoot2_charging1-5 and the timers). Deploy (slot 144 sub_180B08AD0) plays restrictionpistol_idle.wav as a local sound, the holster (slot 145) stops it; slot 108 (sub_180B07E00) re-sends restrictionpistol-2.wav through a stub (nullsub_31) while the charge is active. The charge samples (restrictionpistol-2.wav, _kill.wav) are server sounds, see ../servers/v_restrictionpistol.server.json; the cmode model and the hit sprite belong to the charged shot entity (not modelled). Weapon id = Item.csv restrictionpistol 531; no HUD_StudioEvent weapon-id branch. Server entity sounds (verified 2026-12-22): restrictionpistol-3.wav and restrictionpistol_kill.wav are played in mp.dll by the restriction effect at its target, not with an animation."
+  },
+  "models": {
+    "models/v_restrictionpistol.mdl": {
+      "note": "restrictionpistol (CRestrictionPistol, weapon id 531)",
+      "gameId": [531],
+      "precacheOnly": ["weapons/restrictionpistol-2_end.wav", "weapons/restrictionpistol-3.wav", "weapons/janus7-2.wav"],
+      "variables": {
+        "mode": {
+          "note": "bparam1 (a1 + 64) of the \"restrictionpistol\" event: clear = the primary shot (restrictionpistol-1.wav), set = the secondary charge state, only stored in the player word [player+4080] (iparam1 a1 + 56)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "state"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2_*",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2C3D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "restrictionpistol",
+          "when": { "mode": 0 },
+          "type": "sound",
+          "path": "weapons/restrictionpistol-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "shoot2_charging1 (frame 0, event 5021, option \"#I263 S0.04 R2 F0 P90 T999 A1 L0 O0 X2\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2_charging1 (frame 0, event 5031, option \"#I263 S0.07 R0 F0 P90 T999 A1 L0 O0 X3\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2_charging2 (frame 0, event 5021, option \"#I264 S0.04 R2 F0 P90 T999 A1 L0 O0 X2\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 6,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2_charging2 (frame 0, event 5031, option \"#I264 S0.07 R0 F0 P90 T999 A1 L0 O0 X3\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 6,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2_charging3 (frame 0, event 5021, option \"#I265 S0.04 R2 F0 P90 T999 A1 L0 O0 X2\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 7,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2_charging3 (frame 0, event 5031, option \"#I265 S0.07 R0 F0 P90 T999 A1 L0 O0 X3\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 7,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2_charging4 (frame 0, event 5021, option \"#I266 S0.04 R2 F0 P90 T999 A1 L0 O0 X2\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 8,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2_charging4 (frame 0, event 5031, option \"#I266 S0.07 R0 F0 P90 T999 A1 L0 O0 X3\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 8,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2_charging5 (frame 0, event 5021, option \"#I267 S0.04 R2 F0 P90 T999 A1 L0 O0 X2\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 9,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2_charging5 (frame 0, event 5031, option \"#I267 S0.07 R0 F0 P90 T999 A1 L0 O0 X3\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 9,
+          "overrideEventIndex": 2
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "sub_180B08AD0 (deploy slot 144): sub_180EE23A0(restrictionpistol_idle.wav), a local sound (the holster slot 145 stops it)",
+              "type": "sound",
+              "path": "weapons/restrictionpistol_idle.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

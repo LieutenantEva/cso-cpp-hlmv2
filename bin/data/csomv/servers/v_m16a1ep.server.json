@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the bayonet bash (verified 2026-12-22, sub_181490120) plays m249ep_shoot3.wav or m249ep_shoot4.wav at random (sub_181920A00, channel 1, attenuation 0.8, pitch 100), then, after the cone search, m249ep_hit1.wav / m249ep_hit2.wav at random (channel 0) when it hit a player, or skullaxe_wall.wav when the trace hit the world. The view animation is shoot3 / shoot4; the json plays the swing sound (the hit result has no variable here)."
+  },
+  "models": {
+    "models/v_m16a1ep.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot3", "shoot4"],
+          "steps": [
+            {
+              "note": "sub_181490120: RandomLong(0,1), channel 1",
+              "type": "sound",
+              "path": ["weapons/m249ep_shoot3.wav", "weapons/m249ep_shoot4.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

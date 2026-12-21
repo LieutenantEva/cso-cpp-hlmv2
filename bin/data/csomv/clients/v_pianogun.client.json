@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPianoGun vtable 0x181BBBEC0, precache (slot 4) sub_180CA5F50 (pianogun-1/-2/-3_1/-3_2 / pianogun_idle2.wav, ef_pianogunwave*.mdl, ef_pianogun_note1-4.spr, muzzleflash133.spr, event \"pianogun\"). The client fire (slots 166 / 167 / 168) sends no sound (the sample calls are no-ops, see ../servers/v_pianogun.server.json); the event handler sub_180F293B0 (dispatcher sub_180F56FA0) is only a view-model parts / dynamic-light handler: with iparam1 (a1 + 56) == 6 it stops pianogun_idle2.wav (engine StopSound, vfunc +16) and, for the other players, makes a muzzleflash133.spr sprite at attachment 1; otherwise for the local player it adds a short dynamic light (radius 50, 200 units of die time) - no sound, shell or smoke of its own. The weapon think (sub_180CA5D60) stops the idle sound (sub_180EE2450) before it starts the charged shots (shoot_c1 / shoot_c2), see \"sequenceEffects\". The shoot / reload / draw / idle2 sounds are mdl events. Weapon id = Item.csv pianogun 478; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_pianogun_note2.spr, ef_pianogun_note3.spr and ef_pianogun_note4.spr are the note sprites the server spawns (mp.dll), world effects."
+  },
+  "models": {
+    "models/v_pianogun.mdl": {
+      "note": "pianogun (CPianoGun, weapon id 478)",
+      "gameId": [478],
+      "effects": [
+        {
+          "sequence": ["shoot_c1", "shoot_c2"],
+          "steps": [
+            {
+              "note": "sub_180CA5D60 (the weapon think) calls sub_180EE2450 (the client StopSound wrapper, channel 0) on the idle sample before it plays the charged shot",
+              "type": "sound",
+              "path": "weapons/pianogun_idle2.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

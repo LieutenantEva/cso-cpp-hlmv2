@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CWolfPack vtable 0x181C81A70: precache (slot 4) sub_180DECF40 (no playback event: models divinetitan_missile / ef_wolfpack_explo / ef_wolfpack_wolf / wolfpack_totem, sprites ef_divinetitan_summon0-2 / ef_wolfpack_hit / ef_wolfpack_wolf_explo, samples wolfpack_charge / fire / fire_exp1-3 / fire_fx / idle / idle_B_mode / mode_exp.wav, entity \"wolfpack_drone\" registered with nullsub_40, so the shot itself has no client event handler); the fire slots 166 / 167 (sub_180DED3B0 / sub_180DED530) only choose the view animation and the delays (A mode: animation 7 / 10 / 9, B mode: 4 / 11 / 6 by the stage counter a1 + 704); the think slot 146 sub_180DEDAF0 restarts the idle loop whenever the mode value (sub_18142F660) changes: vfunc +1192 stops the stored sample and, in mode 0 (A mode), sub_180F55D10(wolfpack_idle.wav, 4.156 s, repeat) + vfunc +1176 start it (in the other mode nothing is started); the weapon think slot 110 sub_180DED6D0 plays divinetitan_charge.wav (local sound sub_180EE23A0) and starts the epic_weapon_wolfpack_loop.webm video overlay when the charge flag (a1 + 713) turns on and stops the video when it turns off (neither is tied to a sequence, not modelled). wolfpack_fire / fire_exp / fire_fx / mode_exp / charge are played by the server-side entities (precached by both dlls, no client reference). The draw / start / change samples are mdl events. Weapon id = Item.csv 613; no HUD_StudioEvent weapon-id branch. B-mode idle (verified 2026-12-22): like divinetitan, a per-player bit set by a server user message turns it on; sub_1816AF9F0 plays wolfpack_idle_B_mode.wav through qword_182C37D28 and repeats it every 3.695 s; when the bit clears it stops it (sub_180EE2450, sub_1816AFAF0). The json ties the bit to the B-mode sequences (ASSUMED)."
+  },
+  "models": {
+    "models/v_wolfpack.mdl": {
+      "note": "wolfpack (CWolfPack, weapon id 613)",
+      "gameId": [613],
+      "effects": [
+        {
+          "sequence": ["idle", "draw", "draw_amode", "amode_start", "amode_loop", "amode_end", "bmode_amode"],
+          "steps": [
+            {
+              "note": "sub_180DEDAF0 (slot 146): sub_180F55D10(wolfpack_idle.wav, 4.156 s, repeat) in the A mode (mode value 0); the loop belongs to the A mode sequences",
+              "type": "sound",
+              "path": "weapons/wolfpack_idle.wav",
+              "mode": 1,
+              "loopInterval": 4.156
+            }
+          ]
+        },
+        {
+          "sequence": ["draw_bmode", "bmode_start", "bmode_loop", "bmode_end", "amode_bmode"],
+          "steps": [
+            {
+              "note": "sub_180DEDAF0: leaving the A mode calls vfunc +1192 (stop the stored sample) and starts nothing in the other mode",
+              "type": "sound",
+              "path": "weapons/wolfpack_idle.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": ["draw_bmode", "bmode_start", "amode_bmode"],
+          "steps": [
+            {
+              "note": "sub_1816AF9F0: qword_182C37D28 at once, then every 3.695 s",
+              "type": "sound",
+              "path": "weapons/wolfpack_idle_B_mode.wav",
+              "mode": 1,
+              "loopInterval": 3.695,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["bmode_end", "bmode_amode", "idle", "draw", "draw_amode"],
+          "steps": [
+            {
+              "note": "the bit clears, sub_180EE2450 stops it",
+              "type": "sound",
+              "path": ["weapons/wolfpack_idle_B_mode.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperVulcanus9: deploy slot 2 sub_18113EAA0: off_draw (8), row [0] of the current form (channel 3, volume 0.3, attenuation 2.4; the model has draw / off_draw sound events). Secondary slot 8 sub_18113F370: on (1) / off (2) switch the form (model sound events vulcanus9_on / off.wav). Primary slot 7 sub_18113F1D0: on form = a combo midslash1 (6) / midslash2 (7) / stab (4); off form = off_slash1 (10) / off_slash2 (11) in turn; then slot 9 sub_181142360 at once: on form: a cone attack, every body = row 43 [12] vulcanus9_stab1.wav (channel 1, pitch 100, sets the victim on fire); nothing in the cone: a trace, miss = row 43 [2] (channel 1, pitch 94), else world = row 43 [7] (channel 1, pitch 100). Off form: a hull trace, miss = row 44 [2] vulcanus9_off_slash1.wav (channel 1, pitch 94), world or machine = row 44 [7] tomahawk_wall.wav (channel 1, pitch 100), body = row 44 [17] tomahawk_slash1_hit.wav (channel 1, pitch 100). Slot 25 sub_18113F7E0 (idle think): in the burning on state weapons/vulcanus9_idle.wav (channel 0, pitch 100) every 0.95 s. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_vulcanus9.mdl": {
+      "effects": [
+        {
+          "sequence": "off_draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 2, off form row [0]: row 44 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/vulcanus9_off_draw.wav",
+              "channel": 3,
+              "volume": 0.3
+            }
+          ]
+        },
+        {
+          "note": "on form primary (cone attack)",
+          "sequence": ["midslash1", "midslash2", "stab"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 trace miss: row 43 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/vulcanus9_stab1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 trace world: row 43 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/vulcanus9_stab1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 cone body: row 43 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/vulcanus9_stab1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "off form primary (hull trace)",
+          "sequence": ["off_slash1", "off_slash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 miss: row 44 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/vulcanus9_off_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 world or machine: row 44 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/tomahawk_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 body: row 44 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "on form idle (slot 25), every 0.95 s",
+          "sequence": "idle",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 25: vulcanus9_idle.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/vulcanus9_idle.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

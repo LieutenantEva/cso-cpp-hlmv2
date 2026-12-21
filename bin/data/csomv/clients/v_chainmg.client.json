@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): ChainMG vtable 0x181B61198 (CSimpleWpn<ChainMG> 0x181B60A98), precache (slot 4) sub_1808B4480 (event \"chainmg\" -> sub_180EF7BB0, chainmg-1.wav, shell762 / shell762_m134 / shell762_m134_01.mdl, the chainmg_shadow* models). The handler is an M134 copy: bparam1 == 1 only resets the shot counter and the animation timer (the stop event); else for the local player it counts the shot, sends the view effect \"#I364 S0.1 R2 F0 P30 T999 A1 L0 O0 D1 X0 H1\" at attachment 0 on every 3rd shot and from the 9th shot on also \"#I365 S0.08 R0 F0 P30 T999 A1 L0 O0 D1 X3 H1\" at attachment 3 (ISharedDataMgr +664; not expressible in this json), restarts weapon animation 3 (shoot) at most once per second, makes one smoke puff when byte_182D1E8F8 == 1, ejects shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2 (velocity * 1.2, -75 up, spin 10, reverse flag 1, opposite right offsets) and plays chainmg-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), then the bullet effects (sub_180EDAE80). The shoot sequence has no muzzle event: the json adds one shot at its start."
+  },
+  "models": {
+    "models/v_chainmg.mdl": {
+      "note": "chainmg (weapon id 569)",
+      "gameId": [569],
+      "precacheOnly": ["weapons/chainmg_2.wav", "weapons/mp5-1.wav"],
+      "events": [
+        {
+          "note": "sub_180EF7BB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "chainmg",
+          "type": "sound",
+          "path": "weapons/chainmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF7BB0: EV_GetDefaultShellInfo sub_1814460F0 (reverse flag 1) then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "chainmg",
+          "type": "shell",
+          "path": "models/shell762_m134.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF7BB0: EV_GetDefaultShellInfo sub_1814460F0 (reverse flag 1) then the origin = view model attachment 2, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "chainmg",
+          "type": "shell",
+          "path": "models/shell762_m134_01.mdl",
+          "attachment": 2,
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF7BB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "chainmg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "the fire event restarts this animation (at most once per second) and it has no muzzle event: one shot at its start",
+          "type": "weaponFire",
+          "sequence": "shoot"
+        }
+      ]
+    }
+  }
+}

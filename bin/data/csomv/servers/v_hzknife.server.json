@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperNormal code (Helper CKnifeHelperHZKnife (type 45): slots 2 / 7 / 8 forward to CKnifeHelperNormal (sub_18109C1B0 / sub_18109C1E0 / sub_18109C210); only the damage modifiers differ). Primary sub_18144E400: hull trace; miss (sub_18144EDC0) and hit both play weapon animations 6 / 7 in turn (counter weapon + 184), then slot 37 (miss: channel 1, pitch 94), slot 38 (world or machine: channel 1, pitch 98-101) or slot 39 (body: channel 1, pitch 100). Secondary sub_18144D530: miss = animation 5 + slot 40 (the miss samples, channel 1, pitch 94); hit = animation 4 then slot 41 (world or machine: channel 3, pitch 98-101) or slot 42 (body: the stab samples, channel 1, pitch 100). All at once (no think), attenuation 0.8, volume 1. Deploy (slot 2 sub_18144BA80): animation 3, row entry [0] on channel 3, volume 0.3, attenuation 2.4, pitch 100. Sound rows: type 45 = models/v_hzknife.mdl."
+  },
+  "models": {
+    "models/v_hzknife.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (helper slot 2): row 45 entry [+0], channel 3, volume 0.3, attenuation 2.4, pitch 100",
+              "type": "sound",
+              "path": "weapons/hzknife_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary attack (weapon animations 6 / 7 alternate on a miss and on a hit)",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 37 miss: row 45 [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/hzknife_slash1.wav", "weapons/hzknife_slash2.wav", "weapons/hzknife_stab_miss.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 38 world or machine: row 45 [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/tomahawk_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 39 body: row 45 [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tomahawk_slash1_hit.wav", "weapons/tomahawk_slash2_hit.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, miss (animation 5)",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 40: row 45 miss samples [+2..], channel 1, pitch 94",
+              "type": "sound",
+              "path": ["weapons/hzknife_slash1.wav", "weapons/hzknife_slash2.wav", "weapons/hzknife_stab_miss.wav"],
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, hit (animation 4, 8, 9 in turn: knife types 4 and 45 cycle 4 / 8 / 9)",
+          "sequence": ["stab", "stab2", "stab3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 41 world or machine: row 45 [+7..], channel 3 (CHAN_ITEM), pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/tomahawk_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 42 body: row 45 stab samples [+12..], channel 1, pitch 100; the row holds the bare name hzknife_stab3 (no folder, no .wav: silent in game), played here as weapons/hzknife_stab3.wav (user, 2026-12-22)",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/hzknife_stab.wav", "weapons/hzknife_stab3.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

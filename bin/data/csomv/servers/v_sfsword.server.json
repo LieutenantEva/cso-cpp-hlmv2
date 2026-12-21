@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperBeamsword: deploy slot 2: row [0] sfsword_draw.wav (channel 3, volume 0.3, attenuation 2.4). Primary slot 7: beam off = off_slash1 (10); beam on = a counter: midslash1 (6) / stab (4) / midslash2-3 (7 / 8); the result on the think (props delay, run-time) slot 9 sub_18142F620: a cone, any body = row [17..] (channel 1, pitch 100); nothing hit: a trace, miss = row [2..] (channel 0, pitch 94), world = row [7..] (channel 1, pitch 100). Type 20: sfsword_midslash1-3 / sfsword_wall1-2 / sfsword_hit1-2; type 21: sfsword_off_slash1 / skullaxe_wall / sfsword_off_hit (its hit cell counts 2 but the second entry is empty, so half the off-form body hits are silent in game). Secondary slot 8: on (1) / off (2) and the type swap; the holster and off stop the sfsword_idle.wav loop (sub_181430BB0). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_sfsword.mdl": {
+      "effects": [
+        {
+          "note": "beam on (type 20), the result on the think",
+          "sequence": ["midslash1", "midslash2", "midslash3", "stab"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 nothing hit: row 20 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/sfsword_midslash1.wav", "weapons/sfsword_midslash2.wav", "weapons/sfsword_midslash3.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 world: row 20 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["weapons/sfsword_wall1.wav", "weapons/sfsword_wall2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "slot 9 body: row 20 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/sfsword_hit1.wav", "weapons/sfsword_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "beam off (type 21), the result on the think",
+          "sequence": "off_slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 nothing hit: row 21 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/sfsword_off_slash1.wav",
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 world: row 21 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 body: row 21 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/sfsword_off_hit.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

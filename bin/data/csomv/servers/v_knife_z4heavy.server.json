@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperZB4 (its own IKnifeHelper, not Normal): deploy slot 2: draw (3) with row [0] (empty for the claws); primary slot 7 sub_181453250: slash1 (1) / slash2 (2) in turn and the result at once: nothing hit = row [2..] Z4Zombi_Swing_1 / 2.wav (channel 1, pitch 94); world or machine = row [7..] Zombi_Wall_1-3.wav (channel 1, pitch 98-101); body = row [17..] Zombi_Attack_1-3.wav (channel 1, pitch 100). Secondary slot 8: skill_start (6), slot 10: skill_end (7), no sound (the Z4 skill sounds are zombie class code). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_knife_z4heavy.mdl": {
+      "effects": [
+        {
+          "note": "primary, results at once",
+          "sequence": ["slash1", "slash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 nothing hit: row 163 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["zombi/z4/all/Z4Zombi_Swing_1.wav", "zombi/z4/all/Z4Zombi_Swing_2.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 7 world: row 163 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Wall_1.wav", "zombi/Zombi_Wall_2.wav", "zombi/Zombi_Wall_3.wav"],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 7 body: row 163 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Attack_1.wav", "zombi/Zombi_Attack_2.wav", "zombi/Zombi_Attack_3.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

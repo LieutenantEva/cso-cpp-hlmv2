@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_dgaxe.server.json. CKnifeHelperDGAXE (type 73). Not on the view model (verified 2026-12-22): sprites/ef_dgaxe_change.spr (ef_dgaxeex_change.spr for the EX) is drawn by the user-message hub sub_1811C0BB0 (case 30), a world effect."
+  },
+  "models": {
+    "models/v_dgaxe.mdl": {
+      "note": "dgaxe (CKnife + CKnifeHelperDGAXE, knife type 73)",
+      "gameId": [4071],
+      "weaponClass": "CKnifeHelperDGAXE",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "gaugeFull": {
+          "note": "Skill gauge (weapon + 504) full: the deploy / idle think sub_18105E770 then plays the ready laugh. Off by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "not full",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "full (ready laugh)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

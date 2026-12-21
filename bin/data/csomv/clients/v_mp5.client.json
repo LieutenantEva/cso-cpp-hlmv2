@@ -1,59 +1,47 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "mp5 (CMP5N, weapon id 19)",
-  "source": "client.dll x64 (build 10977): CMP5N vtable 0x181AEEFD8, precache (slot 4) sub_1810DB850 (mp5-1.wav, mp5-2.wav, pshell.mdl, event \"mp5n\"); fire event \"mp5n\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED460) is a thunk to sub_180F219C0. Weapon id = Item.csv MP5 19; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    19
-  ],
-  "sounds": [
-    {
-      "event": "mp5n",
-      "sample": "weapons/mp5-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F219C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "mp5n",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F219C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "mp5n",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMP5N vtable 0x181AEEFD8, precache (slot 4) sub_1810DB850 (mp5-1.wav, mp5-2.wav, pshell.mdl, event \"mp5n\"); fire event \"mp5n\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED460) is a thunk to sub_180F219C0. Weapon id = Item.csv MP5 19; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_mp5.mdl": {
+      "note": "mp5 (CMP5N, weapon id 19)",
+      "gameId": [19],
+      "precacheOnly": ["weapons/mp5-2.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F219C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "mp5n",
+          "type": "sound",
+          "path": "weapons/mp5-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F219C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "mp5n",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F219C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "mp5n",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F219C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/mp5-2.wav"
-  ]
+  }
 }

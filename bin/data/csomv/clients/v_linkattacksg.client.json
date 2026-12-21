@@ -1,35 +1,98 @@
 {
-  "type": "client",
-  "weapon": "linkattacksg",
-  "source": "client.dll: CLinkAttackSG precache sub_180AA2EE0, deploy vfunc +1152 sub_180AA3950, update vfunc +1168 sub_180AA39C0",
-  "viewModelParts": [
-    {
-      "slot": 0,
-      "model": "models/v_linkattacksg_parts.mdl",
-      "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot. Skin = 1 while the weapon holds charges.",
-      "states": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLinkAttackSG vtable 0x181BA9B60: precache (slot 4) sub_180AA2EE0 (event \"linkattacksg\", entity linkattacksg_proj, linkattacksg-1.wav, -2_1 / -2_2 (the projectile), idle1 / idle2.wav, models/v_linkattacksg_parts.mdl); fire (slot 166 sub_180AA2F80) sends the event; handler sub_180F13FB0 calls the shared shotgun helper sub_180F36DF0(args, 1, 0, linkattacksg-1.wav, 4): linkattacksg-1.wav every shot (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), fire animation 1 + RandomLong(0,1), two gunsmoke puffs from attachment 0, no shell (the model argument is 0). The secondary fire (shootB, slot 167 sub_180AA38D0) only sets the animation; its projectile samples linkattacksg-2_1 / -2_2 are played by the entity code (not modelled), so its muzzle event is a flash; the -2 samples are played on shootB by a sequence effect. The parts model (the ammo state machine in the update slot 1168 sub_180AA39C0: change_start / change / change_end, idle1 / idle2 loops, 2.4 s) is described in v_linkattacksg_parts.client.json. Weapon id = Item.csv linkattacksg 561; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_linkattacksg.mdl": {
+      "note": "linkattacksg (CLinkAttackSG, weapon id 561)",
+      "gameId": [561],
+      "events": [
         {
-          "name": "Idle",
-          "sequence": 0
+          "note": "sub_180F36DF0 (from sub_180F13FB0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "linkattacksg",
+          "type": "sound",
+          "path": "weapons/linkattacksg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "name": "Change start",
-          "sequence": 1,
-          "skin": 1,
-          "note": "Charges > 0: sequence 1, skin 1; weapons/linkattacksg_change_start.wav."
+          "note": "sub_180F36DF0 (from sub_180F13FB0), when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "linkattacksg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         },
         {
-          "name": "Charged",
-          "sequence": 2,
-          "skin": 1,
-          "note": "Sequence 2, skin 1, 0.7 s after Change start."
-        },
+          "note": "shootB (frame 0, event 5001, option \"#I347 S0.085 R0 F0 P30 T999 A1 L0 X0 O0 D0\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB",
+          "overrideEventIndex": 0
+        }
+      ],
+      "viewModelParts": [
         {
-          "name": "Change end",
-          "sequence": 3,
-          "note": "Charges back to 0: sequence 3, skin 0; weapons/linkattacksg_change_end.wav."
+          "note": "Drawn from the view entity's own parts fields (+932 model, +4080 sequence, +4084 skin, +4088 body, +4092 frame, +4096 frame rate, +4100 start time), not an ISharedDataMgr slot. Skin = 1 while the weapon holds charges.",
+          "slot": 0,
+          "path": "models/v_linkattacksg_parts.mdl",
+          "states": [
+            {
+              "name": "Idle"
+            },
+            {
+              "note": "Charges > 0: sequence 1, skin 1; weapons/linkattacksg_change_start.wav.",
+              "name": "Change start",
+              "sequence": 1,
+              "skin": 1
+            },
+            {
+              "note": "Sequence 2, skin 1, 0.7 s after Change start.",
+              "name": "Charged",
+              "sequence": 2,
+              "skin": 1
+            },
+            {
+              "note": "Charges back to 0: sequence 3, skin 0; weapons/linkattacksg_change_end.wav.",
+              "name": "Change end",
+              "sequence": 3
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "shootB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "secondary fire (shootB): the samples linkattacksg-2_1 / -2_2 are precached by both dlls (slot 4) but no weapon or handler code names them (the linkattacksg_proj entity code); modelled as the shootB fire sound, a random pick of the two; channel, attenuation and pitch are assumed to be the primary shot values",
+              "type": "sound",
+              "path": ["weapons/linkattacksg-2_1.wav", "weapons/linkattacksg-2_2.wav"],
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

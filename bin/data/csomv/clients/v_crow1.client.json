@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCrow1 / CY24S1Crow1 precache (slot 4) sub_180B590A0 (crow1-1.wav, crow1_shoot_empty.wav, pshell.mdl, event \"crow1\") and fire (slot 166 sub_180B59100 -> sub_180B585A0); fire handler sub_180EFB7B0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 3 (shoot_empty, the last round: the client fire passes clip == 0), else 2 (shoot2), body argument 2; two gunsmoke puffs (attachment 0, the first without speed); a pshell.mdl shell (EV_EjectBrass sound type 1, spin 4, velocity * 0.65, +25 to the vertical speed); crow1-1.wav every shot (attenuation 0.8). A shot trace follows (sub_180EDAE80, type 1, 2 rays, range 4096). shoot1 is never sent by this handler. crow1_shoot_empty.wav is the dry-fire click (client sub_180B59040 is a nullsub for the sound, the server sub_180F41910 plays it when [this+432] != 0), not a fire event. CY24S1Crow1 (vtable 0x181CA2B38) has the same precache and fire as CCrow1 (vtable 0x181BD6B00) and no v_y24s1crow1.mdl (texture skin, weapon_y24s1crow1.json baseWpnName crow1, texPrefix y24s1), so its id is listed here. Weapon ids = Item.csv crow1 372, y24s1crow1 571; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/crow1_shoot_empty.wav (mp.dll sub_180F41910)."
+  },
+  "models": {
+    "models/v_crow1.mdl": {
+      "note": "crow1 (CCrow1, weapon id 372; CY24S1Crow1, weapon id 571)",
+      "gameId": [372, 571],
+      "precacheOnly": ["weapons/crow1_shoot_empty.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"crow1\" event: the client fire passes (clip == 0) (disassembly of sub_180B585A0, the PlaybackEvent call); set plays shoot_empty (3, the last round), clear shoot2 (2)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot2",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot_empty (last round)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_empty",
+              "value": 1
+            },
+            {
+              "sequence": "shoot*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EFB7B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "crow1",
+          "type": "sound",
+          "path": "weapons/crow1-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EFB7B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "crow1",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.65,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180EFB7B0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "crow1",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.2,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.4,
+              "forwardSpeed": 40,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

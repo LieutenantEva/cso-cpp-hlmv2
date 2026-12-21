@@ -1,10 +1,13 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "guillotine (CGuillotine / CGuillotineZhc, weapon id 277)",
-  "source": "client.dll x64 (build 10977): CGuillotine / CGuillotineZhc precache (slot 4) sub_180B89650 (guillotineAmmo, guillotine-1.wav, guillotine_catch2.wav) and fire (slot 166 sub_180B89680); fire handler none (dispatcher sub_180F56FA0): the weapon has no client event: the throw is server side (servers/v_guillotine.server.json). Weapon id = Item.csv guillotine; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    277
-  ],
-  "precacheOnly": true
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGuillotine / CGuillotineZhc precache (slot 4) sub_180B89650 (guillotineAmmo, guillotine-1.wav, guillotine_catch2.wav) and fire (slot 166 sub_180B89680); fire handler none (dispatcher sub_180F56FA0): the weapon has no client event: the throw is server side (servers/v_guillotine.server.json). Weapon id = Item.csv guillotine; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_guillotine.mdl": {
+      "note": "guillotine (CGuillotine / CGuillotineZhc, weapon id 277)",
+      "gameId": [277]
+    }
+  }
 }

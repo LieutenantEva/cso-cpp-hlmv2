@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSFBoomerang (and SFBoomerang1-4 / 6, which change only the precache, the props and the upgrade getters): every attack slot is empty or the shared knife-info handler (slot 25 sub_1810648B0, vfunc +976, run-time data), on the server and in the client helper alike, so no sample timing is in the code. The helper precaches weapons/sfboomerang_shootA / shootB / changeAB / changeBA / idle.wav, models/ef_sfboomerang*_slash.mdl, v_sfboomerang*_parts.mdl and the explosion / smoke sprites. The json puts shootA / shootB on the matching sequences and the row 97 nata results (body [17..] / world [7]) after them; all of it is assumed. The model has catch / draw sound events."
+  },
+  "models": {
+    "models/v_sfboomerang.mdl": {
+      "effects": [
+        {
+          "note": "throw A",
+          "sequence": "shootA",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precached, name-matched; the knife-info data plays it at run time): shootA: sfboomerang_shootA.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/sfboomerang_shootA.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): body: row 97 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/nata_hit_1.wav", "weapons/nata_hit_2.wav"],
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): world: row 97 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "throw B",
+          "sequence": "shootB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (precached, name-matched; the knife-info data plays it at run time): shootB: sfboomerang_shootB.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/sfboomerang_shootB.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): body: row 97 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/nata_hit_1.wav", "weapons/nata_hit_2.wav"],
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): world: row 97 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

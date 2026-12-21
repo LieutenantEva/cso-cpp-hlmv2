@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CRestrictionPistol vtable 0x181E19338: secondary fire slot 167 sub_181291310 (animation 4 shoot2_start, then 5-9 shoot2_charging1-5 as the charge grows), slot 108 sub_181290CB0 (the charge sample again with SND_CHANGE_PITCH while the charge state [this+604] is set), slot 122 sub_181291C30 (kill). Verified 2026-12-22: the deploy (slot 108 sub_181290CB0) calls sub_181296230 while [player+10114] is 0, which plays restrictionpistol-3.wav (sub_181920A00, channel 0, attenuation 0.8, pitch 100); slot 122 sub_181291C30 (a kill) plays restrictionpistol_kill.wav (channel 0) and is not tied to an animation."
+  },
+  "models": {
+    "models/v_restrictionpistol.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot2_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (secondary fire, slot 167 sub_181291310): the first press (state 0) starts weapons/restrictionpistol-2.wav (channel 0, attenuation 0.8, pitch 100) together with animation 4 shoot2_start; slot 108 re-sends it with a pitch change while the charge is on.",
+              "type": "sound",
+              "path": "weapons/restrictionpistol-2.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "shoot2_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "The charge ends (animation shoot2_end): weapons/restrictionpistol-2_end.wav (channel 0, attenuation 0.8, pitch 100 taken).",
+              "type": "sound",
+              "path": "weapons/restrictionpistol-2_end.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "slot 108 -> sub_181296230: channel 0",
+              "type": "sound",
+              "path": "weapons/restrictionpistol-3.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

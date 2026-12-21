@@ -1,40 +1,33 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "tempest y23s1 (CY23S1SFSMG weapon id 538)",
-  "source": "client.dll x64 (build 10977): CY23S1SFSMG vtable 0x181C9B910 has precache sub_180E2B4E0: CSFSMG's (sfsmg-1.wav, pshell.mdl, event \"sfsmg\"), then its own event \"y23s1sfsmg\" (handler sub_180F4D630, registered there, not in the dispatcher), ef_y23s1sfsmg.mdl, the laser sprites, y23s1sfsmg-1.wav, y23s1sfsmg-2_loop.wav and y23s1sfsmg-2_end.wav; its fire code sub_180E2B690 runs sub_180E2EB30 (the laser) or else CSFSMG's. Handler sub_180F4D630: bparam1 (a1 + 64) clear -> fire animation 3 + RandomLong(0,1) (shoot1-2 of this mdl), y23s1sfsmg-1.wav (attenuation 0.64) and pshell.mdl from attachment 1 (forward 34, up -10, right -11 / +11), -50 to the vertical speed, sound type 1, spin 13; bparam1 set (laser) -> animation 5 (shoot_b, no muzzle event in this mdl), laser beam / ef_y23s1sfsmg.mdl effects and no client sound (not modelled; the -2_loop / -2_end samples are played by other code, shoot_b_end has its own mdl sound event). Weapon id = Item.csv y23s1sfsmg 538; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    538
-  ],
-  "sounds": [
-    {
-      "event": "y23s1sfsmg",
-      "sample": "weapons/y23s1sfsmg-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F4D630: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot (bparam1 clear)"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY23S1SFSMG vtable 0x181C9B910 has precache sub_180E2B4E0: CSFSMG's (sfsmg-1.wav, pshell.mdl, event \"sfsmg\"), then its own event \"y23s1sfsmg\" (handler sub_180F4D630, registered there, not in the dispatcher), ef_y23s1sfsmg.mdl, the laser sprites, y23s1sfsmg-1.wav, y23s1sfsmg-2_loop.wav and y23s1sfsmg-2_end.wav; its fire code sub_180E2B690 runs sub_180E2EB30 (the laser) or else CSFSMG's. Handler sub_180F4D630: bparam1 (a1 + 64) clear -> fire animation 3 + RandomLong(0,1) (shoot1-2 of this mdl), y23s1sfsmg-1.wav (attenuation 0.64) and pshell.mdl from attachment 1 (forward 34, up -10, right -11 / +11), -50 to the vertical speed, sound type 1, spin 13; bparam1 set (laser) -> animation 5 (shoot_b, no muzzle event in this mdl), laser beam / ef_y23s1sfsmg.mdl effects and no client sound (not modelled; the -2_loop / -2_end samples are played by other code, shoot_b_end has its own mdl sound event). Weapon id = Item.csv y23s1sfsmg 538; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y23s1sfsmg.mdl": {
+      "note": "tempest y23s1 (CY23S1SFSMG weapon id 538)",
+      "gameId": [538],
+      "precacheOnly": ["weapons/y23s1sfsmg-2_loop.wav", "weapons/y23s1sfsmg-2_end.wav"],
+      "events": [
+        {
+          "note": "sub_180F4D630: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot (bparam1 clear)",
+          "name": "y23s1sfsmg",
+          "type": "sound",
+          "path": "weapons/y23s1sfsmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F4D630 (bparam1 clear): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "y23s1sfsmg",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        }
+      ]
     }
-  ],
-  "shells": [
-    {
-      "event": "y23s1sfsmg",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F4D630 (bparam1 clear): EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/y23s1sfsmg-2_loop.wav",
-    "weapons/y23s1sfsmg-2_end.wav"
-  ]
+  }
 }

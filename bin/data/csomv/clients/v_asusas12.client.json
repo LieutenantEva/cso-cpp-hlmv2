@@ -1,19 +1,111 @@
 {
-  "type": "client",
-  "weapon": "asusas12 (CASUSAS12)",
-  "source": "client.dll x64 sub_1807D82C0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/asusas12_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (1, 765, 0), (2, 765, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
-  "uvScroll": [
-    {
-      "bodypart": 1,
-      "u": 765,
-      "v": 0,
-      "note": "bodypart \"weapon\": $0b_asusas12_effect_blue_v.bmp"
-    },
-    {
-      "bodypart": 2,
-      "u": 765,
-      "v": 0,
-      "note": "bodypart \"weapon\": $20_asusas12_v.bmp"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 sub_1807D82C0, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm), also starts weapons/asusas12_idle.wav: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (1, 765, 0), (2, 765, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. Verified 2026-12-22: CASUSAS12 vtable 0x181B213E0, precache slot 4 sub_1807D7730 registers the event \"asusas12\" -> sub_180EE9D40, which calls the shared shotgun fire helper sub_180F36DF0(args, 1, shotgunshell.mdl, asusas12-1.wav, bullet type 18): the same sound, shell and smoke as xm1014; the helper's view animation is 1 + RandomLong(0,1) (shoot1 / shoot2). The secondary fire (slot 167 sub_1807D7FF0) sends animation 3 (shoot3) through vfunc +1312 while [this+512] > 0. Slot 146 sub_1807D8360 (per frame) plays asusas12_charge.wav (sub_180EE23A0) when the weapon state [this+604] turns from 0 to > 0 and reverses the UV scroll direction by it; no animation marks that change: it is the variable state604 (pick 1 to hear the charge sound when an animation starts). asusas12-2 / -2_exp / _exp1 / _exp2.wav and the ef_asusas12 models / sprites belong to the projectile entities."
+  },
+  "models": {
+    "models/v_asusas12.mdl": {
+      "note": "asusas12 (CASUSAS12)",
+      "bodypartEffects": [
+        {
+          "note": "bodypart \"weapon\": $0b_asusas12_effect_blue_v.bmp",
+          "bodypart": 1,
+          "type": "uvScroll",
+          "u": 765
+        },
+        {
+          "note": "bodypart \"weapon\": $20_asusas12_v.bmp",
+          "bodypart": 2,
+          "type": "uvScroll",
+          "u": 765
+        }
+      ],
+      "events": [
+        {
+          "note": "sub_180F36DF0 (from sub_180EE9D40): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "asusas12",
+          "type": "sound",
+          "path": "weapons/asusas12-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EE9D40 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "asusas12",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "asusas12",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "deploy (slot 144 sub_1807D82C0): sub_180F55D10(asusas12_idle.wav, interval 5.64 s (xmm2), repeat) + vfunc +1176; it runs until the weapon is put away",
+              "type": "sound",
+              "path": "weapons/asusas12_idle.wav",
+              "mode": 1,
+              "loopInterval": 5.64,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "*",
+          "when": { "state604": 1 },
+          "steps": [
+            {
+              "note": "sub_1807D8360: sub_180EE23A0 (channel 0, volume 1.0, attenuation 0.8, pitch 100), once when [this+604] turns > 0",
+              "type": "sound",
+              "path": "weapons/asusas12_charge.wav"
+            }
+          ]
+        }
+      ],
+      "variables": {
+        "state604": {
+          "note": "Weapon state [this+604] (the charge count sent by the server); slot 146 sub_1807D8360 plays asusas12_charge.wav when it turns from 0 to > 0.",
+          "values": [
+            {
+              "value": 0,
+              "name": "0",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "> 0 (charged)"
+            }
+          ]
+        }
+      }
     }
-  ]
+  }
 }

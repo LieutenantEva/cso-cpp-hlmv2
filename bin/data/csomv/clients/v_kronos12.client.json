@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CKronos12 vtable 0x181C07288, precache (slot 4) sub_180BF8660 (kronos12-1.wav, kronos12_zoom.wav, models/ef_kronos5.mdl, shotgunshell.mdl, event \"kronos12\") and fire (slot 166 sub_180BF86E0); fire handler sub_180F10AB0 (dispatcher sub_180F56FA0): for the local player fire animation 3 (shoot1), 4 (shoot2) when bparam1 (a1 + 64) is 1, or 5 (shoot3) when bparam2 (a1 + 68) is set, body argument 2; two gunsmoke puffs from attachment 0 (this+3244); a shotgunshell.mdl shell (EV_EjectBrass sound type 2, spin 3, velocity * 1.25, -50 to the vertical speed); kronos3_beep.wav when bparam2 is set (channel 0, attenuation 0.8, pitch 100; the file is kronos3's, not precached by this class), then kronos12-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, range 8192, type 95, 6 rays). No trace when bparam1 is 3. The reload / draw / scan / zoom sounds are mdl events. Weapon id = Item.csv kronos12 403; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_kronos12.mdl": {
+      "note": "kronos-12 (CKronos12, weapon id 403)",
+      "gameId": [403],
+      "precacheOnly": ["weapons/kronos12_zoom.wav"],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) of the \"kronos12\" event: set = shoot3 animation and kronos3_beep.wav (the handler is kronos3's: shoot1 / shoot2 by bparam1 (a1 + 64) == 1, shoot3 by bparam2)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "set"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot3",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F10AB0: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.8, pitch 100), when bparam2 is set",
+          "name": "kronos12",
+          "when": { "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/kronos3_beep.wav"
+        },
+        {
+          "note": "sub_180F10AB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "kronos12",
+          "type": "sound",
+          "path": "weapons/kronos12-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F10AB0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "kronos12",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F10AB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "kronos12",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

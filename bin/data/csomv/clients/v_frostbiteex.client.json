@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFrostbiteEX vtable 0x181B75968 (CSimpleWpn<CFrostbiteEX> 0x181B751B0), precache (slot 4) sub_180918840 (event \"frostbiteex\" -> sub_180F52EA0 = sub_180F52D10(sub_180F52F00(), args, 752), the ef_frostbiteex_* models and sprites). The shared handler switches on bparam1 (args + 64), which is also the weapon animation it sends (vfunc +128): 1 / 7 (shootA / shootA_charge) -> sub_180F53BA0, frostbiteex-1.wav and the bullet effects (sub_180EDAE80); 2 / 8 (shootB / shootB_charge) -> frostbiteex-2.wav; 3 / 9 (shootC / shootC_charge) -> sub_180F53F60, frostbiteex-3.wav and the ef_frostbiteex_laser.spr beam to the hit point (efx +560; not modelled). Every sample: engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15); ids 752 / 753 pick the frostbiteex samples. No shell, no smoke, no idle loop."
+  },
+  "models": {
+    "models/v_frostbiteex.mdl": {
+      "note": "frostbiteex (weapon id 752)",
+      "gameId": [752],
+      "precacheOnly": [
+        "weapons/frostbiteex_idle1.wav",
+        "weapons/frostbiteex_fx_loop.wav",
+        "weapons/frostbiteex_fx_end.wav",
+        "weapons/frostbiteex-1_exp1.wav",
+        "weapons/frostbiteex_fx_exp.wav"
+      ],
+      "variables": {
+        "attack": {
+          "note": "event_args_t bparam1 (args + 64): the fire animation sub_180F52D10 handles, 1 / 7 A, 2 / 8 B, 3 / 9 C",
+          "values": [
+            {
+              "value": 1,
+              "name": "A",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "B"
+            },
+            {
+              "value": 3,
+              "name": "C"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA*",
+              "value": 1
+            },
+            {
+              "sequence": "shootB*",
+              "value": 2
+            },
+            {
+              "sequence": "shootC*",
+              "value": 3
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F52D10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "frostbiteex",
+          "when": { "attack": 1 },
+          "type": "sound",
+          "path": "weapons/frostbiteex-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F52D10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "frostbiteex",
+          "when": { "attack": 2 },
+          "type": "sound",
+          "path": "weapons/frostbiteex-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F52D10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "frostbiteex",
+          "when": { "attack": 3 },
+          "type": "sound",
+          "path": "weapons/frostbiteex-3.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_blockmg2.mdl is the missile form model of the CBlockMG (slot 4 sub_180847FB0; blockmg2-1.wav, blockmg2_idle.wav, blockmg2_idle2.wav and blockmg2_idle2_female.wav are precached only, see v_blockmg1.client.json); the missile form fire: the fire handler (see v_blockmg1.client.json, bparam1 set) spawns the block missile temp entity 35 units ahead of the view, no client animation, sound or shell (not modelled). shoot1 and shoot_empty carry the mdl muzzle event 5001 (#I36), the other sounds are mdl events (5004: idle1/2, draw, changeA/B), so this file has no effects. Server side: see ../servers/v_blockmg2.server.json (the sounds are tied to the sequences by the user)."
+  },
+  "models": {
+    "models/v_blockmg2.mdl": {
+      "note": "blockmg2 (CBlockMG missile form, weapon id 328)",
+      "gameId": [328],
+      "precacheOnly": [
+        "weapons/blockmg2-1.wav",
+        "weapons/blockmg2_idle.wav",
+        "weapons/blockmg2_idle2.wav",
+        "weapons/blockmg2_idle2_female.wav"
+      ]
+    }
+  }
+}

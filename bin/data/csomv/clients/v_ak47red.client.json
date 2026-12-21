@@ -1,59 +1,48 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ak47 red (CAK47Red, weapon id 184)",
-  "source": "client.dll x64 (build 10977): CAK47Red vtable 0x181CCA3A8, precache (slot 4) sub_180F6E5E0 is a thunk to the ak47 precache sub_180F64E30, so it fires the \"ak47\" event. Base data: CAK47 vtable 0x181B14A68, precache (slot 4) sub_180F64E30 (ak47-1.wav, ak47-2.wav, rshell.mdl, event \"ak47\"); fire handler sub_180EE6F90 (dispatcher sub_180F56FA0; registered for both events \"ak47\" and \"ak47whitegold\"). For the local view model with view-model variant id dword_183008960 == 124 it plays akm-1.wav instead: that belongs to v_ak47_akm, not this model. Weapon id = Item.csv AK47 28; no HUD_StudioEvent weapon-id branch. CAK47WhiteGold (vtable 0x181B16E78, precache sub_1807BA090: same samples, event \"ak47whitegold\", served by the same handler sub_180EE6F90; Item.csv ak47wg_sr 387) has no view model of its own: it is v_ak47.mdl with the replacement textures models/texture/@sak47wg_ak47_v.bmp (estrike). Weapon id = Item.csv ak47red 184; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    184
-  ],
-  "sounds": [
-    {
-      "event": "ak47",
-      "sample": "weapons/ak47-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EE6F90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "ak47",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EE6F90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ak47",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAK47Red vtable 0x181CCA3A8, precache (slot 4) sub_180F6E5E0 is a thunk to the ak47 precache sub_180F64E30, so it fires the \"ak47\" event. Base data: CAK47 vtable 0x181B14A68, precache (slot 4) sub_180F64E30 (ak47-1.wav, ak47-2.wav, rshell.mdl, event \"ak47\"); fire handler sub_180EE6F90 (dispatcher sub_180F56FA0; registered for both events \"ak47\" and \"ak47whitegold\"). For the local view model with view-model variant id dword_183008960 == 124 it plays akm-1.wav instead: that belongs to v_ak47_akm, not this model. Weapon id = Item.csv AK47 28; no HUD_StudioEvent weapon-id branch. CAK47WhiteGold (vtable 0x181B16E78, precache sub_1807BA090: same samples, event \"ak47whitegold\", served by the same handler sub_180EE6F90; Item.csv ak47wg_sr 387) has no view model of its own: it is v_ak47.mdl with the replacement textures models/texture/@sak47wg_ak47_v.bmp (estrike). Weapon id = Item.csv ak47red 184; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_ak47red.mdl": {
+      "note": "ak47 red (CAK47Red, weapon id 184)",
+      "gameId": [184],
+      "precacheOnly": ["weapons/ak47-2.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180EE6F90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ak47",
+          "type": "sound",
+          "path": "weapons/ak47-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EE6F90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "ak47",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EE6F90, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ak47",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EE6F90, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/ak47-2.wav"
-  ]
+  }
 }

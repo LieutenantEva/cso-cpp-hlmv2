@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_runeblade.server.json. CKnifeHelperRuneBlade (type 48); FrostBlade (type 69, CKnifeHelperFrostBlade, @frostblade_* textures over this model) differs only in modifier slots 15 / 16 / 37 and the props name."
+  },
+  "models": {
+    "models/v_runeblade.mdl": {
+      "note": "runeblade (CKnife + CKnifeHelperRuneBlade, knife types 48 / 69)",
+      "gameId": [4046],
+      "weaponClass": "CKnifeHelperRuneBlade",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "note": "the rune eye glow, only while the weapon animation (pev + 668) is idle (0)",
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "client.dll CKnifeHelperRuneBlade (also FrostBlade) slot 20 sub_180BDC9E0: weapon animation 0 -> ISharedDataMgr vfunc +1680 command 0 -> hw.dll sub_180910070 type 0 (attachment 0, sprites/runeblade_eye.spr, or runeblade_eye_d3f3.spr when the helper word + 0x1BE is 6, scale 60 / 1000, 30 fps, flag 1: the one attachment); any other animation removes it 0.1 s later (sub_180BE0230, +1680 command 1)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/runeblade_eye.spr",
+              "sizeScale": 0.06,
+              "fps": 30,
+              "flags": 1
+            }
+          ]
+        },
+        {
+          "note": "not idle: the eye glow goes out",
+          "sequence": ["slash*", "draw", "charge_*", "v_charge_*"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
+    },
+    "models/v_frostblade.mdl": {
+      "basePath": "models/v_runeblade.mdl",
+      "gameId": [4067]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_turbulent9.server.json. CKnifeHelperTurbulent9 (type 52). The model has a draw sound event. Client idle sounds (verified 2026-12-22): the helper think sub_180BEF960 plays through sub_180EE1FD0 (engine sound vfunc +8 at the view origin, volume 1.0, attenuation 0.8, pitch 100): while the weapon state [weapon+604] is 0, turbulent9_idle.wav (channel 0) every 4.2 s; when it turns non-zero (the slash3 charge), sub_180EE20B0 stops the idle, turbulent9_slash3_ready.wav plays once (channel 1) and turbulent9_slash3_idle.wav (channel 0) every 1.3 s; back at 0 it stops slash3_idle and restarts the idle. The deploy (sub_180BEF8F0) starts the idle. The json maps state 0 / non-zero to the normal / slash3 sequences."
+  },
+  "models": {
+    "models/v_turbulent9.mdl": {
+      "note": "turbulent9 (CKnife + CKnifeHelperTurbulent9, knife type 52)",
+      "gameId": [4050],
+      "weaponClass": "CKnifeHelperTurbulent9",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "sequence": ["idle", "draw", "slash1", "slash2"],
+          "steps": [
+            {
+              "note": "sub_180EE20B0(1)",
+              "type": "sound",
+              "path": ["weapons/turbulent9_slash3_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180EE1FD0(0): every 4.2 s",
+              "type": "sound",
+              "path": "weapons/turbulent9_idle.wav",
+              "mode": 1,
+              "loopInterval": 4.2,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "slash3_ready",
+          "steps": [
+            {
+              "note": "sub_180EE1FD0(2): once, channel 1",
+              "type": "sound",
+              "path": "weapons/turbulent9_slash3_ready.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["slash3_ready", "slash3_idle", "slash3_hit_start", "slash3_hit_idle", "slash3_hit_end"],
+          "steps": [
+            {
+              "note": "sub_180EE20B0(0)",
+              "type": "sound",
+              "path": ["weapons/turbulent9_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180EE1FD0(1): every 1.3 s",
+              "type": "sound",
+              "path": "weapons/turbulent9_slash3_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.3,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

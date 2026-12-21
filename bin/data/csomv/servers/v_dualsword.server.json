@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDualSword: two stances (weapon + 604 odd = slash, even = stab). Deploy slot 2 sub_181071B90: draw_a (6) / draw_b (11), no helper sound. Primary slot 7 sub_181071F50: from the stab stance swab_a (12); else the chain sub_1810747F0: slash_1-4 (1-4) in turn with off_182475150 row [2 + n] dualsword_slash_n.wav (channel 1, pitch 100), slash_end (5) after the fourth. Secondary slot 8 sub_181072190: from the slash stance swab_b (13); else sub_181074D70: stab1 (8) / stab2 (9) with off_182475178 / off_182475180 (row [7] dualsword_stab1.wav / [8] dualsword_stab2.wav, channel 1, pitch 100), stab_end (10). The damage (slots 77 / 78 -> sub_181073630 CKnifeHelperDualSword::DoDamage, a cone) runs on the think: any body = row [17..] dualsword_hit1-3 (slash stance) or row [12] dualsword_stab1_hit / [13] dualsword_stab2_hit (stab stance), channel 0, pitch 100; nothing hit: a trace, world = weapons/mastercombat_wall.wav (channel 0, pitch 100). The skill (skill_start 14 / skill_loop 15) spawns dualsword_specialeffect. Idle / end / skill sounds are model events. Attenuation 0.8, volume 1. The think delays come from the props (run-time data), so the results play when the animation starts. Skill sounds (verified 2026-12-22): sub_181073D20 / sub_181075530 play dualsword_skill_start.wav when the skill starts and dualsword_skill_end.wav when its time (table values) runs out (sub_181920A00, channel 0, attenuation 0.8, pitch 100); the json puts the start on skill_start; the end has no animation of its own (the model has no skill_end), not modelled."
+  },
+  "models": {
+    "models/v_dualsword.mdl": {
+      "effects": [
+        {
+          "note": "primary chain (sub_1810747F0), the damage on the following think (props delay)",
+          "sequence": "slash_1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810747F0 row [2]: dualsword_slash_1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_slash_1.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (slash stance): row [17..]: row 53 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary chain (sub_1810747F0), the damage on the following think (props delay)",
+          "sequence": "slash_2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810747F0 row [3]: dualsword_slash_2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_slash_2.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (slash stance): row [17..]: row 53 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary chain (sub_1810747F0), the damage on the following think (props delay)",
+          "sequence": "slash_3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810747F0 row [4]: dualsword_slash_3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_slash_3.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (slash stance): row [17..]: row 53 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary chain (sub_1810747F0), the damage on the following think (props delay)",
+          "sequence": "slash_4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810747F0 row [5]: dualsword_slash_4.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_slash_4.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (slash stance): row [17..]: row 53 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "secondary stab (sub_181074D70), the damage on the following think",
+          "sequence": "stab1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181074D70 row [7]: dualsword_stab1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_stab1.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (stab stance): row [12]: dualsword_stab1_hit.wav, channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dualsword_stab1_hit.wav"
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "secondary stab (sub_181074D70), the damage on the following think",
+          "sequence": "stab2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181074D70 row [8]: dualsword_stab2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dualsword_stab2.wav",
+              "channel": 1
+            },
+            {
+              "note": "DoDamage body (stab stance): row [13]: dualsword_stab2_hit.wav, channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dualsword_stab2_hit.wav"
+            },
+            {
+              "note": "DoDamage sub_181073630 world (trace): mastercombat_wall.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "skill_start",
+          "steps": [
+            {
+              "note": "sub_181073D20: sub_181920A00 channel 0",
+              "type": "sound",
+              "path": "weapons/dualsword_skill_start.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY19S3M79 vtable 0x181AFD210, precache (slot 4) sub_18074D0F0 (y19s3_m79-1.wav, no shell model, event \"m79\" (the base m79 event), m79_rocket) and fire (slot 166 sub_1810C3960). Fire handler sub_180F1DD30 (dispatcher sub_180F56FA0), the one the m79 uses: for the local view model it sets EF_MUZZLEFLASH and plays fire animation 1 (shoot1) when iparam1 > 0, else 2 (shoot2): no sound and no shell. The fire sound y19s3_m79-1.wav is the server's (servers/v_y19s3m79.server.json). The mdl's 5001 events (option 103112) give the muzzle flash; the second muzzle event of each shot (5011) is in shotSkipEvents. Weapon id = Item.csv y19s3m79 443; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y19s3m79.mdl": {
+      "note": "y19s3 m79 (CY19S3M79, weapon id 443)",
+      "gameId": [443],
+      "events": [
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"#I96 S0.05 R2 F0 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5011, option \"#I96 S0.05 R2 F0 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

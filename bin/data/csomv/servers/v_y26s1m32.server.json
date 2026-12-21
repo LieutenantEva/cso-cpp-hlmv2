@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSimpleWpn<CY26S1M32> slot 110 sub_1816BFD30 (WeaponIdle, verified 2026-12-22): while the secondary button (0x800) is held with ammo it sends animation 8 (shootB_loop) and, through sub_181920A00 (channel 1, attenuation 0.8, pitch 100), plays y26s1m32_idle.wav every 1.8 s while no target is held (a1[90] == a1[91]; sub_1816C29A0 first stops -2_loop) and y26s1m32-2_loop.wav every 2.0 s (sub_1816C2930 first stops the idle); on release it sends animation 9 (shootB_end) and plays y26s1m32-2_end.wav (channel 1). The client copy sub_180E74D20 plays through nullsub_31 (silent). sprites/ef_y26s1m32_poison.spr belongs to the mine entity (CY26S1M32Mine::MineThink)."
+  },
+  "models": {
+    "models/v_y26s1m32.mdl": {
+      "effects": [
+        {
+          "sequence": "shootB_loop",
+          "steps": [
+            {
+              "note": "sub_1816BFD30: every 1.8 s, channel 1",
+              "type": "sound",
+              "path": "weapons/y26s1m32_idle.wav",
+              "channel": 1,
+              "mode": 1,
+              "loopInterval": 1.8,
+              "loopNoCutting": true
+            },
+            {
+              "note": "sub_1816BFD30: every 2.0 s, channel 1",
+              "type": "sound",
+              "path": "weapons/y26s1m32-2_loop.wav",
+              "channel": 1,
+              "mode": 1,
+              "loopInterval": 2.0,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_end",
+          "steps": [
+            {
+              "note": "released: the loops end",
+              "type": "sound",
+              "path": ["weapons/y26s1m32_idle.wav", "weapons/y26s1m32-2_loop.wav"],
+              "mode": 2,
+              "channel": 1
+            },
+            {
+              "note": "sub_1816BFD30: animation 9, channel 1",
+              "type": "sound",
+              "path": "weapons/y26s1m32-2_end.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

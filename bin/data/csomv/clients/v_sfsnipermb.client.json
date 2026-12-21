@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "Weapon id 592 (sfsnipermb, baseWpnName sfsniperm) has its own view model with the same sequences: the dll does not name it (CSFSniperMB shares the CSFSniperM code, which the base json describes). The rest is copied from v_sfsniperm.client.json: client.dll x64 (build 10977): CSFSniperM and CSFSniperMB precache (slot 4) sub_180CDAF00 (event \"sfsniperm\") and fire (slot 166 sub_180CDAF60): fire handler sub_180F36370 (dispatcher sub_180F56FA0) plays sfsniperm-1.wav every shot (attenuation 0.52) and a laserbeam.spr laser beam (not modelled; trace type 37, 5 rays), no animation, shell or smoke. Weapon id = Item.csv sfsniperm 280; no HUD_StudioEvent weapon-id branch. shoot1 has two muzzle events: frame 0 (S0.1) is the shot, frame 2 (S0.2) is a second flash of the same shot, so it is in shotSkipEvents (one sound per shot)."
+  },
+  "models": {
+    "models/v_sfsnipermb.mdl": {
+      "note": "sfsnipermb (weapon id 592); handlers as in v_sfsniperm",
+      "gameId": [592],
+      "events": [
+        {
+          "note": "sub_180F36370: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sfsniperm",
+          "type": "sound",
+          "path": "weapons/sfsniperm-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "shoot1 (frame 2, event 5001, option \"#I33 S0.2 R2 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

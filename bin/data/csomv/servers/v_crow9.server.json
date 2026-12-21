@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperCrow9: deploy slot 2 sub_18104D660: draw (3), no sound (row 47 [0] is empty). Primary slot 7 sub_18104D860: in a charge state -> sub_181050AF0 (slashC_2 (6), no sound); else sub_1810503E0 plays Crow9_slashA_1.wav (first swing) / Crow9_slashA_2.wav (second) on channel 1, pitch 94, with slashA (1) / slashB (2), then sub_1810504A0 traces at once: body -> sub_181431EA0 (row 47 [17..] balrog9_hit1 / 2, channel 1, pitch 100), world or machine -> row 47 [7] skullaxe_wall.wav (channel 1, pitch 98-101), miss -> row 47 [2..] (empty strings, silent). Secondary slot 8 sub_18104D940: from state 0: state 1, slashC_in (4) and Crow9_slashC_in.wav (channel 1, pitch 94); when charged: state 4, slashC_1 (5) with Crow9_slashC_1.wav (channel 1, pitch 94) and an immediate cone attack sub_18104FD50 (every body in the cone: sub_181431EA0 -> row 47 [17..], channel 1, pitch 100), think CKnife::DelaySecondaryAttack after 0.5 s; otherwise slashC_2 (6). Attenuation 0.8, volume 1. The swing sounds play when the animation starts."
+  },
+  "models": {
+    "models/v_crow9.mdl": {
+      "effects": [
+        {
+          "note": "primary, first swing",
+          "sequence": "slashA",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810503E0: Crow9_slashA_1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/Crow9_slashA_1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_1810504A0 world or machine: row 47 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_1810504A0 body via sub_181431EA0: row 47 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary, second swing",
+          "sequence": "slashB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810503E0: Crow9_slashA_2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/Crow9_slashA_2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_1810504A0 world or machine: row 47 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_1810504A0 body via sub_181431EA0: row 47 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary, charge start",
+          "sequence": "slashC_in",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: Crow9_slashC_in.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/Crow9_slashC_in.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary, charged slash with a cone attack",
+          "sequence": "slashC_1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: Crow9_slashC_1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/Crow9_slashC_1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18104FD50 cone, body: row 47 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

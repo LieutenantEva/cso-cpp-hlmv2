@@ -1,0 +1,175 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSummonKnife: slot 38 (primary swing): slash_1-4 in turn with row [2..5] summonknife1-4.wav (channel 1, pitch 100); slot 39 (B form stab): stab1 / stab2 with row [12] (channel 1); slot 43 (the result on the think): body = row [17] mastercombat_hit1.wav, world = row [7] mastercombat_wall.wav (channel 0, pitch 100), nothing hit: no sound. Slot 10 (the charge states): charging_loop with summonknife_charging_loop.wav (channel 0), the release charging_release with summonknife_charging_relese.wav (channel 1). Slot 53: summoning_ready.wav (channel 0) when the summon gauge fills. The summoner entity (summon_slash1-4 / summon_stab / summon_summon / summon_unsummon) is a separate entity, not modelled. Client visuals (client slots 38-42 through the +1680 wrapper, slot 43, from the state think sub_180BE9190): the charging sprite at frame 20 of charging_start, the charging loop sprite, the stab2 sprite at the release, the stab1 sprite at frame 13 / 8 of stab1 / stab2, and the summoner R / L sprites at each slash while summoned; flags 45 / 13. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_summonknife.mdl": {
+      "effects": [
+        {
+          "note": "slash chain (slot 38), the result on the think (slot 43)",
+          "sequence": "slash_1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 38 row [2]: summonknife1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 43 body: row 61 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav"
+            },
+            {
+              "note": "slot 43 world: row 61 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "slash chain (slot 38), the result on the think (slot 43)",
+          "sequence": "slash_2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 38 row [3]: summonknife2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 43 body: row 61 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav"
+            },
+            {
+              "note": "slot 43 world: row 61 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "slash chain (slot 38), the result on the think (slot 43)",
+          "sequence": "slash_3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 38 row [4]: summonknife3.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife3.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 43 body: row 61 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav"
+            },
+            {
+              "note": "slot 43 world: row 61 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "slash chain (slot 38), the result on the think (slot 43)",
+          "sequence": "slash_4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 38 row [5]: summonknife4.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife4.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 43 body: row 61 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav"
+            },
+            {
+              "note": "slot 43 world: row 61 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "stab (slot 39), the result on the think (slot 43)",
+          "sequence": ["stab1", "stab2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 39 row [12]: row 61 stab [+12..], channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife_stab.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 43 body: row 61 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav"
+            },
+            {
+              "note": "slot 43 world: row 61 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "charging (slot 10 state 3)",
+          "sequence": "charging_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10: summonknife_charging_loop.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife_charging_loop.wav"
+            }
+          ]
+        },
+        {
+          "note": "release (slot 10 state 4)",
+          "sequence": "charging_release",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10: summonknife_charging_relese.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/summonknife_charging_relese.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "summon gauge ready",
+          "sequence": ["idle_a", "idle_b"],
+          "steps": [
+            {
+              "note": "slot 53 plays weapons/summoning_ready.wav once when the summon gauge fills (channel 0, pitch 100); behind the summonReady toggle, off by default",
+              "when": { "summonReady": 1 },
+              "type": "sound",
+              "path": "weapons/summoning_ready.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

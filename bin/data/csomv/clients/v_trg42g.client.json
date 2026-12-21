@@ -1,64 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "trg42 gold (CTRG42G, weapon id 100)",
-  "source": "client.dll x64 (build 10977): CTRG42G vtable 0x181D49958, precache (slot 4) sub_1811794D0 (trg-1.wav, rshell_big.mdl, event \"trg42g\"); fire handler sub_180F3E170 (dispatcher sub_180F56FA0) plays trg-1.wav (attenuation 0.28) and fire animation 1 + RandomLong(0,2) (shoot1-3); it never calls EV_EjectBrass (bolt action: no shell). Weapon id = Item.csv trg42g 100; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    100
-  ],
-  "sounds": [
-    {
-      "event": "trg42g",
-      "sample": "weapons/trg-1.wav",
-      "channel": 1,
-      "attenuation": 0.28,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F3E170: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "trg42g",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CTRG42G vtable 0x181D49958, precache (slot 4) sub_1811794D0 (trg-1.wav, rshell_big.mdl, event \"trg42g\"); fire handler sub_180F3E170 (dispatcher sub_180F56FA0) plays trg-1.wav (attenuation 0.28) and fire animation 1 + RandomLong(0,2) (shoot1-3); it never calls EV_EjectBrass (bolt action: no shell). Weapon id = Item.csv trg42g 100; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_trg42g.mdl": {
+      "note": "trg42 gold (CTRG42G, weapon id 100)",
+      "gameId": [100],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F3E170: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "trg42g",
+          "type": "sound",
+          "path": "weapons/trg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.5,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 80,
-          "scale": 0.45,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F3E170, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "trg42g",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F3E170, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDeathknight (a CKnifeHelperZombiHand): deploy slot 2 = the ZombiHand / Normal deploy: draw (3) with row [0] deathknight_draw.wav (channel 3, volume 0.3, attenuation 2.4). Primary slot 7 = the Normal primary (midslash1 / 2 in turn, results at once): nothing hit = row [2..] (empty for the Death Knight, silent); world or machine = row [7] deathknight_slash_wall.wav (channel 1, pitch 98-101); body = row [17..] deathknight_slash / slash2.wav (channel 1, pitch 100). Secondary: held, slot 8 plays skill_charge_start (12) and the idle think slot 25 raises the charge level (weapon + 604) on a timer; released at level 0 = the Normal stab: miss = stab_miss (5) with the slot 40 override (row [12] deathknight_stab.wav instead of the empty miss row, channel 1, pitch 100), hit = stab (4) then world row [7] (channel 3, pitch 98-101) or body row [12] (channel 1). Released at level 1+ = sub_181056340: skill_charge_end (14), a dash hit with zombi/deathknight_skill_charge_end.wav (channel 1, pitch 94; volume 1 on a hit, 0.1 when nothing is hit). Attenuation 0.8."
+  },
+  "models": {
+    "models/v_knife_zombideathknight_trans.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 187 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "zombi/deathknight_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary (the Normal code), results at once",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 38 world: row 187 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "zombi/deathknight_slash_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 39 body: row 187 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["zombi/deathknight_slash.wav", "zombi/deathknight_slash2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary at level 0, miss",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 40 override: row [12]: row 187 stab [+12..], channel 1, pitch 100",
+              "type": "sound",
+              "path": "zombi/deathknight_stab.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary at level 0, hit",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 41 world: row 187 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "zombi/deathknight_slash_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 42 body: row 187 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "zombi/deathknight_stab.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "charged release (sub_181056340)",
+          "sequence": "skill_charge_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "nothing hit: deathknight_skill_charge_end.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "zombi/deathknight_skill_charge_end.wav",
+              "channel": 1,
+              "volume": 0.1,
+              "pitch": 94
+            },
+            {
+              "note": "body: deathknight_skill_charge_end.wav, channel 1, pitch 94",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "zombi/deathknight_skill_charge_end.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "world: deathknight_skill_charge_end.wav, channel 1, pitch 94",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "zombi/deathknight_skill_charge_end.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

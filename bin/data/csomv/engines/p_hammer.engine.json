@@ -1,22 +1,20 @@
 {
-  "version": 1,
-  "type": "hw",
-  "model": "models/p_hammer.mdl",
-  "source": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's.",
-  "skinModels": [
-    {
-      "model": "models/p_y19s4hammer.mdl",
-      "texturePrefix": "@y19s4hammer_",
-      "weaponIds": [
-        4060
-      ]
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "hw.dll x64 (KR): skin model table built by sub_1800BD130 into the vector qword_18185BC48 (333 entries of alias model, base model, texture prefix; entry 0 empty), keyed by the alias name in sub_180550D40 (which also appends zombie bomb variants and other run-time entries, not listed here). A model loaded under an alias name is this base model; its texture loader sub_18096B610 gets the prefix (sub_180553470) and replaces each texture with \"<prefix><texture name>\" when models/texture/ has that file (sub_180553540), else keeps the texture. weaponIds: Item.csv InGameIDs whose resource name is the alias model's."
+  },
+  "models": {
+    "models/p_hammer.mdl": {},
+    "models/p_y19s4hammer.mdl": {
+      "basePath": "models/p_hammer.mdl",
+      "gameId": [4060],
+      "texturePrefix": "@y19s4hammer_"
     },
-    {
-      "model": "models/p_y24s2hammer.mdl",
-      "texturePrefix": "y24s2",
-      "weaponIds": [
-        4087
-      ]
+    "models/p_y24s2hammer.mdl": {
+      "basePath": "models/p_hammer.mdl",
+      "gameId": [4087],
+      "texturePrefix": "y24s2"
     }
-  ]
+  }
 }

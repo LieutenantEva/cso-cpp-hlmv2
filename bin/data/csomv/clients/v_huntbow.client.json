@@ -1,0 +1,247 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHuntBow vtable 0x181B81E80: precache (slot 4) sub_180956560 (event \"huntbow\", entity huntbow_arrow, failnaught-1 / -2 / -2_exp / _shoot1_empty / _charge_start_fx / _charge_loop_fx / _loop_fx.wav, ef_huntbow_explo / _trail.spr, dmgreiteration01-05.spr); fire handler sub_180F0B160 (dispatcher sub_180F56FA0): for the local player the view animation by bparam1 (a1 + 64, ammo left) and bparam2 (a1 + 68, charged): 3 - (bparam1 != 0) = shoot1_empty / shoot1 for a normal shot, 11 - (bparam1 != 0) / 13 - (bparam1 != 0) = charge_shoot1 / charge_shoot2 (iparam2 (a1 + 60) set) for a charged one (that one also runs a shot trace, sub_180EDAE80 type 10); the sample for every player: normal weapons/failnaught-1.wav, no ammo the sample failnaught_shoot_empty (that file is in no archive - the precache lists failnaught_shoot1_empty.wav - so the empty shot is silent and has no sound entry here), charged weapons/failnaught-2.wav (volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)). No shell, no smoke. Deploy (slot 144 sub_180957740) stores failnaught_loop_fx.wav as the weapon idle sound (sub_180F55D10, interval 4.499 s, repeat) and starts it; the think (slot 146 sub_180957820) follows the charge state word [this+700]: 1 plays failnaught_charge_start_fx.wav as a local sound, 4 swaps the idle loop for failnaught_charge_loop_fx.wav (interval 4.499 s, repeat), leaving 4 swaps it back, 0 stops the charge start sample; the rest of the think (target marking by mp_friendlyfire and team, the dmgreiteration sprites) is not a view effect. The state to sequence mapping below is by name (charge_start1 = state 1, the charged idles = state 4), it was not traced. Holster (slot 145 sub_180957790) stops the loop and clears the sprites of the weapon. The shot samples in the mdl (failnaught_shoot1 / charge_shoot*.wav) are mdl events. Weapon id = Item.csv huntbow 513; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/failnaught-2_exp.wav (client.dll sub_1811C45C0)."
+  },
+  "models": {
+    "models/v_huntbow.mdl": {
+      "note": "huntbow (CHuntBow, weapon id 513)",
+      "gameId": [513],
+      "precacheOnly": ["weapons/failnaught-2_exp.wav", "weapons/failnaught_shoot1_empty.wav"],
+      "variables": {
+        "shot": {
+          "note": "what the \"huntbow\" event (a1 + 60 / + 64 / + 68) shoots (none = idle / draw / charge_start / charge_finish / charge_idle sequences, they only carry muzzle events of the effect and fire no shot sound): normal = failnaught-1.wav (bparam1 set, a1 + 64), empty = the sample failnaught_shoot_empty (bparam1 clear), charged = failnaught-2.wav (bparam2 set, a1 + 68; animation 11 / 10 charge_shoot1, or 13 / 12 charge_shoot2 when iparam2 (a1 + 60) is set, the second arrow, minus 1 without ammo)",
+          "values": [
+            {
+              "value": -1,
+              "name": "none",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "normal"
+            },
+            {
+              "value": 1,
+              "name": "empty"
+            },
+            {
+              "value": 2,
+              "name": "charged"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "charge_shoot*",
+              "value": 2
+            },
+            {
+              "sequence": "shoot1_empty",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F0B160: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "huntbow",
+          "when": { "shot": 0 },
+          "type": "sound",
+          "path": "weapons/failnaught-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "note": "sub_180F0B160: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "huntbow",
+          "when": { "shot": 2 },
+          "type": "sound",
+          "path": "weapons/failnaught-2.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "note": "idle (frame 45, event 5001, option \"#I207 S0.01 R0 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 0,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1 (frame 5, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1_empty (frame 5, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "draw (frame 5, event 5001, option \"#I211 S0.07 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "draw (frame 9, event 5001, option \"#I211 S0.07 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "draw (frame 13, event 5001, option \"#I211 S0.07 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shoot1 (frame 15, event 5001, option \"#I211 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 10,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shoot1 (frame 19, event 5001, option \"#I211 S0.12 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 10,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shoot1 (frame 24, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 10,
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shoot1_empty (frame 15, event 5001, option \"#I211 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 11,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shoot1_empty (frame 19, event 5001, option \"#I211 S0.12 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 11,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shoot1_empty (frame 24, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 11,
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shoot2 (frame 15, event 5001, option \"#I211 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 12,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shoot2 (frame 19, event 5001, option \"#I211 S0.12 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 12,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shoot2 (frame 24, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 12,
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shoot2_empty (frame 15, event 5001, option \"#I211 S0.1 R0 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shoot2_empty (frame 19, event 5001, option \"#I211 S0.12 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shoot2_empty (frame 24, event 5001, option \"#I211 S0.1 R2 F0 P30 T999 A1 L0 O0 X0\"): an extra flash of the one shot (the fire event comes once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 3
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["draw", "draw_empty", "idle", "idle_empty", "shoot1", "shoot1_empty", "charge_shoot*"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/failnaught_charge_loop_fx.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180957740 (deploy) / sub_180957820 (think): sub_180F55D10(failnaught_loop_fx.wav, 4.499 s, repeat) + vfunc +1176 start it; the charge states replace it",
+              "type": "sound",
+              "path": "weapons/failnaught_loop_fx.wav",
+              "mode": 1,
+              "loopInterval": 4.499
+            }
+          ]
+        },
+        {
+          "sequence": "charge_start1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180957820: state 1 plays failnaught_charge_start_fx.wav as a local sound (sub_18142F680)",
+              "type": "sound",
+              "path": "weapons/failnaught_charge_start_fx.wav"
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_finish1", "charge_idle1", "charge_idle2"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/failnaught_loop_fx.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180957820: state 4 stops the idle loop and stores failnaught_charge_loop_fx.wav (sub_180F55D10, 4.499 s, repeat), vfunc +1176 starts it",
+              "type": "sound",
+              "path": "weapons/failnaught_charge_loop_fx.wav",
+              "mode": 1,
+              "loopInterval": 4.499
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

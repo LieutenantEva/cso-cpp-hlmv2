@@ -1,128 +1,97 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "battle usp45 (CBUSP45, weapon id 214)",
-  "source": "client.dll x64 (build 10977): CBUSP45 precache (slot 4) sub_1808AC7D0 (usp1.wav, usp_unsil-1.wav, pshell.mdl; event \"usp\") and fire (slot 166 sub_1808AC830 -> sub_1808AC030 (PlaybackEvent call disassembly: bparam1 = ([this+0x1F8] == 0), bparam2 = [this+0x25C] & 1, the silencer, as CUSP)); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CUSP vtable 0x181D4C068, precache (slot 4) sub_181184460 (usp1.wav, usp2.wav, pshell.mdl, event \"usp\"); fire event \"usp\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED4B0) is a thunk to sub_180F42940. Weapon id = Item.csv busp45 214; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    214
-  ],
-  "variables": {
-    "bparam2": {
-      "note": "event_args_t bparam2 (a1 + 68) = silencer on. sub_180F42940 plays animation 4 / 1-3 (shootlast, shoot1-3) when set and 12 / 9-11 (shootlast_unsil, shoot1-3_unsil) when not, so the sequence label tells which",
-      "default": 1,
-      "values": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBUSP45 precache (slot 4) sub_1808AC7D0 (usp1.wav, usp_unsil-1.wav, pshell.mdl; event \"usp\") and fire (slot 166 sub_1808AC830 -> sub_1808AC030 (PlaybackEvent call disassembly: bparam1 = ([this+0x1F8] == 0), bparam2 = [this+0x25C] & 1, the silencer, as CUSP)); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CUSP vtable 0x181D4C068, precache (slot 4) sub_181184460 (usp1.wav, usp2.wav, pshell.mdl, event \"usp\"); fire event \"usp\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED4B0) is a thunk to sub_180F42940. Weapon id = Item.csv busp45 214; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_busp45.mdl": {
+      "note": "battle usp45 (CBUSP45, weapon id 214)",
+      "gameId": [214],
+      "precacheOnly": ["weapons/usp2.wav"],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) = silencer on. sub_180F42940 plays animation 4 / 1-3 (shootlast, shoot1-3) when set and 12 / 9-11 (shootlast_unsil, shoot1-3_unsil) when not, so the sequence label tells which",
+          "values": [
+            {
+              "value": 1,
+              "name": "silenced",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "not silenced"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "*_unsil",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "value": 1,
-          "label": "silenced"
+          "note": "sub_180F42940: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0, pitch 94 + RandomLong(0,15))",
+          "name": "usp",
+          "when": { "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/usp1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 2.0
         },
         {
-          "value": 0,
-          "label": "not silenced"
-        }
-      ],
-      "bySequence": [
+          "note": "sub_180F42940: attenuation 0.8, pitch 87 + RandomLong(0,18)",
+          "name": "usp",
+          "when": { "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/usp_unsil-1.wav",
+          "channel": 1,
+          "pitch": [87, 105]
+        },
         {
-          "label": "*_unsil",
-          "value": 0
+          "note": "sub_180F42940: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and +45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "usp",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 5,
+          "velocityScale": 0.5,
+          "upAdd": 45
+        },
+        {
+          "note": "sub_180F42940: the puffs start at attachment 0 - forward * 3; s = RandomFloat(0.1, 0.25) per shot, scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "usp",
+          "type": "smoke",
+          "forwardPos": -3,
+          "randomSizeScale": [0.1, 0.25],
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.0,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.1,
+              "forwardSpeed": 20,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.0,
+              "forwardSpeed": 40,
+              "colorTint": [13, 13, 13],
+              "fps": 35
+            }
+          ]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "usp",
-      "sample": "weapons/usp1.wav",
-      "when": {
-        "bparam2": {
-          "!=": 0
-        }
-      },
-      "channel": 1,
-      "attenuation": 2.0,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F42940: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "usp",
-      "sample": "weapons/usp_unsil-1.wav",
-      "when": {
-        "bparam2": 0
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        87,
-        105
-      ],
-      "note": "sub_180F42940: attenuation 0.8, pitch 87 + RandomLong(0,18)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "usp",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 5,
-      "velocityScale": 0.5,
-      "upAdd": 45,
-      "note": "sub_180F42940: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and +45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "usp",
-      "attachment": 0,
-      "forward": -3,
-      "randomScale": [
-        0.1,
-        0.25
-      ],
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.0,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 20,
-          "scale": 0.1,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.0,
-          "color": [
-            13,
-            13,
-            13
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F42940: the puffs start at attachment 0 - forward * 3; s = RandomFloat(0.1, 0.25) per shot, scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/usp2.wav"
-  ]
+  }
 }

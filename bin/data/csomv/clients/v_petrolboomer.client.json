@@ -1,65 +1,58 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "petrol boomer (CPetrolBoomer, weapon id 249)",
-  "source": "client.dll x64 (build 10977): CPetrolBoomer precache (slot 4) sub_180CA53C0 (models/petrol.mdl, flame3 / burn5-7 sprites, petrolboomer-1.wav, petrolboomer_explosion.wav, event \"petrolboomer\") and fire (slot 166 sub_180CA5470); fire handler sub_180F290D0 (dispatcher sub_180F56FA0): fire animation 1 (shoot1, body argument 2) and four gunsmoke puffs; no sound, shell or trace on the client: the launch sound is the server's, see servers/v_petrolboomer.server.json. v_petrolboomer.mdl has no muzzle event. Weapon id = Item.csv petrolboomer 249; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    249
-  ],
-  "shotSequences": [
-    "shoot1"
-  ],
-  "smoke": [
-    {
-      "event": "petrolboomer",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPetrolBoomer precache (slot 4) sub_180CA53C0 (models/petrol.mdl, flame3 / burn5-7 sprites, petrolboomer-1.wav, petrolboomer_explosion.wav, event \"petrolboomer\") and fire (slot 166 sub_180CA5470); fire handler sub_180F290D0 (dispatcher sub_180F56FA0): fire animation 1 (shoot1, body argument 2) and four gunsmoke puffs; no sound, shell or trace on the client: the launch sound is the server's, see servers/v_petrolboomer.server.json. v_petrolboomer.mdl has no muzzle event. Weapon id = Item.csv petrolboomer 249; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_petrolboomer.mdl": {
+      "note": "petrol boomer (CPetrolBoomer, weapon id 249)",
+      "gameId": [249],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F290D0, when byte_182D1E8F8 == 1 (the gunsmoke command) (four puffs)",
+          "name": "petrolboomer",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 75,
-          "scale": 0.35,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot1"
         }
-      ],
-      "note": "sub_180F290D0, when byte_182D1E8F8 == 1 (the gunsmoke command) (four puffs)"
+      ]
     }
-  ]
+  }
 }

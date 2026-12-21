@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S1JetGunMD vtable 0x181C88F00, precache (slot 4) sub_180E0B900 (ef_y21s1_beareye_l / _r.spr, ef_jetgunhit.spr, jetgunma_beep / _shootb / _reload / _draw, jetgunmb_dash, jetgunmd-1 / -2 / -1_end, jetgunmb_fire_loop.wav, event \"jetgun\"); the class registers the event \"jetgun\" but its handler is a no-op, and the client fire (slot 166 sub_180E0B9E0 -> sub_180E0FE80) plays no sample: the shot sounds are server code, see ../servers/v_y21s1jetgunmd.server.json. The animation hook (slot 164 sub_180E0B240, called when an animation is sent): when the player animation (pev weaponanim) is shoot_start / shoot_loop (3 / 4) and another one is sent it stops the loop sample and plays jetgun-1_end.wav (the CJetGun end sample, hard-coded) as a local sound (channel 0, volume 1.0, attenuation 0.8, pitch 100). The mode word this+604 == 1 (the dash; slot 110 sub_180E0B360 -> sub_180E107B0, deploy slot 144 sub_180E0B200) puts ef_y21s1_beareye_r.spr on attachment 4 (ISharedDataMgr +1680 command 0 type 0, scale 20 / 1000, 30 fps, flags 1) and ef_y21s1_beareye_l.spr on attachment 5 (flags 5, same scale), life 0, and starts jetgunmb_fire_loop.wav as a local sound; leaving it (sub_180E106A0, also the holster sub_180E0B1C0) removes the attach effects (+1680 command 1) and stops the sample. The idle loop interval (weapon table) and jetgunmd-1_end.wav (precached, no function that plays it was found) are not modelled. The reload / draw / dash samples are mdl events. Weapon id = Item.csv y21s1jetgunmd 499; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y21s1jetgunmd.mdl": {
+      "note": "y21s1jetgunmd (CY21S1JetGunMD, weapon id 499)",
+      "gameId": [499],
+      "precacheOnly": ["weapons/jetgunma_beep.wav", "weapons/jetgunma_shootb.wav", "weapons/jetgunmd-1_end.wav"],
+      "effects": [
+        {
+          "sequence": "shoot_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180E0B240 (slot 164): sub_180EE23A0(\"weapons/jetgun-1_end.wav\"), the local sound played when the shooting animation is replaced",
+              "type": "sound",
+              "path": "weapons/jetgun-1_end.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "dash_start",
+          "steps": [
+            {
+              "note": "sub_180E107B0 (mode word this+604 == 1): ISharedDataMgr +1680 command 0 type 0, attachment 4, scale 20 / 1000, 30 fps, flags 1, life 0",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_y21s1_beareye_r.spr",
+              "attachment": 4,
+              "sizeScale": 0.02,
+              "fps": 30,
+              "flags": 1
+            },
+            {
+              "note": "sub_180E107B0: the same sprite pair, the left eye on attachment 5 (flags 5 = one attachment + keep the other effects)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_y21s1_beareye_l.spr",
+              "attachment": 5,
+              "sizeScale": 0.02,
+              "fps": 30,
+              "flags": 5
+            },
+            {
+              "note": "sub_180E107B0: sub_180EE23A0(\"weapons/jetgunmb_fire_loop.wav\"), a local sound",
+              "type": "sound",
+              "path": "weapons/jetgunmb_fire_loop.wav"
+            }
+          ]
+        },
+        {
+          "sequence": ["dash_end", "draw"],
+          "steps": [
+            {
+              "note": "sub_180E106A0: ISharedDataMgr +1680 command 1 removes the eye sprites when the mode word leaves 1",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            },
+            {
+              "note": "sub_180E106A0: sub_180EE2450(\"weapons/jetgunmb_fire_loop.wav\") stops the sample",
+              "type": "sound",
+              "path": "weapons/jetgunmb_fire_loop.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

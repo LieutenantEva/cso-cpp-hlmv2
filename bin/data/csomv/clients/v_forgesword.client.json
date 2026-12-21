@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_forgesword.server.json. CKnifeHelperForgeSword (type 92). The model has draw / stab_draw / stab_skill sound events. Client sounds (verified 2026-12-22): the helper think sub_1809C96F0 starts forgesword_idle.wav through sub_180F55D10 (interval 2.994 s, xmm2) + vfunc +1176 while the weapon state [weapon+604] is 3, and stops it (vfunc +1192, sub_180F55C30) otherwise; what sets state 3 is server code not decoded here, so it is the variable state604 (pick 3 to hear it). The event \"forgeswordeffect\" (sub_180F50510, registered in sub_1809C8520) spawns ef_forgesword_skill_1view / _3view.mdl at the origin the server sends and plays forgesword_shoot.wav there (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)): a world effect, not on the view model. sub_1809D73A0 shows the HUD video sprites/forgesword_success.webm / _fail.webm with forgesword_success.wav / forgesword_fail.wav (qword_182C37D28): HUD, not modelled."
+  },
+  "models": {
+    "models/v_forgesword.mdl": {
+      "note": "forgesword (CKnife + CKnifeHelperForgeSword, knife type 92)",
+      "gameId": [4090],
+      "weaponClass": "CKnifeHelperForgeSword",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "state604": {
+          "note": "Weapon state [weapon+604] (sent by the server); 3 runs the idle sound. Unknown what sets it.",
+          "values": [
+            {
+              "value": 0,
+              "name": "other",
+              "isDefault": true
+            },
+            {
+              "value": 3,
+              "name": "3 (idle sound)"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "sequence": "*",
+          "when": { "state604": 3 },
+          "steps": [
+            {
+              "note": "sub_1809C96F0 -> sub_180F55D10(interval 2.994 s)",
+              "type": "sound",
+              "path": "weapons/forgesword_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.994,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

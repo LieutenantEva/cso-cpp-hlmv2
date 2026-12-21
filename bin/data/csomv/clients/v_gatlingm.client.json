@@ -1,69 +1,56 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "gatling M (CGatlingM, weapon id 281)",
-  "source": "client.dll x64 (build 10977): CGatlingM precache (slot 4) sub_180B81410 (event \"gatlingm\") and fire (slot 166 sub_180B81470): fire handler sub_180F05E20 (dispatcher sub_180F56FA0) sets bparam2 to 6 and calls the shared shotgun helper sub_180F36DF0(args, 1, shotgunshell.mdl, \"weapons/gatlingm-1.wav\", 18), the GATLING's shot (see v_gatling): fire animation 1 + RandomLong(0,1) (shoot1-2). Weapon id = Item.csv gatlingm 281; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    281
-  ],
-  "sounds": [
-    {
-      "event": "gatlingm",
-      "sample": "weapons/gatlingm-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F36DF0 (from sub_180F05E20): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "gatlingm",
-      "model": "models/shotgunshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 3,
-      "bounce": 2,
-      "velocityScale": 1.25,
-      "upAdd": -50,
-      "note": "sub_180F05E20 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "gatlingm",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGatlingM precache (slot 4) sub_180B81410 (event \"gatlingm\") and fire (slot 166 sub_180B81470): fire handler sub_180F05E20 (dispatcher sub_180F56FA0) sets bparam2 to 6 and calls the shared shotgun helper sub_180F36DF0(args, 1, shotgunshell.mdl, \"weapons/gatlingm-1.wav\", 18), the GATLING's shot (see v_gatling): fire animation 1 + RandomLong(0,1) (shoot1-2). Weapon id = Item.csv gatlingm 281; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_gatlingm.mdl": {
+      "note": "gatling M (CGatlingM, weapon id 281)",
+      "gameId": [281],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F36DF0 (from sub_180F05E20): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "gatlingm",
+          "type": "sound",
+          "path": "weapons/gatlingm-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.35,
-          "color": [
-            9,
-            9,
-            9
-          ],
-          "framerate": 35
+          "note": "sub_180F05E20 -> shotgun helper sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "gatlingm",
+          "type": "shell",
+          "path": "models/shotgunshell.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "gatlingm",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

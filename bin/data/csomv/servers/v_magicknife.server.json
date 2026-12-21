@@ -1,0 +1,167 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperMagicKnife: no helper code plays a sound. Primary slot 7 sub_1810A4310 only picks the animation: slash_1-4 (1-4) in turn, or from the charge states charge_attack1 (11) / charge_attack2 (12, full charge); the secondary (slot 8) is the shared knife-info handler sub_1810648B0 and slots 9 / 10 are empty. Row 70 copies the RuneBlade layout (row [0] runeblade_draw, [2..5] magicknife_slash1-4, [7] combatknife_wall, [12..] runeblade_v_charge_attack2 / laserminigun_exp2, [17] tomahawk_slash1_hit), so the json plays it as v_runeblade does (the user's silent-hit decision, see v_hdaggerb): swing row [2 + n] (channel 1, pitch 94), body row [17] / world row [7] (channel 3, pitch 100), the full-charge attack row [12] / [13] (channel 1, pitch 94). The client helper precaches the ef_mgknife_* sprites (world effects, not modelled). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_magicknife.mdl": {
+      "effects": [
+        {
+          "note": "primary chain",
+          "sequence": "slash_1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [2]: magicknife_slash1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/magicknife_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): body row [17]: row 70 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): world row [7]: row 70 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "primary chain",
+          "sequence": "slash_2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [3]: magicknife_slash2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/magicknife_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): body row [17]: row 70 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): world row [7]: row 70 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "primary chain",
+          "sequence": "slash_3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [4]: magicknife_slash3.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/magicknife_slash3.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): body row [17]: row 70 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): world row [7]: row 70 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "primary chain",
+          "sequence": "slash_4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [5]: magicknife_slash4.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/magicknife_slash4.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): body row [17]: row 70 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): world row [7]: row 70 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "charged release",
+          "sequence": "charge_attack1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): body row [17]: row 70 hit [+17..], channel 3, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): world row [7]: row 70 wall [+7..], channel 3, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "full charge release",
+          "sequence": "charge_attack2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [12]: runeblade_v_charge_attack2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/runeblade_v_charge_attack2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule, RuneBlade layout): row [13]: laserminigun_exp2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/laserminigun_exp2.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

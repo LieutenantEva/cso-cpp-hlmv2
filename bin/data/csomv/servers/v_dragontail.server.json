@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDragonTail: deploy slot 2 sub_1814349C0: draw (1), no sound. Primary slot 7 sub_181435080: slash1 (2) / slash2 (3) in turn, a first hit at once: world or machine = row [7] (channel 3, pitch 98-101), body = row [17] (channel 1, pitch 100), miss = dragontail_slash1_1.wav after slash1 or dragontail_slash2_1.wav after slash2 (channel 1, pitch 94); then think CKnife::DelayPrimaryAttack -> slot 9 sub_181435810, a second hit: the same world / body sounds, miss = dragontail_slash1_2.wav / dragontail_slash2_2.wav. Secondary slot 8 sub_181434BB0: dragontail_stab_ready.wav (channel 1, pitch 94) and slash3 (4), think CKnife::DelaySecondaryAttack -> slot 10 sub_181435D90: hit = slash3_hit (5) with dragontail_hitwall1.wav (world) or dragontail_stab_hit.wav (body), miss = dragontail_stab_miss.wav and slash3_miss (6), all channel 1, pitch 94. The think delays are the knife info values +124 (primary) / +128 (secondary) of qword_182CD8528 vfunc +976 (run-time data, not in the client files): the second primary hit is listed without a delay."
+  },
+  "models": {
+    "models/v_dragontail.mdl": {
+      "effects": [
+        {
+          "note": "primary: first hit at once, second hit after the knife info delay (not decoded)",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 first hit, miss: dragontail_slash1_1.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragontail_slash1_1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 7 first hit, world or machine: row 11 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/dragontail_hitwall1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 7 first hit, body: row 11 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragontail_hit1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 second hit, miss: dragontail_slash1_2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragontail_slash1_2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 second hit, world or machine: row 11 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/dragontail_hitwall1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 9 second hit, body: row 11 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragontail_hit1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary: first hit at once, second hit after the knife info delay (not decoded)",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 first hit, miss: dragontail_slash2_1.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragontail_slash2_1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 7 first hit, world or machine: row 11 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/dragontail_hitwall1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 7 first hit, body: row 11 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragontail_hit1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 second hit, miss: dragontail_slash2_2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragontail_slash2_2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 second hit, world or machine: row 11 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/dragontail_hitwall1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 9 second hit, body: row 11 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragontail_hit1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary start (slot 8)",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: dragontail_stab_ready.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/dragontail_stab_ready.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary result (slot 10), hit",
+          "sequence": "slash3_hit",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 world or machine: dragontail_hitwall1.wav, channel 1, pitch 94",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/dragontail_hitwall1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 body: dragontail_stab_hit.wav, channel 1, pitch 94",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragontail_stab_hit.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary result (slot 10), miss",
+          "sequence": "slash3_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 miss: dragontail_stab_miss.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/dragontail_stab_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

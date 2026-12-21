@@ -1,0 +1,113 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY24S1LaserMinigun (own model v_y24s1laserminigun.mdl) precache (slot 4) sub_180E3F960 (events \"y24s1laserminigun\" (sub_180F4E3F0) and \"y24s1laserminigun_charging\" (sub_180F4EBC0), p_y24s1laserminigunA/B.mdl, ef_y24s1laserminigun_range.mdl, charge_blue / charge_purple / explo / rainbow sprites, y24s1laserminigun idle / charge_origin / charge_ready / charge_start / charge_loop / charge_exp1 / charge_exp2.wav). Fire handler sub_180F4E3F0 (dispatcher sub_180F56FA0): animation 7 + RandomLong(0,2) (shoot1-3), body argument 2, one gunsmoke puff (type 4, scale 0.26) at the muzzle, no shell; weapons/laserminigun-1.wav (the CLaserMinigun sample, engine sound vfunc +8, channel 0, volume 1.0, attenuation 0.8 (1061997773), pitch 100); a shot trace follows (sub_180EDAE80, type 25, 2 rays). The charge event \"y24s1laserminigun_charging\" (sub_180F4EBC0) only spawns the charge_blue / charge_purple sprite tempent at the player (not modelled). The think slot 110 sub_180E40100 / slot 146 sub_180E40860 keep the weapon's idle sound by the player state: weapons/y24s1laserminigun_idle.wav (states 0 / 6, the interval is a weapon data value, the sample length 2.111 s is used) and weapons/y24s1laserminigun-charge_origin.wav (states 1-4, 1.774 s); the charge start (slot 167 sub_180E3FF70, animation 2 charge_start) plays y24s1laserminigun-charge_start.wav (sub_180EE23A0: engine sound vfunc +8 at the player, channel 0, volume 1.0, attenuation 0.8, pitch 100) and, when the charge loop state begins (animation 3 charge_loop), y24s1laserminigun-charge_loop.wav (repeated every weapon data interval while it lasts, once here); charge_ready.wav plays when the charge counter is full (a weapon data count, not modelled). The release (animation 4 charge_shoot) stops them. Weapon id = Item.csv y24s1laserminigun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y24s1laserminigun.mdl": {
+      "note": "y24s1laserminigun (CY24S1LaserMinigun, weapon id 566)",
+      "gameId": [566],
+      "events": [
+        {
+          "note": "sub_180F4E3F0: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.8, pitch 100), every shot",
+          "name": "y24s1laserminigun",
+          "type": "sound",
+          "path": "weapons/laserminigun-1.wav"
+        },
+        {
+          "note": "sub_180F4E3F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "y24s1laserminigun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I37 S0.15 R2 F15 P30 T0.5 A1 L0 O0\": the release flash of the charge shot, not a shot of the \"y24s1laserminigun\" fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shoot",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun-charge_origin.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 sub_180E40860, player state 0 / 6: sub_180F55D10(y24s1laserminigun_idle.wav, repeat) + vfunc +1176; the interval is a weapon data value, the sample length is used",
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.111
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_origin", "charge_start", "charge_loop", "charge_shoot"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 sub_180E40860, player state 1-4: sub_180F55D10(y24s1laserminigun-charge_origin.wav, repeat) + vfunc +1176; the interval is a weapon data value, the sample length is used",
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun-charge_origin.wav",
+              "mode": 1,
+              "loopInterval": 1.774,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "charge_start",
+          "steps": [
+            {
+              "note": "slot 167 sub_180E3FF70: animation 2, sub_180EE23A0(y24s1laserminigun-charge_start.wav) (the mdl event of the sequence plays it as well)",
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun-charge_start.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "charge_loop",
+          "steps": [
+            {
+              "note": "slot 110 sub_180E40100 / slot 146: animation 3, sub_180EE23A0(y24s1laserminigun-charge_loop.wav), repeated every weapon data interval while the charge lasts (once here)",
+              "type": "sound",
+              "path": "weapons/y24s1laserminigun-charge_loop.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "charge_shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "precached by the weapon (client sub_180E3F960, server 1816A55E0, with ef_y24s1laserminigun_explo.spr) and named by no code: the release explosion of the charge shot (one of the two at random)",
+              "type": "sound",
+              "path": ["weapons/y24s1laserminigun-charge_exp1.wav", "weapons/y24s1laserminigun-charge_exp2.wav"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

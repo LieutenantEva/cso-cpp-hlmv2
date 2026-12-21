@@ -1,0 +1,91 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperWhipFlail: two looks (weapon + 604 != 0 = C mode, the *_c_mode_on sequences). Primary slot 7 sub_1811447C0: slash_a1 / slash_a2 (or the C-mode forms) in turn with off_182475150 row [2] / [3] whipflail_slash_a1 / a2.wav (channel 1, pitch 100). Secondary slot 8: the charge (charge -> charge_end_1 / 2, model events). Slot 35 sub_181144BB0 (the gauge skill): weapons/whipflail_skill2.wav (channel 0, pitch 100) with the skill animation (put on slash_c, assumed). The damage runs through the shared generic slots 9 / 10 (sub_1810648B0) and the hitbox slot 17; no helper code plays a hit or wall sound, so the json plays the row results anyway (the user's silent-hit decision, see v_hdaggerb). Body = row [17..] tyrantmace_hit1 / 2.wav, world = row [7..] dgaxe_wall_metal / stone samples (channel 1). whipflail_Cmode_on / skill1 / skill1_exp* / skill2_exp.wav are only precached. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_whipflail.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": ["slash_a1", "slash_a1_c_mode_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [2]: whipflail_slash_a1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/whipflail_slash_a1.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7..] world: row 129 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [17..] body: row 129 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tyrantmace_hit1.wav", "weapons/tyrantmace_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": ["slash_a2", "slash_a2_c_mode_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [3]: whipflail_slash_a2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/whipflail_slash_a2.wav",
+              "channel": 1
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [7..] world: row 129 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row [17..] body: row 129 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tyrantmace_hit1.wav", "weapons/tyrantmace_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "gauge skill (slot 35; the animation is assumed)",
+          "sequence": "slash_c",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 35: whipflail_skill2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/whipflail_skill2.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

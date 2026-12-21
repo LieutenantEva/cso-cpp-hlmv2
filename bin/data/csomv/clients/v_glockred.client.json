@@ -1,71 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "glockred (CGlockRed, weapon id 158)",
-  "source": "client.dll x64 (build 10977): CGlockRed vtable 0x181CEC770, precache (slot 4) sub_181008B70 is a thunk to the glock18 precache sub_1810079B0, so it fires the \"glock18\" event. Base data: CGLOCK18 vtable 0x181CEBE18, precache (slot 4) sub_1810079B0 (glock18-1.wav, glock18-2.wav, pshell.mdl, event \"glock18\"); fire event \"glock18\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED450) is a thunk to sub_180F07870. The handler plays weapon animation 6 (shoot_empty) when bparam1 is set, else 5 (shoot3); the sound does not depend on it. Weapon id = Item.csv glockred 158; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    158
-  ],
-  "sounds": [
-    {
-      "event": "glock18",
-      "sample": "weapons/glock18-2.wav",
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F07870: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "glock18",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 4,
-      "velocityScale": 0.65,
-      "upAdd": 25,
-      "note": "sub_180F07870: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "glock18",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGlockRed vtable 0x181CEC770, precache (slot 4) sub_181008B70 is a thunk to the glock18 precache sub_1810079B0, so it fires the \"glock18\" event. Base data: CGLOCK18 vtable 0x181CEBE18, precache (slot 4) sub_1810079B0 (glock18-1.wav, glock18-2.wav, pshell.mdl, event \"glock18\"); fire event \"glock18\" is registered twice in dispatcher sub_180F56FA0, the last (sub_180EED450) is a thunk to sub_180F07870. The handler plays weapon animation 6 (shoot_empty) when bparam1 is set, else 5 (shoot3); the sound does not depend on it. Weapon id = Item.csv glockred 158; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_glockred.mdl": {
+      "note": "glockred (CGlockRed, weapon id 158)",
+      "gameId": [158],
+      "precacheOnly": ["weapons/glock18-1.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.2,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F07870: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "glock18",
+          "type": "sound",
+          "path": "weapons/glock18-2.wav",
+          "channel": 1,
+          "pitch": [94, 109]
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.4,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F07870: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "glock18",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.65,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F07870, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "glock18",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.2,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.4,
+              "forwardSpeed": 40,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F07870, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/glock18-1.wav"
-  ]
+  }
 }

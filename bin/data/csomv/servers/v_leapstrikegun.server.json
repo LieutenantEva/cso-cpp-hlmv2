@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CLeapStrikeGun vtable (precache sub_1811AC8D0 precaches leapstrikegun-1.wav / -1_exp.wav and the leapstrikegun_proj / _dive entities); the fire slot 166 sub_1811ACBD0 launches the projectile through the weapon fire call (vfunc +1504). No string xref plays leapstrikegun-1.wav in a weapon slot or entity function: the shot sample is INFERRED to be the one precached first, played at the start of the fire sequences (volume, attenuation and pitch not decoded). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/leapstrikegun_change_fly_idle.wav (client.dll sub_1812BA8D0)."
+  },
+  "models": {
+    "models/v_leapstrikegun.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Inferred: the shot sample precached by the weapon (no decoded xref); attenuation 0.8 and pitch 100 are the usual defaults.",
+              "type": "sound",
+              "path": "weapons/leapstrikegun-1.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

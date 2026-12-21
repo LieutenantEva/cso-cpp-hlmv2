@@ -1,75 +1,62 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ksg12 (CKSG12, weapon id 121)",
-  "source": "client.dll x64 (build 10977): CKSG12 vtable 0x181D05898, precache (slot 4) sub_18106A6B0 (ksg12-1.wav, reload1.wav, reload3.wav, shotgunshell.mdl, event \"ksg12\"); fire handler sub_180F0F0F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2) and ksg12-1.wav (attenuation 0.48); it never calls EV_EjectBrass (pump action: no shell). Reload: see \"sequenceEffects\". Weapon id = Item.csv ksg12 121 (ksg12g 149 has its own model); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    121
-  ],
-  "sounds": [
-    {
-      "event": "ksg12",
-      "sample": "weapons/ksg12-1.wav",
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0F0F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ksg12",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CKSG12 vtable 0x181D05898, precache (slot 4) sub_18106A6B0 (ksg12-1.wav, reload1.wav, reload3.wav, shotgunshell.mdl, event \"ksg12\"); fire handler sub_180F0F0F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2) and ksg12-1.wav (attenuation 0.48); it never calls EV_EjectBrass (pump action: no shell). Reload: see \"sequenceEffects\". Weapon id = Item.csv ksg12 121 (ksg12g 149 has its own model); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_ksg12.mdl": {
+      "note": "ksg12 (CKSG12, weapon id 121)",
+      "gameId": [121],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F0F0F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ksg12",
+          "type": "sound",
+          "path": "weapons/ksg12-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 75,
-          "scale": 0.35,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "note": "sub_180F0F0F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ksg12",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F0F0F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

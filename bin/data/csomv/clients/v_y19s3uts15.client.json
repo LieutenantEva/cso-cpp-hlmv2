@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY19S3UTS15 vtable 0x181AFFAC8, precache (slot 4) sub_180754340 (y19s3_uts15-1.wav, uts15_reload.wav, shotgunshell.mdl, event \"y19s3uts15\") and fire (slot 166 sub_1811862F0); fire handler sub_180F4C500 (dispatcher sub_180F56FA0): for the local player fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2, EF_MUZZLEFLASH; y19s3_uts15-1.wav every shot (attenuation 0.48, pitch 94 + RandomLong(0,15)); no shell (the shells come out on reload, in the mdl), no smoke. The trace fires bparam2 (a1 + 68) rays. A shot trace follows (sub_180EDAE80, range 8192, type 4). Weapon id = Item.csv y19s3uts15 445; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y19s3uts15.mdl": {
+      "note": "y19s3uts15 (CY19S3UTS15, weapon id 445)",
+      "gameId": [445],
+      "precacheOnly": ["weapons/uts15_reload.wav"],
+      "events": [
+        {
+          "note": "sub_180F4C500: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "y19s3uts15",
+          "type": "sound",
+          "path": "weapons/y19s3_uts15-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"#I95 S0.04 R2 F0 P30 T999 A1 L0 O0 X2\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5011, option \"#I95 S0.04 R2 F0 P30 T999 A1 L0 O0 X2\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

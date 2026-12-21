@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CJetGun vtable 0x181DA0668: the fire sub_181026190 (shoot_start / shoot_loop, called by slots 166 / 169), slot 167 sub_181021580 (the dash), slot 208 (the sample by index: 0 start, 1 end, 2 second mode, 3 dash)."
+  },
+  "models": {
+    "models/v_jetgun.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181026190): while the animation is already a shoot animation (5-8) each refire plays the sample of index 0 with sub_181920A00(player, CHAN_WEAPON 1, sample, volume, attenuation 0.52 (1057300152), 0, pitch 94), at most once per weapon-table interval (prop +5368, not read); the viewer plays it at each loop start.",
+              "type": "sound",
+              "path": "weapons/jetgun-1.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shoot2_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181026190): the same call in the second mode, sample index 2; at most once per weapon-table interval (prop +5368, not read); the viewer plays it at each loop start.",
+              "type": "sound",
+              "path": "weapons/jetgun-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "dash_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181021580, slot 167, the dash): sample index 3, sub_181920A00(player, CHAN_AUTO 0, sample, volume, attenuation 0.52 (1057300152), 0, pitch 94) then animation 11 (dash_start) from the idle / dash_end states.",
+              "type": "sound",
+              "path": "weapons/jetgun_dash.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

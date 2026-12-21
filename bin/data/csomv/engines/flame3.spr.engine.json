@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "hw.dll x64 (KR): the sprite frame loader sub_180937730 compares the sprite's name with this one and uses 120 as the vertical origin instead of the file's (the file has [-32, 64] for its 64x128 frames), so the flame stands on its origin."
+  },
+  "sprites": {
+    "sprites/flame3.spr": {
+      "origin": [-32, 120]
+    }
+  }
+}

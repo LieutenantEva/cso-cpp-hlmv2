@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperHammerDesert: deploy slot 2 sub_18108F9C0: row 84 [0] hammer_draw.wav (channel 3, volume 0.3, attenuation 2.4), draw_stab (5) in stab mode else draw (2). Secondary slot 8 sub_18108FD90: mode switch, move_stab (6) into stab mode, move_slash (7) back, no sound. Primary slot 7 sub_18108FC20: stab mode -> sub_181091AF0: stab1 (4) and the trace at once; slash mode: slash1 (1) and think CKnife::DelayPrimaryAttack (delay from the props, not decoded) -> slot 9 sub_1810917E0: the trace. A miss plays off_182475150 (row 84 [2] Hammer_Swing.wav, channel 1, pitch 94, attenuation 0.8). A hit plays no sound in the helper code (server and client; the helper only sets the weapon volume, player + 4780 = 512). The json still plays the v_hammer body / wall samples of row 84 (the user's decision for silent-hit helpers, see v_hdaggerb): body = row [17] (slash) / [12] (stab), channel 1, pitch 100; world = row [7], channel 3, pitch 98-101."
+  },
+  "models": {
+    "models/v_hammerdesert.mdl": {
+      "effects": [
+        {
+          "sequence": ["draw", "draw_stab"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 84 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/hammer_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "stab mode primary, at once (hit / wall sounds as v_hammer, see below)",
+          "sequence": "stab1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181091AF0 miss: row 84 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "as v_hammer: world or machine row [7]: row 84 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "as v_hammer: body row [12]: row 84 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/Hammer_Hit_stab.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "slash mode primary; the result comes after a props delay (not decoded) (hit / wall sounds as v_hammer, see below)",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 sub_1810917E0 miss: row 84 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "as v_hammer: world or machine row [7]: row 84 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "as v_hammer: body row [17]: row 84 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/Hammer_Hit_slash.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_vulcanus9.server.json. CKnifeHelperVulcanus9 (item type 43; VULCANUS9ZHC type 116, CKnifeHelperVulcanus9Zhc, differs in the props name and the form types of slots 37 / 38). The weapon switches the player's knife type between the on (fire) form 43 / 116 and the off form 44 / 117 (no Item.csv rows); each form has its own sound row."
+  },
+  "models": {
+    "models/v_vulcanus9.mdl": {
+      "note": "vulcanus9 (CKnife + CKnifeHelperVulcanus9, knife types 43 / 116)",
+      "gameId": [4042, 4113],
+      "weaponClass": "CKnifeHelperVulcanus9",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "note": "on form: the burning blade (weapon +604 == 1: the on knife type with a fire gauge of at least 1, set by the server idle think slot 25 sub_18113F7E0)",
+          "sequence": ["on", "idle", "draw", "stab", "stab_miss", "midslash1", "midslash2"],
+          "steps": [
+            {
+              "note": "client.dll CKnifeHelperVulcanus9 idle think sub_180BF0FD0 (and the deploy sub_180BF0D80): while +604 == 1 in the on form, ISharedDataMgr vfunc +1680 command 0 -> hw.dll sub_180910070 type 2 (0, 2, entindex, 6, sprites/flame3.spr, 100, 30, 2, 0): flags bit 0 clear = one flame per attachment 0-5 (the blade), scale 100 / 1000, 30 fps, additive, life 0 (until removed). Position: client StudioDrawModel (sub_1814F19D0) copies all 20 view model attachments to the player entity and hw.dll draws each flame at its attachment (sub_18090B000), in the view model's depth range. hw.dll's sprite frame loader (sub_180937730) has a special case for the name sprites/flame3.spr: vertical origin 120 instead of the file's 64, so the flame stands on the attachment (engines/flame3.spr.engine.json). Flag 2 sets the start renderamt to 55 - index * 255 / 6 and renderfx 25 (CL_FxBlend sub_180900A60 case 0x19) raises it every frame up to 255: a fade in, then full amount. Removed (+1680 command 1) when +604 goes back to 0. The client event vulcanus9 (sub_180F47450) returns at once for the local player (EV_IsLocal), so its flames never show in first person.",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/flame3.spr",
+              "attachment": 6,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 2
+            }
+          ]
+        },
+        {
+          "note": "off form: the flames go out (+1680 command 1)",
+          "sequence": ["off", "off_*"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

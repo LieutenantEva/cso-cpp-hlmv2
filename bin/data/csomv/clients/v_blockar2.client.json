@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_blockar2.mdl is the missile form model of the CBlockAR (precached by slot 4 sub_18083B790 together with v_blockar1.mdl, v_blockchange.mdl and blockar2-1.wav); the missile form fire: the fire handler (see v_blockar1.client.json, bparam1 set) spawns the block missile temp entity 35 units ahead of the view, no client animation, sound or shell (not modelled). All sounds of the model are mdl events (5004: idle1, shoot_start, shoot_end, change1_1/2, change2_1/2, reload, draw1) and the sequences have no muzzle event, so this file has no effects. Server side: see ../servers/v_blockar2.server.json (the sounds are tied to the sequences by the user)."
+  },
+  "models": {
+    "models/v_blockar2.mdl": {
+      "note": "blockar2 (CBlockAR missile form, weapon id 267)",
+      "gameId": [267],
+      "precacheOnly": ["weapons/blockar2-1.wav"]
+    }
+  }
+}

@@ -1,71 +1,62 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "lightning ar-2 / violingun (CViolingun, weapon id 168)",
-  "source": "client.dll x64 (build 10977): CViolingun vtable 0x181D4D510, precache (slot 4) sub_18118A600 (violingun-1.wav, violingun-2.wav, rshell.mdl, event \"violingun\"); fire handler sub_180F43E50 (dispatcher sub_180F56FA0) plays fire animation 5 - (byte_1829C6310 != 0), then flips that byte: shoot2 and shoot1 by turns, shoot2 first (a client-wide toggle, not per shot data; the viewer plays the chosen sequence); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); violingun-1.wav every shot (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv violingun 168; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
-  "weaponIds": [
-    168
-  ],
-  "sounds": [
-    {
-      "event": "violingun",
-      "sample": "weapons/violingun-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F43E50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "violingun",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180F43E50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "violingun",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CViolingun vtable 0x181D4D510, precache (slot 4) sub_18118A600 (violingun-1.wav, violingun-2.wav, rshell.mdl, event \"violingun\"); fire handler sub_180F43E50 (dispatcher sub_180F56FA0) plays fire animation 5 - (byte_1829C6310 != 0), then flips that byte: shoot2 and shoot1 by turns, shoot2 first (a client-wide toggle, not per shot data; the viewer plays the chosen sequence); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); violingun-1.wav every shot (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv violingun 168; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot."
+  },
+  "models": {
+    "models/v_violingun.mdl": {
+      "note": "lightning ar-2 / violingun (CViolingun, weapon id 168)",
+      "gameId": [168],
+      "precacheOnly": ["weapons/violingun-2.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F43E50: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "violingun",
+          "type": "sound",
+          "path": "weapons/violingun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F43E50: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "violingun",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F43E50, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "violingun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"4118\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5011, option \"4118\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
         }
-      ],
-      "note": "sub_180F43E50, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/violingun-2.wav"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 4,
-      "event": 1,
-      "note": "shoot1 (frame 0, event 5011, option \"4118\")"
-    },
-    {
-      "sequence": 5,
-      "event": 1,
-      "note": "shoot2 (frame 0, event 5011, option \"4118\")"
-    }
-  ]
+  }
 }

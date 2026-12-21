@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperZbs64Knife (the Normal knife flow with its own code): primary slot 7 sub_1811744B0: a combo counter (weapon + 184) -> sub_181174A80: midslash1-3 (6-8) and the result at once: nothing in the cone: a trace, miss = row [2 + RandomLong(0, count - 2)] zbs64knife_midslash1-3.wav (channel 1, pitch 94), world = row [7] mastercombat_wall.wav (channel 1, pitch 100); any body (Classify not 0/1/16/43) = row [17..] zbs64knife_hit1-3.wav (channel 1, pitch 100). Secondary slot 8 sub_181174660: stab (4) with row [count + 1] = [5] zbs64knife_stab.wav (channel 0, pitch 98 + RandomLong(0, 3)), think (props delay) -> slot 10 sub_181175230: a trace; something hit: the stab sound is stopped (channel 1, SND_STOP), world or machine = row [7] (channel 3, pitch 98-101), else body = row [12..] zbs64knife_hit1-3.wav (channel 1, pitch 100). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_zbs64knife.mdl": {
+      "effects": [
+        {
+          "note": "primary combo, results at once",
+          "sequence": ["midslash1", "midslash2", "midslash3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181174A80 miss: row [2..4]: zbs64knife_midslash1.wav, zbs64knife_midslash2.wav, zbs64knife_midslash3.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": [
+                "weapons/zbs64knife_midslash1.wav",
+                "weapons/zbs64knife_midslash2.wav",
+                "weapons/zbs64knife_midslash3.wav"
+              ],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_181174A80 world: row 54 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181174A80 body: row 54 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/zbs64knife_hit1.wav", "weapons/zbs64knife_hit2.wav", "weapons/zbs64knife_hit3.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary, the result on the think (props delay)",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [5]: zbs64knife_stab.wav, channel 0, pitch 98-101",
+              "type": "sound",
+              "path": "weapons/zbs64knife_stab.wav",
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 10 world or machine: row 54 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 10 body: row 54 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/zbs64knife_hit1.wav", "weapons/zbs64knife_hit2.wav", "weapons/zbs64knife_hit3.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

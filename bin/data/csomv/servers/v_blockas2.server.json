@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBlockAS missile form: the missile shot (sub_180EA9A00 -> missile init sub_180EAA570) plays blockas2_shoot_end.wav and the weapon animation shoot_end."
+  },
+  "models": {
+    "models/v_blockas2.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "mp.dll sub_180EAA570 (decoded: EMIT_SOUND_DYN(player, CHAN_WEAPON 1, blockas2_shoot_end.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00; the volume argument is not decoded, taken as 1.0). The sequence it is tied to comes from the user, not from the decompile.",
+              "type": "sound",
+              "path": "weapons/blockas2_shoot_end.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

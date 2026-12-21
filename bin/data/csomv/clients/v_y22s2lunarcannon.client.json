@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S2GatlingEX vtable 0x181C947D8, precache (slot 4: gatlingex-1 / -2 / -2_amb / -2_exp.wav, ef_gatlingex_* sprites, event \"gatlingex\"; the Y21S2 class adds the lunar cannon moon sprites and samples); fire handler sub_180F05CD0 (dispatcher sub_180F56FA0): for the local player animation 5 (shoot_moon); gatlingex-2.wav (channel 1, attenuation 0.4, pitch 94 + RandomLong(0,15)) and y22s2lunarcannon-2_amb.wav (channel 0, same attenuation and pitch). No shell, no smoke, no trace. The class shares the \"gatlingex\" event; the handler picks the ambient sample by the weapon id (526 = y22s2lunarcannon) and still plays gatlingex-2.wav as the main sound. The normal shots play no client sound (the client fire only calls no-op sample functions; gatlingex-1.wav plays with every shoot sequence of the normal shot, see ../servers/v_y22s2lunarcannon.server.json); the fireball explosion (gatlingex-2_exp.wav) is the world entity. Weapon id = Item.csv y22s2lunarcannon 526; no HUD_StudioEvent weapon-id branch. Projectile effects (verified 2026-12-22): y22s2lunarcannon-2_exp.wav, ef_y22s2lunarcannon_moon.spr and ef_y22s2lunarcannon_star.spr belong to the secondary shot's entity and its hit effect, not the view model."
+  },
+  "models": {
+    "models/v_y22s2lunarcannon.mdl": {
+      "note": "y22s2lunarcannon (CY21S2GatlingEX, weapon id 526)",
+      "gameId": [526],
+      "precacheOnly": ["weapons/y22s2lunarcannon-2_exp.wav"],
+      "variables": {
+        "fireball": {
+          "note": "\"gatlingex\" event: sent only by the second attack (shoot_moon); the normal shots send no event",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "fireball"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_moon",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F05CD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "gatlingex",
+          "when": { "fireball": 1 },
+          "type": "sound",
+          "path": "weapons/gatlingex-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F05CD0: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "gatlingex",
+          "when": { "fireball": 1 },
+          "type": "sound",
+          "path": "weapons/y22s2lunarcannon-2_amb.wav",
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        }
+      ]
+    }
+  }
+}

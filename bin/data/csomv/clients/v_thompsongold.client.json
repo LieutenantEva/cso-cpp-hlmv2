@@ -1,57 +1,46 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "thompson gold (CThompsonGold weapon id 89, CThompsonGoldZhc 627)",
-  "source": "client.dll x64 (build 10977): CThompsonGold vtable 0x181C607A0 and CThompsonGoldZhc vtable 0x181D47B08 share precache (slot 4) sub_18116FB80 (thompsongold-1.wav, pshell.mdl, event \"thompsongold\"); fire handler sub_180F409E0 (dispatcher sub_180F56FA0, the same body as the \"thompson\" handler sub_180F404F0) plays thompsongold-1.wav (attenuation 0.64) and fire animation 1 + RandomLong(0,1) (shoot1-2), pshell.mdl. Weapon ids = Item.csv thompsongold 89, thompsongoldZHC 627; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    89,
-    627
-  ],
-  "sounds": [
-    {
-      "event": "thompsongold",
-      "sample": "weapons/thompsongold-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F409E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "thompsongold",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F409E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "thompsongold",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CThompsonGold vtable 0x181C607A0 and CThompsonGoldZhc vtable 0x181D47B08 share precache (slot 4) sub_18116FB80 (thompsongold-1.wav, pshell.mdl, event \"thompsongold\"); fire handler sub_180F409E0 (dispatcher sub_180F56FA0, the same body as the \"thompson\" handler sub_180F404F0) plays thompsongold-1.wav (attenuation 0.64) and fire animation 1 + RandomLong(0,1) (shoot1-2), pshell.mdl. Weapon ids = Item.csv thompsongold 89, thompsongoldZHC 627; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_thompsongold.mdl": {
+      "note": "thompson gold (CThompsonGold weapon id 89, CThompsonGoldZhc 627)",
+      "gameId": [89, 627],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F409E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "thompsongold",
+          "type": "sound",
+          "path": "weapons/thompsongold-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F409E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "thompsongold",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F409E0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "thompsongold",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F409E0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

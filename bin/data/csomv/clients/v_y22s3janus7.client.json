@@ -1,0 +1,91 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY22S3Janus7 vtable 0x181C97AA8 (CSimpleWpn<CY22S3Janus7> 0x181C973D8), weapon id 532 (baseWpnName janus7). Precache (slot 4) sub_180E267E0 calls the janus7 precache sub_180BA7140 (event \"janus7\" -> fire handler sub_180F0D310, janus7-1.wav, rshell.mdl) and adds the event \"y22s3janus7sound\" -> sub_180F4D590, y22s3janus7-2.wav and y22s3janus7_ready.wav. The fire handler is the one of v_janus7xmas: bparam1 set (mode 2) sends animation 9 + RandomLong(0,1) (shoot2_1 / shoot2_2) and nothing else, bparam2 set sends 5 (shoot1_signal), else 3 + RandomLong(0,1) (shoot1_1 / shoot1_2), then the rshell and janus7-1.wav (channel 1, attenuation 0.52, pitch 94 + RandomLong(0,15)). sub_180F4D590 plays y22s3janus7-2.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 100) when bparam1 is set and stops it (vfunc +16, channel 1) when it is 0. Unlike janus7, the shoot2 sequences have their own muzzle event (the shot). y22s3janus7_ready.wav is played by slot 208 sub_180E26970 through nullsub_31 (disabled on the client: the server plays it)."
+  },
+  "models": {
+    "models/v_y22s3janus7.mdl": {
+      "note": "y22s3janus7 (weapon id 532)",
+      "gameId": [532],
+      "precacheOnly": ["weapons/y22s3janus7_ready.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): set = the shoot2 shots (animations 9-10): the handler plays no sound, shell or trace and janus7sound plays janus7-2.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "mode 1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "mode 2 (shoot2_*)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2_*",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1_*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F0D310: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "janus7",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/janus7-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F4D590: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch fixed 100) when a1 + 64 is set, else the local sound vfunc +16, on the shoot2 shots",
+          "name": "y22s3janus7sound",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/y22s3janus7-2.wav",
+          "channel": 1,
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0D310: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "janus7",
+          "when": { "bparam1": 0 },
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "shoot1_1 (frame 0, event 5001, option \"#I5 S0.15 R0 F0 P30 T0.01 A1 L0 O0\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1_1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1_2 (frame 0, event 5001, option \"#I5 S0.15 R0 F0 P30 T0.01 A1 L0 O0\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1_2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1_signal (frame 0, event 5001, option \"#I5 S0.15 R0 F0 P30 T0.01 A1 L0 O0\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1_signal",
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

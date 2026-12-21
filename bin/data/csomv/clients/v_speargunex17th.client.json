@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSpeargunEX17th vtable 0x181C4E238: precache (slot 4) sub_180D1FC00 (the plain CSpeargun event \"speargun\", models speargunex_spear / speargunex_spear2, speargunex-1 / -2 / _exp / _exp2 / _spin1_1-2 / _spin2_1-2.wav, the speargun_metal / stone / wood hit samples); the class extends CSpeargunEX and shares its fire handler sub_180F3ADF0 (bparam1 non-zero: speargunex-1.wav, channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)) and the spin loops of the charge (slot 110 sub_180D20310 / sub_180D204A0: animation 7 charge_loop = speargunex_spin1_1.wav once, then speargunex_spin1_2.wav every 1.307 s; animations 8 / 9 = spin2_1 once, then spin2_2 every 0.75 s; other animations stop the stored sample). The 17th model v_speargunex17th.mdl has the same sequences and samples as v_speargunex.mdl. Weapon id = Item.csv speargunex17th 719; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_speargunex17th.mdl": {
+      "note": "speargunex17th (CSpeargunEX17th, weapon id 719)",
+      "gameId": [719],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): non-zero for CSpeargunEX (speargunex-1.wav), 0 for the plain CSpeargun (speargun-1.wav)",
+          "values": [
+            {
+              "value": 1,
+              "name": "speargunex",
+              "isDefault": true
+            },
+            {
+              "value": 0,
+              "name": "speargun"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "*",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "speargun",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/speargunex-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "note": "sub_180F3ADF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "speargun",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/speargun-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot1"
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "charge_loop",
+          "steps": [
+            {
+              "note": "sub_180D20310 animation 7: the stored speargunex_spin1_1.wav (0.396 s) is played once; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_1.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180D204A0: after the 0.396 s timer the stored sample becomes speargunex_spin1_2.wav, repeated every 1.307 s (the 0.396 s offset is not modelled)",
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_2.wav",
+              "mode": 1,
+              "loopInterval": 1.307
+            }
+          ]
+        },
+        {
+          "sequence": ["charge_finish", "charge_finish_loop"],
+          "steps": [
+            {
+              "note": "sub_180D20310 animations 8 / 9: speargunex_spin2_1.wav (1.2 s) is played once; volume, attenuation and pitch not decoded",
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_1.wav"
+            },
+            {
+              "type": "sound",
+              "path": "weapons/speargunex_spin1_2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180D204A0: then speargunex_spin2_2.wav every 0.75 s (the 1.2 s offset is not modelled)",
+              "type": "sound",
+              "path": "weapons/speargunex_spin2_2.wav",
+              "mode": 1,
+              "loopInterval": 0.75
+            }
+          ]
+        },
+        {
+          "sequence": ["idle1", "idle_empty", "shoot1", "reload", "draw", "draw_empty", "charge_start", "charge_shoot"],
+          "steps": [
+            {
+              "note": "sub_180D20310: every other animation calls vfunc +1192 (stop the stored sample)",
+              "type": "sound",
+              "path": ["weapons/speargunex_spin1_2.wav", "weapons/speargunex_spin2_2.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

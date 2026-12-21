@@ -1,98 +1,77 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "anaconda (CAnaconda, weapon id 46)",
-  "source": "client.dll x64 (build 10977): CAnaconda vtable 0x181CCB840, precache (slot 4) sub_180F76CD0 (ana-1.wav, ana-2.wav, event \"anaconda\"; deploy sub_180F76A30 names v_anaconda.mdl); fire handler sub_180EEB9F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1), then rolls RandomLong(0,15): odd plays ana-1.wav, even ana-2.wav, pitch 94 + that roll. It works out shell velocities (x0.75, +25) but never calls EV_EjectBrass: no shell. Weapon id = Item.csv Anaconda 46; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    46
-  ],
-  "variables": {
-    "roll": {
-      "note": "RandomLong(0,15) the handler sub_180EEB9F0 rolls per shot: odd plays ana-1, even ana-2; the pitch is 94 + the same roll",
-      "random": [
-        0,
-        15
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAnaconda vtable 0x181CCB840, precache (slot 4) sub_180F76CD0 (ana-1.wav, ana-2.wav, event \"anaconda\"; deploy sub_180F76A30 names v_anaconda.mdl); fire handler sub_180EEB9F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1), then rolls RandomLong(0,15): odd plays ana-1.wav, even ana-2.wav, pitch 94 + that roll. It works out shell velocities (x0.75, +25) but never calls EV_EjectBrass: no shell. Weapon id = Item.csv Anaconda 46; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_anaconda.mdl": {
+      "note": "anaconda (CAnaconda, weapon id 46)",
+      "gameId": [46],
+      "variables": {
+        "roll": {
+          "note": "RandomLong(0,15) the handler sub_180EEB9F0 rolls per shot: odd plays ana-1, even ana-2; the pitch is 94 + the same roll",
+          "values": [
+            {
+              "value": [0, 15],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EEB9F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)",
+          "name": "anaconda",
+          "when": { "roll": {"mod": 2, "==": 1} },
+          "type": "sound",
+          "path": "weapons/ana-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6,
+          "pitchAddFrom": "roll"
+        },
+        {
+          "note": "sub_180EEB9F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)",
+          "name": "anaconda",
+          "when": { "roll": {"mod": 2, "==": 0} },
+          "type": "sound",
+          "path": "weapons/ana-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6,
+          "pitchAddFrom": "roll"
+        },
+        {
+          "note": "sub_180EEB9F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "anaconda",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "anaconda",
-      "sample": "weapons/ana-1.wav",
-      "when": {
-        "roll": {
-          "mod": 2,
-          "==": 1
-        }
-      },
-      "pitchAdd": "roll",
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEB9F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)"
-    },
-    {
-      "event": "anaconda",
-      "sample": "weapons/ana-2.wav",
-      "when": {
-        "roll": {
-          "mod": 2,
-          "==": 0
-        }
-      },
-      "pitchAdd": "roll",
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEB9F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + the same roll)"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "anaconda",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180EEB9F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ]
+  }
 }

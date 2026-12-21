@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLasersg vtable 0x181BA0E10 (CSimpleWpn<CLasersg> 0x181BA0740), precache (slot 4) sub_180A7A6E0 (event \"lasersg\" -> sub_180F12E10 via the dispatcher sub_180F56FA0, ef_jetgunhit.spr, lasersg-1 / -1_2 / -2 / -2_end.wav). The fire handler is the A fire only: weapon animation 3 (shoot1), for the local view model, when byte_182D1E8F8 == 1, two smoke puffs; lasersg-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), the bullet effects (sub_180EDAE80); no shell. The B fire (the laser) is server code: see v_lasersg.server.json; its muzzle events are effects here. Holster (slot 108 sub_180A7AB30) stops lasersg-2.wav (sub_180EE1220, vfunc +16, channel 0)."
+  },
+  "models": {
+    "models/v_lasersg.mdl": {
+      "note": "lasersg (weapon id 523)",
+      "gameId": [523],
+      "precacheOnly": ["weapons/lasersg-1_2.wav", "weapons/lasersg-2_end.wav"],
+      "events": [
+        {
+          "note": "sub_180F12E10: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "lasersg",
+          "type": "sound",
+          "path": "weapons/lasersg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F12E10, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "lasersg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 0, event 5021, option \"#I233 S0.1 R0 F0 P45 T999 A1 L0 O0 X2\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"#I234 S0.08 R0 F0 P45 T999 A1 L0 O0 X1 U1\"): an extra flash of the shot, not a shot of its own",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2_start (frame 0, event 5001, option \"#I232 S0.1 R1 F0 P30 T999 A1 L0 O0 X0\"): the B laser (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2_start",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot2 (frame 0, event 5001, option \"#I236 S0.12 R1 F0 P30 T999 A1 L0 O0 X0\"): the B laser (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot2 (frame 0, event 5031, option \"#I235 S0.06 R0 F0 P30 T999 A1 L0 O0 X3 U1\"): the B laser (server code, see the server json), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 1
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle", "reload", "draw"],
+          "steps": [
+            {
+              "note": "slot 108 sub_180A7AB30 (holster): sub_180EE1220 stops it",
+              "type": "sound",
+              "path": ["weapons/lasersg-2.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CJumpSpirit vtable 0x181DA27C8. sub_181029960 (release of the charge): full charge = animation 7 shootB with jumpspirit-2-1.wav or -2-2.wav (RandomLong(0,1)) through sub_181920A00(player, channel 1, volume 1.0, attenuation 0.8, flags 0, pitch 100); else animation 4 jump (the mdl plays jumpspirit_jump_spin.wav). jumpspirit_jump1 / jump2.wav are precached by both dlls and have no other reference; the pairing with jump is by name."
+  },
+  "models": {
+    "models/v_jumpspirit.mdl": {
+      "effects": [
+        {
+          "sequence": "jump",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "no code reference (precached only): paired with jump by name, one of the two at random with the values of shootB's sounds (assumed)",
+              "type": "sound",
+              "path": ["weapons/jumpspirit_jump1.wav", "weapons/jumpspirit_jump2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shootB",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181029960: one of the two at random (channel 1, volume 1.0, attenuation 0.8, pitch 100)",
+              "type": "sound",
+              "path": ["weapons/jumpspirit-2-1.wav", "weapons/jumpspirit-2-2.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

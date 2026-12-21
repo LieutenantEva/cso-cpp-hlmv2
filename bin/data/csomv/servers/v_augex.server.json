@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CAUGEX grenade shot sub_180E6D8C0 (vtable slot 167 sub_180E6ED10 calls it)."
+  },
+  "models": {
+    "models/v_augex.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_180E6D8C0, the grenade shot): EMIT_SOUND_DYN(player, CHAN_ITEM 3, augex_shoot3.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00 after the grenade count (this+512) is decremented; the client event \"augex_grenade\" then plays shoot3 (5). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/augex_shoot3.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_empty",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Same function: when the decremented grenade count (this+512) is 0 (the last grenade) it passes augex_shoot_empty.wav instead; the client event then plays shoot_empty (6). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/augex_shoot_empty.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

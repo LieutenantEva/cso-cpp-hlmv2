@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRockBreaker precache (slot 4) sub_180CCAFB0 (event \"rockbreaker\"; the precache of the client has no sample) and fire (slot 166 sub_180CCB010 (the attack loop sets animation 4 + rand() % 4 (attack_loop1-4) and sends the event)); fire handler sub_180F2C720 (dispatcher sub_180F56FA0): for the local player one gunsmoke puff for every event. bparam1 (a1 + 64) == 0 (the drill shot) plays rockbreaker-1.wav, or rockbreaker_wall.wav when bparam2 (a1 + 68) == 1 (a wall hit), at attenuation 0.4; bparam1 != 0 (the slash) plays rockbreaker_slash1.wav only for non-local players (the view model slash sequences play it as an mdl event). No animation, no shell. A melee trace follows for both (sub_180EDAE80, type 88, range 85, 2 rays). The attack_loop sequences have no muzzle event, so shotSequences marks them as shots. The server (mp.dll sub_181285490, slot 166) plays no sound of its own. Weapon id = Item.csv rockbreaker; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_rockbreaker.mdl": {
+      "note": "rockbreaker (CRockBreaker, weapon id 391)",
+      "gameId": [391],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): 0 = the drill shot (attack_loop1-4), 1 = the slash (slash1-4)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "slash"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "slash*",
+              "value": 1
+            },
+            {
+              "sequence": "attack_loop*",
+              "value": 0
+            }
+          ]
+        },
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): 1 = the shot hit a wall (rockbreaker_wall.wav instead of rockbreaker-1.wav)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "wall"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F2C720: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), bparam1 == 0",
+          "name": "rockbreaker",
+          "when": { "bparam1": 0, "bparam2": {"!=": 1} },
+          "type": "sound",
+          "path": "weapons/rockbreaker-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F2C720: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), bparam1 == 0 and bparam2 == 1 (the wall)",
+          "name": "rockbreaker",
+          "when": { "bparam1": 0, "bparam2": 1 },
+          "type": "sound",
+          "path": "weapons/rockbreaker_wall.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F2C720, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "rockbreaker",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["attack_loop*", "slash*"]
+        }
+      ]
+    }
+  }
+}

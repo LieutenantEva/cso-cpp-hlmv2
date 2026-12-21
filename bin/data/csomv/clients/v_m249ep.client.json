@@ -1,65 +1,57 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m249 episode (CM249EP, weapon id 187)",
-  "source": "client.dll x64 (build 10977): CM249EP vtable 0x181D12648, precache (slot 4) sub_1810A4A90: calls the CM249 precache sub_1810A0B60 (m249-1.wav, m249-2.wav, rshell.mdl) and adds m249ep_hit1.wav, m249ep_hit2.wav, m249ep_shoot3.wav, m249ep_shoot4.wav, skullaxe_wall.wav and the event \"m249ep\"; fire handler sub_180F1B250 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, rshell.mdl, m249-1.wav, 12, 1, 1), the same generic fire helper call as the m249 handler sub_180F1B210: it plays m249-1.wav (not an m249ep sample). The client fire (slot 166 sub_1810A0BC0 -> sub_1810A0650) is the m249 fire (animation via the slot +1112 call, bullet event, delays 0.2 / 1.6); the model has shoot3 / shoot4 sequences and the hit / shoot3 / shoot4 samples are precached, but no fire code selects them (not traced; they belong to other code than the fire event, so they are left out here). Weapon id = Item.csv m249ep 187; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    187
-  ],
-  "sounds": [
-    {
-      "event": "m249ep",
-      "sample": "weapons/m249-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM249EP vtable 0x181D12648, precache (slot 4) sub_1810A4A90: calls the CM249 precache sub_1810A0B60 (m249-1.wav, m249-2.wav, rshell.mdl) and adds m249ep_hit1.wav, m249ep_hit2.wav, m249ep_shoot3.wav, m249ep_shoot4.wav, skullaxe_wall.wav and the event \"m249ep\"; fire handler sub_180F1B250 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, rshell.mdl, m249-1.wav, 12, 1, 1), the same generic fire helper call as the m249 handler sub_180F1B210: it plays m249-1.wav (not an m249ep sample). The client fire (slot 166 sub_1810A0BC0 -> sub_1810A0650) is the m249 fire (animation via the slot +1112 call, bullet event, delays 0.2 / 1.6); the model has shoot3 / shoot4 sequences and the hit / shoot3 / shoot4 samples are precached, but no fire code selects them (not traced; they belong to other code than the fire event, so they are left out here). Weapon id = Item.csv m249ep 187; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/m249ep_hit1.wav (mp.dll sub_18147A930, mp.dll sub_181490120); weapons/m249ep_hit2.wav (mp.dll sub_18147A930, mp.dll sub_181490120)."
+  },
+  "models": {
+    "models/v_m249ep.mdl": {
+      "note": "m249 episode (CM249EP, weapon id 187)",
+      "gameId": [187],
+      "precacheOnly": [
+        "weapons/m249-2.wav",
+        "weapons/m249ep_hit1.wav",
+        "weapons/m249ep_hit2.wav",
+        "weapons/m249ep_shoot3.wav",
+        "weapons/m249ep_shoot4.wav",
+        "weapons/skullaxe_wall.wav"
       ],
-      "note": "sub_180F23C80 (from sub_180F1B250): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "m249ep",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F1B250 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m249ep",
-      "attachment": 0,
-      "puffs": [
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F23C80 (from sub_180F1B250): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m249ep",
+          "type": "sound",
+          "path": "weapons/m249-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F1B250 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m249ep",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m249ep",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/m249-2.wav",
-    "weapons/m249ep_hit1.wav",
-    "weapons/m249ep_hit2.wav",
-    "weapons/m249ep_shoot3.wav",
-    "weapons/m249ep_shoot4.wav",
-    "weapons/skullaxe_wall.wav"
-  ]
+  }
 }

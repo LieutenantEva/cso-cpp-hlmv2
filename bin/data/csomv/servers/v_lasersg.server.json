@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CLasersg. Secondary attack (slot 167 sub_1811A8090): the first frame sends weapon animation 4 (shoot2_start, view animation not 4 / 5), then while held animation 5 (shoot2) and, once per hold (flag [this+700]), lasersg-2.wav through sub_181920A00 (channel 0, attenuation 0.52, pitch 94). The idle (slot 169 sub_1811A7C60), when the view animation is 4 or 5, calls sub_1811AC0D0, plays lasersg-2_end.wav (channel 0, attenuation 0.52, pitch 94) and sends animation 6 (shoot2_end). sub_1811AB3E0 (the laser hit pass) plays lasersg-1_2.wav (channel 0, attenuation 0.52, pitch 94) when it hit something: not modelled (it depends on the targets)."
+  },
+  "models": {
+    "models/v_lasersg.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot2",
+          "steps": [
+            {
+              "note": "slot 167: once per hold, sub_181920A00(channel 0, attenuation 0.52, pitch 94); the sample repeats while the laser runs",
+              "type": "sound",
+              "path": "weapons/lasersg-2.wav",
+              "mode": 1,
+              "pitch": 94,
+              "attenuation": 0.52,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "shoot2_end",
+          "steps": [
+            {
+              "note": "slot 169: the laser ends",
+              "type": "sound",
+              "path": ["weapons/lasersg-2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 169: sub_181920A00(channel 0, attenuation 0.52, pitch 94)",
+              "type": "sound",
+              "path": "weapons/lasersg-2_end.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "reload", "draw"],
+          "steps": [
+            {
+              "note": "the laser stopped another way (holster / reload)",
+              "type": "sound",
+              "path": ["weapons/lasersg-2.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,27 +1,26 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_rpg7.mdl",
-  "source": "mp.dll x64 (build 10977): CRPG7 precache sub_18128FC60 and the rocket spawn sub_180875640; the note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot*"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CRPG7 precache sub_18128FC60 and the rocket spawn sub_180875640; the note gives the details."
+  },
+  "models": {
+    "models/v_rpg7.mdl": {
+      "effects": [
         {
-          "sound": "weapons/rpg7-1.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "Server weapon code: the rocket spawn sub_180875640 calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/rpg7-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (the same spawn as the AT4; y19s3_rpg7-1.wav for the y19s3 type), the shot the client's rpg7 event animates."
+          "sequence": "shoot*",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: the rocket spawn sub_180875640 calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/rpg7-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (the same spawn as the AT4; y19s3_rpg7-1.wav for the y19s3 type), the shot the client's rpg7 event animates.",
+              "type": "sound",
+              "path": "weapons/rpg7-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

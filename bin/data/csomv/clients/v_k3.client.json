@@ -1,57 +1,49 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "k3 (CK3, weapon id 197)",
-  "source": "client.dll x64 (build 10977): CK3 precache (slot 4) sub_1810506F0 (K3-1.wav, rshell.mdl, event \"k3\"); fire handler sub_180F0F080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, rshell.mdl, K3-1.wav, 12, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot01-02), plays the passed sample (attenuation 0.52), rshell.mdl, one gunsmoke puff. The client fire (slot 166 sub_181050740 -> sub_1810501B0) passes bparam1 = bparam2 = 0. Weapon id = Item.csv k3 197; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    197
-  ],
-  "sounds": [
-    {
-      "event": "k3",
-      "sample": "weapons/K3-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F0F080): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "k3",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F0F080 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "k3",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CK3 precache (slot 4) sub_1810506F0 (K3-1.wav, rshell.mdl, event \"k3\"); fire handler sub_180F0F080 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, rshell.mdl, K3-1.wav, 12, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot01-02), plays the passed sample (attenuation 0.52), rshell.mdl, one gunsmoke puff. The client fire (slot 166 sub_181050740 -> sub_1810501B0) passes bparam1 = bparam2 = 0. Weapon id = Item.csv k3 197; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_k3.mdl": {
+      "note": "k3 (CK3, weapon id 197)",
+      "gameId": [197],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F23C80 (from sub_180F0F080): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "k3",
+          "type": "sound",
+          "path": "weapons/K3-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0F080 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "k3",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "k3",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

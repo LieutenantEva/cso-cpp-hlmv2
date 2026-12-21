@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMountgun vtable 0x181D22888, precache (slot 4) sub_1810D9AC0 (Mountgun_1.wav, shell762.mdl, event \"mountgun\"); fire handler sub_180F250A0 (dispatcher sub_180F56FA0) calls the shared fire code sub_180F23C80(args, 1, shell_svdex.mdl, mountgun_1.wav, 32, 1, 1): fire animation 1 + RandomLong(0,1) (shoot1-2), EF_MUZZLEFLASH, body argument 2; one gunsmoke puff (attachment 0, type 4, speed 3, scale 0.26, colour 15, framerate 35, when byte_182D1E8F8 == 1); a shell_svdex.mdl shell (EV_EjectBrass sound type 1, spin 10, attachment 1, velocity * 1.2 and -75 to the vertical speed); mountgun_1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)); a shot trace (range 32). CNavalgun (vtable 0x181C2B978, event \"navalgun\" -> sub_180F258D0, model v_mountgun.mdl too) has no shell and no smoke: it plays navalgun-1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) at the muzzle position and the shot trace (range 85); it has no json of its own because the model is the same file. No Item.csv row, so no weapon id; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_mountgun.mdl": {
+      "note": "mountgun (CMountgun; CNavalgun uses the same model)",
+      "events": [
+        {
+          "note": "sub_180F23C80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "mountgun",
+          "type": "sound",
+          "path": "weapons/Mountgun_1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 (reverse flag 1) then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "mountgun",
+          "type": "shell",
+          "path": "models/shell_svdex.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "mountgun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

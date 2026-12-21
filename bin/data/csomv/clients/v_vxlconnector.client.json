@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlConnector precache (slot 4) sub_180DCF950 (vxlconnector-1.wav, vxlconnector-2.wav, event \"vxlconnector\") and fire (slot 166 sub_180DCF9A0); fire handler sub_180F47920 (dispatcher sub_180F56FA0): animation = iparam1 (a1 + 56) (3 shootA_1, 4 shootA_2, 5 shootB), body argument 2; vxlconnector-1.wav when the client shot counter dword_182B9DC20 is even, vxlconnector-2.wav when odd (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 87 + RandomLong(0,18)); no shell, no smoke, no shot trace. Weapon id = Item.csv vxlconnector; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxlconnector.mdl": {
+      "note": "vxlconnector (CVxlConnector, weapon id 301)",
+      "gameId": [301],
+      "variables": {
+        "shotParity": {
+          "note": "the client shot counter dword_182B9DC20 (every local shot increments it before the test, sub_180F47920): even plays vxlconnector-1.wav, odd vxlconnector-2.wav, so the two samples alternate shot by shot (the first shot after a fresh start is odd). Not a random roll; pick the parity here.",
+          "values": [
+            {
+              "value": 0,
+              "name": "even: vxlconnector-1"
+            },
+            {
+              "value": 1,
+              "name": "odd: vxlconnector-2",
+              "isDefault": true
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F47920: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)) (shotParity 0)",
+          "name": "vxlconnector",
+          "when": { "shotParity": 0 },
+          "type": "sound",
+          "path": "weapons/vxlconnector-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        },
+        {
+          "note": "sub_180F47920: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)) (shotParity 1)",
+          "name": "vxlconnector",
+          "when": { "shotParity": 1 },
+          "type": "sound",
+          "path": "weapons/vxlconnector-2.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CY21S1JetGunMD vtable 0x181F30838: the fire sub_18167E6A0 (shoot_start / shoot_loop), slot 167 sub_18167A2F0 (the dash). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/jetgunma_beep.wav (client.dll sub_1811C45C0)."
+  },
+  "models": {
+    "models/v_y21s1jetgunmd.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_18167E6A0): while the animation is already a shoot animation each refire plays the sample of the mode (this+604: 0 = jetgunmd-1.wav, 1 = jetgunmd-2.wav, the sample string is built inline) with sub_181920A00(player, CHAN_WEAPON 1, sample, volume, attenuation 0.52, 0, pitch 94), at most once per weapon-table interval (prop +704, not read); the viewer plays it at each loop start. The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/jetgunmd-1.wav",
+              "channel": 1,
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "dash_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_18167A2F0, slot 167): ammo - 1, sub_181920A00(player, CHAN_AUTO 0, jetgunmb_dash.wav, volume, attenuation 0.52 (1057300152), 0, pitch 94), then weapon animation 6 (dash_start) when the player animation is idle (0) or the dash end (8). The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/jetgunmb_dash.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

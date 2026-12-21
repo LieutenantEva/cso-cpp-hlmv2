@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_knife_zombideathknight.server.json. CKnifeHelperDeathknight (knife type 158, the Death Knight zombie claw, no weapon id). In the zombie modes the helper is not the knife-type registry entry: sub_1814428A0 picks it by the zombie class (player + 10155) when the player is a zombie (player + 10114): class 0x14 -> the CKnifeHelperDeathknight object (off_1823D8E00, vtable set by the static init sub_18037D660), classes 0x16-0x1A -> CKnifeHelperZB4 (off_182486990), every other class -> CKnifeHelperZombiHand (off_1823FADF0). The model has sound events: slash1 (deathknight_slash_qc.wav); slash2 (deathknight_slash_qc.wav); draw (deathknight_draw.wav); stab (deathknight_stab_qc.wav); stab_miss (deathknight_stab_qc.wav); midslash1 (deathknight_slash_qc.wav); midslash2 (deathknight_slash_qc.wav); skill_charge_end (deathknight_skill_charge_end_qc.wav); skill_flash_end (deathknight_skill_flash_end_qc.wav)."
+  },
+  "models": {
+    "models/v_knife_zombideathknight.mdl": {
+      "note": "knife_zombideathknight (CKnife + CKnifeHelperDeathknight, knife type 158)",
+      "weaponClass": "CKnifeHelperDeathknight",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "stab",
+              "value": 1
+            }
+          ]
+        },
+        "charge": {
+          "note": "Secondary charge level (weapon + 604, raised by the idle think while the secondary is held): the client puts ef_deathknight_charge1-3.spr on the hand (client sub_180BBA6B0: +1680 type 0, attachment dword_18284F624 = -1 (modelled on attachment 0), scale 75 / 1000, fps 10, flags 9). 0 by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "0",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1"
+            },
+            {
+              "value": 2,
+              "name": "2"
+            },
+            {
+              "value": 3,
+              "name": "3"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "note": "charge level 1",
+          "sequence": "skill_charge_loop",
+          "when": { "charge": 1 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_deathknight_charge1.spr",
+              "sizeScale": 0.075,
+              "flags": 9,
+              "skipIfLast": true
+            },
+            {
+              "note": "client sub_180BBA6B0 plays it when the level becomes 1",
+              "type": "sound",
+              "path": "zombi/deathknight_skill_charge_fx.wav"
+            }
+          ]
+        },
+        {
+          "note": "charge level 2",
+          "sequence": "skill_charge_loop",
+          "when": { "charge": 2 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_deathknight_charge2.spr",
+              "sizeScale": 0.075,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "charge level 3",
+          "sequence": "skill_charge_loop",
+          "when": { "charge": 3 },
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_deathknight_charge3.spr",
+              "sizeScale": 0.075,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "note": "level 0: the client removes the charge sprite (+1680 command 2)",
+          "sequence": ["skill_charge_end", "idle", "draw", "midslash1", "midslash2", "stab", "stab_miss"],
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,64 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "qbz95b (CQBZ95B, weapon id 131)",
-  "source": "client.dll x64 (build 10977): CQBZ95B vtable 0x181AF0090, precache (slot 4) sub_18110C390 (qbz95b-1.wav, qbz95b-2.wav, rshell.mdl, event \"qbz95b\"); fire handler sub_180F2A920 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3), then qbz95b-1.wav when RandomLong(0,1) != 0, else qbz95b-2.wav (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv qbz95b 131; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    131
-  ],
-  "variables": {
-    "pick": {
-      "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays qbz95b-1.wav, 0 qbz95b-2.wav",
-      "random": [
-        0,
-        1
-      ]
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CQBZ95B vtable 0x181AF0090, precache (slot 4) sub_18110C390 (qbz95b-1.wav, qbz95b-2.wav, rshell.mdl, event \"qbz95b\"); fire handler sub_180F2A920 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3), then qbz95b-1.wav when RandomLong(0,1) != 0, else qbz95b-2.wav (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon id = Item.csv qbz95b 131; no HUD_StudioEvent weapon-id branch."
   },
-  "sounds": [
-    {
-      "event": "qbz95b",
-      "sample": "weapons/qbz95b-1.wav",
-      "when": {
+  "models": {
+    "models/v_qbz95b.mdl": {
+      "note": "qbz95b (CQBZ95B, weapon id 131)",
+      "gameId": [131],
+      "variables": {
         "pick": {
-          "!=": 0
+          "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays qbz95b-1.wav, 0 qbz95b-2.wav",
+          "values": [
+            {
+              "value": [0, 1],
+              "name": "random"
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2A920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    },
-    {
-      "event": "qbz95b",
-      "sample": "weapons/qbz95b-2.wav",
-      "when": {
-        "pick": 0
-      },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2A920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
+      "events": [
+        {
+          "note": "sub_180F2A920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "qbz95b",
+          "when": { "pick": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/qbz95b-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F2A920: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "qbz95b",
+          "when": { "pick": 0 },
+          "type": "sound",
+          "path": "weapons/qbz95b-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F2A920: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "qbz95b",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        }
+      ]
     }
-  ],
-  "shells": [
-    {
-      "event": "qbz95b",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180F2A920: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ]
+  }
 }

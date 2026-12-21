@@ -1,57 +1,47 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "sfgun (CSFGun weapon id 116, CY25S1SFGun 602)",
-  "source": "client.dll x64 (build 10977): CSFGun vtable 0x181CAD100, precache (slot 4) sub_18111B930 (sfgun-1.wav, rshell.mdl, event \"sfgun\"); CY25S1SFGun vtable 0x181CAD788 precache sub_180E5B040 is a thunk to it and has no view model of its own. Fire handler sub_180F2CA80 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and sfgun-1.wav (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon ids = Item.csv sfgun 116, y25s1sfgun 602; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    116,
-    602
-  ],
-  "sounds": [
-    {
-      "event": "sfgun",
-      "sample": "weapons/sfgun-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2CA80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "sfgun",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180F2CA80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "sfgun",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFGun vtable 0x181CAD100, precache (slot 4) sub_18111B930 (sfgun-1.wav, rshell.mdl, event \"sfgun\"); CY25S1SFGun vtable 0x181CAD788 precache sub_180E5B040 is a thunk to it and has no view model of its own. Fire handler sub_180F2CA80 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and sfgun-1.wav (attenuation 0.4); rshell.mdl from attachment 1 (forward 20, up -8, right -10 for cl_righthand 0 / +10 otherwise), -75 to the vertical speed. Weapon ids = Item.csv sfgun 116, y25s1sfgun 602; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sfgun.mdl": {
+      "note": "sfgun (CSFGun weapon id 116, CY25S1SFGun 602)",
+      "gameId": [116, 602],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F2CA80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sfgun",
+          "type": "sound",
+          "path": "weapons/sfgun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F2CA80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "sfgun",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F2CA80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "sfgun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F2CA80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

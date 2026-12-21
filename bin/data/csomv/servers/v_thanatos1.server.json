@@ -1,62 +1,49 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_thanatos1.mdl",
-  "source": "mp.dll x64: sub_181591D50 (empty-clip fire: thanatos1_shoot2_empty.wav when the mode [this+604] is 2, else thanatos1_shoot_empty.wav); engine sound sub_181920A00(ent, channel 1, sample, ..., attenuation 0.8, pitch 100). Sequences matched by name; volume not decoded. thanatos1_shoot_b.wav (sub_181590FD0) is played when the B-mode blade trace hits (sub_181590FD0); the viewer plays it on the shoot_b sequence (user).",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot_empty"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64: sub_181591D50 (empty-clip fire: thanatos1_shoot2_empty.wav when the mode [this+604] is 2, else thanatos1_shoot_empty.wav); engine sound sub_181920A00(ent, channel 1, sample, ..., attenuation 0.8, pitch 100). Sequences matched by name; volume not decoded. thanatos1_shoot_b.wav (sub_181590FD0) is played when the B-mode blade trace hits (sub_181590FD0); the viewer plays it on the shoot_b sequence (user)."
+  },
+  "models": {
+    "models/v_thanatos1.mdl": {
+      "effects": [
         {
-          "sound": "weapons/thanatos1_shoot_empty.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "sub_181591D50"
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot2_empty"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "shoot_empty",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181591D50",
+              "type": "sound",
+              "path": "weapons/thanatos1_shoot_empty.wav",
+              "channel": 1
+            }
+          ]
+        },
         {
-          "sound": "weapons/thanatos1_shoot2_empty.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "sub_181591D50"
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "shoot_b"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "shoot2_empty",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181591D50",
+              "type": "sound",
+              "path": "weapons/thanatos1_shoot2_empty.wav",
+              "channel": 1
+            }
+          ]
+        },
         {
-          "sound": "weapons/thanatos1_shoot_b.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "sub_181590FD0: played when the B-mode blade trace hits; sequence per user (shoot_b plays it)"
+          "sequence": "shoot_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181590FD0: played when the B-mode blade trace hits; sequence per user (shoot_b plays it)",
+              "type": "sound",
+              "path": "weapons/thanatos1_shoot_b.wav",
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

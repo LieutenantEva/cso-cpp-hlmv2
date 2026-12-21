@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSGMissileM (a subclass of CSGMissile) shares slot 166 sub_1812D3370 (the shot) and slot 167 sub_1812D3D60 (the missile); slot 208 sub_1812D9920 plays the missile sound of this class."
+  },
+  "models": {
+    "models/v_sgmissilem.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot_a", "shoot_b"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1812D3370, slot 166, the shot): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sgmissile-1.wav, attenuation 0.52 (1057300152), 0, pitch 94 + RandomLong(0,15)) through sub_181920A00, then weapon animation 3 (shoot_a) when the clip is empty after the shot, else 7 + RandomLong(0,1) (shoot_b). The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sgmissile-1.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": ["shoot_missile", "shoot_missile_last"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1812D3D60, slot 167, the missile): animation 9 (shoot_missile) while rounds remain, else 10 (shoot_missile_last), then the virtual slot 208 sub_1812D9920: EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sgmissilem-2.wav, attenuation 0.52 (1057300152), 0, pitch 94 + RandomLong(0,15)) through sub_181920A00 (before it a radio message \"%!MRAD_SGMISSILEM\" at most every 10 s). The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sgmissilem-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

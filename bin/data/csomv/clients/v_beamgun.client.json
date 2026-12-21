@@ -1,0 +1,444 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBeamGun vtable 0x181B2CD48 (CSimpleWpn<CBeamGun> 0x181B2C688), precache (slot 4) sub_1807FCFC0 (the ef_beamgun_* models / sprites, event \"beamgun\" -> sub_180EEF430 = sub_180ED4F80(args, 725)). The shared handler sub_180ED4F80 sends no weapon animation (the server does) and switches on bparam2 (args + 68), the attack: 0 = beamgun-1.wav at the player (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) plus beamgun-1_exp1 / -1_exp2.wav at the hit points; 1 = beamgun-3.wav (channel 0) at the player; 2 = beamgun-2.wav at the hit; 3 = beamgun-4.wav and beamgun-4_exp.wav; 4 = beamgun_jump.wav (bparam1 1) / beamgun_jump_end.wav (bparam1 3); 5 = beamgun-5.wav; 6 / 7 = effects only (the ef_ models, weapon id 725 picks the le set). Only attack 0 is tied to a known animation (shootA, its muzzle event is the shot); the charge-mode muzzle events are effects (marked flash-only); the other attacks' animations are server code, not decoded. Idle (slot 146 sub_1807FDFF0): when the idle choice changes it stops the old loop (vfunc +1192) and starts beamgun_idle3.wav while the weapon state [this+604] is 1 or 2 (charge), else beamgun_idle2.wav while [pev+308] is set, else beamgun_idle1.wav, through sub_180F55D10 (interval 5.088 s) + vfunc +1176."
+  },
+  "models": {
+    "models/v_beamgun.mdl": {
+      "note": "beamgun (weapon id 725)",
+      "gameId": [725],
+      "precacheOnly": [
+        "weapons/beamgun_charge_draw.wav",
+        "weapons/beamgun_jump.wav",
+        "weapons/beamgun_jump_end.wav",
+        "weapons/beamgun-1_exp1.wav",
+        "weapons/beamgun-1_exp2.wav",
+        "weapons/beamgun-2.wav",
+        "weapons/beamgun-3.wav",
+        "weapons/beamgun-4.wav",
+        "weapons/beamgun-4_exp.wav",
+        "weapons/beamgun-5.wav"
+      ],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): the attack sub_180ED4F80 handles; 0 = the shot (shootA)",
+          "values": [
+            {
+              "value": 0,
+              "name": "0 shot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1 (beamgun-3)"
+            },
+            {
+              "value": 2,
+              "name": "2 (beamgun-2)"
+            },
+            {
+              "value": 3,
+              "name": "3 (beamgun-4)"
+            },
+            {
+              "value": 4,
+              "name": "4 jump"
+            },
+            {
+              "value": 5,
+              "name": "5 (beamgun-5)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180ED4F80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "beamgun",
+          "when": { "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/beamgun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "shootB1 (frame 4, event 5011, option \"#I479 S1.2 F0 P30 T999 A1 L0 O0 U1 X1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB1",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB2 (frame 4, event 5001, option \"#I480 S0.4 F0 P30 T999 A1 L0 O0 X0 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB2",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB2 (frame 37, event 5051, option \"#I484 S0.66 F0 P30 T999 A1 L0 O0 U1 X5 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shootB2 (frame 40, event 5061, option \"#I485 S0.06 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB2",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shootB2 (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB2",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "reload (frame 0, event 5091, option \"#I495 S0.5 F0 P30 T999 A1 L0 O0 U1 X9 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "change_idle_charge (frame 0, event 5051, option \"#I484 S0.66 F0 P30 T999 A1 L0 O0 U1 X5 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "change_idle_charge",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "change_idle_charge (frame 0, event 5061, option \"#I487 S0.1 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "change_idle_charge",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "change_charge_idle (frame 0, event 5061, option \"#I488 S0.1 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "change_charge_idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_idle (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_idle (frame 35, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_idle (frame 70, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_idle (frame 100, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_idle (frame 5, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "charge_idle (frame 40, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "charge_idle (frame 80, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 6
+        },
+        {
+          "note": "charge_idle (frame 0, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 Q1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 7
+        },
+        {
+          "note": "charge_idle (frame 30, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 8
+        },
+        {
+          "note": "charge_idle (frame 60, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 9
+        },
+        {
+          "note": "charge_idle (frame 90, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_idle",
+          "overrideEventIndex": 10
+        },
+        {
+          "note": "charge_shootA (frame 0, event 5071, option \"#I492 S0.50 F0 P30 T999 A1 L0 O0 X7 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_shootA (frame 0, event 5021, option \"#I489 S0.22 F0 P30 T999 A1 L0 O0 X2 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shootA (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shootA (frame 30, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shootA (frame 0, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "charge_shootA (frame 0, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 Q1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5071, option \"#I492 S0.50 F0 P30 T999 A1 L0 O0 X7 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5061, option \"#I488 S0.1 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5021, option \"#I489 S0.22 F0 P30 T999 A1 L0 O0 X2 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "charge_shootA_idle (frame 30, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "charge_shootA_idle (frame 0, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 Q1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootA_idle",
+          "overrideEventIndex": 6
+        },
+        {
+          "note": "charge_shootB_start (frame 0, event 5081, option \"#I493 S0.27 F0 P30 T999 A1 L0 O0 X8 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_shootB_start (frame 3, event 5041, option \"#I494 S0.03 F0 P30 T999 A1 L0 O0 U1 X4 D1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shootB_start (frame 0, event 5061, option \"#I485 S0.06 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shootB_start (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "charge_shootB_start (frame 0, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "charge_shootB_start (frame 0, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 Q1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_start",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "charge_shootB_loop (frame 0, event 5031, option \"#I482 S0.55 F0 P30 T999 A1 L0 O0 U1 X3 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_loop",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_shootB_loop (frame 0, event 5041, option \"#I483 S0.05 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_loop",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "charge_shootB_loop (frame 0, event 5001, option \"#I499 S0.22 F0 P30 T999 A1 L0 O0 X0 H1 \"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_loop",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_shootB_end_idle (frame 0, event 5061, option \"#I488 S0.1 F0 P30 T999 A1 L0 O0 U1 X6 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_shootB_end_idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_reload (frame 0, event 5091, option \"#I495 S0.5 F0 P30 T999 A1 L0 O0 U1 X9 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "charge_draw (frame 14, event 5101, option \"#I486 S0.1 F0 P30 T999 A1 L0 O0 U1 X10 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_draw",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle", "draw", "shootA", "shootB1", "shootB2", "reload"],
+          "steps": [
+            {
+              "note": "slot 146: the choice changed, vfunc +1192 stops the old loop",
+              "type": "sound",
+              "path": ["weapons/beamgun_idle2.wav", "weapons/beamgun_idle3.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 -> sub_180F55D10(interval 5.088 s)",
+              "type": "sound",
+              "path": "weapons/beamgun_idle1.wav",
+              "mode": 1,
+              "loopInterval": 5.088,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": [
+            "change_idle_charge",
+            "change_charge_idle",
+            "charge_idle",
+            "charge_shootA",
+            "charge_shootA_idle",
+            "charge_shootB_start",
+            "charge_shootB_loop",
+            "charge_shootB_end",
+            "charge_shootB_end_idle",
+            "charge_reload",
+            "charge_draw"
+          ],
+          "steps": [
+            {
+              "note": "slot 146: the choice changed",
+              "type": "sound",
+              "path": ["weapons/beamgun_idle1.wav", "weapons/beamgun_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146: charge state 1 / 2 -> sub_180F55D10(interval 5.088 s)",
+              "type": "sound",
+              "path": "weapons/beamgun_idle3.wav",
+              "mode": 1,
+              "loopInterval": 5.088,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

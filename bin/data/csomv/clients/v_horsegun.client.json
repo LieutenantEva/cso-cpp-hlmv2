@@ -1,78 +1,63 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "horse gun (CHorseGun, weapon id 234)",
-  "source": "client.dll x64 (build 10977): CHorseGun vtable: precache (slot 4) sub_181025DC0 -> sub_1810DCF80 (rshell.mdl, event \"mp7a160r\", mp7-1.wav) and fire (slot 166 sub_1810DC840, PlaybackEvent of \"mp7a160r\"), so it shares the MP7A1 60R fire handler sub_180F21EA0 (dispatcher sub_180F56FA0): mp7-1.wav (attenuation 0.28, pitch 94 + RandomLong(0,15)) every shot and fire animation 3 + RandomLong(0,1) (shoot1-2, mdl event 5001, the model has no idle sound for the shot); see v_mp7a1ammo60R for the shell and the trace. Weapon id = Item.csv horsegun 234; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    234
-  ],
-  "sounds": [
-    {
-      "event": "mp7a160r",
-      "sample": "weapons/mp7-1.wav",
-      "channel": 1,
-      "attenuation": 0.28,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F21EA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "mp7a160r",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180F21EA0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "mp7a160r",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHorseGun vtable: precache (slot 4) sub_181025DC0 -> sub_1810DCF80 (rshell.mdl, event \"mp7a160r\", mp7-1.wav) and fire (slot 166 sub_1810DC840, PlaybackEvent of \"mp7a160r\"), so it shares the MP7A1 60R fire handler sub_180F21EA0 (dispatcher sub_180F56FA0): mp7-1.wav (attenuation 0.28, pitch 94 + RandomLong(0,15)) every shot and fire animation 3 + RandomLong(0,1) (shoot1-2, mdl event 5001, the model has no idle sound for the shot); see v_mp7a1ammo60R for the shell and the trace. Weapon id = Item.csv horsegun 234; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_horsegun.mdl": {
+      "note": "horse gun (CHorseGun, weapon id 234)",
+      "gameId": [234],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F21EA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "mp7a160r",
+          "type": "sound",
+          "path": "weapons/mp7-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.5,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F21EA0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "mp7a160r",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 9,
+          "upAdd": -75
         },
         {
-          "type": 2,
-          "speed": 80,
-          "scale": 0.45,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F21EA0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "mp7a160r",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F21EA0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

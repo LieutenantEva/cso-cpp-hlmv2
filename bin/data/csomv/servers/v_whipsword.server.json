@@ -1,0 +1,218 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperWhipSword: the swing sounds come from the weapon's client event (PLAYBACK_EVENT flags 32, client handler sub_180EE4F80: EV_PlaySound channel 0, volume 1, attenuation 0.8, pitch 94 + RandomLong(0, 15)); iparam1 = the attack, iparam2 = the phase. 1 slash1: the combo counter mod 3 picks whipsword_slash1-3, the end phase slash1_end. 2 the slash loop: start = slash_loop_start, each beat = slash_loop1-3 at random, end = slash_end. 3 slash_skill. 4 stab1 / stab2: stab1-3 by the counter, end = stab12_end. 5 the stab loop: start = stab1-3, beats = stab_loop_all1 / 2, end = stab_loop_end. 6 the stab skill: stab_skill_start, stab_skill_flying. The event also spawns the ef_whipsword_* models (not modelled). Server: primary slot 7 slash1 (1) / stab_skill_start (11); secondary slot 8 slash_skill (5) / stab1 / stab2 (6 / 7); the loops and ends from the idle think slot 25. Slot 9 (the hit): any body = row [17 + counter mod 2] dualsword_stab1 / 2_hit.wav (channel 0, pitch 100); world = sub_181151CE0, the turbulent9 metal / wood / stone pair by the surface (at the hit point). The loop damage in slot 25 plays no sound. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_whipsword.mdl": {
+      "effects": [
+        {
+          "note": "event 1",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 1: slash1-3 by the combo counter: whipsword_slash1.wav, whipsword_slash2.wav, whipsword_slash3.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": ["weapons/whipsword_slash1.wav", "weapons/whipsword_slash2.wav", "weapons/whipsword_slash3.wav"],
+              "pitch": [94, 109]
+            },
+            {
+              "note": "slot 9 body (by the combo counter): row 76 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_stab1_hit.wav", "weapons/dualsword_stab2_hit.wav"]
+            },
+            {
+              "note": "slot 9 world: sub_181151CE0, turbulent9 stone / metal / wood pair by the surface at the hit point: turbulent9_stone1.wav, turbulent9_stone2.wav, turbulent9_metal1.wav, turbulent9_metal2.wav, turbulent9_wood1.wav, turbulent9_wood2.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/turbulent9_stone1.wav",
+                "weapons/turbulent9_stone2.wav",
+                "weapons/turbulent9_metal1.wav",
+                "weapons/turbulent9_metal2.wav",
+                "weapons/turbulent9_wood1.wav",
+                "weapons/turbulent9_wood2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "event 1 end",
+          "sequence": "slash1_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 1 end: whipsword_slash1_end.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_slash1_end.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 2",
+          "sequence": "slash_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 2 start: whipsword_slash_loop_start.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_slash_loop_start.wav",
+              "pitch": [94, 109]
+            },
+            {
+              "note": "client event sub_180EE4F80 2 beat (one per beat; the first only modelled): whipsword_slash_loop1.wav, whipsword_slash_loop2.wav, whipsword_slash_loop3.wav, channel 0, pitch 94-109, 0.10 s after the animation starts",
+              "delay": 0.1,
+              "type": "sound",
+              "path": [
+                "weapons/whipsword_slash_loop1.wav",
+                "weapons/whipsword_slash_loop2.wav",
+                "weapons/whipsword_slash_loop3.wav"
+              ],
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 2 end",
+          "sequence": "slash_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 2 end: whipsword_slash_end.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_slash_end.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 3",
+          "sequence": "slash_skill",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 3: whipsword_slash_skill.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_slash_skill.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 4",
+          "sequence": ["stab1", "stab2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 4: stab1-3 by the combo counter: whipsword_stab1.wav, whipsword_stab2.wav, whipsword_stab3.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": ["weapons/whipsword_stab1.wav", "weapons/whipsword_stab2.wav", "weapons/whipsword_stab3.wav"],
+              "pitch": [94, 109]
+            },
+            {
+              "note": "slot 9 body (by the combo counter): row 76 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_stab1_hit.wav", "weapons/dualsword_stab2_hit.wav"]
+            },
+            {
+              "note": "slot 9 world: sub_181151CE0, turbulent9 stone / metal / wood pair by the surface at the hit point: turbulent9_stone1.wav, turbulent9_stone2.wav, turbulent9_metal1.wav, turbulent9_metal2.wav, turbulent9_wood1.wav, turbulent9_wood2.wav, channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/turbulent9_stone1.wav",
+                "weapons/turbulent9_stone2.wav",
+                "weapons/turbulent9_metal1.wav",
+                "weapons/turbulent9_metal2.wav",
+                "weapons/turbulent9_wood1.wav",
+                "weapons/turbulent9_wood2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "event 4 end",
+          "sequence": "stab12_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 4 end: whipsword_stab12_end.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_stab12_end.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 5",
+          "sequence": "stab_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 5 start: whipsword_stab1.wav, whipsword_stab2.wav, whipsword_stab3.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": ["weapons/whipsword_stab1.wav", "weapons/whipsword_stab2.wav", "weapons/whipsword_stab3.wav"],
+              "pitch": [94, 109]
+            },
+            {
+              "note": "client event sub_180EE4F80 5 beat (the first only modelled): whipsword_stab_loop_all1.wav, whipsword_stab_loop_all2.wav, channel 0, pitch 94-109, 0.10 s after the animation starts",
+              "delay": 0.1,
+              "type": "sound",
+              "path": ["weapons/whipsword_stab_loop_all1.wav", "weapons/whipsword_stab_loop_all2.wav"],
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 5 end",
+          "sequence": "stab_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 5 end: whipsword_stab_loop_end.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_stab_loop_end.wav",
+              "pitch": [94, 109]
+            },
+            {
+              "note": "client event sub_180EE4F80 5 end: then whipsword_stab_end.wav, channel 0, pitch 94-109 (added 2026-12-22)",
+              "type": "sound",
+              "path": "weapons/whipsword_stab_end.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 6",
+          "sequence": "stab_skill_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 6 start: whipsword_stab_skill_start.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_stab_skill_start.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        },
+        {
+          "note": "event 6 flight",
+          "sequence": "stab_skill_loop",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client event sub_180EE4F80 6 flight: whipsword_stab_skill_flying.wav, channel 0, pitch 94-109",
+              "type": "sound",
+              "path": "weapons/whipsword_stab_skill_flying.wav",
+              "pitch": [94, 109]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

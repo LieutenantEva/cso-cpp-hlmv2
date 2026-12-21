@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSPKnife: two stances (A / B, the props combo table picks the animation, sub_1810EBB30). Every swing goes through sub_1810EC310: the knife-info attack (vfunc +976, run-time data) and a sample by the animation index: slashA1_1 / slashB1_1 -> spknife_slashA1_1.wav, A1_2 / B1_2 -> slashA1_2, A2_1 / B2_1 -> slashA2_1, A2_2 / B2_2 -> slashA2_2, B3_1 / A3_1 -> slashB3_1, B3_2 / A3_2 -> slashB3_2 (channel 0, pitch 100). Secondary slot 8: when sub_1810EC290 allows the special, the client event (sub_1810EC1E0) and sub_1810EC430: a trace, world or machine = row [7] skullaxe_wall.wav (channel 3, pitch 98-101), body = row [12..] balrog9_hit1 / 2.wav (channel 1, pitch 100). The holster (slot 4) stops spknife_idleA.wav. The knife-info swings play no result in the helper; the json gives every swing the row 32 results (the user's silent-hit decision, see v_hdaggerb). Attenuation 0.8, volume 1. Client event \"spknife\" (verified 2026-12-22): the special fires it (sub_1810EC1E0); its handler client.dll sub_180F31520 puffs steam smoke at attachments 0 and 1 (sub_180ED95A0, three puffs each when args+64 is set, else one) and plays spknife_steam.wav at the origin (engine sound vfunc +8, channel 0, volume 1.0, attenuation 0.8). Which animation the special uses is not decoded; the json puts the sound on the 3rd swings (ASSUMED)."
+  },
+  "models": {
+    "models/v_spknife.mdl": {
+      "effects": [
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashA1_1", "slashB1_1"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashA1_1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashA1_1.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashA1_2", "slashB1_2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashA1_2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashA1_2.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashA2_1", "slashB2_1"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashA2_1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashA2_1.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashA2_2", "slashB2_2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashA2_2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashA2_2.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashB3_1", "slashA3_1"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashB3_1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashB3_1.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "swing (sub_1810EC310)",
+          "sequence": ["slashB3_2", "slashA3_2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810EC310: spknife_slashB3_2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/spknife_slashB3_2.wav"
+            },
+            {
+              "note": "world (sub_1810EC430 for the secondary special; assumed by the silent-hit rule for the knife-info swings): row [7]: row 32 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body (as above): row [12..]: row 32 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["slashA3_1", "slashA3_2", "slashB3_1", "slashB3_2"],
+          "steps": [
+            {
+              "note": "client event spknife sub_180F31520",
+              "type": "sound",
+              "path": "weapons/spknife_steam.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,81 +1,78 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "black dragon cannon (CCannon weapon id 144, CCannonZhc 654)",
-  "source": "client.dll x64 (build 10977): CCannon vtable 0x181B5F3A8 and CCannonZhc vtable 0x181CEE110 share precache (slot 4) sub_18100CDD0 (events \"cannon\" (+696) and \"cannon_fireball\" (+698), cannon6_fireball.mdl, ef_cannon6_fire.spr, canon_fireball.wav) and client fire code (slot 166) sub_18100CE40 -> sub_18100DD80, which sends \"cannon\" and weapon animation 1 (shoot1). Handlers (dispatcher sub_180F56FA0): cannon sub_180EF6410 = sub_180ED6810(args, cannon-1.wav, 0): for the local view model EF_MUZZLEFLASH (sub_181446670) and, when RandomLong(0,5) == 0, sub_180ED95A0 at attachment 0; the flame particles (sub_180ED8C20); a dynamic light (efx +576); cannon-1.wav at attenuation 0.52; no animation, no shell. cannon_fireball sub_180EF64C0 only sets EF_MUZZLEFLASH. The fireball shot is server code (mp.dll sub_1813E2BE0: fireball entity, its sound, event cannon_fireball, animation 3 = shoot2), see ../servers/v_cannon.server.json. Weapon ids = Item.csv cannon 144, cannonZHC 654; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    144,
-    654
-  ],
-  "variables": {
-    "mode": {
-      "note": "which fire event the game sends: cannon (client fire code, shoot1) or cannon_fireball (server, shoot2), so the sequence label tells which",
-      "default": "cannon",
-      "values": [
-        "cannon",
-        "cannon_fireball"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCannon vtable 0x181B5F3A8 and CCannonZhc vtable 0x181CEE110 share precache (slot 4) sub_18100CDD0 (events \"cannon\" (+696) and \"cannon_fireball\" (+698), cannon6_fireball.mdl, ef_cannon6_fire.spr, canon_fireball.wav) and client fire code (slot 166) sub_18100CE40 -> sub_18100DD80, which sends \"cannon\" and weapon animation 1 (shoot1). Handlers (dispatcher sub_180F56FA0): cannon sub_180EF6410 = sub_180ED6810(args, cannon-1.wav, 0): for the local view model EF_MUZZLEFLASH (sub_181446670) and, when RandomLong(0,5) == 0, sub_180ED95A0 at attachment 0; the flame particles (sub_180ED8C20); a dynamic light (efx +576); cannon-1.wav at attenuation 0.52; no animation, no shell. cannon_fireball sub_180EF64C0 only sets EF_MUZZLEFLASH. The fireball shot is server code (mp.dll sub_1813E2BE0: fireball entity, its sound, event cannon_fireball, animation 3 = shoot2), see ../servers/v_cannon.server.json. Weapon ids = Item.csv cannon 144, cannonZHC 654; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_cannon.mdl": {
+      "note": "black dragon cannon (CCannon weapon id 144, CCannonZhc 654)",
+      "gameId": [144, 654],
+      "precacheOnly": ["weapons/canon_fireball.wav"],
+      "variables": {
+        "mode": {
+          "note": "which fire event the game sends: cannon (client fire code, shoot1) or cannon_fireball (server, shoot2), so the sequence label tells which",
+          "values": [
+            {
+              "value": "cannon",
+              "name": "cannon",
+              "isDefault": true
+            },
+            {
+              "value": "cannon_fireball",
+              "name": "cannon_fireball"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": "cannon"
+            },
+            {
+              "sequence": "shoot2",
+              "value": "cannon_fireball"
+            }
+          ]
+        },
+        "smokeRoll": {
+          "note": "RandomLong(0,5) sub_180ED6810 rolls each shot: 0 makes its smoke puff",
+          "values": [
+            {
+              "value": [0, 5],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shoot1",
-          "value": "cannon"
+          "note": "sub_180ED6810 (from sub_180EF6410): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "cannon",
+          "when": { "mode": "cannon" },
+          "type": "sound",
+          "path": "weapons/cannon-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot2",
-          "value": "cannon_fireball"
+          "note": "sub_180ED6810 (fire handler sub_180EF6410): when RandomLong(0,5) == 0, without the gunsmoke test, with the wind",
+          "name": "cannon",
+          "when": { "smokeRoll": 0 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35,
+              "simulateWind": true
+            }
+          ]
         }
       ]
-    },
-    "smokeRoll": {
-      "note": "RandomLong(0,5) sub_180ED6810 rolls each shot: 0 makes its smoke puff",
-      "random": [
-        0,
-        5
-      ]
     }
-  },
-  "sounds": [
-    {
-      "event": "cannon",
-      "sample": "weapons/cannon-1.wav",
-      "when": {
-        "mode": "cannon"
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180ED6810 (from sub_180EF6410): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "cannon",
-      "when": {
-        "smokeRoll": 0
-      },
-      "attachment": 0,
-      "obey_cvar": false,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 50,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35,
-          "wind": true
-        }
-      ],
-      "note": "sub_180ED6810 (fire handler sub_180EF6410): when RandomLong(0,5) == 0, without the gunsmoke test, with the wind"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/canon_fireball.wav"
-  ]
+  }
 }

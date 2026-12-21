@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSplitBomb vtable 0x181C50218 (CSimpleWpn<CSplitBomb> 0x181C4FB58), precache (slot 4) sub_180D296C0 (splitbomb_hold.wav). A grenade: no fire event on the client. The deploy (slot 144 sub_180D29B70) sets up splitbomb_hold.wav through sub_180F55D10 (interval 2.262 s); the think (slot 146 sub_180D29BA0) starts it (vfunc +1176) once the throw was started ([this+176] set) 1.2 s ago and not released ([this+180] == 0), and stops it (vfunc +1192) otherwise; the holster (slot 145) stops it too. The json starts it with the hold animation (the throw start is touch, then hold) and stops it on the others."
+  },
+  "models": {
+    "models/v_splitbomb.mdl": {
+      "note": "splitbomb (weapon id 741)",
+      "gameId": [741],
+      "effects": [
+        {
+          "sequence": "hold",
+          "steps": [
+            {
+              "note": "slot 146: 1.2 s after the throw start, sub_180F55D10(interval 2.262 s) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/splitbomb_hold.wav",
+              "mode": 1,
+              "loopInterval": 2.262,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "touch", "throw", "draw"],
+          "steps": [
+            {
+              "note": "slot 146: released / not holding, vfunc +1192",
+              "type": "sound",
+              "path": ["weapons/splitbomb_hold.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

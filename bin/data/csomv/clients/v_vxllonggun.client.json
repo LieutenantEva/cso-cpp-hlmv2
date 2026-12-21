@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlLongGun precache (slot 4) sub_180DD0EE0 (vxllonggun-1.wav, event \"vxllonggun\") and fire (slot 166 sub_180DD0F20); fire handler sub_180F47B60 (dispatcher sub_180F56FA0): iparam1 (a1 + 56) == 0 plays animation 3 (shootA), else 7 (shootB), body argument 2; vxllonggun-1.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 87 + RandomLong(0,18)); no shell, no smoke, no shot trace. The draw sound is the mdl event ak74u_draw.wav. Weapon id = Item.csv vxllonggun; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxllonggun.mdl": {
+      "note": "vxllonggun (CVxlLongGun, weapon id 300)",
+      "gameId": [300],
+      "events": [
+        {
+          "note": "sub_180F47B60: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "vxllonggun",
+          "type": "sound",
+          "path": "weapons/vxllonggun-1.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [87, 105]
+        }
+      ]
+    }
+  }
+}

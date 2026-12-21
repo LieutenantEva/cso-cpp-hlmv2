@@ -1,61 +1,267 @@
 {
-  "type": "client",
-  "weapon": "winggun (CWingGun)",
-  "source": "client.dll x64 sub_180DE6190, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm): ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 55, 0), (3, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "uvScroll": [
-    {
-      "bodypart": 2,
-      "u": 55,
-      "v": 0,
-      "note": "bodypart \"gold\": $20_winggun_gold.bmp"
-    },
-    {
-      "bodypart": 3,
-      "u": 255,
-      "v": 0,
-      "note": "bodypart \"laser\": $0b_winggun_laser01.bmp, $0b_winggun_laser02.bmp"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CWingGun vtable 0x181C7F360, precache (slot 4) sub_180DE71C0 registers the event \"winggun\" (the samples winggun-1.wav / winggun-2.wav / the wing loop / special_on, the ef_winggun_* sprites and models); fire handler sub_180F494D0 (dispatcher sub_180F56FA0) by fparam1 (a1 + 48): -1 = the shot: the shared shotgun helper sub_180F36DF0(args, 1 or 8 (bparam1 (a1 + 64) set), winggun_bullet.mdl, winggun-1.wav, trace 109) = fire animation 1 + RandomLong(0,1) (shoot1-2) or 8 + RandomLong(0,1) (wingshot1-2), body argument 2, two gunsmoke puffs, the winggun_bullet.mdl shell (EV_EjectBrass sound type 2, spin 3, velocity * 1.25, -50), winggun-1.wav with attenuation 0.52, pitch 94 + RandomLong(0,15); 2 = the special shot (wingspecialshot): a laserbeam sprite from the muzzle, an explosion sprite / model at the hit (not modelled) and winggun-2.wav (volume 1.0, attenuation 0.8, pitch 100) from the player plus laserfist_shootB_exp.wav at the hit position; 0 / 1 only store the wing state in the player (+4080). The deploy slot 144 sub_180DE6190 sets bodypart UV scrolls (2: 55, 3: 255) and the wing think (slot 110 -> sub_180DE8410, mode word this+604 == 3) puts ef_winggun_charging.spr on attachment 1 (ISharedDataMgr +1680 command 0 type 0, scale 40 / 1000, 30 fps, flags 5, life 7 = 0.7 s), ef_winggun_charging2.spr on attachments 4 and 5 (scale 100 / 1000, 15 fps, flags 5, life 29 = 2.9 s) and 0.5 s later ef_winggun_ring.spr on attachment 1 (scale 40 / 1000, 30 fps, flags 5, life 0); the holster (slot 145 sub_180DE6210) removes them (+1680 command 1). The wing loop / end / special_on samples are sent by the server as messages (sub_1811C45C0), see ../servers/v_winggun.server.json. The reload / draw / wingstart / wingend sounds are mdl events. Weapon id = Item.csv winggun 493; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_winggun_particle.spr is the hit effect of the weapon-id effect switch sub_180EDAE80 (case 493)."
+  },
+  "models": {
+    "models/v_winggun.mdl": {
+      "note": "winggun (CWingGun, weapon id 493)",
+      "gameId": [493],
+      "variables": {
+        "fparam1": {
+          "note": "fparam1 (a1 + 48) of the \"winggun\" event: -1 = the normal / wing shot, 2 = the special shot (the laser and its explosion); 0 / 1 only set the wing state word [player+4080] (no effect here)",
+          "values": [
+            {
+              "value": -1,
+              "name": "shot",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "special"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "wingspecialshot",
+              "value": 2
+            },
+            {
+              "sequence": "shoot*",
+              "value": -1
+            },
+            {
+              "sequence": "wingshot*",
+              "value": -1
+            }
+          ]
+        },
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the shot: set = the wing mode shot (animation 8 + RandomLong(0,1), wingshot1-2), 0 = the normal shot (animation 1 + RandomLong(0,1), shoot1-2)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "wing"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "wingshot*",
+              "value": 1
+            },
+            {
+              "sequence": "shoot*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F36DF0 (from sub_180F494D0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "winggun",
+          "when": { "fparam1": -1 },
+          "type": "sound",
+          "path": "weapons/winggun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F494D0: the player-bound sound (engine sound vfunc +8: channel 1, volume 1.0, attenuation 0.8, pitch 100) of the special shot",
+          "name": "winggun",
+          "when": { "fparam1": 2 },
+          "type": "sound",
+          "path": "weapons/winggun-2.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F494D0: qword_182C37AB0 plays it at the explosion position (pitch 100) with the special shot; played here as an ordinary sound",
+          "name": "winggun",
+          "when": { "fparam1": 2 },
+          "type": "sound",
+          "path": "weapons/laserfist_shootB_exp.wav",
+          "channel": 1
+        },
+        {
+          "note": "sub_180F36DF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 2, spin 3); local player only",
+          "name": "winggun",
+          "when": { "fparam1": -1 },
+          "type": "shell",
+          "path": "models/winggun_bullet.mdl",
+          "mode": 1,
+          "spinScale": 3,
+          "velocityScale": 1.25,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "winggun",
+          "when": { "fparam1": -1 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingshot1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingshot2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 6, event 5001, option \"#I166 S0.075 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingshot2",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "frame 1, event 5001, option \"#I165 S0.09 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingspecialshot",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 6, event 5001, option \"#I166 S0.1 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingspecialshot",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "frame 2, event 5001, option \"#I171 S0.09 R30 F0 P30 T999 A1 L0 O0 X3\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "wingspecialshot",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "the draw sequence has a muzzle flash (event 5001) but no shot: the fire event is not played on draw",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        }
+      ],
+      "bodypartEffects": [
+        {
+          "note": "bodypart \"gold\": $20_winggun_gold.bmp",
+          "bodypart": 2,
+          "type": "uvScroll",
+          "u": 55
+        },
+        {
+          "note": "bodypart \"laser\": $0b_winggun_laser01.bmp, $0b_winggun_laser02.bmp",
+          "bodypart": 3,
+          "type": "uvScroll",
+          "u": 255
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "wingloop",
+          "steps": [
+            {
+              "note": "sub_180DE8410 (wing think, mode word this+604 == 3, once per entry): ISharedDataMgr +1680 (command 0, type 0), attachment 1, scale 40 / 1000, 30 fps, flags 5, life 7 (0.7 s)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_winggun_charging.spr",
+              "attachment": 1,
+              "sizeScale": 0.04,
+              "fps": 30,
+              "flags": 5,
+              "life": 0.7
+            },
+            {
+              "note": "sub_180DE8410: ef_winggun_charging2.spr on attachment 4, scale 100 / 1000, 15 fps, flags 5, life 29 (2.9 s)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_winggun_charging2.spr",
+              "attachment": 4,
+              "sizeScale": 0.1,
+              "fps": 15,
+              "flags": 5,
+              "life": 2.9
+            },
+            {
+              "note": "sub_180DE8410: the same on attachment 5",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_winggun_charging2.spr",
+              "attachment": 5,
+              "sizeScale": 0.1,
+              "fps": 15,
+              "flags": 5,
+              "life": 2.9
+            },
+            {
+              "note": "sub_180DE8410: 0.5 s after the others (timer this+736 = time + 0.5): ef_winggun_ring.spr on attachment 1, scale 40 / 1000, 30 fps, flags 5, life 0",
+              "delay": 0.5,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_winggun_ring.spr",
+              "attachment": 1,
+              "sizeScale": 0.04,
+              "fps": 30,
+              "flags": 5
+            }
+          ]
+        },
+        {
+          "sequence": ["wingend", "draw"],
+          "steps": [
+            {
+              "note": "the holster sub_180DE6210 (slot 145) removes the attach effects: ISharedDataMgr +1680 command 1",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
     }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shoot1",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot2",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingshot1",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingshot2",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I165 S0.075 R2 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingshot2",
-      "event": 2,
-      "note": "frame 6, event 5001, option \"#I166 S0.075 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingspecialshot",
-      "event": 1,
-      "note": "frame 1, event 5001, option \"#I165 S0.09 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingspecialshot",
-      "event": 2,
-      "note": "frame 6, event 5001, option \"#I166 S0.1 R30 F0 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "wingspecialshot",
-      "event": 3,
-      "note": "frame 2, event 5001, option \"#I171 S0.09 R30 F0 P30 T999 A1 L0 O0 X3\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

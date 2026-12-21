@@ -1,65 +1,55 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "sprifle (CSprifle weapon id 227, CSprifleZhc 666)",
-  "source": "client.dll x64 (build 10977): CSprifle and CSprifleZhc share precache (slot 4) sub_180D2F3E0 (sprifle-1.wav, zoom.wav, event \"sprifle\") and fire (slot 166 sub_180D2F430); fire handler sub_180F3B0C0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), sprifle-1.wav every shot (attenuation 0.4), no shell. For the local view model it also spawns smoke: when byte_182D1E8F8 == 1 three gunsmoke puffs, and always nine more puffs from the second smoke table (muzzle smoke of types 2-3 spread forward 30 / 50 / 80 units, not modelled). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 10). Weapon ids = Item.csv sprifle 227, spriflezhc 666; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    227,
-    666
-  ],
-  "sounds": [
-    {
-      "event": "sprifle",
-      "sample": "weapons/sprifle-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F3B0C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "sprifle",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSprifle and CSprifleZhc share precache (slot 4) sub_180D2F3E0 (sprifle-1.wav, zoom.wav, event \"sprifle\") and fire (slot 166 sub_180D2F430); fire handler sub_180F3B0C0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2, body argument 2), sprifle-1.wav every shot (attenuation 0.4), no shell. For the local view model it also spawns smoke: when byte_182D1E8F8 == 1 three gunsmoke puffs, and always nine more puffs from the second smoke table (muzzle smoke of types 2-3 spread forward 30 / 50 / 80 units, not modelled). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 10). Weapon ids = Item.csv sprifle 227, spriflezhc 666; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sprifle.mdl": {
+      "note": "sprifle (CSprifle weapon id 227, CSprifleZhc 666)",
+      "gameId": [227, 666],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            35,
-            35,
-            35
-          ],
-          "framerate": 35
+          "note": "sub_180F3B0C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sprifle",
+          "type": "sound",
+          "path": "weapons/sprifle-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.35,
-          "color": [
-            30,
-            30,
-            30
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.3,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F3B0C0, when byte_182D1E8F8 == 1 (the gunsmoke command) (three puffs)",
+          "name": "sprifle",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F3B0C0, when byte_182D1E8F8 == 1 (the gunsmoke command) (three puffs)"
+      ]
     }
-  ]
+  }
 }

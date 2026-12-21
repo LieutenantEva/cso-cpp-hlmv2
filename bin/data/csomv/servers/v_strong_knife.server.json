@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperNata: deploy slot 2 sub_1814491E0 (row entry [0] of the knife type, channel 3, volume 0.3, attenuation 2.4; animation 3). Primary slot 7 sub_1814498D0: midslash1 / midslash2 in turn (weapon + 184 counter), miss = off_1824751F8 (row 1 [2] nata_slash.wav, channel 1, pitch 94), world or machine = off_182475220 (row 1 [7] nata_wall.wav, channel 3, pitch 98-101), body = off_182475270 / off_182475278 (row 1 [17] / [18], RandomLong(0,1), channel 1, pitch 100). Secondary slot 8 sub_181449F50: miss = stab_miss (5) + nata_slash.wav (channel 1, pitch 94), hit = stab (4) then nata_wall.wav (channel 3, pitch 98-101) or off_182475248 (row 1 [12] nata_stab.wav, channel 1, pitch 100). The attack code uses row 1 by fixed address for every knife type of this helper. All at once, attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_strong_knife.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 1 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/nata_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary, any result",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "miss off_1824751F8: nata_slash.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/nata_slash.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "world or machine off_182475220: nata_wall.wav, channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body off_182475270 / off_182475278: nata_hit_1.wav, nata_hit_2.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/nata_hit_1.wav", "weapons/nata_hit_2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary, miss",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "off_1824751F8: nata_slash.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/nata_slash.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary, hit",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "world or machine off_182475220: nata_wall.wav, channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "body off_182475248: nata_stab.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/nata_stab.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

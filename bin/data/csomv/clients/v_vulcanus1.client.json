@@ -1,301 +1,260 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "vulcanus1 (CVulcanus1 / CVulcanus1Zhc / CY25S2Vulcanus1, weapon id 325 (vulcanus1), 703 (vulcanus1zhc), 612 (y25s2vulcanus1))",
-  "source": "client.dll x64 (build 10977): CVulcanus1 / CVulcanus1Zhc / CY25S2Vulcanus1 precache (slot 4) sub_180DB43D0 (vulcanus1-1.wav, vulcanus1-2.wav, pshell.mdl, event \"vulcanus1\"; the three classes share it) and fire (slot 166 sub_180DB4430); fire handler sub_180F44640 (dispatcher sub_180F56FA0): the dual guns: bparam2 (a1 + 68) set plays animation 7/10 + RandomLong(0,1) (shoot_left1-2 / shoot_right1-2), or 9 / 12 (the last round), with vulcanus1-1.wav; clear plays 3 (shootB) or 4 (shoot_empty) with vulcanus1-2.wav; three gunsmoke puffs (the pistols' shape, see v_fnp45); pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.5, +45 to the vertical speed). A shot trace follows (sub_180EDAE80, type 9, 2 rays). The Zhc and Y25S2 classes have no model of their own. Weapon id = Item.csv vulcanus1; no HUD_StudioEvent weapon-id branch. Verified (2026-12-15): bparam1 (a1 + 64) set only changes the animation (shoot_empty instead of shootB; shoot_leftlast / shoot_rightlast instead of shoot_left1-2 / shoot_right1-2), so shoot_empty plays the full shot effects. The sounds: vulcanus1-1.wav for the dual-gun mode (bparam2 set), vulcanus1-2.wav for the B mode (shootB / shoot_empty), both with attenuation 2.0 (the constant 0x40000000, a short-range sound) and pitch 94 + RandomLong(0,15); the server only precaches both. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "weaponIds": [
-    325,
-    703,
-    612
-  ],
-  "variables": {
-    "mode": {
-      "note": "which hand fires: left = shoot_left* (bparam2 set, the left gun: smoke attachment 0, shell attachment 1), right = shoot_right* (smoke 2, shell 3), single = shootB / shoot_empty (bparam2 clear, vulcanus1-2.wav; the hand follows a shot counter, taken as the first). shoot_empty (animation 4) is the same shot with bparam1 (a1 + 64) set, the last round of the clip: the handler still plays the sound, the shell and the smoke (verified in sub_180F44640), it is not a dry fire",
-      "default": "single",
-      "values": [
-        "single",
-        "left",
-        "right"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVulcanus1 / CVulcanus1Zhc / CY25S2Vulcanus1 precache (slot 4) sub_180DB43D0 (vulcanus1-1.wav, vulcanus1-2.wav, pshell.mdl, event \"vulcanus1\"; the three classes share it) and fire (slot 166 sub_180DB4430); fire handler sub_180F44640 (dispatcher sub_180F56FA0): the dual guns: bparam2 (a1 + 68) set plays animation 7/10 + RandomLong(0,1) (shoot_left1-2 / shoot_right1-2), or 9 / 12 (the last round), with vulcanus1-1.wav; clear plays 3 (shootB) or 4 (shoot_empty) with vulcanus1-2.wav; three gunsmoke puffs (the pistols' shape, see v_fnp45); pshell.mdl ejected (EV_EjectBrass sound type 1, spin 5, velocity * 0.5, +45 to the vertical speed). A shot trace follows (sub_180EDAE80, type 9, 2 rays). The Zhc and Y25S2 classes have no model of their own. Weapon id = Item.csv vulcanus1; no HUD_StudioEvent weapon-id branch. Verified (2026-12-15): bparam1 (a1 + 64) set only changes the animation (shoot_empty instead of shootB; shoot_leftlast / shoot_rightlast instead of shoot_left1-2 / shoot_right1-2), so shoot_empty plays the full shot effects. The sounds: vulcanus1-1.wav for the dual-gun mode (bparam2 set), vulcanus1-2.wav for the B mode (shootB / shoot_empty), both with attenuation 2.0 (the constant 0x40000000, a short-range sound) and pitch 94 + RandomLong(0,15); the server only precaches both. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index."
+  },
+  "models": {
+    "models/v_vulcanus1.mdl": {
+      "note": "vulcanus1 (CVulcanus1 / CVulcanus1Zhc / CY25S2Vulcanus1, weapon id 325 (vulcanus1), 703 (vulcanus1zhc), 612 (y25s2vulcanus1))",
+      "gameId": [325, 703, 612],
+      "variables": {
+        "mode": {
+          "note": "which hand fires: left = shoot_left* (bparam2 set, the left gun: smoke attachment 0, shell attachment 1), right = shoot_right* (smoke 2, shell 3), single = shootB / shoot_empty (bparam2 clear, vulcanus1-2.wav; the hand follows a shot counter, taken as the first). shoot_empty (animation 4) is the same shot with bparam1 (a1 + 64) set, the last round of the clip: the handler still plays the sound, the shell and the smoke (verified in sub_180F44640), it is not a dry fire",
+          "values": [
+            {
+              "value": "single",
+              "name": "single",
+              "isDefault": true
+            },
+            {
+              "value": "left",
+              "name": "left"
+            },
+            {
+              "value": "right",
+              "name": "right"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_left*",
+              "value": "left"
+            },
+            {
+              "sequence": "shoot_right*",
+              "value": "right"
+            },
+            {
+              "sequence": "shootB",
+              "value": "single"
+            },
+            {
+              "sequence": "shoot_empty",
+              "value": "single"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shoot_left*",
-          "value": "left"
+          "note": "sub_180F44640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0 (0x40000000), pitch 94 + RandomLong(0,15))",
+          "name": "vulcanus1",
+          "when": { "mode": {"!=": "single"} },
+          "type": "sound",
+          "path": "weapons/vulcanus1-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 2.0
         },
         {
-          "label": "shoot_right*",
-          "value": "right"
+          "note": "sub_180F44640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0 (0x40000000), pitch 94 + RandomLong(0,15))",
+          "name": "vulcanus1",
+          "when": { "mode": "single" },
+          "type": "sound",
+          "path": "weapons/vulcanus1-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 2.0
         },
         {
-          "label": "shootB",
-          "value": "single"
+          "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "vulcanus1",
+          "when": { "mode": "left" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "side": -1,
+          "spinScale": 5,
+          "velocityScale": 0.5,
+          "upAdd": 45
         },
         {
-          "label": "shoot_empty",
-          "value": "single"
+          "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "vulcanus1",
+          "when": { "mode": "right" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 5,
+          "velocityScale": 0.5,
+          "upAdd": 45
+        },
+        {
+          "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "vulcanus1",
+          "when": { "mode": "single" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "side": -1,
+          "spinScale": 5,
+          "velocityScale": 0.5,
+          "upAdd": 45
+        },
+        {
+          "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "vulcanus1",
+          "when": { "mode": "left" },
+          "type": "smoke",
+          "forwardPos": -3,
+          "randomSizeScale": [0.1, 0.25],
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.0,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.1,
+              "forwardSpeed": 20,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.0,
+              "forwardSpeed": 40,
+              "colorTint": [13, 13, 13],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "vulcanus1",
+          "when": { "mode": "right" },
+          "type": "smoke",
+          "forwardPos": -3,
+          "randomSizeScale": [0.1, 0.25],
+          "attachment": 2,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.0,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.1,
+              "forwardSpeed": 20,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.0,
+              "forwardSpeed": 40,
+              "colorTint": [13, 13, 13],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "vulcanus1",
+          "when": { "mode": "single" },
+          "type": "smoke",
+          "forwardPos": -3,
+          "randomSizeScale": [0.1, 0.25],
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.0,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.1,
+              "forwardSpeed": 20,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.0,
+              "forwardSpeed": 40,
+              "colorTint": [13, 13, 13],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_empty",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_left1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I1 S0.1 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_left2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_leftlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_right1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"#I1 S0.1 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_right2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_rightlast",
+          "overrideEventIndex": 1
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "vulcanus1",
-      "sample": "weapons/vulcanus1-1.wav",
-      "when": {
-        "mode": {
-          "!=": "single"
-        }
-      },
-      "channel": 1,
-      "attenuation": 2.0,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F44640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0 (0x40000000), pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "vulcanus1",
-      "sample": "weapons/vulcanus1-2.wav",
-      "when": {
-        "mode": "single"
-      },
-      "channel": 1,
-      "attenuation": 2.0,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F44640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 2.0 (0x40000000), pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "vulcanus1",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": -1,
-      "spin": 5,
-      "velocityScale": 0.5,
-      "upAdd": 45,
-      "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
-      "when": {
-        "mode": "left"
-      }
-    },
-    {
-      "event": "vulcanus1",
-      "model": "models/pshell.mdl",
-      "attachment": 3,
-      "side": -1,
-      "spin": 5,
-      "velocityScale": 0.5,
-      "upAdd": 45,
-      "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
-      "when": {
-        "mode": "right"
-      }
-    },
-    {
-      "event": "vulcanus1",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": -1,
-      "spin": 5,
-      "velocityScale": 0.5,
-      "upAdd": 45,
-      "note": "sub_180F44640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and 45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
-      "when": {
-        "mode": "single"
-      }
-    }
-  ],
-  "smoke": [
-    {
-      "event": "vulcanus1",
-      "attachment": 0,
-      "forward": -3,
-      "randomScale": [
-        0.1,
-        0.25
-      ],
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.0,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 20,
-          "scale": 0.1,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.0,
-          "color": [
-            13,
-            13,
-            13
-          ],
-          "framerate": 35
-        }
-      ],
-      "when": {
-        "mode": "left"
-      },
-      "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "vulcanus1",
-      "attachment": 2,
-      "forward": -3,
-      "randomScale": [
-        0.1,
-        0.25
-      ],
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.0,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 20,
-          "scale": 0.1,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.0,
-          "color": [
-            13,
-            13,
-            13
-          ],
-          "framerate": 35
-        }
-      ],
-      "when": {
-        "mode": "right"
-      },
-      "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "vulcanus1",
-      "attachment": 0,
-      "forward": -3,
-      "randomScale": [
-        0.1,
-        0.25
-      ],
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.0,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 20,
-          "scale": 0.1,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.0,
-          "color": [
-            13,
-            13,
-            13
-          ],
-          "framerate": 35
-        }
-      ],
-      "when": {
-        "mode": "single"
-      },
-      "note": "sub_180F44640: the puffs start at the attachment - forward * 3; s = RandomFloat(0.1, 0.25), scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shootB",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_empty",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_left1",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_left2",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"#I1 S0.1 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_leftlast",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_right1",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_right2",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"#I1 S0.1 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_rightlast",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"#I3 S0.07 R1 F0 P30 T0.01 A1 L0 O0\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

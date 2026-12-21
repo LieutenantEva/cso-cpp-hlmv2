@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperMonkeyWPNSet3: deploy slot 2 sub_181442F60 plays row 29 [0] (an empty string). Primary slot 7 sub_181443170: slash1 (1) / slash2 (2) in turn, think CKnife::DelayPrimaryAttack after 0.1 s -> slot 9 sub_1814481A0: world or machine = off_182476480 (row 29 [7] janus9_stone1.wav only, channel 3, pitch 98-101), body = off_1824764D0 (row 29 [17] monkeyswpnset3_hit2.wav, channel 1, pitch 100), a miss is silent. Secondary slot 8 sub_181443290: stab (4), think CKnife::DelaySecondaryAttack after 0.2 s -> slot 10 sub_181448700 (a cone test, then a trace): world = janus9_stone1.wav (channel 3, pitch 98-101), body = off_1824764A8 (row 29 [12] monkeyswpnset3_hit1.wav, channel 1, pitch 100), miss = off_182476458 (row 29 [2], an empty string). stab_hit is not used by the server. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_monkeywpnset3.mdl": {
+      "effects": [
+        {
+          "note": "primary result (slot 9), 0.1 s",
+          "sequence": ["slash1", "slash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 world or machine: janus9_stone1.wav, channel 3, pitch 98-101, 0.10 s after the animation starts",
+              "delay": 0.1,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/janus9_stone1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 9 body: monkeyswpnset3_hit2.wav, channel 1, pitch 100, 0.10 s after the animation starts",
+              "delay": 0.1,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/monkeyswpnset3_hit2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary result (slot 10), 0.2 s",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 world or machine: janus9_stone1.wav, channel 3, pitch 98-101, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/janus9_stone1.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 10 body: monkeyswpnset3_hit1.wav, channel 1, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/monkeyswpnset3_hit1.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

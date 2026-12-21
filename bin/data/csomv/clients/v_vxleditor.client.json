@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVxlEditor precache (slot 4) sub_180DCFFB0 (vxleditor-shootleft.wav, event \"vxleditor\") and fire (slot 166 sub_180DCFFF0); fire handler sub_180F479F0 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) set plays animation 2 (shoot_right), else 3 (shoot_left), body argument 2; the same sample both ways: vxleditor-shootleft.wav every shot (engine sound vfunc +8, channel 1, volume 0.7 (0x3F333333), attenuation 0.8 (0x3F4CCCCD), pitch 94 + RandomLong(0,15)); no shell, no smoke, no shot trace. The shoot sequences have no muzzle event, so shotSequences marks them as shots. Weapon id = Item.csv vxleditor; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vxleditor.mdl": {
+      "note": "vxleditor (CVxlEditor, weapon id 334)",
+      "gameId": [334],
+      "events": [
+        {
+          "note": "sub_180F479F0: engine sound vfunc +8 (channel 1, volume 0.7, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "vxleditor",
+          "type": "sound",
+          "path": "weapons/vxleditor-shootleft.wav",
+          "channel": 1,
+          "volume": 0.7,
+          "pitch": [94, 109]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot_*"
+        }
+      ]
+    }
+  }
+}

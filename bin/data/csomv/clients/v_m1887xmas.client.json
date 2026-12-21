@@ -1,74 +1,62 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m1887 christmas (CM1887XMAS, weapon id 232)",
-  "source": "client.dll x64 (build 10977): CM1887XMAS precache (slot 4) sub_180C41A00 (m1887-1.wav, reload1.wav, reload3.wav, models/xmas_empty.mdl, event \"m1887xmas\") and fire (slot 166 sub_180C41A60); fire handler sub_180F19070 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,4) (shoot1-5, body argument 5), m1887-1.wav every shot (attenuation 0.52), two gunsmoke puffs, and a xmas_empty.mdl ornament model effect instead of a shell (see \"sequenceEffects\"). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 49, 8 rays). The reload (slot 168 sub_180C41F90) is the shared shotgun reload with no own sound: see servers/v_m1887xmas.server.json. Weapon id = Item.csv m1887xmas 232; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    232
-  ],
-  "sounds": [
-    {
-      "event": "m1887xmas",
-      "sample": "weapons/m1887-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F19070: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m1887xmas",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM1887XMAS precache (slot 4) sub_180C41A00 (m1887-1.wav, reload1.wav, reload3.wav, models/xmas_empty.mdl, event \"m1887xmas\") and fire (slot 166 sub_180C41A60); fire handler sub_180F19070 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,4) (shoot1-5, body argument 5), m1887-1.wav every shot (attenuation 0.52), two gunsmoke puffs, and a xmas_empty.mdl ornament model effect instead of a shell (see \"sequenceEffects\"). It then runs the shot trace sub_180EDAE80 (range 8192, shot type 49, 8 rays). The reload (slot 168 sub_180C41F90) is the shared shotgun reload with no own sound: see servers/v_m1887xmas.server.json. Weapon id = Item.csv m1887xmas 232; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m1887xmas.mdl": {
+      "note": "m1887 christmas (CM1887XMAS, weapon id 232)",
+      "gameId": [232],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F19070: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m1887xmas",
+          "type": "sound",
+          "path": "weapons/m1887-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.35,
-          "color": [
-            9,
-            9,
-            9
-          ],
-          "framerate": 35
+          "note": "sub_180F19070, when byte_182D1E8F8 == 1 (the gunsmoke command) (two puffs)",
+          "name": "m1887xmas",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         }
       ],
-      "note": "sub_180F19070, when byte_182D1E8F8 == 1 (the gunsmoke command) (two puffs)"
-    }
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot*"
-      ],
-      "steps": [
+      "effects": [
         {
-          "attach": "models/xmas_empty.mdl",
-          "model": true,
-          "sequence": [
-            0,
-            8
-          ],
-          "life": 0.9,
-          "speedMultiplier": 1,
-          "note": "client.dll sub_180F19070 (the fire handler, once per shot) calls ISharedDataMgr vfunc +1680 (hw.dll sub_180B72A00 -> sub_180910070) with cmd 0, type 1 (a model effect, the sprite attach steps are type 2), entity 0, sequence RandomLong(0,8), the xmas_empty.mdl index, scale 0, rate 1, flags 4, life 9 (= 0.9 s). It is not an ejected shell: the entity of that model gets the random sequence (the mdl has one body and the sequences shoot1-8, the reindeer / Santa figures), the view origin and angles copied from the renderer (sub_180A3EDF0: qword_184BD7E84 / dword_184BD74F0) and no velocity, spin or gravity: it plays its animation in front of the player for 0.9 s. The viewer places it at the view model origin and stops at the sequence end. Local player only. It follows cl_righthand (mirrored with the view model) and plays on every start of the sequence, loops included."
+          "sequence": "shoot*",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "client.dll sub_180F19070 (the fire handler, once per shot) calls ISharedDataMgr vfunc +1680 (hw.dll sub_180B72A00 -> sub_180910070) with cmd 0, type 1 (a model effect, the sprite attach steps are type 2), entity 0, sequence RandomLong(0,8), the xmas_empty.mdl index, scale 0, rate 1, flags 4, life 9 (= 0.9 s). It is not an ejected shell: the entity of that model gets the random sequence (the mdl has one body and the sequences shoot1-8, the reindeer / Santa figures), the view origin and angles copied from the renderer (sub_180A3EDF0: qword_184BD7E84 / dword_184BD74F0) and no velocity, spin or gravity: it plays its animation in front of the player for 0.9 s. The viewer places it at the view model origin and stops at the sequence end. Local player only. It follows cl_righthand (mirrored with the view model) and plays on every start of the sequence, loops included.",
+              "type": "attach",
+              "attachType": "model",
+              "path": "models/xmas_empty.mdl",
+              "sequence": [0, 8],
+              "life": 0.9
+            }
+          ]
         }
-      ],
-      "everyLoop": true
+      ]
     }
-  ]
+  }
 }

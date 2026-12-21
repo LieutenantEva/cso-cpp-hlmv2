@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CWingGunEx vtable 0x181F241B8: shares the CWingGun wing code (slot 167 sub_181644CA0 = the wing start, the think = the wing end / special shot); slot 209 sub_18164B510 (message with \"weapons/winggunex_loop.wav\"); the message ids are 68 (loop) and 69 (special_on)."
+  },
+  "models": {
+    "models/v_winggunex.mdl": {
+      "effects": [
+        {
+          "sequence": "wingstart",
+          "steps": [
+            {
+              "note": "Server weapon code (the wing start, slot 167): a user message (type 15, sound id 68) makes the client play the loop sample (sub_1811C45C0: a looping local sound) while the wing mode runs; it is stopped when the mode ends.",
+              "type": "sound",
+              "path": "weapons/winggunex_loop.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "wingend",
+          "steps": [
+            {
+              "note": "the wing end stops the loop sample (slot 209 sub_18164B510)",
+              "type": "sound",
+              "path": "weapons/winggunex_loop.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": "wingspecialshot",
+          "steps": [
+            {
+              "note": "Server weapon code (the special shot, animation 11 wingspecialshot): a user message (type 15, sound id 69) plays winggunex_special_on.wav as a local sound (sub_1811C45C0 qword_182C37AB0).",
+              "type": "sound",
+              "path": "weapons/winggunex_special_on.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

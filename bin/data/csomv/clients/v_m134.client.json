@@ -1,129 +1,136 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m134 (CM134 weapon id 59, CM134W 607, CM134Zhc 649)",
-  "source": "client.dll x64 (build 10977): CM134 vtable 0x181BAACD8 and CM134Zhc vtable 0x181D0A6E0 share precache (slot 4) sub_18107EE90 (m134-1.wav, m134_spindown.wav, m134_spinup.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134\" and \"m134FA\"); CM134W vtable 0x181BAB360 precache sub_180AA6900 is a thunk to it. None of them ships its own view model. Fire handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134-1.wav (m134ex-1.wav when the event's bparam2 is set, which is M134EX) and ejects two shells per bullet: shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2. It restarts fire animation 4 (shoot) at most once per second; \"m134FA\" (sub_180F16720) only resets that timer. The shoot sequence has a 5001 (option 136) and a 5031 (option 127, attachment 3) flash for every bullet: \"shotSkipEvents\" keeps the 5031 one from playing the sound and ejecting the shells a second time. Spin-up / spin-down sounds are mdl events. Weapon ids = Item.csv M134 59, m134w 607, M134ZHC 649; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    59,
-    607,
-    649
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 4,
-      "event": 11,
-      "note": "shoot (frame 0, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 12,
-      "note": "shoot (frame 3, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 13,
-      "note": "shoot (frame 6, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 14,
-      "note": "shoot (frame 9, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 15,
-      "note": "shoot (frame 12, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 16,
-      "note": "shoot (frame 15, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 17,
-      "note": "shoot (frame 18, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 18,
-      "note": "shoot (frame 21, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 19,
-      "note": "shoot (frame 24, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 20,
-      "note": "shoot (frame 27, event 5031, option \"127\")"
-    },
-    {
-      "sequence": 4,
-      "event": 21,
-      "note": "shoot (frame 30, event 5031, option \"127\")"
-    }
-  ],
-  "sounds": [
-    {
-      "event": "m134",
-      "sample": "weapons/m134-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F16110: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "m134",
-      "model": "models/shell762_m134.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    },
-    {
-      "event": "m134",
-      "model": "models/shell762_m134_01.mdl",
-      "attachment": 2,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m134",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM134 vtable 0x181BAACD8 and CM134Zhc vtable 0x181D0A6E0 share precache (slot 4) sub_18107EE90 (m134-1.wav, m134_spindown.wav, m134_spinup.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134\" and \"m134FA\"); CM134W vtable 0x181BAB360 precache sub_180AA6900 is a thunk to it. None of them ships its own view model. Fire handler sub_180F16110 (dispatcher sub_180F56FA0) plays m134-1.wav (m134ex-1.wav when the event's bparam2 is set, which is M134EX) and ejects two shells per bullet: shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2. It restarts fire animation 4 (shoot) at most once per second; \"m134FA\" (sub_180F16720) only resets that timer. The shoot sequence has a 5001 (option 136) and a 5031 (option 127, attachment 3) flash for every bullet: \"shotSkipEvents\" keeps the 5031 one from playing the sound and ejecting the shells a second time. Spin-up / spin-down sounds are mdl events. Weapon ids = Item.csv M134 59, m134w 607, M134ZHC 649; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m134.mdl": {
+      "note": "m134 (CM134 weapon id 59, CM134W 607, CM134Zhc 649)",
+      "gameId": [59, 607, 649],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F16110: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m134",
+          "type": "sound",
+          "path": "weapons/m134-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m134",
+          "type": "shell",
+          "path": "models/shell762_m134.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F16110: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m134",
+          "type": "shell",
+          "path": "models/shell762_m134_01.mdl",
+          "attachment": 2,
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F16110, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m134",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot (frame 0, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 11
+        },
+        {
+          "note": "shoot (frame 3, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 12
+        },
+        {
+          "note": "shoot (frame 6, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 13
+        },
+        {
+          "note": "shoot (frame 9, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 14
+        },
+        {
+          "note": "shoot (frame 12, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 15
+        },
+        {
+          "note": "shoot (frame 15, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 16
+        },
+        {
+          "note": "shoot (frame 18, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 17
+        },
+        {
+          "note": "shoot (frame 21, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 18
+        },
+        {
+          "note": "shoot (frame 24, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 19
+        },
+        {
+          "note": "shoot (frame 27, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 20
+        },
+        {
+          "note": "shoot (frame 30, event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 21
         }
-      ],
-      "note": "sub_180F16110, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

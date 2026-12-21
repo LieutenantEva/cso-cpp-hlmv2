@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPianoGunEX vtable 0x181BBC578, precache (slot 4) sub_180AE3680 (the CPianoGun precache plus ef_pianogunex_wave_a / _b.mdl and pianogunex-3.wav. The client fire (slots 166 / 167 / 168) sends no sound (the sample calls are no-ops, see ../servers/v_pianogunex.server.json); the event handler sub_180F293B0 (dispatcher sub_180F56FA0) is only a view-model parts / dynamic-light handler: with iparam1 (a1 + 56) == 6 it stops pianogun_idle2.wav (engine StopSound, vfunc +16) and, for the other players, makes a muzzleflash133.spr sprite at attachment 1; otherwise for the local player it adds a short dynamic light (radius 50, 200 units of die time) - no sound, shell or smoke of its own. The weapon think (sub_180CA5D60) stops the idle sound (sub_180EE2450) before it starts the charged shots (shoot_c1 / shoot_c2), see \"sequenceEffects\". The shoot / reload / draw / idle2 sounds are mdl events. Weapon id = Item.csv pianogunex 507; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_pianogun_note2.spr, ef_pianogun_note3.spr and ef_pianogun_note4.spr are the note sprites the server spawns (mp.dll), world effects."
+  },
+  "models": {
+    "models/v_pianogunex.mdl": {
+      "note": "pianogunex (CPianoGunEX, weapon id 507)",
+      "gameId": [507],
+      "effects": [
+        {
+          "sequence": ["shoot_c1", "shoot_c2", "shoot_c3"],
+          "steps": [
+            {
+              "note": "CPianoGunEX slot 208 sub_180AE3B10 (the special shot) calls sub_180EE2450 on pianogunex_idle.wav before the shot",
+              "type": "sound",
+              "path": ["weapons/pianogunex_idle.wav", "weapons/pianogun_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

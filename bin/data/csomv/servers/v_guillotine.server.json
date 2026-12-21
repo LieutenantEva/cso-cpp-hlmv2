@@ -1,44 +1,37 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_guillotine.mdl",
-  "source": "mp.dll x64 (build 10977): CGuillotine fire sub_180FC45C0 (throws the guillotineAmmo blade) and CGuillotineAmmo::ReturnTouch sub_180FC9FC0; the notes give the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CGuillotine fire sub_180FC45C0 (throws the guillotineAmmo blade) and CGuillotineAmmo::ReturnTouch sub_180FC9FC0; the notes give the details."
+  },
+  "models": {
+    "models/v_guillotine.mdl": {
+      "effects": [
         {
-          "sound": "weapons/guillotine-1.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "Server weapon code (mp.dll sub_180FC45C0) spawns the guillotineAmmo blade and calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/guillotine-1.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "catch"
-      ],
-      "everyLoop": true,
-      "steps": [
+          "sequence": "shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_180FC45C0) spawns the guillotineAmmo blade and calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/guillotine-1.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100).",
+              "type": "sound",
+              "path": "weapons/guillotine-1.wav",
+              "channel": 1
+            }
+          ]
+        },
         {
-          "sound": "weapons/guillotine_catch2.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "CGuillotineAmmo::ReturnTouch (mp.dll sub_180FC9FC0) calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/guillotine_catch2.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100) when the blade is caught."
+          "sequence": "catch",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "CGuillotineAmmo::ReturnTouch (mp.dll sub_180FC9FC0) calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/guillotine_catch2.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100) when the blade is caught.",
+              "type": "sound",
+              "path": "weapons/guillotine_catch2.wav",
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLightningAR vtable 0x181BA43D0 (CSimpleWpn<CLightningAR> 0x181BA3D00), precache (slot 4) sub_180A879C0 (event \"lightningar\" -> sub_180F13170, lightningar_electro_field, lightningar-1 / -2 / -3 / -2_exp / -3_exp / _idle1-3.wav). The handler sends weapon animation 9 + bparam1 (args + 64: 9 shoot_empty, 10 charge_shoot1, 11 charge_shoot2, 12 charge_shoot_last), makes one smoke puff (size 0.2, mode 4, tint 16) at view attachment 2 (this + 3268) when byte_182D1E8F8 == 1, which this model does not have (attachments 0 and 1 only): not modelled, ejects no shell (EV_GetDefaultShellInfo is called, EV_EjectBrass is not), plays lightningar-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) and the bullet effects (sub_180EDAE80). The deploy (slot 144 sub_180A88640), the think (slot 169 sub_180A87D70) and sub_180A8C690 start lightningar_idle1.wav through sub_180F55D10 (interval 3.952 s) + vfunc +1176 while the weapon state [this+604] is 1 (the variable state604); the holster (slot 145) stops it and lightningar_idle2 / _idle3.wav (sub_180EE2450). Server (mp.dll sub_1811B2790, the charge fire): sends animations 3 / 4 and plays lightningar-2.wav or lightningar-3.wav (sub_181920A00, channel 1, attenuation 0.8, pitch 100), the hit plays lightningar-2_exp / -3_exp.wav (channel 0, attenuation 0.8): branches on the charge level, not modelled. lightningar_idle2.wav is the charge_idle1 mdl event."
+  },
+  "models": {
+    "models/v_lightningar.mdl": {
+      "note": "lightningar (weapon id 535)",
+      "gameId": [535],
+      "precacheOnly": [
+        "weapons/lightningar-2.wav",
+        "weapons/lightningar-3.wav",
+        "weapons/lightningar-2_exp.wav",
+        "weapons/lightningar-3_exp.wav",
+        "weapons/lightningar_idle3.wav"
+      ],
+      "variables": {
+        "state604": {
+          "note": "Weapon state [this+604]; 1 runs lightningar_idle1.wav (slots 144 / 169). What sets it is server code",
+          "values": [
+            {
+              "value": 0,
+              "name": "other",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1 (idle sound)"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F13170: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "lightningar",
+          "type": "sound",
+          "path": "weapons/lightningar-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "*",
+          "when": { "state604": 1 },
+          "steps": [
+            {
+              "note": "slots 144 / 169 -> sub_180F55D10(interval 3.952 s)",
+              "type": "sound",
+              "path": "weapons/lightningar_idle1.wav",
+              "mode": 1,
+              "loopInterval": 3.952,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "*",
+          "when": { "state604": {"!=": 1} },
+          "steps": [
+            {
+              "note": "the state left 1: vfunc +1192 stops it",
+              "type": "sound",
+              "path": ["weapons/lightningar_idle1.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,27 +1,25 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_vulcanus7.mdl",
-  "source": "mp.dll x64 (build 10977): CVulcanus7 sub_18161AA50 (the change to the C1 shot).",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shootC1_change",
-        "shootC1_change_empty"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CVulcanus7 sub_18161AA50 (the change to the C1 shot)."
+  },
+  "models": {
+    "models/v_vulcanus7.mdl": {
+      "effects": [
         {
-          "sound": "weapons/vulcanus_shootc1_change.wav",
-          "channel": 3,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "Server weapon code (mp.dll sub_18161AA50) plays EMIT_SOUND_DYN(player, CHAN_ITEM 3, vulcanus_shootc1_change.wav, attenuation 0.8, 0, pitch 100); the volume argument is not decoded (taken as 1.0)."
+          "sequence": ["shootC1_change", "shootC1_change_empty"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_18161AA50) plays EMIT_SOUND_DYN(player, CHAN_ITEM 3, vulcanus_shootc1_change.wav, attenuation 0.8, 0, pitch 100); the volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/vulcanus_shootc1_change.wav",
+              "channel": 3
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

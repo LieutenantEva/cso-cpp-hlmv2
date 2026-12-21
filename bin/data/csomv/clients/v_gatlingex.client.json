@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGatlingEX vtable 0x181BE5B80, precache (slot 4: gatlingex-1 / -2 / -2_amb / -2_exp.wav, ef_gatlingex_* sprites, event \"gatlingex\"); fire handler sub_180F05CD0 (dispatcher sub_180F56FA0): for the local player animation 5 (shoot_fireball); gatlingex-2.wav (channel 1, attenuation 0.4, pitch 94 + RandomLong(0,15)) and gatlingex-2_amb.wav (channel 0, same attenuation and pitch). No shell, no smoke, no trace. The normal shots play no client sound (the client fire only calls no-op sample functions; gatlingex-1.wav plays with every shoot sequence of the normal shot, see ../servers/v_gatlingex.server.json); the fireball explosion (gatlingex-2_exp.wav) is the world entity. Weapon id = Item.csv gatlingex 484; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_gatlingex_star.spr is the hit effect of the weapon-id effect switch sub_180EDAE80 (cases 0x6F / 0x7E, id 484), at the impact point."
+  },
+  "models": {
+    "models/v_gatlingex.mdl": {
+      "note": "gatlingex (CGatlingEX, weapon id 484)",
+      "gameId": [484],
+      "precacheOnly": ["weapons/gatlingex-2_exp.wav"],
+      "variables": {
+        "fireball": {
+          "note": "\"gatlingex\" event: sent only by the second attack (shoot_fireball); the normal shots send no event",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "fireball"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_fireball",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F05CD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "gatlingex",
+          "when": { "fireball": 1 },
+          "type": "sound",
+          "path": "weapons/gatlingex-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F05CD0: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "gatlingex",
+          "when": { "fireball": 1 },
+          "type": "sound",
+          "path": "weapons/gatlingex-2_amb.wav",
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        }
+      ]
+    }
+  }
+}

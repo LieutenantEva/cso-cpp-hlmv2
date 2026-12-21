@@ -1,82 +1,65 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "as50 (CAS50, weapon id 122)",
-  "source": "client.dll x64 (build 10977): CAS50 vtable 0x181CCC190, precache (slot 4) sub_180F7F8C0 (as50-1.wav, zoom.wav, rshell_big.mdl, event \"AS50\"); fire handler sub_180EE91C0 (dispatcher sub_180F56FA0, event \"as50\") always plays fire animation 1 (shoot1; shoot2 / shoot3 are never sent by the client) and as50-1.wav (attenuation 0.4); rshell_big.mdl from attachment 1 (right -10 / forward 20 for cl_righthand 0, +10 / forward 17 otherwise; the forward difference is not modelled), velocity x1.5 -50. Weapon id = Item.csv as50 122 (as50g 179 and as50gs 730 have their own models); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    122
-  ],
-  "sounds": [
-    {
-      "event": "as50",
-      "sample": "weapons/as50-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EE91C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "as50",
-      "model": "models/rshell_big.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 17,
-      "velocityScale": 1.5,
-      "upAdd": -50,
-      "note": "sub_180EE91C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "as50",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAS50 vtable 0x181CCC190, precache (slot 4) sub_180F7F8C0 (as50-1.wav, zoom.wav, rshell_big.mdl, event \"AS50\"); fire handler sub_180EE91C0 (dispatcher sub_180F56FA0, event \"as50\") always plays fire animation 1 (shoot1; shoot2 / shoot3 are never sent by the client) and as50-1.wav (attenuation 0.4); rshell_big.mdl from attachment 1 (right -10 / forward 20 for cl_righthand 0, +10 / forward 17 otherwise; the forward difference is not modelled), velocity x1.5 -50. Weapon id = Item.csv as50 122 (as50g 179 and as50gs 730 have their own models); no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_as50.mdl": {
+      "note": "as50 (CAS50, weapon id 122)",
+      "gameId": [122],
+      "precacheOnly": ["weapons/zoom.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            35,
-            35,
-            35
-          ],
-          "framerate": 35
+          "note": "sub_180EE91C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "as50",
+          "type": "sound",
+          "path": "weapons/as50-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.35,
-          "color": [
-            30,
-            30,
-            30
-          ],
-          "framerate": 35
+          "note": "sub_180EE91C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only",
+          "name": "as50",
+          "type": "shell",
+          "path": "models/rshell_big.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
         },
         {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.3,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180EE91C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "as50",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EE91C0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/zoom.wav"
-  ]
+  }
 }

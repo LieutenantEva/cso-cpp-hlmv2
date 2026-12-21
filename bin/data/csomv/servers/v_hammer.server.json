@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperHammer. Deploy slot 2 sub_181436520: draw_stab (5) in stab mode else draw (2), row 2 entry [0] hammer_draw.wav on channel 3, volume 0.3, attenuation 2.4, pitch 100. Secondary slot 8 sub_181436870: mode switch, move_stab (6) into stab mode, move_slash (7) back, no sound. Primary slot 7 sub_181436770: slash mode = slash1 (1) and think CKnife::DelayPrimaryAttack at time + 0.9, which calls slot 9 -> sub_181436BF0: trace, miss = row entry [2] (channel 1, pitch 94), world or machine = [7] (channel 3, pitch 98-101), body = [17] (channel 1, pitch 100). Stab mode = sub_181437060: stab1 (4) and the trace at once: miss [2] (channel 1, pitch 94), wall [7] (channel 3, pitch 98-101), body [12] (channel 1, pitch 100). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_hammer.mdl": {
+      "effects": [
+        {
+          "sequence": ["draw", "draw_stab"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (helper slot 2): row 2 entry [+0], channel 3, volume 0.3, attenuation 2.4, pitch 100",
+              "type": "sound",
+              "path": "weapons/hammer_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "slash mode primary: the result sound plays when the think runs, 0.9 s after the animation starts",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181436BF0 miss: row 2 [+2] Hammer_Swing.wav, channel 1, pitch 94",
+              "delay": 0.9,
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_181436BF0 world or machine: row 2 [+7] Hammer_Swing.wav, channel 3, pitch 98-101",
+              "delay": 0.9,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_181436BF0 body: row 2 [+17] Hammer_Hit_slash.wav, channel 1, pitch 100",
+              "delay": 0.9,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/Hammer_Hit_slash.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "stab mode primary: sounds at once",
+          "sequence": "stab1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181437060 miss: row 2 [+2], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_181437060 world or machine: row 2 [+7], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/Hammer_Swing.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_181437060 body: row 2 [+12] Hammer_Hit_stab.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/Hammer_Hit_stab.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): The model is attached by the weapon deploy (slot 144, sub_180EDDE70 -> ISharedDataMgr +1680 command 0 type 1) and runs its own sequences from the weapon think (slot 146): idle_a (0) when deployed, idle_b (1), launcher_on (2) when the gauge is full, launcher_shoot (3) when the secondary missile leaves. It is independent of the sequence of the view model. launcher_shoot goes with the server fire code (mp.dll sub_18122B740, slot 167): sub_18193AC80(player origin, weapons/mgsm-2.wav, volume, attenuation 0.8, 0, pitch 100). The mdl events of the model (mgsm_launcher_on.wav, mgsm_launcher_shoot.wav at frame 13) run with it.; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/ef_mgsm_launcher.mdl": {
+      "note": "ef_mgsm_launcher.mdl, the launcher model of the mgsm view (attached by v_mgsm.client.json)",
+      "effects": [
+        {
+          "sequence": "launcher_shoot",
+          "steps": [
+            {
+              "note": "the secondary fire of the server weapon code (mp.dll sub_18122B740 slot 167): sub_18193AC80(player origin, weapons/mgsm-2.wav, volume, attenuation 0.8, 0, pitch 100) as the missile leaves",
+              "type": "sound",
+              "path": "weapons/mgsm-2.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

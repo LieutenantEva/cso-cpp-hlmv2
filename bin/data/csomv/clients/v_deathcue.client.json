@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDeathCue vtable 0x181B6BA28: precache (slot 4) sub_1808D7220 (events \"deathcue\" -> handler sub_180EFE7D0 and \"deathcue_event\" -> sub_180EE4850, entities deathcueshell / deathcueshell_effect (nullsub), sprite ef_deathcue_shockwave.spr, samples deathcue-1 / -1_2 / -2 / -2_exp / -3 / -3_exp / _charge.wav); the fire code (slot 166 sub_1808D7330 -> sub_1808E3090) sets the view animation 2 (shoot_a, mode state 3) or 3 (shoot_a2, state 4) and the secondary fire (slot 167 -> sub_1808E3860) the animations 4 / 5 (shoot_b / shoot_c); the event animation number is bparam2 (a1 + 68). Handler sub_180EFE7D0 (dispatcher sub_180F56FA0): bparam2 2 or 3 (the pistol shots shoot_a / shoot_a2): for the local player the view animation, a pshell.mdl shell (attachment 1, velocity * 0.65, +25 to the vertical speed, EV_EjectBrass sound type 1, spin 4; local player only), deathcue-1.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) and a shot trace (type 143, range 2048); bparam2 4 or 5 (shoot_b / shoot_c) only set the view animation for the local player (their -2 / -3 samples and shock waves are server entities, deathcue_b.wav is an mdl event). \"deathcue_event\" (sub_180EE4850) stores the charge HUD values (dword_183008220 / 224); deathcue_charge.wav is played by the HUD overlay code (sub_1814E0BF0, once when the charge flag turns on), not by a sequence. The reload / draw / cmode samples are mdl events. Weapon id = Item.csv 747; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_deathcue.mdl": {
+      "note": "deathcue (CDeathCue, weapon id 747)",
+      "gameId": [747],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) = the view animation of the shot: 2 shoot_a, 3 shoot_a2 (4 / 5 = shoot_b / shoot_c have no shot in the handler)",
+          "values": [
+            {
+              "value": 2,
+              "name": "shoot_a",
+              "isDefault": true
+            },
+            {
+              "value": 3,
+              "name": "shoot_a2"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_a2",
+              "value": 3
+            },
+            {
+              "sequence": "shoot_a",
+              "value": 2
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EFE7D0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "deathcue",
+          "type": "sound",
+          "path": "weapons/deathcue-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "deathcue-1_2.wav plays on shoot_a2 beside deathcue-1.wav, on channel 0 so it does not cut the shot sample on channel 1 (the handler has no string reference to it; attenuation / pitch are the shot values, assumed)",
+          "name": "deathcue",
+          "when": { "bparam2": 3 },
+          "type": "sound",
+          "path": "weapons/deathcue-1_2.wav",
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFE7D0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.65 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "deathcue",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.65,
+          "upAdd": 25
+        },
+        {
+          "note": "shoot_a (frame 2, event 5001, option \"#I541 S0.1 R0 F0 P30 T999 A1 L0 O0 X0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_a",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot_a2 (frame 0, event 5001, option \"#I540 S0.1 R2 F0 P30 T999 A1 L0 O0 X0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_a2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot_a2 (frame 2, event 5001, option \"#I541 S0.1 R0 F0 P30 T999 A1 L0 O0 X0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_a2",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot_b (frame 0, event 5021, option \"#I543 S0.09 R2 F0 P30 T999 A1 L0 O0 X2 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_c (frame 0, event 5021, option \"#I544 S0.09 R2 F0 P30 T999 A1 L0 O0 X2 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_c",
+          "overrideEventIndex": 0
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shoot_a", "shoot_a2"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "shoot_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deathcue-2.wav plays on shoot_b (the secondary shot; precached by both dlls, no string reference in the weapon code, so the channel / attenuation / pitch are the primary shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/deathcue-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_c",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deathcue-3.wav plays on shoot_c (the secondary shot; precached by both dlls, no string reference in the weapon code, so the channel / attenuation / pitch are the primary shot values, assumed)",
+              "type": "sound",
+              "path": "weapons/deathcue-3.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

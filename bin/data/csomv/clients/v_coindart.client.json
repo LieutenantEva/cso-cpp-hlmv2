@@ -1,0 +1,283 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCoinDart vtable 0x181B68F58 (CSimpleWpn<CCoinDart> 0x181B68898), precache (slot 4) sub_1808CC400 (event \"coindart\" -> sub_180EFABC0, the coindart samples). The handler (iparam2 = args + 60, bparam1 = args + 64): iparam2 1 -> weapon animation 17 (shoot_b2) or 18 (shoot_b2_ready, bparam1 > 0) and coindart-1_1.wav; iparam2 2 -> animation 19 (skill1) and coindart-2.wav; else 9 (shoot_a) or 10 (shoot_a_ready) and coindart-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)); no shell, no smoke. The \"#I474\" muzzle events are the ready glow (idle_ready has them too): every muzzle event is marked as an effect and the json adds one shot at the start of each fire animation. The deploy (slot 144 sub_1808CCF00) and the think (slot 146 sub_1808CCF50) start coindart_charge_idle.wav through sub_180F55D10 + vfunc +1176 while sub_18145F7C0() > 0 (the _ready state) and stop it (vfunc +1192) when it drops to 0; its interval is the float [this+764] (a weapon-data value, not read here), so the json repeats it at the sample length."
+  },
+  "models": {
+    "models/v_coindart.mdl": {
+      "note": "coindart (weapon id 721)",
+      "gameId": [721],
+      "precacheOnly": ["weapons/coindart_charge.wav", "weapons/coindart_charge_end.wav", "weapons/coindart_charge_fx.wav"],
+      "variables": {
+        "iparam2": {
+          "note": "event_args_t iparam2 (a1 + 60): the attack",
+          "values": [
+            {
+              "value": 0,
+              "name": "0 shoot_a",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "1 shoot_b2"
+            },
+            {
+              "value": 2,
+              "name": "2 skill1"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_b2*",
+              "value": 1
+            },
+            {
+              "sequence": "skill1",
+              "value": 2
+            },
+            {
+              "sequence": "shoot_a*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EFABC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "coindart",
+          "when": { "iparam2": 0 },
+          "type": "sound",
+          "path": "weapons/coindart-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EFABC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "coindart",
+          "when": { "iparam2": 1 },
+          "type": "sound",
+          "path": "weapons/coindart-1_1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180EFABC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "coindart",
+          "when": { "iparam2": 2 },
+          "type": "sound",
+          "path": "weapons/coindart-2.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "the fire event sends these animations (9 / 10, 17 / 18, 19): one shot at their start",
+          "type": "weaponFire",
+          "sequence": ["shoot_a", "shoot_a_ready", "shoot_b2", "shoot_b2_ready", "skill1"]
+        },
+        {
+          "note": "idle_ready (frame 0, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "idle_ready (frame 36, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "idle_ready (frame 73, event 5001, option \"#I474 S0.035 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "idle_ready (frame 110, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "idle_ready (frame 146, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "idle_ready (frame 6, event 5011, option \"#I475 S0.039 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "idle_ready (frame 42, event 5011, option \"#I475 S0.039 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 6
+        },
+        {
+          "note": "idle_ready (frame 79, event 5011, option \"#I475 S0.039 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 7
+        },
+        {
+          "note": "idle_ready (frame 116, event 5011, option \"#I475 S0.039 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 8
+        },
+        {
+          "note": "idle_ready (frame 152, event 5011, option \"#I475 S0.039 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle_ready",
+          "overrideEventIndex": 9
+        },
+        {
+          "note": "reload_ready (frame 8, event 5021, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X2 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "draw_ready (frame 5, event 5021, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X2 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_a_ready (frame 0, event 5021, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X2 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_a_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_b_start_ready (frame 10, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b_start_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_b_end_ready (frame 0, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b_end_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_b2_loop (frame 0, event 5041, option \"#I476 S0.04 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_loop",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_b2_loop (frame 0, event 5011, option \"#I475 S0.045 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_loop",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot_b2_loop_ready (frame 0, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_loop_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shoot_b2_loop_ready (frame 0, event 5041, option \"#I476 S0.04 F0 P30 T999 A1 L0 O0 U1 X4 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_loop_ready",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot_b2_loop_ready (frame 0, event 5011, option \"#I475 S0.045 F0 P30 T999 A1 L0 O0 U1 X1 D1 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_loop_ready",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot_b2_ready (frame 0, event 5001, option \"#I474 S0.04 F0 P30 T999 A1 L0 O0 U1 X0 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_b2_ready",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "skill1 (frame 0, event 5041, option \"#I477 S0.05 F0 P30 T999 A1 L0 O0 X4 H1\"): an effect (the ready glow / the charge), not a shot; the json adds the shots",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "skill1",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": [
+            "idle_ready",
+            "reload_ready",
+            "draw_ready",
+            "shoot_a_ready",
+            "shoot_b_start_ready",
+            "shoot_b_end_ready",
+            "shoot_b2_loop_ready",
+            "shoot_b2_ready"
+          ],
+          "steps": [
+            {
+              "note": "slots 144 / 146: sub_180F55D10 while sub_18145F7C0() > 0 (interval [this+764], not read)",
+              "type": "sound",
+              "path": "weapons/coindart_charge_idle.wav",
+              "mode": 1,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": [
+            "idle",
+            "idle_empty",
+            "reload",
+            "reload_empty",
+            "draw",
+            "draw_empty",
+            "shoot_a",
+            "shoot_b_start",
+            "shoot_b_end",
+            "shoot_b2_loop",
+            "shoot_b2"
+          ],
+          "steps": [
+            {
+              "note": "slot 146: the count dropped to 0, vfunc +1192 stops it",
+              "type": "sound",
+              "path": ["weapons/coindart_charge_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

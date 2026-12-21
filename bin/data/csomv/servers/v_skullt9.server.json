@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSkullt9: deploy slot 2 sub_18111F030: draw (3), no helper sound. Primary slot 7 sub_18111F240: slash_start (8), think CKnife::DelayPrimaryAttack (props delay) -> slot 9 sub_18111F6A0: a cone, any body = row [17 + n] skullaxe_hit.wav; nothing hit: a trace, world = row [7] skullaxe_wall.wav, else row [2 + n] (miss, pitch 94); all channel 0, pitch 100; then the follow-up animation slash1 (1) on the hit branch or stab_miss (5) on the miss branch, so the results are put there. Secondary slot 8 sub_18111F3F0: slash2 (2) always; with a full gauge (weapon + 504) the skill state 604 = 2 (the gauge is spent); think CKnife::DelaySecondaryAttack -> slot 10: the stab sub_181120850 or the skill sub_1811211B0 (adds the knifeskullt9_lightning effect sub_181120430): any body = row [12 + n] skullaxe_hit.wav, world = row [7], miss = row [2 + n] (pitch 94), channel 0. The deploy / idle think sub_181120240 only tracks the gauge. Attenuation 0.8, volume 1. The think delays come from the props (run-time data), so the results play when the animation starts."
+  },
+  "models": {
+    "models/v_skullt9.mdl": {
+      "effects": [
+        {
+          "note": "primary follow-up on a hit (slot 9)",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 body: row 74 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/skullaxe_hit.wav"
+            },
+            {
+              "note": "slot 9 world (trace): row 74 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary follow-up on a miss (slot 9)",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 miss: row 74 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/skullaxe_slash1.wav", "weapons/skullaxe_slash2.wav", "weapons/skullaxe_miss.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 world (trace): row 74 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "secondary (stab or the gauge skill), results on the think",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 body: row 74 stab [+12..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/skullaxe_hit.wav"
+            },
+            {
+              "note": "slot 10 world (trace): row 74 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav"
+            },
+            {
+              "note": "slot 10 miss: row 74 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/skullaxe_slash1.wav", "weapons/skullaxe_slash2.wav", "weapons/skullaxe_miss.wav"],
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

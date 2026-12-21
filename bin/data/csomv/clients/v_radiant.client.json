@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRadiant (vtable 0x181BC01A0), precache (slot 4) sub_180AF3220 (events \"radiant\" -> sub_180F2B1F0, \"radiantpassiveattack\", \"radiantsoldier\", \"radiantsquad\", the ef_radiant(le)_hit sprites). The fire handler (A fire only): weapon animation 1 (shootA), for the local view model, when byte_182D1E8F8 == 1, three smoke puffs; radiant-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15)); the bullet effects (sub_180EDAE80); no shell. The B fire (shootB_start / _loop / _end) and C fire (shootC) are server code. CRadiant and CRadiantLe share the other functions: sub_180F55D10 sets up radiant_idle.wav (interval from the weapon data + 12952, not read: the json repeats it at the sample length) in slot 3 and slot 196, the idle (slot 169 sub_180AF3720) starts it (vfunc +1176) when it sends animation 0 (idle) and the holster (slot 108 sub_180AF3DC0) stops it (vfunc +1192)."
+  },
+  "models": {
+    "models/v_radiant.mdl": {
+      "note": "radiant (weapon id 736)",
+      "gameId": [736],
+      "precacheOnly": [
+        "weapons/radiant_idle_fx.wav",
+        "weapons/radiant_skill_idle_fx.wav",
+        "weapons/radiant_skill_idle_fx_end.wav",
+        "weapons/radiant-2.wav",
+        "weapons/radiant_B_mode.wav",
+        "weapons/radiant_exp.wav"
+      ],
+      "events": [
+        {
+          "note": "sub_180F2B1F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))",
+          "name": "radiant",
+          "type": "sound",
+          "path": "weapons/radiant-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
+        },
+        {
+          "note": "sub_180F2B1F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "radiant",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "note": "slot 169: vfunc +1176 with animation 0 (interval: weapon data + 12952, not read)",
+              "type": "sound",
+              "path": "weapons/radiant_idle.wav",
+              "mode": 1,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "slot 108 (holster) stopped it before the deploy",
+              "type": "sound",
+              "path": ["weapons/radiant_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

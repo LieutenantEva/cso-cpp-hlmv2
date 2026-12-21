@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CPianoGun vtable 0x181E08848: slot 166 sub_18124CA40 (shoot_a), slot 167 sub_18124D050 (shoot_b), the think slot 110 (shoot_c1 / shoot_c2)."
+  },
+  "models": {
+    "models/v_pianogun.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_a",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_18124CA40, slot 166): weapon animation 2 (shoot_a), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-1.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_18124D050, slot 167): weapon animation 3 (shoot_b), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-2.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_c1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (the think, slot 110): the charged shot, weapon animation 4 (shoot_c1), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-3_1.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-3_1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_c2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (the think, slot 110): the charged shot, weapon animation 5 (shoot_c2), EMIT_SOUND_DYN(player, CHAN_WEAPON 1, pianogun-3_2.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00; the volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/pianogun-3_2.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

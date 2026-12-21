@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBazooka vtable 0x181CD5C50 and CBazookaZS2 vtable 0x181B2B380, precache (slot 4) sub_180FAAFB0 / sub_1807FC000 (bazooka-1.wav, event \"at4\": the CAT4 handler sub_180EE9D80, dispatcher sub_180F56FA0, plays animation 1 (shoot1) when iparam1 > 0 else 2 (shoot2), sets EF_MUZZLEFLASH, no sound, no shell, no smoke); the zoom (slot 167) plays weapons/zoom.wav (local sound). The fire sound bazooka-1.wav comes from the server (v_bazooka.server.json). No Item.csv row, so no weapon id; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_bazooka.mdl": {
+      "note": "bazooka (CBazooka and CBazookaZS2)",
+      "precacheOnly": ["weapons/zoom.wav"]
+    }
+  }
+}

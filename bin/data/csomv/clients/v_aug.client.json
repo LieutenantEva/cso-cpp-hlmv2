@@ -1,57 +1,49 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "aug (CAUG, weapon id 8)",
-  "source": "client.dll x64 (build 10977): CAUG vtable 0x181CCE6A8, precache (slot 4) sub_180F934C0 (aug-1.wav, rshell.mdl, event \"aug\"); fire handler sub_180EEC430 (dispatcher sub_180F56FA0). Weapon id = Item.csv aug 8; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    8
-  ],
-  "sounds": [
-    {
-      "event": "aug",
-      "sample": "weapons/aug-1.wav",
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEC430: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "aug",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 8,
-      "velocityScale": 1.25,
-      "upAdd": -122,
-      "note": "sub_180EEC430: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "aug",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAUG vtable 0x181CCE6A8, precache (slot 4) sub_180F934C0 (aug-1.wav, rshell.mdl, event \"aug\"); fire handler sub_180EEC430 (dispatcher sub_180F56FA0). Weapon id = Item.csv aug 8; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_aug.mdl": {
+      "note": "aug (CAUG, weapon id 8)",
+      "gameId": [8],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180EEC430: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "aug",
+          "type": "sound",
+          "path": "weapons/aug-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180EEC430: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "aug",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        },
+        {
+          "note": "sub_180EEC430, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "aug",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EEC430, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperJANUS9: deploy slot 2 sub_18143CA10: draw (9), row 28 [0] janus9_draw.wav (channel 3, volume 0.3, attenuation 2.4). Primary slot 7 sub_18143CCD0: slash1 (3) / slash2 (6) in turn, in signal mode slash1_signal (5) / slash2_signal (8), the swing that starts the signal slash1_startsignal (4) / slash2_startsignal (7); the trace runs at once: miss = off_182475150 row [2 + RandomLong(0,1)] (janus9_slash1 / janus9_slash2_signal.wav, channel 1, pitch 94), body = off_1824751C8 row [17 + RandomLong(0,1)] (janus9_hit1 / 2, channel 1, pitch 100), world or machine = off_182475178 row [7 + RandomLong(0,1)] (janus9_stone1 / 2, channel 1, pitch 98-101). Secondary slot 8 sub_18143D540 (signal mode only): stab1 (11) / stab2 (12) in turn and a cone attack: every body = row [12 + n] janus9_hit1 / 2 (channel 1, pitch 100); nothing in the cone: a trace, miss = row [3] janus9_slash2_signal.wav (channel 0, pitch 94), else row [7 + n] (channel 1, pitch 100). Slot 25 sub_18143C900: when the signal runs out during idle_signal: janus9_endsignal.wav (channel 1, pitch 100) and endsignal (2). Attenuation 0.8, volume 1. The model has stab1 / stab2 sound events."
+  },
+  "models": {
+    "models/v_janus9.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 28 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/janus9_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary, trace at once",
+          "sequence": ["slash1", "slash2", "slash1_*", "slash2_*"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 miss: janus9_slash1.wav, janus9_slash2_signal.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/janus9_slash1.wav", "weapons/janus9_slash2_signal.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 7 primary world or machine (row [7 + RandomLong(0,1)]): janus9_stone1.wav, janus9_stone2.wav, channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["weapons/janus9_stone1.wav", "weapons/janus9_stone2.wav"],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 7 primary body (row [17 / 12 + RandomLong(0,1)]): janus9_hit1.wav, janus9_hit2.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/janus9_hit1.wav", "weapons/janus9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary (signal mode), cone then trace",
+          "sequence": ["stab1", "stab2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 miss (row [3]): janus9_slash2_signal.wav, channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/janus9_slash2_signal.wav",
+              "pitch": 94
+            },
+            {
+              "note": "slot 8 world or machine (row [7 + RandomLong(0,1)]): janus9_stone1.wav, janus9_stone2.wav, channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["weapons/janus9_stone1.wav", "weapons/janus9_stone2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "slot 8 body (row [17 / 12 + RandomLong(0,1)]): janus9_hit1.wav, janus9_hit2.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/janus9_hit1.wav", "weapons/janus9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "signal ends (slot 25)",
+          "sequence": "endsignal",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 25: janus9_endsignal.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/janus9_endsignal.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,56 +1,46 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "thompson (CThompson, weapon id 113)",
-  "source": "client.dll x64 (build 10977): CThompson vtable 0x181D46A50, precache (slot 4) sub_18116E760 (thompsongold-1.wav, pshell.mdl, event \"thompson\"); fire handler sub_180F404F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2) and thompsongold-1.wav (attenuation 0.64; the plain thompson uses the gold one's sample); pshell.mdl from attachment 1 (forward 34, up -10, right -11 for cl_righthand 0 / +11 otherwise), -50 to the vertical speed. Weapon id = Item.csv thompson 113; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    113
-  ],
-  "sounds": [
-    {
-      "event": "thompson",
-      "sample": "weapons/thompsongold-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F404F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "thompson",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F404F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "thompson",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CThompson vtable 0x181D46A50, precache (slot 4) sub_18116E760 (thompsongold-1.wav, pshell.mdl, event \"thompson\"); fire handler sub_180F404F0 (dispatcher sub_180F56FA0) plays fire animation 1 + RandomLong(0,1) (shoot1-2) and thompsongold-1.wav (attenuation 0.64; the plain thompson uses the gold one's sample); pshell.mdl from attachment 1 (forward 34, up -10, right -11 for cl_righthand 0 / +11 otherwise), -50 to the vertical speed. Weapon id = Item.csv thompson 113; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_thompson.mdl": {
+      "note": "thompson (CThompson, weapon id 113)",
+      "gameId": [113],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F404F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "thompson",
+          "type": "sound",
+          "path": "weapons/thompsongold-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F404F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "thompson",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F404F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "thompson",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F404F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

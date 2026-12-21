@@ -1,22 +1,23 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "crossbow ex (CCrossbowEx, weapon id 279)",
-  "source": "client.dll x64 (build 10977): CCrossbowEx precache (slot 4) sub_180B55510 (crossbow-1.wav, \"crossbowex_bolt\", event \"crossbow1\") and fire (slot 166 sub_180B55570): the CROSSBOW's event \"crossbow1\" handler sub_180EFAD30 (dispatcher sub_180F56FA0), see v_crossbow. Weapon id = Item.csv crossbowex 279; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    279
-  ],
-  "sounds": [
-    {
-      "event": "crossbow1",
-      "sample": "weapons/crossbow-1.wav",
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        93,
-        108
-      ],
-      "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCrossbowEx precache (slot 4) sub_180B55510 (crossbow-1.wav, \"crossbowex_bolt\", event \"crossbow1\") and fire (slot 166 sub_180B55570): the CROSSBOW's event \"crossbow1\" handler sub_180EFAD30 (dispatcher sub_180F56FA0), see v_crossbow. Weapon id = Item.csv crossbowex 279; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_crossbowex.mdl": {
+      "note": "crossbow ex (CCrossbowEx, weapon id 279)",
+      "gameId": [279],
+      "events": [
+        {
+          "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot",
+          "name": "crossbow1",
+          "type": "sound",
+          "path": "weapons/crossbow-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        }
+      ]
     }
-  ]
+  }
 }

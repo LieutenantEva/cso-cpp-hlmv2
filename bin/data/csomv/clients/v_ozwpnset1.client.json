@@ -1,250 +1,187 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ozwpnset1 (COzWpnSet1, weapon id 268)",
-  "source": "client.dll x64 (build 10977): COzWpnSet1 precache (slot 4) sub_180C99790 (ozwpnset1-1.wav, rshell.mdl, event \"ozwpnset1\") and fire (slot 166 sub_180C997F0); fire handler sub_180F26640 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) == 1 plays animation 7 (fire_change) with ten steam puffs (the \"smoke\" entries with bparam1 == 1, always made) and steam.wav, else animation 1 + RandomLong(0,1) (shoot1-2); body argument 2; one gunsmoke puff; rshell.mdl ejected (EV_EjectBrass sound type 1, spin 10); ozwpnset1-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 12). Weapon id = Item.csv ozwpnset1; no HUD_StudioEvent weapon-id branch. fire_change has no muzzle event in the mdl, so it is listed in shotSequences: the fire event (bparam1 == 1) plays the sound, shell, gunsmoke and steam whatever the mdl holds.",
-  "weaponIds": [
-    268
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64): 1 = the fire_change shot (steam)",
-      "default": 0,
-      "values": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): COzWpnSet1 precache (slot 4) sub_180C99790 (ozwpnset1-1.wav, rshell.mdl, event \"ozwpnset1\") and fire (slot 166 sub_180C997F0); fire handler sub_180F26640 (dispatcher sub_180F56FA0): bparam1 (a1 + 64) == 1 plays animation 7 (fire_change) with ten steam puffs (the \"smoke\" entries with bparam1 == 1, always made) and steam.wav, else animation 1 + RandomLong(0,1) (shoot1-2); body argument 2; one gunsmoke puff; rshell.mdl ejected (EV_EjectBrass sound type 1, spin 10); ozwpnset1-1.wav every shot (attenuation 0.52). A shot trace follows (sub_180EDAE80, type 12). Weapon id = Item.csv ozwpnset1; no HUD_StudioEvent weapon-id branch. fire_change has no muzzle event in the mdl, so it is listed in shotSequences: the fire event (bparam1 == 1) plays the sound, shell, gunsmoke and steam whatever the mdl holds."
+  },
+  "models": {
+    "models/v_ozwpnset1.mdl": {
+      "note": "ozwpnset1 (COzWpnSet1, weapon id 268)",
+      "gameId": [268],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): 1 = the fire_change shot (steam)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "fire_change"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "fire_change",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "value": 0,
-          "label": "shoot"
+          "note": "sub_180F26640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ozwpnset1",
+          "type": "sound",
+          "path": "weapons/ozwpnset1-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "value": 1,
-          "label": "fire_change"
-        }
-      ],
-      "bySequence": [
+          "note": "sub_180F26640: engine sound vfunc +8 (channel 3, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) with the steam puffs, when bparam1 == 1 (the fire_change shot)",
+          "name": "ozwpnset1",
+          "when": { "bparam1": 1 },
+          "type": "sound",
+          "path": "weapons/steam.wav",
+          "channel": 3,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
         {
-          "label": "fire_change",
-          "value": 1
+          "note": "sub_180F26640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "ozwpnset1",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 10
+        },
+        {
+          "note": "sub_180F26640, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ozwpnset1",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30",
+          "name": "ozwpnset1",
+          "when": { "bparam1": 1 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.15,
+              "forwardVelocity": 50,
+              "colorTint": [55, 50, 50],
+              "fps": 30
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardVelocity": 50,
+              "colorTint": [25, 20, 20],
+              "fps": 25
+            },
+            {
+              "type": "puff",
+              "sizeScale": 0.4,
+              "forwardVelocity": 50,
+              "colorTint": [30, 25, 25],
+              "fps": 25
+            }
+          ]
+        },
+        {
+          "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30",
+          "name": "ozwpnset1",
+          "when": { "bparam1": 1 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.15,
+              "forwardVelocity": 80,
+              "colorTint": [30, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "sizeScale": 0.3,
+              "forwardVelocity": 80,
+              "colorTint": [65, 65, 65],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardVelocity": 80,
+              "colorTint": [20, 15, 15],
+              "fps": 25
+            }
+          ]
+        },
+        {
+          "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30",
+          "name": "ozwpnset1",
+          "when": { "bparam1": 1 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.1,
+              "forwardVelocity": 30,
+              "colorTint": [50, 50, 50],
+              "fps": 30
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.12,
+              "forwardVelocity": 30,
+              "colorTint": [35, 30, 35],
+              "fps": 30
+            },
+            {
+              "type": "puff",
+              "sizeScale": 0.15,
+              "forwardVelocity": 30,
+              "colorTint": [30, 30, 25],
+              "fps": 30
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.18,
+              "forwardVelocity": 30,
+              "colorTint": [35, 40, 40],
+              "fps": 30
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "sequence": "fire_change"
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "ozwpnset1",
-      "sample": "weapons/ozwpnset1-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F26640: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    },
-    {
-      "event": "ozwpnset1",
-      "sample": "weapons/steam.wav",
-      "when": {
-        "bparam1": 1
-      },
-      "channel": 3,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F26640: engine sound vfunc +8 (channel 3, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) with the steam puffs, when bparam1 == 1 (the fire_change shot)"
-    }
-  ],
-  "shells": [
-    {
-      "event": "ozwpnset1",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 10,
-      "note": "sub_180F26640: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ozwpnset1",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F26640, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "ozwpnset1",
-      "when": {
-        "bparam1": 1
-      },
-      "attachment": 1,
-      "obey_cvar": false,
-      "puffs": [
-        {
-          "type": 2,
-          "speed": 0,
-          "scale": 0.15,
-          "color": [
-            55,
-            50,
-            50
-          ],
-          "framerate": 30,
-          "forwardVelocity": 50
-        },
-        {
-          "type": 2,
-          "speed": 0,
-          "scale": 0.2,
-          "color": [
-            25,
-            20,
-            20
-          ],
-          "framerate": 25,
-          "forwardVelocity": 50
-        },
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.4,
-          "color": [
-            30,
-            25,
-            25
-          ],
-          "framerate": 25,
-          "forwardVelocity": 50
-        }
-      ],
-      "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30"
-    },
-    {
-      "event": "ozwpnset1",
-      "when": {
-        "bparam1": 1
-      },
-      "attachment": 1,
-      "obey_cvar": false,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.15,
-          "color": [
-            30,
-            25,
-            25
-          ],
-          "framerate": 35,
-          "forwardVelocity": 80
-        },
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.3,
-          "color": [
-            65,
-            65,
-            65
-          ],
-          "framerate": 35,
-          "forwardVelocity": 80
-        },
-        {
-          "type": 2,
-          "speed": 0,
-          "scale": 0.45,
-          "color": [
-            20,
-            15,
-            15
-          ],
-          "framerate": 25,
-          "forwardVelocity": 80
-        }
-      ],
-      "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30"
-    },
-    {
-      "event": "ozwpnset1",
-      "when": {
-        "bparam1": 1
-      },
-      "attachment": 1,
-      "obey_cvar": false,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.1,
-          "color": [
-            50,
-            50,
-            50
-          ],
-          "framerate": 30,
-          "forwardVelocity": 30
-        },
-        {
-          "type": 2,
-          "speed": 0,
-          "scale": 0.12,
-          "color": [
-            35,
-            30,
-            35
-          ],
-          "framerate": 30,
-          "forwardVelocity": 30
-        },
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.15,
-          "color": [
-            30,
-            30,
-            25
-          ],
-          "framerate": 30,
-          "forwardVelocity": 30
-        },
-        {
-          "type": 2,
-          "speed": 0,
-          "scale": 0.18,
-          "color": [
-            35,
-            40,
-            40
-          ],
-          "framerate": 30,
-          "forwardVelocity": 30
-        }
-      ],
-      "note": "sub_180F26640: when bparam1 == 1 (fire_change), not behind the gunsmoke test: ten puffs from the shell port (this+3256, taken as attachment 1) in three groups whose base velocity is the view forward * 50, 80 and 30"
-    }
-  ],
-  "shotSequences": [
-    {
-      "sequence": "fire_change",
-      "forceDrawMuzzleFlash": true
-    }
-  ]
+  }
 }

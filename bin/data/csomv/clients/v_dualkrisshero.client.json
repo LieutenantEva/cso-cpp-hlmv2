@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDualKrissex vtable 0x181BDF108 and CDualKrissex2 vtable 0x181BDF9C8 share precache (slot 4) sub_180B6EB50 (pshell.mdl, events \"dualkriss_left\" / \"dualkriss_right\", dualkrisshero-1.wav) and fire (slot 166 sub_180B6EBC0 -> sub_180B6E200, PlaybackEvent at 0x180B6E579 with bparam1 = 1 and bparam2 = whether it is the last round (clip <= 1)); the events are the dual kriss's handlers (dispatcher sub_180F56FA0): dualkriss_left sub_180EFFA20 plays animation 4 (shoot_leftlast) when bparam2 is set, else 2 + RandomLong(0,1) (shoot_left1-2), mdl muzzle 5021; dualkriss_right sub_180EFFED0 plays 7 (shoot_rightlast), else 5 + RandomLong(0,1) (shoot_right1-2), mdl muzzle 5011. Both play dualkrisshero-1.wav (bparam1 == 1; kriss-1.wav otherwise, attenuation 0.52) and eject pshell.mdl: left from attachment 2 with a right offset of -10, right from attachment 3 with +10, for either cl_righthand, -45 to the vertical speed, one gunsmoke puff from attachment 0. The reload / draw sounds are mdl events. Weapon ids = Item.csv dualkrisshero 466, class id 291 of CDualKrissex; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_dualkrisshero.mdl": {
+      "note": "dual kriss hero (CDualKrissex, weapon id 291; CDualKrissex2, weapon id 466)",
+      "gameId": [291, 466],
+      "events": [
+        {
+          "note": "sub_180EFFA20: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the hero fire code sub_180B6E200 sends bparam1 = 1 so the handler plays dualkrisshero-1.wav instead of kriss-1.wav; left gun (shoot_left*, mdl event 5021)",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "sound",
+          "path": "weapons/dualkrisshero-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFFED0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot; the hero fire code sub_180B6E200 sends bparam1 = 1 so the handler plays dualkrisshero-1.wav instead of kriss-1.wav; right gun (shoot_right*, mdl event 5011)",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "sound",
+          "path": "weapons/dualkrisshero-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EFFA20: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 2,
+          "side": 1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EFFED0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180EFFA20, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "dualkriss_left",
+          "id": 5021,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180EFFED0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "dualkriss_right",
+          "id": 5011,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

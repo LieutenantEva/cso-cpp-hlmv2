@@ -1,0 +1,154 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVoidPistolEx vtable 0x181C6EBB8, precache (slot 4) registers event \"voidpistol\" and \"voidpistolex_blackhole\" (voidpistol-1 / -2 / beep / blackhole_C_idle.wav, ef_voidpistolex sprites); fire handler sub_180F44320 (dispatcher sub_180F56FA0): when bparam2 (a1 + 68) is 0: for the local player a muzzle flash and animation 3 (shootA), 4 (shootB, bit 0 of bparam1) or 5 (shootC, bit 3), voidpistol_beep.wav (channel 0, attenuation 0.8, pitch 100) when bit 0 is set, voidpistol-1.wav (channel 1, attenuation 0.6, pitch 94 + RandomLong(0,15)); it also stores the mode (0 / 1 / 2) in the view entity's parts field +4080. No shell, no smoke. Without bit 0 a shot trace follows (sub_180EDAE80, range 8192, type 108). The black hole shot (bparam2 set) plays voidpistol-2.wav from the server, see ../servers/v_voidpistolex.server.json. The \"voidpistolex_blackhole\" event (sub_180F511C0) is the black hole entity. Weapon id = Item.csv voidpistolex 524; no HUD_StudioEvent weapon-id branch. C-mode idle (verified 2026-12-22): slot 196 sub_180DB1BC0 (entering C mode) starts voidpistol_blackhole_C_idle.wav through sub_180F55D10 (interval 1.114 s, xmm2, repeat); the C-mode leave (sub_180F55C30) stops it. The json runs it on the C sequences. ef_voidpistolex01.spr, ef_voidpistolex02.spr, ef_voidpistolex03.spr and ef_voidpistolex04.spr are loaded by slot 208 sub_180DB3520 for the mode sprites already used above; ef_voidpistolex_star.spr is the black hole entity's star in the weapon-id effect switch sub_180EDAE80 (case 0x6C, id 524; else ef_blackhole_star.spr), not the view model."
+  },
+  "models": {
+    "models/v_voidpistolex.mdl": {
+      "note": "voidpistolex (CVoidPistolEx, weapon id 524)",
+      "gameId": [524],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"voidpistol\" event: bit 0 = mode B (animation 4, voidpistol_beep.wav, no shot trace), bit 3 (8) = mode C (animation 5), 0 = mode A (animation 3)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shootA",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootB"
+            },
+            {
+              "value": 8,
+              "name": "shootC"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA",
+              "value": 0
+            },
+            {
+              "sequence": "shootB",
+              "value": 1
+            },
+            {
+              "sequence": "shootC",
+              "value": 8
+            }
+          ]
+        },
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): not 0 = the black hole shot (shoot_blackhole_a / _b); the handler then does nothing (its sound is server code)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "blackhole"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_blackhole*",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F44320: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))",
+          "name": "voidpistol",
+          "when": { "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/voidpistol-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
+        },
+        {
+          "note": "sub_180F44320: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.8, pitch 100 + RandomLong(0,0))",
+          "name": "voidpistol",
+          "when": { "bparam2": 0, "bparam1": 1 },
+          "type": "sound",
+          "path": "weapons/voidpistol_beep.wav"
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idleA", "idleB", "shootA", "shootB", "reloadA", "reloadB", "drawA", "drawB"],
+          "steps": [
+            {
+              "note": "the weapon think sub_180DB2550 (called by slot 110 / 144 / 145) takes the sprite by the mode flags this+604 and makes it with ISharedDataMgr +1680 (command 0, type 0, hw.dll sub_180910070) on attachment 1: mode A / B (bit 3 clear): sprite ef_voidpistolex01.spr, scale 7 / 1000, 30 fps, flags 9 (one attachment, view pass), life 0 (sub_180DB1680 slot 208 stores the four sprite handles ef_voidpistolex01-04)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_voidpistolex01.spr",
+              "attachment": 1,
+              "sizeScale": 0.007,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "sequence": ["idleC", "shootC", "reloadC", "drawC", "shoot_blackhole_a", "shoot_blackhole_b"],
+          "steps": [
+            {
+              "note": "the weapon think sub_180DB2550 (called by slot 110 / 144 / 145) takes the sprite by the mode flags this+604 and makes it with ISharedDataMgr +1680 (command 0, type 0, hw.dll sub_180910070) on attachment 1: mode C (bit 3 set): sprite ef_voidpistolex04.spr, scale 50 / 1000, 30 fps, flags 1 (one attachment), life 0. The sprites ef_voidpistolex02 / 03 are chosen by the mode bits 1 / 2, which no client code sets",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_voidpistolex04.spr",
+              "attachment": 1,
+              "sizeScale": 0.05,
+              "fps": 30,
+              "flags": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["scanning_on", "scanning_off"],
+          "steps": [
+            {
+              "note": "the scanning sequences show no hole sprite: the attach effect is removed",
+              "type": "attach",
+              "attachType": "sprite_remove",
+              "removeType": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["changeAC", "changeBC", "drawC", "idleC", "shootC", "reloadC"],
+          "steps": [
+            {
+              "note": "sub_180DB1BC0 -> sub_180F55D10(interval 1.114 s)",
+              "type": "sound",
+              "path": "weapons/voidpistol_blackhole_C_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.114,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["idleA", "idleB", "drawA", "drawB", "shootA", "shootB", "reloadA", "reloadB"],
+          "steps": [
+            {
+              "note": "out of C mode: sub_180F55C30 stops it",
+              "type": "sound",
+              "path": ["weapons/voidpistol_blackhole_C_idle.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

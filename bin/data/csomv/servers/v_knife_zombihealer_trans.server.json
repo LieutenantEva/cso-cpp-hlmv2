@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperNormal code (Helper CKnifeHelperZombiHand: CKnifeHelperNormal with only the deploy (slot 2 -> sub_18144BA80, the Normal deploy), the idle think (slot 25 sub_181177080: queued zombie-skill animations, no sound) and slots 67 / 68 (the zombie skill manager) changed, so the claw attacks are the Normal knife code on the claw rows). Primary sub_18144E400: hull trace; miss (sub_18144EDC0) and hit both play weapon animations 6 / 7 in turn (counter weapon + 184), then slot 37 (miss: channel 1, pitch 94), slot 38 (world or machine: channel 1, pitch 98-101) or slot 39 (body: channel 1, pitch 100). Secondary sub_18144D530: miss = animation 5 + slot 40 (the miss samples, channel 1, pitch 94); hit = animation 4 then slot 41 (world or machine: channel 3, pitch 98-101) or slot 42 (body: the stab samples, channel 1, pitch 100). All at once (no think), attenuation 0.8, volume 1. Deploy (slot 2 sub_18144BA80): animation 3, row entry [0] on channel 3, volume 0.3, attenuation 2.4, pitch 100. Sound rows: type 171 = models/v_knife_zombihealer_trans.mdl."
+  },
+  "models": {
+    "models/v_knife_zombihealer_trans.mdl": {
+      "effects": [
+        {
+          "note": "primary attack (weapon animations 6 / 7 alternate on a miss and on a hit)",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 37 miss: row 171 [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Swing_1.wav", "zombi/Zombi_Swing_2.wav", "zombi/Zombi_Swing_3.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 38 world or machine: row 171 [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Wall_1.wav", "zombi/Zombi_Wall_2.wav", "zombi/Zombi_Wall_3.wav"],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 39 body: row 171 [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Attack_1.wav", "zombi/Zombi_Attack_2.wav", "zombi/Zombi_Attack_3.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, miss (animation 5)",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 40: row 171 miss samples [+2..], channel 1, pitch 94",
+              "type": "sound",
+              "path": ["zombi/Zombi_Swing_1.wav", "zombi/Zombi_Swing_2.wav", "zombi/Zombi_Swing_3.wav"],
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary attack, hit (animation 4)",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 41 world or machine: row 171 [+7..], channel 3 (CHAN_ITEM), pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Wall_1.wav", "zombi/Zombi_Wall_2.wav", "zombi/Zombi_Wall_3.wav"],
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 42 body: row 171 stab samples [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "zombi/Zombi_Attack_3.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

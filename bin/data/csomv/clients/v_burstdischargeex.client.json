@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBurstDischargeEx. Every CBurstDischarge class (vtables 0x181B59AE8 base, 0x181B5A180 1, 0x181B5A818 4, 0x181B5AEB0 6, 0x181B58DB8 Adv, 0x181B59450 Ex) shares the precache sub_1808A32E0: event \"burstdischargeadv\" -> sub_180EF5CC0, burstdischarge-1 / -2.wav, ef_burstdischarge(adv / 6)02.mdl, the laser sprites. The handler: weapon animation 1 (shootA) every shot; for the local view model, when byte_182D1E8F8 == 1, one smoke puff; burstdischarge-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)); no shell. The B fire (shootB / shootB_end, the laser) is server code, not decoded: those muzzle events are kept as effects."
+  },
+  "models": {
+    "models/v_burstdischargeex.mdl": {
+      "note": "burstdischargeex (weapon id 586)",
+      "gameId": [586],
+      "events": [
+        {
+          "note": "sub_180EF5CC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "burstdischargeex",
+          "type": "sound",
+          "path": "weapons/burstdischarge-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF5CC0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "burstdischargeex",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [18, 18, 18],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "reload (frame 0, event 5011, option \"#I399 S0.022 R0 F0 P15 T999 A1 L0 U1 O0 X1 H1 D0\"): the B fire (server code, not decoded), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB (frame 0, event 5001, option \"#I401 S0.08 R2 F0 P30 T999 A1 L0 X0 O0 X0 D0\"): the B fire (server code, not decoded), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "shootB_end (frame 0, event 5001, option \"#I401 S0.08 R2 F0 P30 T999 A1 L0 X0 O0 X0 D0\"): the B fire (server code, not decoded), not a client fire event",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootB_end",
+          "overrideEventIndex": 0
+        }
+      ]
+    }
+  }
+}

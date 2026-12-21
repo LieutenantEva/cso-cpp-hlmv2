@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperBalrog9: deploy slot 2 sub_18142D710: draw (6), no helper sound (the model has a draw sound event). Primary slot 7 sub_18142DA60: combo slash1-5 (1-5) through sub_18142ECB0 (animation, then the trace at once): miss = balrog9_slash1-5.wav by the animation (channel 1, pitch 94), world or machine = off_182475178 (row [7..] skullaxe_wall.wav, channel 3, pitch 98-101), body = off_1824751C8 (row [17..] balrog9_hit1 / 2, channel 1, pitch 100). Secondary slot 8 sub_18142DB10: a charge state machine, charge_start1 (7) -> charge_idle1 (9) -> charge_finish1 (8) -> charge_idle2 (10), no helper sound (the model events play charge_start1 / charge_finish1). On release the idle think slot 6 sub_18142D7E0 -> sub_18142E9F0 -> sub_18142ECB0 with charge_attack1 (11, miss sample balrog9_slash2.wav) or charge_attack2 (12, balrog9_charge_attack2.wav). Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_balrog9.mdl": {
+      "effects": [
+        {
+          "note": "primary combo, trace at once",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash1.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary combo, trace at once",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary combo, trace at once",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash3.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash3.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary combo, trace at once",
+          "sequence": "slash4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash4.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash4.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary combo, trace at once",
+          "sequence": "slash5",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash5.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash5.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "charged attack (released from the idle think), trace at once",
+          "sequence": "charge_attack1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_slash2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "charged attack (released from the idle think), trace at once",
+          "sequence": "charge_attack2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_18142ECB0 miss: balrog9_charge_attack2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/balrog9_charge_attack2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_18142ECB0 world or machine (off_182475178): row 17 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "sub_18142ECB0 body (off_1824751C8): row 17 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/balrog9_hit1.wav", "weapons/balrog9_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

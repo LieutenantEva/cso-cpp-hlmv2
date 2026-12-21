@@ -1,26 +1,26 @@
 {
- "version": 1,
- "type": "mp",
- "model": "models/v_balrog11.mdl",
- "source": "mp.dll x64 (build 10977, idb copy): CBalrog11 reload (vtable 0x181D23A48 slots 168 and 382) sub_18135F6B0 calls the shared shotgun reload sub_181958D60 with the animation 4 (insert) when [this+0x210] != 0, else 6 (start_reload), and its own sample \"weapons/balrog11_insert.wav\"; unlike CXM1014 (sub_181662D10, \"\" -> random reload1/reload3, animations 3 / 5) the sample is passed, so it plays as is.",
- "sequenceEffects": [
-  {
-   "sequences": [
-    "insert"
-   ],
-   "everyLoop": true,
-   "steps": [
-    {
-     "sound": "weapons/balrog11_insert.wav",
-     "channel": 3,
-     "attenuation": 0.8,
-     "pitch": [
-      85,
-      116
-     ],
-     "note": "Server weapon code (mp.dll sub_181958D60, state 1 of the shotgun reload): EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/balrog11_insert.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)) sent just before the insert animation (same step as xm1014, which picks reload1/reload3 instead)"
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977, idb copy): CBalrog11 reload (vtable 0x181D23A48 slots 168 and 382) sub_18135F6B0 calls the shared shotgun reload sub_181958D60 with the animation 4 (insert) when [this+0x210] != 0, else 6 (start_reload), and its own sample \"weapons/balrog11_insert.wav\"; unlike CXM1014 (sub_181662D10, \"\" -> random reload1/reload3, animations 3 / 5) the sample is passed, so it plays as is."
+  },
+  "models": {
+    "models/v_balrog11.mdl": {
+      "effects": [
+        {
+          "sequence": "insert",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181958D60, state 1 of the shotgun reload): EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/balrog11_insert.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)) sent just before the insert animation (same step as xm1014, which picks reload1/reload3 instead)",
+              "type": "sound",
+              "path": "weapons/balrog11_insert.wav",
+              "channel": 3,
+              "pitch": [85, 116]
+            }
+          ]
+        }
+      ]
     }
-   ]
   }
- ]
 }

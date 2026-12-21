@@ -1,273 +1,239 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "skull2 (CSkull2 / CY24S2Skull2, weapon id 312 (skull2), 581 (y24s2skull2))",
-  "source": "client.dll x64 (build 10977): CSkull2 / CY24S2Skull2 precache (slot 4) sub_180CE91B0 (skull2-1.wav, events \"skull2AMode\", \"skull2B_left\", \"skull2B_right\", pshell.mdl; the Y24S2 class has its own slot 4 sub_180E48360) and fire (slot 166 sub_180CE9250 (the same for both classes)); fire handler sub_180F37AD0 / sub_180F38040 / sub_180F385C0 (dispatcher sub_180F56FA0): A mode (shoot1, animation 3): three gunsmoke puffs from attachment 0, no shell, skull2-1.wav (attenuation 0.6); B mode, left (animation 7, or 9 on the last round) and right (10, or 12 on the last): three puffs from attachment 0 (left) / 1 (right), pshell.mdl ejected from attachment 2 / 3 (EV_EjectBrass sound type 1, spin 5, velocity * 0.75, +25 to the vertical speed), skull2-1.wav (attenuation 0.8); every shot a trace (sub_180EDAE80, type 27, 2 rays). The y24s2skull2 (581) has no model of its own in the archives, so it joins this json. Weapon id = Item.csv skull2; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "weaponIds": [
-    312,
-    581
-  ],
-  "variables": {
-    "mode": {
-      "note": "which fire event: skull2AMode = shoot1 (animation 3, sub_180F37AD0), skull2B_left = shoot_left* (7-9, sub_180F38040), skull2B_right = shoot_right* (10-12, sub_180F385C0)",
-      "default": "skull2AMode",
-      "values": [
-        "skull2AMode",
-        "skull2B_left",
-        "skull2B_right"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSkull2 / CY24S2Skull2 precache (slot 4) sub_180CE91B0 (skull2-1.wav, events \"skull2AMode\", \"skull2B_left\", \"skull2B_right\", pshell.mdl; the Y24S2 class has its own slot 4 sub_180E48360) and fire (slot 166 sub_180CE9250 (the same for both classes)); fire handler sub_180F37AD0 / sub_180F38040 / sub_180F385C0 (dispatcher sub_180F56FA0): A mode (shoot1, animation 3): three gunsmoke puffs from attachment 0, no shell, skull2-1.wav (attenuation 0.6); B mode, left (animation 7, or 9 on the last round) and right (10, or 12 on the last): three puffs from attachment 0 (left) / 1 (right), pshell.mdl ejected from attachment 2 / 3 (EV_EjectBrass sound type 1, spin 5, velocity * 0.75, +25 to the vertical speed), skull2-1.wav (attenuation 0.8); every shot a trace (sub_180EDAE80, type 27, 2 rays). The y24s2skull2 (581) has no model of its own in the archives, so it joins this json. Weapon id = Item.csv skull2; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index."
+  },
+  "models": {
+    "models/v_skull2.mdl": {
+      "note": "skull2 (CSkull2 / CY24S2Skull2, weapon id 312 (skull2), 581 (y24s2skull2))",
+      "gameId": [312, 581],
+      "variables": {
+        "mode": {
+          "note": "which fire event: skull2AMode = shoot1 (animation 3, sub_180F37AD0), skull2B_left = shoot_left* (7-9, sub_180F38040), skull2B_right = shoot_right* (10-12, sub_180F385C0)",
+          "values": [
+            {
+              "value": "skull2AMode",
+              "name": "skull2AMode",
+              "isDefault": true
+            },
+            {
+              "value": "skull2B_left",
+              "name": "skull2B_left"
+            },
+            {
+              "value": "skull2B_right",
+              "name": "skull2B_right"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_left*",
+              "value": "skull2B_left"
+            },
+            {
+              "sequence": "shoot_right*",
+              "value": "skull2B_right"
+            },
+            {
+              "sequence": "shoot1",
+              "value": "skull2AMode"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shoot_left*",
-          "value": "skull2B_left"
+          "note": "sub_180F37AD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))",
+          "name": "skull2AMode",
+          "when": { "mode": "skull2AMode" },
+          "type": "sound",
+          "path": "weapons/skull2-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
         },
         {
-          "label": "shoot_right*",
-          "value": "skull2B_right"
+          "note": "sub_180F38040: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "skull2B_left",
+          "when": { "mode": "skull2B_left" },
+          "type": "sound",
+          "path": "weapons/skull2-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
         },
         {
-          "label": "shoot1",
-          "value": "skull2AMode"
+          "note": "sub_180F385C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))",
+          "name": "skull2B_right",
+          "when": { "mode": "skull2B_right" },
+          "type": "sound",
+          "path": "weapons/skull2-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180F38040: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only (the right offset is a fixed constant -16: no cl_righthand test)",
+          "name": "skull2B_left",
+          "when": { "mode": "skull2B_left" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 2,
+          "side": 1,
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F385C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only (the right offset is a fixed constant +16: no cl_righthand test)",
+          "name": "skull2B_right",
+          "when": { "mode": "skull2B_right" },
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "attachment": 3,
+          "side": -1,
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
+        },
+        {
+          "note": "sub_180F37AD0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "skull2AMode",
+          "when": { "mode": "skull2AMode" },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F38040, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "skull2B_left",
+          "when": { "mode": "skull2B_left" },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F385C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "skull2B_right",
+          "when": { "mode": "skull2B_right" },
+          "type": "smoke",
+          "attachment": 1,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 0, event 5001, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_left1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_left2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_leftlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_right1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"11\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_right2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot_rightlast",
+          "overrideEventIndex": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 3,
+          "sequence": "shoot_empty"
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "skull2AMode",
-      "sample": "weapons/skull2-1.wav",
-      "when": {
-        "mode": "skull2AMode"
-      },
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F37AD0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "skull2B_left",
-      "sample": "weapons/skull2-1.wav",
-      "when": {
-        "mode": "skull2B_left"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F38040: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "skull2B_right",
-      "sample": "weapons/skull2-1.wav",
-      "when": {
-        "mode": "skull2B_right"
-      },
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F385C0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "skull2B_left",
-      "model": "models/pshell.mdl",
-      "attachment": 2,
-      "side": 1,
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180F38040: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only (the right offset is a fixed constant -16: no cl_righthand test)",
-      "when": {
-        "mode": "skull2B_left"
-      }
-    },
-    {
-      "event": "skull2B_right",
-      "model": "models/pshell.mdl",
-      "attachment": 3,
-      "side": -1,
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180F385C0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 3, velocity * 0.75 and 25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only (the right offset is a fixed constant +16: no cl_righthand test)",
-      "when": {
-        "mode": "skull2B_right"
-      }
-    }
-  ],
-  "smoke": [
-    {
-      "event": "skull2AMode",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F37AD0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
-      "when": {
-        "mode": "skull2AMode"
-      }
-    },
-    {
-      "event": "skull2B_left",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F38040, when byte_182D1E8F8 == 1 (the gunsmoke command)",
-      "when": {
-        "mode": "skull2B_left"
-      }
-    },
-    {
-      "event": "skull2B_right",
-      "attachment": 1,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F385C0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
-      "when": {
-        "mode": "skull2B_right"
-      }
-    }
-  ],
-  "emptySequences": [
-    "shoot_empty"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shoot_left1",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_left2",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_leftlast",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_right1",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_right2",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"11\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot_rightlast",
-      "event": 1,
-      "note": "frame 0, event 5021, option \"21\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

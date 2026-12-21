@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CStarChaserSR / CStarChaserSRZhc precache (slot 4) sub_180D43F00 (starchasersr-1.wav, starchasersr_idle.wav, starchasersr_exp.wav, the ef_starchasersr sprites, event \"starchasersr\"; the Zhc class lists the same functions) and fire (slot 166 sub_180D43FA0 -> sub_180D47190); fire handler sub_180F3BDC0 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2; three gunsmoke puffs; no shell; starchasersr-1.wav every shot (attenuation 0.4). A shot trace follows (sub_180EDAE80, type 87). The star / line / explosion sprites (ef_starchasersr*.spr) and starchasersr_exp.wav belong to the shot entity (not modelled). The Zhc class has no model of its own. The zoom (slot 167, zoom.wav) is a client command. Weapon id = Item.csv starchasersr; no HUD_StudioEvent weapon-id branch. Not on the view model (verified 2026-12-22): sprites/ef_starchasersr_star.spr / ef_starchasersr_line.spr are the tracer drawn by sub_180ED0430 from the shot to the hit point."
+  },
+  "models": {
+    "models/v_starchasersr.mdl": {
+      "note": "starchasersr (CStarChaserSR / CStarChaserSRZhc, weapon id 388 (starchasersr), 742 (starchasersrzhc))",
+      "gameId": [388, 742],
+      "events": [
+        {
+          "note": "sub_180F3BDC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "starchasersr",
+          "type": "sound",
+          "path": "weapons/starchasersr-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F3BDC0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "starchasersr",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

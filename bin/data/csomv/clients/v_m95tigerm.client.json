@@ -1,0 +1,150 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM95TigerM vtable 0x181C1E078 (subclass of CM95Tiger), precache (slot 4) sub_180C693D0 (sub_180C67EE0 of the base class, then event \"m95tigerm\", ef_m95tigerm*.mdl / *.spr, m95tigerm_idle.wav, m95tigerm-2_ghost.wav, m95tigerm-1.wav) and fire (slot 166 sub_180C67FF0, the base class one); fire handler sub_180F1F880 (dispatcher sub_180F56FA0), the same code as the base class's \"m95tiger\" handler with m95tigerm-1.wav: bparam1 (a1 + 64) set = the net shot: animation 5 (shoot_net) for the local player and m95tiger-2.wav (attenuation 0.28, pitch 94 + RandomLong(0,15)), nothing else. Otherwise animation 1 (shoot), body argument 2; three gunsmoke puffs from attachment 0 (this+3244); no shell; m95tigerm-1.wav (attenuation 0.28, pitch 94 + RandomLong(0,15)). A shot trace follows (sub_180EDAE80, range 8192, type 96). A laserbeam.spr beam (effects api +560, flags |= 0x4C) is drawn from the muzzle to the trace end (not modelled), and when the weapon-state check (vfunc +800) returns 53 a UI call (+352) is made (not a view model effect). Slot 234 (sub_180C68EE0, called from the think sub_180C66E90 when the ghost mode changes, and from the deploy) puts the eye sprite on attachment 3: ISharedDataMgr vfunc +1680 (hw.dll sub_180910070, type 0) with scale 10 / 1000 (24 / 1000 in the ghost mode), 15 fps, flags 9, life 0. The deploy (sub_180C694C0, id 451) stores m95tigerm_idle.wav with sub_180F55D10 (interval 13.0 s, repeat); the think starts it (vfunc +1176) only in the ghost mode and stops it (+1192) when the mode ends. m95tigerm-2_ghost.wav and the ef_m95tigerm_net / nethit / scratch / start sprites and models belong to the server's tiger entity (mp.dll sub_181213DC0 / sub_181211D50), not to the view model. The reload / draw sounds and the shoot_net sounds (shoot_net1.wav / shoot_net2.wav) are mdl events; shoot_net's muzzle event is 5001. Weapon id = Item.csv m95tigerm 451; no HUD_StudioEvent weapon-id branch. Server ghost shot (verified 2026-12-22): sub_181211D50 (mp.dll) plays m95tigerm-2_ghost.wav at the ghost's hit (m95tiger-3.wav for weapon id 29), an entity sound."
+  },
+  "models": {
+    "models/v_m95tigerm.mdl": {
+      "note": "m95 tiger m (CM95TigerM, weapon id 451)",
+      "gameId": [451],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"m95tigerm\" event: set = the net shot (shoot_net, sent by the client fire sub_180C67FF0 of the base class CM95Tiger: bparam1 1, bparam2 0), m95tiger-2.wav; 0 = the shot (shoot), m95tigerm-1.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot_net"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_net",
+              "value": 1
+            },
+            {
+              "sequence": "shoot",
+              "value": 0
+            }
+          ]
+        },
+        "ghost": {
+          "note": "this+604 / 10 (the ghost mode, set and cleared by the weapon code sub_180C68660 / sub_180C688C0): 0 = normal (ef_m95tigerm_eye1.spr on the view model, scale 0.01), 1 = ghost (ef_m95tigerm_eye2.spr, scale 0.024; the idle loop m95tigerm_idle.wav plays while the ghost mode is on)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "ghost"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F1F880: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15))",
+          "name": "m95tigerm",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/m95tigerm-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
+        },
+        {
+          "note": "sub_180F1F880: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15))",
+          "name": "m95tigerm",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/m95tiger-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
+        },
+        {
+          "note": "sub_180F1F880, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m95tigerm",
+          "when": { "bparam1": 0 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "note": "the sprite is made by the think after the deploy and again at each ghost mode change; the viewer makes it with the draw",
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "sub_180C68EE0 (slot 234), normal mode: +1680 sprite on attachment 3, scale 10 / 1000, 15 fps, flags 9, life 0 (until the attach effects are removed)",
+              "when": { "ghost": 0 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_m95tigerm_eye1.spr",
+              "attachment": 3,
+              "sizeScale": 0.01,
+              "fps": 15,
+              "flags": 9
+            },
+            {
+              "note": "sub_180C68EE0 (slot 234), ghost mode: +1680 sprite on attachment 3, scale 24 / 1000, 15 fps, flags 9, life 0",
+              "when": { "ghost": 1 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_m95tigerm_eye2.spr",
+              "attachment": 3,
+              "sizeScale": 0.024,
+              "fps": 15,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "sequence": ["draw", "idle", "shoot", "reloadA", "reloadB", "shoot_net"],
+          "steps": [
+            {
+              "note": "sub_180C694C0 (deploy) sub_180F55D10(m95tigerm_idle.wav, 13.0, repeat); started by the think sub_180C66E90 (vfunc +1176) only while the ghost mode is on",
+              "when": { "ghost": 1 },
+              "type": "sound",
+              "path": "weapons/m95tigerm_idle.wav",
+              "mode": 1,
+              "loopInterval": 13.0,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

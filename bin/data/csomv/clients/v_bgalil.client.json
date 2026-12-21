@@ -1,64 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "battle galil (CBGalil, weapon id 210)",
-  "source": "client.dll x64 (build 10977): CBGalil precache (slot 4) sub_18081C9C0 (galil-1.wav, galil-2.wav, rshell.mdl; event \"galil\") and fire (slot 166 sub_18081CA20 -> sub_18081C240); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CGalil vtable 0x181CEA478, precache (slot 4) sub_181001DA0 (v_galil.mdl, w_galil.mdl, galil-1.wav, galil-2.wav, rshell.mdl, event \"galil\"); fire handler sub_180F057E0 (dispatcher sub_180F56FA0; a second registration sub_180EED440 is a thunk to it) plays fire animation 3 + RandomLong(0,2). Event \"galilcraft\" (sub_180F05C60) belongs to the galilcraft class, not this one. Weapon id = Item.csv bgalil 210; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    210
-  ],
-  "variables": {
-    "pick": {
-      "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays galil-1.wav, 0 galil-2.wav",
-      "random": [
-        0,
-        1
-      ]
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBGalil precache (slot 4) sub_18081C9C0 (galil-1.wav, galil-2.wav, rshell.mdl; event \"galil\") and fire (slot 166 sub_18081CA20 -> sub_18081C240); it plays the same fire event as the base weapon, so the data is the base weapon's. Base data: CGalil vtable 0x181CEA478, precache (slot 4) sub_181001DA0 (v_galil.mdl, w_galil.mdl, galil-1.wav, galil-2.wav, rshell.mdl, event \"galil\"); fire handler sub_180F057E0 (dispatcher sub_180F56FA0; a second registration sub_180EED440 is a thunk to it) plays fire animation 3 + RandomLong(0,2). Event \"galilcraft\" (sub_180F05C60) belongs to the galilcraft class, not this one. Weapon id = Item.csv bgalil 210; no HUD_StudioEvent weapon-id branch."
   },
-  "sounds": [
-    {
-      "event": "galil",
-      "sample": "weapons/galil-1.wav",
-      "when": {
+  "models": {
+    "models/v_bgalil.mdl": {
+      "note": "battle galil (CBGalil, weapon id 210)",
+      "gameId": [210],
+      "variables": {
         "pick": {
-          "!=": 0
+          "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays galil-1.wav, 0 galil-2.wav",
+          "values": [
+            {
+              "value": [0, 1],
+              "name": "random"
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "galil",
-      "sample": "weapons/galil-2.wav",
-      "when": {
-        "pick": 0
-      },
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))"
+      "events": [
+        {
+          "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "galil",
+          "when": { "pick": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/galil-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F057E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "galil",
+          "when": { "pick": 0 },
+          "type": "sound",
+          "path": "weapons/galil-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F057E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "galil",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        }
+      ]
     }
-  ],
-  "shells": [
-    {
-      "event": "galil",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180F057E0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ]
+  }
 }

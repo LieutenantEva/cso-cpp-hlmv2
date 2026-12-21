@@ -1,83 +1,63 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "gold deagle (CDEAGLEG, CDEAGLEGZhc; weapon ids 56, 653)",
-  "source": "client.dll x64 (build 10977): CDEAGLEG vtable 0x181CE04D0 and CDEAGLEGZhc vtable 0x181CE0B58 share precache (slot 4) sub_180FD1030 (deagle-1.wav, deagle-2.wav, pshell.mdl, event \"deagle_g\"); fire handler sub_180EFE210 (dispatcher sub_180F56FA0), no weapon-id branches. Weapon ids = Item.csv DeserteagleG 56, DeserteagleGZHC 653; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    56,
-    653
-  ],
-  "sounds": [
-    {
-      "event": "deagle_g",
-      "sample": "weapons/deagle-1.wav",
-      "channel": 1,
-      "attenuation": 0.6,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EFE210: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "deagle_g",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 5,
-      "velocityScale": 0.75,
-      "upAdd": 25,
-      "note": "sub_180EFE210: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "deagle_g",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDEAGLEG vtable 0x181CE04D0 and CDEAGLEGZhc vtable 0x181CE0B58 share precache (slot 4) sub_180FD1030 (deagle-1.wav, deagle-2.wav, pshell.mdl, event \"deagle_g\"); fire handler sub_180EFE210 (dispatcher sub_180F56FA0), no weapon-id branches. Weapon ids = Item.csv DeserteagleG 56, DeserteagleGZHC 653; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_g_deagle.mdl": {
+      "note": "gold deagle (CDEAGLEG, CDEAGLEGZhc; weapon ids 56, 653)",
+      "gameId": [56, 653],
+      "precacheOnly": ["weapons/deagle-2.wav"],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180EFE210: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.6, pitch 94 + RandomLong(0,15))",
+          "name": "deagle_g",
+          "type": "sound",
+          "path": "weapons/deagle-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.6
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180EFE210: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +25 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "deagle_g",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 5,
+          "velocityScale": 0.75,
+          "upAdd": 25
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180EFE210, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "deagle_g",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EFE210, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/deagle-2.wav"
-  ]
+  }
 }

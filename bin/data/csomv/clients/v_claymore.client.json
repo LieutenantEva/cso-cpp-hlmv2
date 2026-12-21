@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CClaymore precache (slot 4) sub_1808CAED0 (w_claymore_laser.mdl, p_claymore.mdl, p_claymore_trigger.mdl, the entity name \"claymore_bomb\"; no event, no sample) and fire (slot 166 sub_1808CAF10 (animation 1 (shoot) only, with the mine entity)); fire handler sub_1808CAF10 (dispatcher sub_180F56FA0): the weapon registers no fire event: the client fire only plays animation 1 (shoot) and the server places the mine entity (claymore_bomb, claymore_exp.wav are the entity's). The shoot / trigger / draw sounds are mdl events; the trigger_* sequences (trigger on / off) and the draw variants are state changes with no effect of their own. Weapon id = Item.csv claymore; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_claymore.mdl": {
+      "note": "claymore (CClaymore, weapon id 392)",
+      "gameId": [392]
+    }
+  }
+}

@@ -1,64 +1,54 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "pgmb (CPgmb, weapon id 576)",
-  "source": "client.dll x64 (build 10977): CPgmb precache (slot 4) sub_180B95690 (pgm-1.wav, pgm_clipin.wav, pgm_clipout.wav, zoom.wav, rshell_big.mdl, event \"hecate2\"; CPgmb's slot 4 sub_180AE2450 is a thunk to it) and fire (slot 166 sub_180B95710 (shared with CHecate2)); fire handler sub_180F0AA40 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2; three gunsmoke puffs; no shell although rshell_big.mdl is precached; pgm-1.wav every shot (attenuation 0.28). A shot trace follows (sub_180EDAE80, type 20, 5 rays). CPgmb has its own model v_pgmb.mdl (lstrike/common, same sequences and events as v_pgm) and plays the same \"hecate2\" fire event as CHecate2. Weapon id = Item.csv pgm; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    576
-  ],
-  "sounds": [
-    {
-      "event": "hecate2",
-      "sample": "weapons/pgm-1.wav",
-      "channel": 1,
-      "attenuation": 0.28,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0AA40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "hecate2",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPgmb precache (slot 4) sub_180B95690 (pgm-1.wav, pgm_clipin.wav, pgm_clipout.wav, zoom.wav, rshell_big.mdl, event \"hecate2\"; CPgmb's slot 4 sub_180AE2450 is a thunk to it) and fire (slot 166 sub_180B95710 (shared with CHecate2)); fire handler sub_180F0AA40 (dispatcher sub_180F56FA0): fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2; three gunsmoke puffs; no shell although rshell_big.mdl is precached; pgm-1.wav every shot (attenuation 0.28). A shot trace follows (sub_180EDAE80, type 20, 5 rays). CPgmb has its own model v_pgmb.mdl (lstrike/common, same sequences and events as v_pgm) and plays the same \"hecate2\" fire event as CHecate2. Weapon id = Item.csv pgm; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_pgmb.mdl": {
+      "note": "pgmb (CPgmb, weapon id 576)",
+      "gameId": [576],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F0AA40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "hecate2",
+          "type": "sound",
+          "path": "weapons/pgm-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.5,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 80,
-          "scale": 0.45,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F0AA40, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "hecate2",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F0AA40, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

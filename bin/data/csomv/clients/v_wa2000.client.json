@@ -1,82 +1,65 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "wa2000 (CWA2000, weapon id 98)",
-  "source": "client.dll x64 (build 10977): CWA2000 vtable 0x181C7C2E8, precache (slot 4) sub_18118FB10 (wa2000-1.wav, zoom.wav, rshell.mdl, event \"wa2000\"); fire handler sub_180F47EF0 (dispatcher sub_180F56FA0) plays wa2000-1.wav (attenuation 0.4) and fire animation 1 (shoot); rshell.mdl from attachment 1 with right offset -10 / forward 20 for cl_righthand 0 and +10 / forward 17 otherwise (the forward difference is not modelled), velocity x1.5 -50. Weapon id = Item.csv wa2000 98 (wa2000desert 552 has its own model); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    98
-  ],
-  "sounds": [
-    {
-      "event": "wa2000",
-      "sample": "weapons/wa2000-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F47EF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "wa2000",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 17,
-      "velocityScale": 1.5,
-      "upAdd": -50,
-      "note": "sub_180F47EF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "wa2000",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CWA2000 vtable 0x181C7C2E8, precache (slot 4) sub_18118FB10 (wa2000-1.wav, zoom.wav, rshell.mdl, event \"wa2000\"); fire handler sub_180F47EF0 (dispatcher sub_180F56FA0) plays wa2000-1.wav (attenuation 0.4) and fire animation 1 (shoot); rshell.mdl from attachment 1 with right offset -10 / forward 20 for cl_righthand 0 and +10 / forward 17 otherwise (the forward difference is not modelled), velocity x1.5 -50. Weapon id = Item.csv wa2000 98 (wa2000desert 552 has its own model); no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_wa2000.mdl": {
+      "note": "wa2000 (CWA2000, weapon id 98)",
+      "gameId": [98],
+      "precacheOnly": ["weapons/zoom.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            35,
-            35,
-            35
-          ],
-          "framerate": 35
+          "note": "sub_180F47EF0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "wa2000",
+          "type": "sound",
+          "path": "weapons/wa2000-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.35,
-          "color": [
-            30,
-            30,
-            30
-          ],
-          "framerate": 35
+          "note": "sub_180F47EF0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only",
+          "name": "wa2000",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
         },
         {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.3,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F47EF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "wa2000",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F47EF0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/zoom.wav"
-  ]
+  }
 }

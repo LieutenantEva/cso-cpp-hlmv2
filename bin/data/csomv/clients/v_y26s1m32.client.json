@@ -1,16 +1,20 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "y26s1m32 (CY26S1M32, weapon id 729)",
-  "source": "client.dll x64 (build 10977): models/v_y26s1m32.mdl (lstrike/common) is not named in client.dll (the server sets it); its class CY26S1M32 (vtable 0x181CB9930) precache sub_180E74AF0 calls the m32 precache sub_1810AD4F0 (m32-1.wav, event \"m32\") and adds y26s1m32_idle.wav, y26s1m32-1.wav, y26s1m32-2_loop.wav, y26s1m32-2_end.wav, sprites/ef_y26s1m32_xbeam.spr and the events \"y26s1m32_rocket\" / \"y26s1m32_mine\" (registered by name, no client handler); its fire (slot 166) is CM32's sub_1810ACF30, so the \"m32\" event: fire handler sub_180F1B6E0 (dispatcher sub_180F56FA0) only plays fire animation 1 (shoot1) when bparam1 > 0, else 2 (shoot2); no sound, shell or smoke. bparam1 is the clip after the shot (the client fire sub_1810ACF30 passes [this+0x1F8] to PLAYBACK_EVENT, read from the disassembly), so shoot2 is the shot that empties the clip; the viewer plays the chosen sequence. m32-1.wav is precached but played by the server. In mp.dll CY26S1M32's grenade spawn (slot 208, where CM32 plays m32-1.wav) is the empty sub_180864440 and its attack sub_1816C0050 only sets the animations, so its primary shot spawns nothing and plays no sound in this build (y26s1m32-1.wav is only precached; the server think sub_1816BFD30 plays y26s1m32_idle.wav, -2_loop.wav and -2_end.wav for the B mode). Weapon id = Item.csv y26s1m32 729; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    729
-  ],
-  "precacheOnly": [
-    "weapons/m32-1.wav",
-    "weapons/y26s1m32_idle.wav",
-    "weapons/y26s1m32-1.wav",
-    "weapons/y26s1m32-2_loop.wav",
-    "weapons/y26s1m32-2_end.wav"
-  ]
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): models/v_y26s1m32.mdl (lstrike/common) is not named in client.dll (the server sets it); its class CY26S1M32 (vtable 0x181CB9930) precache sub_180E74AF0 calls the m32 precache sub_1810AD4F0 (m32-1.wav, event \"m32\") and adds y26s1m32_idle.wav, y26s1m32-1.wav, y26s1m32-2_loop.wav, y26s1m32-2_end.wav, sprites/ef_y26s1m32_xbeam.spr and the events \"y26s1m32_rocket\" / \"y26s1m32_mine\" (registered by name, no client handler); its fire (slot 166) is CM32's sub_1810ACF30, so the \"m32\" event: fire handler sub_180F1B6E0 (dispatcher sub_180F56FA0) only plays fire animation 1 (shoot1) when bparam1 > 0, else 2 (shoot2); no sound, shell or smoke. bparam1 is the clip after the shot (the client fire sub_1810ACF30 passes [this+0x1F8] to PLAYBACK_EVENT, read from the disassembly), so shoot2 is the shot that empties the clip; the viewer plays the chosen sequence. m32-1.wav is precached but played by the server. In mp.dll CY26S1M32's grenade spawn (slot 208, where CM32 plays m32-1.wav) is the empty sub_180864440 and its attack sub_1816C0050 only sets the animations, so its primary shot spawns nothing and plays no sound in this build (y26s1m32-1.wav is only precached; the server think sub_1816BFD30 plays y26s1m32_idle.wav, -2_loop.wav and -2_end.wav for the B mode). Weapon id = Item.csv y26s1m32 729; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y26s1m32.mdl": {
+      "note": "y26s1m32 (CY26S1M32, weapon id 729)",
+      "gameId": [729],
+      "precacheOnly": [
+        "weapons/m32-1.wav",
+        "weapons/y26s1m32_idle.wav",
+        "weapons/y26s1m32-1.wav",
+        "weapons/y26s1m32-2_loop.wav",
+        "weapons/y26s1m32-2_end.wav"
+      ]
+    }
+  }
 }

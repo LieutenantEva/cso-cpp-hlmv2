@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CGuillotineEx vtable 0x181D87128: primary fire slot 166 sub_180FD0560 (spawns the guillotineExAmmo blade, animation 2 shoot), secondary fire slot 167 sub_180FD1650 (guillotineex_projectile2.mdl blade, animation 2 shoot while the clip this+504 > 0, else 7 shoot_empty); precache (slot 4) sub_180FD0430; deploy slot 108 sub_180FCF100 sends the idle sample as user message 79 (idle2 when [player+308] is set). Idle sound (verified 2026-12-22): sub_180FD0190, called from the think, plays through sub_181920A00(player, channel 0, sample, volume, attenuation 0.8, flags 0, pitch 100) guillotineex_idle1.wav every 1.75 s while [player+308] is 0 (the blade is in hand) and guillotineex_idle2.wav every 3.5 s otherwise; the deploy (slot 108) and the catch (slot 167 / the blade's return) restart it. The timer does not follow the animations; the json pairs idle1 with idle / draw / catch and idle2 with idle_empty / draw_empty / lost (ASSUMED from the animation names). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/guillotineex_shoot-1_exp.wav (mp.dll sub_180FCEAA0); weapons/guillotineex_shoot-2_exp.wav (mp.dll sub_180FCD190)."
+  },
+  "models": {
+    "models/v_guillotineex.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (primary fire, slot 166 sub_180FD0560): once the blade entity is spawned it calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/guillotineex_shoot_1_start.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100). The secondary fire also uses animation 2 when the clip is not empty, so a sequence cannot tell the two apart there; the primary sample is taken for shoot.",
+              "type": "sound",
+              "path": "weapons/guillotineex_shoot_1_start.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_empty",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (secondary fire, slot 167 sub_180FD1650): the second blade is spawned and weapons/guillotineex_shoot-2.wav plays (channel 1, attenuation 0.8, pitch 100); the animation is 7 shoot_empty when the clip (this+504) is empty, so shoot_empty is the sequence that identifies the secondary fire.",
+              "type": "sound",
+              "path": "weapons/guillotineex_shoot-2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "catch",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "The blade is caught (animation catch): weapons/guillotineex_shoot-1_end.wav plays (channel 1, attenuation 0.8, pitch 100 taken; volume not decoded).",
+              "type": "sound",
+              "path": "weapons/guillotineex_shoot-1_end.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": ["draw", "idle", "catch"],
+          "steps": [
+            {
+              "note": "the other idle sound stops",
+              "type": "sound",
+              "path": ["weapons/guillotineex_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180FD0190: every 1.75 s (this+828 = time + 1.75) while the blade is in hand",
+              "type": "sound",
+              "path": "weapons/guillotineex_idle1.wav",
+              "mode": 1,
+              "loopInterval": 1.75,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["draw_empty", "idle_empty", "lost"],
+          "steps": [
+            {
+              "note": "the other idle sound stops",
+              "type": "sound",
+              "path": ["weapons/guillotineex_idle1.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180FD0190: every 3.5 s while the blade is out ([player+308] set)",
+              "type": "sound",
+              "path": "weapons/guillotineex_idle2.wav",
+              "mode": 1,
+              "loopInterval": 3.5,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

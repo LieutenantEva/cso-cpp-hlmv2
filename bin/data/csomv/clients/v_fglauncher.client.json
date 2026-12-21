@@ -1,26 +1,29 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "fg launcher (CFGLauncher weapon id 196, CFGLauncherZhc 669)",
-  "source": "client.dll x64 (build 10977): CFGLauncher and CFGLauncherZhc share precache (slot 4) sub_180FE4200 (fglauncher-1.wav, event \"fglauncher\", and the \"fglauncher_rocket\" precache call) and fire (slot 166 sub_180FE4250 -> sub_180FE8430, PlaybackEvent call disassembly: bparam1 = [this+0x1F8] (the remaining clip, not read by the handler), bparam2 = 0); fire handler sub_180F02550 (dispatcher sub_180F56FA0): for the local player it only bumps the view frame counter and plays fire animation 1 (shoot, body argument 2). It plays no sound and has no shell or smoke: the fire sound comes from the server weapon code (mp.dll sub_1813BDD20, see servers/v_fglauncher.server.json), and the rocket is a separate entity. Weapon ids = Item.csv fglauncher 196, fglauncherzhc 669; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    196,
-    669
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64) of the \"fglauncher\" event = [this+0x1F8], the rounds left in the clip after this shot (sub_180FE8430 decrements it first; the handler does not read it, the server fire sub_1813BDD20 plays the fire sound only while it is not 0)",
-      "default": 1,
-      "values": [
-        {
-          "value": 0,
-          "label": "last round (silent)"
-        },
-        {
-          "value": 1,
-          "label": "rounds left"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFGLauncher and CFGLauncherZhc share precache (slot 4) sub_180FE4200 (fglauncher-1.wav, event \"fglauncher\", and the \"fglauncher_rocket\" precache call) and fire (slot 166 sub_180FE4250 -> sub_180FE8430, PlaybackEvent call disassembly: bparam1 = [this+0x1F8] (the remaining clip, not read by the handler), bparam2 = 0); fire handler sub_180F02550 (dispatcher sub_180F56FA0): for the local player it only bumps the view frame counter and plays fire animation 1 (shoot, body argument 2). It plays no sound and has no shell or smoke: the fire sound comes from the server weapon code (mp.dll sub_1813BDD20, see servers/v_fglauncher.server.json), and the rocket is a separate entity. Weapon ids = Item.csv fglauncher 196, fglauncherzhc 669; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_fglauncher.mdl": {
+      "note": "fg launcher (CFGLauncher weapon id 196, CFGLauncherZhc 669)",
+      "gameId": [196, 669],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"fglauncher\" event = [this+0x1F8], the rounds left in the clip after this shot (sub_180FE8430 decrements it first; the handler does not read it, the server fire sub_1813BDD20 plays the fire sound only while it is not 0)",
+          "values": [
+            {
+              "value": 0,
+              "name": "last round (silent)"
+            },
+            {
+              "value": 1,
+              "name": "rounds left",
+              "isDefault": true
+            }
+          ]
         }
-      ]
+      }
     }
   }
 }

@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLaserFistEx vtable 0x181C0B990, precache (slot 4) sub_180C059B0 (calls sub_180C04370) (laserfist_idle / shootA-1 / B1-1 / shootB-1 / shootB_exp.wav, the ef_laserfist charge / laserbeam / laser_explosion sprites, rshell.mdl, the \"laserfist\" event, ef_laserfistex.mdl, the ef_laserfistex laser / charge / charge2 sprites) and fire (slot 166 sub_180C04430, the primary attack, plays animation 3 shootA_loop; the empty shot plays shootA_empty_loop.wav). Fire handler sub_180F124A0 (dispatcher sub_180F56FA0): no animation, no shell, no smoke: for the local player the view muzzle (attachment 6 + a counter that cycles through 8 attachments) is the beam origin; a beam trace to 8192 units and a tempent along it (not modelled), then the shot trace (sub_180EDAE80, range 4096, type 99); laserfist_shootA-1.wav (channel 1, attenuation 0.52, pitch 94 + RandomLong(0,15)) when bparam1 (a1 + 64) is set. The secondary attack (shootB) beam / explosion sprites are drawn by sub_180EDE380 (sprites not modelled); its shootB-1.wav / shootB_exp.wav are in sequenceEffects; laserfist_B1-1.wav is only precached. The idle sound laserfist_idle.wav is played by slot 196 sub_180C05210 (looping, 1.201 s). Weapon id = Item.csv laserfistex 486; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_laserfistex.mdl": {
+      "note": "laserfistex (CLaserFistEx, weapon id 486)",
+      "gameId": [486],
+      "precacheOnly": ["weapons/laserfist_B1-1.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"laserfist\" event: set = the shootA-1.wav sample plays (every shot of shootA_loop)",
+          "values": [
+            {
+              "value": 0,
+              "name": "silent",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootA-1.wav"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA_loop",
+              "value": 1
+            }
+          ]
+        },
+        "mode": {
+          "note": "[pev+308] of the owner entity: the CLaserFistEx weapon mode (1 or 2) that picks the charge sprite pair",
+          "values": [
+            {
+              "value": 1,
+              "name": "charge",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "charge2"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F124A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "laserfist",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/laserfist_shootA-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["shootA_end", "shootA_empty_end"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180C04BC0 / sub_180C04EC0 (the primary attack end / empty end): sub_180EE2450 = the engine StopSound (vfunc +16) on channel 0 for laserfist_shootA_empty_loop.wav; the end sample laserfist_shootA_empty_end.wav is the mdl event",
+              "type": "sound",
+              "path": "weapons/laserfist_shootA_empty_loop.wav",
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180EDE380 (the secondary beam / explosion effect): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 100) at the player",
+              "type": "sound",
+              "path": "weapons/laserfist_shootB-1.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_180EDE380: laserfist_shootB_exp.wav through qword_182C37AB0 (a sound at the beam end, parameters not decoded; played with the shot here)",
+              "type": "sound",
+              "path": "weapons/laserfist_shootB_exp.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "shootB_ready",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180C05AB0 (the CLaserFistEx override of slot 208): picks the sprite pair by the weapon mode ([pev+308] == 1): ISharedDataMgr vfunc +1680 sprite on attachment 4, scale 50 / 1000, 24 fps, flags 57, life 10 = 1.0 s, 0.8 s after the secondary attack",
+              "delay": 0.8,
+              "when": { "mode": 1 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_laserfistex_charge.spr",
+              "attachment": 4,
+              "sizeScale": 0.05,
+              "fps": 24,
+              "flags": 57,
+              "life": 1.0
+            },
+            {
+              "note": "sub_180C05AB0 (the CLaserFistEx override of slot 208): picks the sprite pair by the weapon mode ([pev+308] == 1): ISharedDataMgr vfunc +1680 sprite on attachment 5, scale 50 / 1000, 24 fps, flags 57, life 10 = 1.0 s, 0.8 s after the secondary attack",
+              "delay": 0.8,
+              "when": { "mode": 1 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_laserfistex_charge_left.spr",
+              "attachment": 5,
+              "sizeScale": 0.05,
+              "fps": 24,
+              "flags": 57,
+              "life": 1.0
+            },
+            {
+              "note": "sub_180C05AB0 (the CLaserFistEx override of slot 208): picks the sprite pair by the weapon mode ([pev+308] == 2): ISharedDataMgr vfunc +1680 sprite on attachment 4, scale 50 / 1000, 24 fps, flags 57, life 10 = 1.0 s, 0.8 s after the secondary attack",
+              "delay": 0.8,
+              "when": { "mode": 2 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_laserfistex_charge2.spr",
+              "attachment": 4,
+              "sizeScale": 0.05,
+              "fps": 24,
+              "flags": 57,
+              "life": 1.0
+            },
+            {
+              "note": "sub_180C05AB0 (the CLaserFistEx override of slot 208): picks the sprite pair by the weapon mode ([pev+308] == 2): ISharedDataMgr vfunc +1680 sprite on attachment 5, scale 50 / 1000, 24 fps, flags 57, life 10 = 1.0 s, 0.8 s after the secondary attack",
+              "delay": 0.8,
+              "when": { "mode": 2 },
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_laserfistex_charge_left2.spr",
+              "attachment": 5,
+              "sizeScale": 0.05,
+              "fps": 24,
+              "flags": 57,
+              "life": 1.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

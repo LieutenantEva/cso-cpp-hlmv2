@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CBlockSMG missile form (state bit 4): slot 166 sub_180EB3F40 -> sub_180EB4680 calls sub_180EB26E0 (the shot) and then plays weapon animation 8, 9 or 10 (shoot1-3) by the burst counter (this+704)."
+  },
+  "models": {
+    "models/v_blocksmg2.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2", "shoot3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_180EB26E0, run for every missile shot just before its animation): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, blocksmg2-1.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00. The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/blocksmg2-1.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

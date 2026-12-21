@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CVxlJunkGun slash (vtable 0x181F190B8 slot 167 sub_18161E4E0): a trace in front of the player; a hit (fraction < 1.0) plays slash (3) and vxljunkgun_slash.wav, a miss slash_miss (4) and vxljunkgun_slash_miss.wav. The client sends no event for it."
+  },
+  "models": {
+    "models/v_vxljunkgun.mdl": {
+      "effects": [
+        {
+          "sequence": "slash",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll slot 167 sub_18161E4E0, the slash): on a hit it plays weapon animation 3 (slash) and EMIT_SOUND_DYN(player, CHAN_AUTO 0 (edx = 0), vxljunkgun_slash.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00. The volume argument (xmm3, dword_181BDEA44) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/vxljunkgun_slash.wav"
+            }
+          ]
+        },
+        {
+          "sequence": "slash_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll slot 167 sub_18161E4E0, the slash): on a miss it plays weapon animation 4 (slash_miss) and EMIT_SOUND_DYN(player, CHAN_AUTO 0 (edx = 0), vxljunkgun_slash_miss.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00. The volume argument (xmm3, dword_181BDEA44) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/vxljunkgun_slash_miss.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

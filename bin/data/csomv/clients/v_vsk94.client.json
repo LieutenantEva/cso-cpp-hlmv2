@@ -1,79 +1,64 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "vsk94 (CVSK94, weapon id 40)",
-  "source": "client.dll x64 (build 10977): CVSK94 vtable 0x181D4DED8, precache (slot 4) sub_18118EEE0 (rshell.mdl, event \"vsk94\"); fire handler sub_180F438B0 (dispatcher sub_180F56FA0) plays vsk-1.wav. Weapon id = Item.csv VSK94 40; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    40
-  ],
-  "sounds": [
-    {
-      "event": "vsk94",
-      "sample": "weapons/vsk-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F438B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "vsk94",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 17,
-      "velocityScale": 1.5,
-      "upAdd": -50,
-      "note": "sub_180F438B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "vsk94",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CVSK94 vtable 0x181D4DED8, precache (slot 4) sub_18118EEE0 (rshell.mdl, event \"vsk94\"); fire handler sub_180F438B0 (dispatcher sub_180F56FA0) plays vsk-1.wav. Weapon id = Item.csv VSK94 40; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_vsk94.mdl": {
+      "note": "vsk94 (CVSK94, weapon id 40)",
+      "gameId": [40],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            35,
-            35,
-            35
-          ],
-          "framerate": 35
+          "note": "sub_180F438B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "vsk94",
+          "type": "sound",
+          "path": "weapons/vsk-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
         },
         {
-          "type": 2,
-          "speed": 35,
-          "scale": 0.35,
-          "color": [
-            30,
-            30,
-            30
-          ],
-          "framerate": 35
+          "note": "sub_180F438B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.5 and -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 17); local player only",
+          "name": "vsk94",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 17,
+          "velocityScale": 1.5,
+          "upAdd": -50
         },
         {
-          "type": 2,
-          "speed": 70,
-          "scale": 0.3,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F438B0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "vsk94",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [35, 35, 35],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 35,
+              "colorTint": [30, 30, 30],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 70,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F438B0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

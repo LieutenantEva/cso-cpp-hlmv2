@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSkullAxe: deploy = CKnifeHelperNormal slot 2 via sub_18109C1B0 (draw, row [0] channel 3, volume 0.3; the model also has a draw sound event). Primary slot 7 sub_18144FD50: slash_start (8) and think CKnife::DelayPrimaryAttack; slot 9 sub_181450380: a cone test, body = row [17] (channel 1, pitch 100) then slash1 (1); else a trace: miss = row [2..] (channel 0, pitch 94) then stab_miss (5); world = row [7] (channel 1, pitch 100) then slash1 (1). Secondary slot 8 sub_18144FF10: slash2 (2) and think CKnife::DelaySecondaryAttack; slot 10 sub_181450D60: body = row [12] (channel 1, pitch 100), world = row [7] (channel 1, pitch 100), miss = row [2..] (channel 0, pitch 94), no follow-up animation. The primary results are put on the follow-up sequences (the server starts them with the sound). The think delay comes from the helper's IWeaponProp values (props +2392 / +2488 primary, +2776 / +2872 secondary, by the weapon level), which the game fills at run time; they are in no client file, so the result sound plays when the animation starts."
+  },
+  "models": {
+    "models/v_skullaxe.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 10 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/skullaxe_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary result (slot 9): slash1 follows a hit on a body or the world",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 world: row 10 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 body: row 10 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/skullaxe_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary result (slot 9): stab_miss follows a miss",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 miss: row 10 miss [+2..], channel 0, pitch 94",
+              "type": "sound",
+              "path": ["weapons/skullaxe_slash1.wav", "weapons/skullaxe_slash2.wav", "weapons/skullaxe_miss.wav"],
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary: the delayed result (slot 10)",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 miss: row 10 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/skullaxe_slash1.wav", "weapons/skullaxe_slash2.wav", "weapons/skullaxe_miss.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 world: row 10 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 10 body: row 10 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/skullaxe_hit.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

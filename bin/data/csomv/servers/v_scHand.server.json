@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): ASSUMED: the Normal code plays the row 166 samples (miss soccer/push_miss.wav, world / stab / body soccer/push_hit.wav); the json puts them on push_miss / push by name. Channel 1, pitch 94 (miss) / 100, attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_scHand.mdl": {
+      "effects": [
+        {
+          "note": "ASSUMED: miss",
+          "sequence": "push_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (name-matched): row [2]: row 166 miss [+2..], channel 1, pitch 94",
+              "type": "sound",
+              "path": "soccer/push_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "ASSUMED: hit",
+          "sequence": "push",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "ASSUMED (name-matched): row [17]: row 166 hit [+17..], channel 1, pitch 100",
+              "type": "sound",
+              "path": "soccer/push_hit.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

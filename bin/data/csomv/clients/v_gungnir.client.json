@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGungnir vtable 0x181BEA3F8, precache (slot 4) sub_180B8DDB0 (gungnir_idle / charge_shoot1 / charge_shoot_exp / charge_shoot_exp2 / shoot_B / shoot_B_exp / shoot_loop / shoot_end .wav, the ef_gungnir sprites, gungnir_missile.mdl, event \"gungnir\") and fire (slot 166 sub_180B8DED0); fire handler sub_180F09570 (dispatcher sub_180F56FA0) sets no animation and ejects no shell, no smoke (the server plays the animation); it only plays a sound chosen by iparam1 (a1 + 56): 1 gungnir_shoot_loop.wav (channel 1, attenuation 0.48, pitch 94), 2 stops the shoot_loop sample on channel 1 (engine StopSound vfunc +16) and plays gungnir_shoot_end.wav (attenuation 0.48, pitch 94 + RandomLong(0,15)), 3 gungnir_shoot_B.wav (attenuation 0.48, pitch 94 + RandomLong(0,15)), 4 gungnir_charge_shoot1.wav (attenuation 0.24, pitch 94 + RandomLong(0,15)). shoot_end and charge_shoot have no muzzle event, so shotSequences marks them as shots; shoot_B has two muzzle events (#I81 and #I65) of one shot, the second is in shotSkipEvents. The projectile, the missile and the explosion sprites (ef_gungnir_*.spr, gungnir_*_exp.wav) belong to the shot entities (not modelled). The idle / reload / draw / shoot_B_charge / charge_loop / charge_shoot2 sounds are mdl events. Weapon id = Item.csv gungnir 422; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/gungnir_charge_shoot_exp.wav (client.dll sub_180ED4560); weapons/gungnir_charge_shoot_exp2.wav (client.dll sub_180ED4560); weapons/gungnir_shoot_b_exp.wav (client.dll sub_180ED4560)."
+  },
+  "models": {
+    "models/v_gungnir.mdl": {
+      "note": "gungnir (CGungnir, weapon id 422)",
+      "gameId": [422],
+      "precacheOnly": [
+        "weapons/gungnir_idle.wav",
+        "weapons/gungnir_charge_shoot_exp.wav",
+        "weapons/gungnir_charge_shoot_exp2.wav",
+        "weapons/gungnir_shoot_B_exp.wav"
+      ],
+      "variables": {
+        "mode": {
+          "note": "event_args_t iparam1 (a1 + 56) of the \"gungnir\" event: 1 = the fire loop (shoot_start / shoot_loop), 2 = the fire end (shoot_end, stops the loop sample), 3 = shoot_B, 4 = the charged shot (charge_shoot)",
+          "values": [
+            {
+              "value": 1,
+              "name": "shoot_start / shoot_loop",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "shoot_end"
+            },
+            {
+              "value": 3,
+              "name": "shoot_B"
+            },
+            {
+              "value": 4,
+              "name": "charge_shoot"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_start",
+              "value": 1
+            },
+            {
+              "sequence": "shoot_loop",
+              "value": 1
+            },
+            {
+              "sequence": "shoot_end",
+              "value": 2
+            },
+            {
+              "sequence": "shoot_B",
+              "value": 3
+            },
+            {
+              "sequence": "charge_shoot",
+              "value": 4
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F09570: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94), case 1",
+          "name": "gungnir",
+          "when": { "mode": 1 },
+          "type": "sound",
+          "path": "weapons/gungnir_shoot_loop.wav",
+          "channel": 1,
+          "pitch": 94,
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F09570: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), case 2, after the loop sample is stopped",
+          "name": "gungnir",
+          "when": { "mode": 2 },
+          "type": "sound",
+          "path": "weapons/gungnir_shoot_end.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F09570: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), case 3",
+          "name": "gungnir",
+          "when": { "mode": 3 },
+          "type": "sound",
+          "path": "weapons/gungnir_shoot_B.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F09570: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.24, pitch 94 + RandomLong(0,15)), case 4",
+          "name": "gungnir",
+          "when": { "mode": 4 },
+          "type": "sound",
+          "path": "weapons/gungnir_charge_shoot1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.24
+        },
+        {
+          "note": "shoot_B (frame 0, event 5001, option \"#I65 S0.12 R1 F0 P30 T1 A1 L0 O0 X0\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 6,
+          "overrideEventIndex": 1
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["shoot_end", "charge_shoot"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "shoot_end",
+          "steps": [
+            {
+              "note": "sub_180F09570 case 2: the engine StopSound (vfunc +16) on channel 1 for gungnir_shoot_loop.wav before gungnir_shoot_end.wav plays",
+              "type": "sound",
+              "path": "weapons/gungnir_shoot_loop.wav",
+              "mode": 2,
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

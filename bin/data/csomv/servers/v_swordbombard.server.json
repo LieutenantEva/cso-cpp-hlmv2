@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperSwordBombard: deploy slot 2: draw (4), no helper sound (model draw event). Primary slot 7 sub_18110C6E0: slash_a1 (1) / slash_a2 (2) in turn with weapons/swordbombard_slash_a1 / a2.wav (channel 1, pitch 100), think CKnife::DelayPrimaryAttack (props delay) -> slot 9 sub_18110CAC0: a cone; a body plays nothing (no hit sample is precached, so the json leaves it silent); nothing hit: a trace, world = off_182475178 row [7] weapons/mastercombat_wall.wav (channel 0, pitch 100). Secondary slot 8 sub_18110C8F0: slash_b (3) with weapons/swordbombard-slash_b.wav (channel 1, pitch 100), think -> slot 10: flying swords / explosions (sub_1811153E0 / sub_181115A00), no sound. The skill (sub_181114120): skill_start (5) with weapons/swordbombard_skill.wav and weapons/swordbombard_skill_fx.wav (channel 1, pitch 100); skill (6) / skill_end (7, model sound event). The swordbombard_fly* samples belong to the projectile entities. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_swordbombard.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": "slash_a1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: swordbombard_slash_a1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/swordbombard_slash_a1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 sub_18110CAC0 world (trace) row [7] (props delay): row 79 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash_a2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: swordbombard_slash_a2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/swordbombard_slash_a2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 sub_18110CAC0 world (trace) row [7] (props delay): row 79 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "secondary",
+          "sequence": "slash_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: swordbombard-slash_b.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/swordbombard-slash_b.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "skill",
+          "sequence": "skill_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181114120: swordbombard_skill.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/swordbombard_skill.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181114120 (with targets): swordbombard_skill_fx.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/swordbombard_skill_fx.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

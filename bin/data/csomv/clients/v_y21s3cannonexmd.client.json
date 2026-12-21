@@ -1,0 +1,112 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S3CannonExMD vtable 0x181C8E298: the four cannon classes share the fire code of CY21S3CannonExMA: precache (slot 4) sub_180E1BD40 registers the events \"y21s3cannonexm1\" / \"y21s3cannonexm2\" (handlers sub_180F4CFC0 / sub_180F4CFD0, both = sub_180ED6810(args, sample, 0), dispatcher sub_180F56FA0) and precaches ef_y21s3cannonexmfx.mdl / p_cannonexplo.mdl / ef_y21s3cannonexm_explo.spr and the cannonexplo / cannonexmc-idle / _transform / _reload2 / cannonexma_idle samples; the fire slot 166 sub_180E1BE90 -> sub_180E1CC20 plays event 1 with animation 4 (shoot) or 5 (shootB) while this+604 is 0, 1 or 2, event 2 with animation 7 (reload) when it is 3. sub_180ED6810: the sample (volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)) for every player; for the local player a muzzle flash, a dynamic light at the muzzle (not modelled) and a gunsmoke puff (type 3, speed 50, scale 0.26, colour 15, attachment 0) in 1 of 6 shots (RandomLong(0,5) == 0; the json puffs it on every shot, a chance cannot be expressed). The reload / transform / draw samples are mdl events; the mine / dragon entities and the explosion model belong to the weapon entities (not modelled). Weapon id = Item.csv y21s3cannonexmd 512; no HUD_StudioEvent weapon-id branch. Idle sound (verified 2026-12-22): Spawn (slot 3) and the deploy (sub_180E1A910) call sub_180E1C0F0, which, because slot 215 returns 1 for this class, starts cannonexmc-idle.wav through sub_180F55D10 (interval 2.791 s, xmm2, repeat); it runs until the weapon is put away. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/cannonexplo.wav (mp.dll sub_180F0F590, mp.dll sub_18168AC00)."
+  },
+  "models": {
+    "models/v_y21s3cannonexmd.mdl": {
+      "note": "y21s3cannonexmd (CY21S3CannonExMD, weapon id 512)",
+      "gameId": [512],
+      "precacheOnly": [
+        "weapons/cannonexplo.wav",
+        "weapons/cannonexmc_transform.wav",
+        "weapons/cannonexmc_reload2.wav",
+        "weapons/cannonexma_idle.wav"
+      ],
+      "variables": {
+        "mode": {
+          "note": "which fire event the sequence is: shoot / shootB = \"y21s3cannonexm1\" (the shot in the normal states 0, 1, 2 of this+604, animation 4 / 5), reload = \"y21s3cannonexm2\" (state 3, the transformed shot, animation 7)",
+          "values": [
+            {
+              "value": 1,
+              "name": "shot",
+              "isDefault": true
+            },
+            {
+              "value": 2,
+              "name": "transformed"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "reload",
+              "value": 2
+            },
+            {
+              "sequence": "shoot*",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F4CFC0 -> sub_180ED6810: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "y21s3cannonexm1",
+          "when": { "mode": 1 },
+          "type": "sound",
+          "path": "weapons/cannonexma-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F4CFD0 -> sub_180ED6810: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "y21s3cannonexm2",
+          "when": { "mode": 2 },
+          "type": "sound",
+          "path": "weapons/cannonexmc_reload-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180ED6810: 1 shot in 6 for the local player (every shot here), type 3 speed 50 scale 0.26 colour 15",
+          "name": "y21s3cannonexm1",
+          "when": { "mode": 1 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180ED6810: 1 shot in 6 for the local player (every shot here), type 3 speed 50 scale 0.26 colour 15",
+          "name": "y21s3cannonexm2",
+          "when": { "mode": 2 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["draw", "drawB"],
+          "steps": [
+            {
+              "note": "sub_180E1C0F0 -> sub_180F55D10(interval 2.791 s)",
+              "type": "sound",
+              "path": "weapons/cannonexmc-idle.wav",
+              "mode": 1,
+              "loopInterval": 2.791,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPesticidesprayer precache (slot 4) sub_180CA1900 (event \"pesticidesprayer\"; the entity names pesticide_bomb, pesticide_mine; no sample) and fire (slot 166 sub_180CA1950); fire handler sub_180F28FC0 (dispatcher sub_180F56FA0): the handler plays no animation (the client fire plays shoot1 (1) itself and sends the event with no arguments); with bparam1 (a1 + 64) and bparam2 (a1 + 68) clear it plays pesticidesprayer-1.wav (attenuation 0.4); bparam1 set (sub_1814466C0, local player) and bparam2 set (stores iparam1 on the entity +4080) are server-sent states with no sound. No shell, no smoke, no shot trace. The pump1 / pump2 sequences (the attack2 hold, sub_180CA1810) launch the pesticide bomb / mine (server entities, pesticidesprayer_pesticide_exp.wav); their sounds are mdl events. Weapon id = Item.csv pesticidesprayer; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_pesticidesprayer.mdl": {
+      "note": "pesticidesprayer (CPesticidesprayer, weapon id 379)",
+      "gameId": [379],
+      "events": [
+        {
+          "note": "sub_180F28FC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "pesticidesprayer",
+          "type": "sound",
+          "path": "weapons/pesticidesprayer-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        }
+      ]
+    }
+  }
+}

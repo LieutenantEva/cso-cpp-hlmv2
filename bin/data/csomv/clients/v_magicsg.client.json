@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CMaingSG vtable 0x181C1FDC8, precache (slot 4) sub_180C6B9C0 (magicsg_shoot1 / shoot2 / shoot2_exp / reload / idle_charge1-5 / idle_charge_loop.wav, ef_magicsg_* sprites, shotgunshell.mdl (stored in this+540, not used by the event), event \"magicsg\"); fire handler sub_180F244A0 (dispatcher sub_180F56FA0): for the local player a muzzle flash and animation 2 (shoot1) when bparam1 (a1 + 64) is 0, else 3 (shoot2), body argument 2; magicsg_shoot1.wav / magicsg_shoot2.wav (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)); no shell, no smoke. A shot trace follows (sub_180EDAE80, range 8192, type 103, the ray count is bparam2 (a1 + 68)). The charge sounds (idle_charge1-5, idle_charge_loop), the reload sound and the shoot2_exp explosion are server code (the client calls are no-ops), see ../servers/v_magicsg.server.json; the draw sound is an mdl event. Weapon id = Item.csv magicsg 459; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_magicsg.mdl": {
+      "note": "magicsg (CMaingSG, weapon id 459)",
+      "gameId": [459],
+      "precacheOnly": ["weapons/magicsg_shoot2_exp.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"magicsg\" event: 0 = the first mode (shoot1, magicsg_shoot1.wav), set = the charged shot (shoot2, magicsg_shoot2.wav)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot2"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F244A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "magicsg",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/magicsg_shoot1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F244A0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "magicsg",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/magicsg_shoot2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "v_idle_charge (event 5001, frame 0): a muzzle event of an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "reload (event 5011, frame 36): a muzzle event of an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 0
+        }
+      ]
+    }
+  }
+}

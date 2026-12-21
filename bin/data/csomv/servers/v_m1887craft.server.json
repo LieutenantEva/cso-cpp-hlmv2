@@ -1,29 +1,26 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_m1887craft.mdl",
-  "source": "mp.dll x64 (build 10977): the CM1887Craft reload goes through the same shared shotgun reload as CM1887 (mp.dll sub_181958D60, no own sound); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "insert"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): the CM1887Craft reload goes through the same shared shotgun reload as CM1887 (mp.dll sub_181958D60, no own sound); each step's note gives the details."
+  },
+  "models": {
+    "models/v_m1887craft.mdl": {
+      "effects": [
         {
-          "sound": [
-            "weapons/reload1.wav",
-            "weapons/reload3.wav"
-          ],
-          "channel": 3,
-          "attenuation": 0.8,
-          "pitch": [
-            85,
-            116
-          ],
-          "note": "Server weapon code (mp.dll sub_181958D60, the shared shotgun reload; client.dll sub_180F62CC0 has the same code with the emit stubbed out): each shell insert sends the insert animation and, when the weapon passes no sound of its own (CM1887 / CY19S2M1887 reload client.dll sub_181097460 passes \"\", 0; CM1887W has the same reload slot in mp.dll), EMIT_SOUND_DYN(player, CHAN_ITEM 3, RandomLong(0,1) ? reload1.wav : reload3.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)). The mdl's own insert event (m1887_Insert.wav) plays as well."
+          "sequence": "insert",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181958D60, the shared shotgun reload; client.dll sub_180F62CC0 has the same code with the emit stubbed out): each shell insert sends the insert animation and, when the weapon passes no sound of its own (CM1887 / CY19S2M1887 reload client.dll sub_181097460 passes \"\", 0; CM1887W has the same reload slot in mp.dll), EMIT_SOUND_DYN(player, CHAN_ITEM 3, RandomLong(0,1) ? reload1.wav : reload3.wav, volume 1.0, attenuation 0.8, 0, pitch 85 + RandomLong(0,31)). The mdl's own insert event (m1887_Insert.wav) plays as well.",
+              "type": "sound",
+              "path": ["weapons/reload1.wav", "weapons/reload3.wav"],
+              "channel": 3,
+              "pitch": [85, 116]
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

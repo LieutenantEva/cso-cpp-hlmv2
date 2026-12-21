@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CStarChaserAR precache (slot 4) sub_180D42D20 (starchaserar-1.wav, starchaserar-2.wav, rshell.mdl, event \"starchaserar\") and fire (slot 166 sub_180D42DB0 -> sub_180D43210); fire handler sub_180F3B870 (dispatcher sub_180F56FA0): for the local player fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; one gunsmoke puff; an rshell.mdl shell (EV_EjectBrass sound type 1, spin 8, velocity * 1.25, -122 to the vertical speed); starchaserar-1.wav every shot (channel 1, attenuation 0.48) and, when bparam2 (a1 + 68) is not 0, starchaserar-2.wav (channel 0, attenuation 0.48). A shot trace follows (sub_180EDAE80, type 93, 2 rays). The reload sounds are mdl events. Weapon id = Item.csv starchaserar; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_starchaserar.mdl": {
+      "note": "starchaserar (CStarChaserAR, weapon id 398)",
+      "gameId": [398],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): not 0 adds the second sample starchaserar-2.wav (the server's extra shot state; no sequence of its own)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "second sample"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F3B870: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "starchaserar",
+          "type": "sound",
+          "path": "weapons/starchaserar-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F3B870: engine sound vfunc +8 (channel 0, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)) when bparam2 != 0",
+          "name": "starchaserar",
+          "when": { "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/starchaserar-2.wav",
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F3B870: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "starchaserar",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        },
+        {
+          "note": "sub_180F3B870, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "starchaserar",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

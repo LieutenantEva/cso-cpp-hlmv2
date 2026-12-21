@@ -1,53 +1,46 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "railcannon (CRailCannon, weapon id 257)",
-  "source": "client.dll x64 (build 10977): CRailCannon precache (slot 4) sub_180CC5660 (railcanon-1.wav, railcanon_chage1_start.wav, railcanon_chage3_loop.wav, shotgunshell.mdl, event \"railcannon\") and fire (slot 166 sub_180CC56D0); fire handler sub_180F2B590 (dispatcher sub_180F56FA0): no animation call, no shell; two gunsmoke puffs; railcanon-1.wav every shot (attenuation 0.52, pitch 94 + RandomLong(0,15)). A shot trace follows (sub_180EDAE80, type 53). The charge sounds (railcanon_chage1_start.wav, railcanon_chage3_loop.wav) are played by the server secondary attack (mp.dll sub_1815120A0, timer driven; not modelled). Weapon id = Item.csv railcannon; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    257
-  ],
-  "sounds": [
-    {
-      "event": "railcannon",
-      "sample": "weapons/railcanon-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2B590: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "railcannon",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRailCannon precache (slot 4) sub_180CC5660 (railcanon-1.wav, railcanon_chage1_start.wav, railcanon_chage3_loop.wav, shotgunshell.mdl, event \"railcannon\") and fire (slot 166 sub_180CC56D0); fire handler sub_180F2B590 (dispatcher sub_180F56FA0): no animation call, no shell; two gunsmoke puffs; railcanon-1.wav every shot (attenuation 0.52, pitch 94 + RandomLong(0,15)). A shot trace follows (sub_180EDAE80, type 53). The charge sounds (railcanon_chage1_start.wav, railcanon_chage3_loop.wav) are played by the server secondary attack (mp.dll sub_1815120A0, timer driven; not modelled). Weapon id = Item.csv railcannon; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_railcannon.mdl": {
+      "note": "railcannon (CRailCannon, weapon id 257)",
+      "gameId": [257],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F2B590: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "railcannon",
+          "type": "sound",
+          "path": "weapons/railcanon-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "type": 2,
-          "speed": 40,
-          "scale": 0.35,
-          "color": [
-            9,
-            9,
-            9
-          ],
-          "framerate": 35
+          "note": "sub_180F2B590, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "railcannon",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F2B590, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

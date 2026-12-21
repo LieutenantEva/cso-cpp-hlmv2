@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFalconEx precache (slot 4) sub_180B74BA0 (awp1.wav, falconex-1.wav, zoom.wav, rshell_big.mdl, event \"falconex\") and fire (slot 166 sub_180B74C10 -> sub_180B74460); fire handler sub_180F02D90 (dispatcher sub_180F56FA0): fire animation 1 (shoot), body argument 2; three gunsmoke puffs; falconex-1.wav every shot (attenuation 0.28); no shell (the rshell_big.mdl precache is not used by the handler). A shot trace follows (sub_180EDAE80, type 70, 3 rays). Weapon id = Item.csv falconex; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_falconex.mdl": {
+      "note": "falconex (CFalconEx, weapon id 336)",
+      "gameId": [336],
+      "precacheOnly": ["weapons/awp1.wav", "weapons/zoom.wav"],
+      "events": [
+        {
+          "note": "sub_180F02D90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "falconex",
+          "type": "sound",
+          "path": "weapons/falconex-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
+        },
+        {
+          "note": "sub_180F02D90, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "falconex",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

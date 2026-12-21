@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFireExtinguisher vtable 0x181BE16C0 (the water cannon clone: watercannon_shoot_start / shoot1 / shoot_end.wav precached by slot 4 sub_180B75480, event \"fireextinguisher\"); fire (slot 166 sub_180B754E0): the first round of a burst plays animation 2 (shootstart) and sends the start sound through nullsub_31 (no client sound), then animation 3 (shootloop) while the button is held; the release animation 4 (shootend) is sent by slot 169. Event handler sub_180F03680 (dispatcher sub_180F56FA0): for the local player the frame counter, then a gunsmoke-free puff on RandomLong(0,5) == 0: sub_180ED95A0 (attachment 0, type 3, speed 50, scale 0.26, colour 15, framerate 35, wind flag 1); it then spawns the sprites/Fire_Extinguisher_puff.spr tempent (the foam jet, 8 units per frame, not modelled). No sound, no shell. The water sounds are server side (v_1pve_fire_extinguisher.server.json). Weapon id = Item.csv fireextinguisher 276; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_1pve_fire_extinguisher.mdl": {
+      "note": "1pve_fire_extinguisher (CFireExtinguisher, Item.csv fireextinguisher 276)",
+      "gameId": [276],
+      "precacheOnly": ["weapons/watercannon_shoot_start.wav", "weapons/watercannon_shoot1.wav", "weapons/watercannon_shoot_end.wav"],
+      "variables": {
+        "smokeRoll": {
+          "note": "RandomLong(0,5) the handler rolls each shot: 0 makes its smoke puff",
+          "values": [
+            {
+              "value": [0, 5],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F03680: when RandomLong(0,5) == 0, without the gunsmoke test, with the wind",
+          "name": "fireextinguisher",
+          "when": { "smokeRoll": 0 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35,
+              "simulateWind": true
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "fire_extinguisher_shootloop"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDGAXE: primary slot 7 sub_181057A40: dualslash1 (7) / dualslash2 (8) in turn with weapons/dgaxe_dualslash1 / 2.wav (channel 1, pitch 100); from the third chained press combo (9) with weapons/dgaxe_combo.wav and its hit on the think (slot 9 sub_18105EA50). Secondary slot 8 sub_1810585F0: slash1-4 (3-6) in turn with row [2 + n mod 4] (channel 0, pitch 100). Results at once (a cone): any body = row [17 + n mod 3] (primary / combo) or row [12 + n mod 3] (secondary); nothing hit: a trace, world = row [7 + n mod 4] (all channel 0, pitch 100). The skill (skill1 / skill2, model sound events) runs from the idle think slot 25; sub_18105E770 plays the gauge-full sound (channel 0) when the gauge fills. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_dgaxeex.mdl": {
+      "effects": [
+        {
+          "note": "primary, results at once",
+          "sequence": "dualslash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dgaxe_dualslash1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_dualslash1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 7 row [17 + n mod 3] body: row 85 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 7 row [17 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "primary, results at once",
+          "sequence": "dualslash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dgaxe_dualslash2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_dualslash2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 7 row [17 + n mod 3] body: row 85 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 7 row [17 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "third chained primary press: combo, results on the delayed think (props delay, not decoded)",
+          "sequence": "combo",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dgaxe_combo.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_combo.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 sub_18105EA50 row [17 + n mod 3] body: row 85 hit [+17..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 9 sub_18105EA50 row [17 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "secondary, results at once",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [2]: dgaxe_slash1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_slash1.wav"
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] body: row 85 stab [+12..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "secondary, results at once",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [3]: dgaxe_slash2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_slash2.wav"
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] body: row 85 stab [+12..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "secondary, results at once",
+          "sequence": "slash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [4]: dgaxe_slash3.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_slash3.wav"
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] body: row 85 stab [+12..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "secondary, results at once",
+          "sequence": "slash4",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 row [5]: dgaxe_slash4.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dgaxe_slash4.wav"
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] body: row 85 stab [+12..], channel 0, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dgaxe_slash_hit1.wav", "weapons/dgaxe_slash_hit2.wav", "weapons/dgaxe_slash_hit3.wav"]
+            },
+            {
+              "note": "slot 8 row [12 + n mod 3] world (trace) row [7 + n mod 4]: row 85 wall [+7..], channel 0, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "note": "the ready laugh (deploy / idle think sub_18105E770, once the skill gauge is full); on the idle sequences behind the gaugeFull switch, default off, per the user",
+          "sequence": "idle*",
+          "steps": [
+            {
+              "note": "sub_18105E770 (laugh), channel 0, pitch 100: played once when the skill gauge fills (repeat false; continue keeps it from replaying on later idle sequences)",
+              "when": { "gaugeFull": 1 },
+              "type": "sound",
+              "path": "weapons/dgaxeex_ready.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

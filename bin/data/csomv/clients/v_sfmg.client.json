@@ -1,139 +1,115 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "sfmg (CSFMG weapon id 150, CSFMGZhc 647, CY23S1SFMG 539)",
-  "source": "client.dll x64 (build 10977): CSFMG (vtable 0x181C99B10) and CSFMGZhc (0x181D2F680) share precache (slot 4) sub_18111C580 (sfmg-1.wav, sfmg_changea.wav, sfmg_changeb.wav, shell762.mdl, events \"sfmg\" (+696) and \"sfmg_rapid\" (+698)); CY23S1SFMG (0x181C9A198) precache sub_180E281F0 is a thunk to it, and the three share the client fire code (slot 166 sub_18111C610: weapon state +604 bit 0x10 set -> sub_18111DDD0, else sub_18111D890) and reload (slot 168 sub_18111C8C0). CY23S1SFMG is a texture skin: no model of its own (no v_y23s1sfmg.mdl in the archives), it uses v_sfmg.mdl with the replacement texture models/texture/y23s1sfmg_v.bmp (lstrike/common). Handlers (dispatcher sub_180F56FA0): sfmg sub_180F2D540 = sub_180F23C80(args, 3, shell762.mdl, sfmg-1.wav, 25, 1, 1), the generic fire helper: fire animation 3 + RandomLong(0,1) (shootA1-2), plays the passed sample; sfmg_rapid sub_180F2D580 = sub_180F23C80(args, 10, shell762.mdl, sfmg-1.wav, 25, 1, 1), the generic fire helper: fire animation 10 + RandomLong(0,1) (shootB1-2), plays the passed sample. Mode switch sub_18111CA90 toggles bit 0x10: setting it plays animation 6 (changeA), clearing it 13 (changeB); its sound call is a nullsub on the client, the server plays it (see ../servers/v_sfmg.server.json). Weapon ids = Item.csv sfmg 150, sfmgZHC 647, y23s1sfmg 539; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    150,
-    647,
-    539
-  ],
-  "variables": {
-    "mode": {
-      "note": "which fire event the game sends: sfmg (A mode, shootA*) or sfmg_rapid (B mode after changeA, weapon state +604 bit 0x10, shootB*), so the sequence label tells which",
-      "default": "sfmg",
-      "values": [
-        "sfmg",
-        "sfmg_rapid"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFMG (vtable 0x181C99B10) and CSFMGZhc (0x181D2F680) share precache (slot 4) sub_18111C580 (sfmg-1.wav, sfmg_changea.wav, sfmg_changeb.wav, shell762.mdl, events \"sfmg\" (+696) and \"sfmg_rapid\" (+698)); CY23S1SFMG (0x181C9A198) precache sub_180E281F0 is a thunk to it, and the three share the client fire code (slot 166 sub_18111C610: weapon state +604 bit 0x10 set -> sub_18111DDD0, else sub_18111D890) and reload (slot 168 sub_18111C8C0). CY23S1SFMG is a texture skin: no model of its own (no v_y23s1sfmg.mdl in the archives), it uses v_sfmg.mdl with the replacement texture models/texture/y23s1sfmg_v.bmp (lstrike/common). Handlers (dispatcher sub_180F56FA0): sfmg sub_180F2D540 = sub_180F23C80(args, 3, shell762.mdl, sfmg-1.wav, 25, 1, 1), the generic fire helper: fire animation 3 + RandomLong(0,1) (shootA1-2), plays the passed sample; sfmg_rapid sub_180F2D580 = sub_180F23C80(args, 10, shell762.mdl, sfmg-1.wav, 25, 1, 1), the generic fire helper: fire animation 10 + RandomLong(0,1) (shootB1-2), plays the passed sample. Mode switch sub_18111CA90 toggles bit 0x10: setting it plays animation 6 (changeA), clearing it 13 (changeB); its sound call is a nullsub on the client, the server plays it (see ../servers/v_sfmg.server.json). Weapon ids = Item.csv sfmg 150, sfmgZHC 647, y23s1sfmg 539; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sfmg.mdl": {
+      "note": "sfmg (CSFMG weapon id 150, CSFMGZhc 647, CY23S1SFMG 539)",
+      "gameId": [150, 647, 539],
+      "variables": {
+        "mode": {
+          "note": "which fire event the game sends: sfmg (A mode, shootA*) or sfmg_rapid (B mode after changeA, weapon state +604 bit 0x10, shootB*), so the sequence label tells which",
+          "values": [
+            {
+              "value": "sfmg",
+              "name": "sfmg",
+              "isDefault": true
+            },
+            {
+              "value": "sfmg_rapid",
+              "name": "sfmg_rapid"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA*",
+              "value": "sfmg"
+            },
+            {
+              "sequence": "shootB*",
+              "value": "sfmg_rapid"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shootA*",
-          "value": "sfmg"
+          "note": "sub_180F23C80 (from sub_180F2D540): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sfmg",
+          "when": { "mode": "sfmg" },
+          "type": "sound",
+          "path": "weapons/sfmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shootB*",
-          "value": "sfmg_rapid"
+          "note": "sub_180F23C80 (from sub_180F2D580): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sfmg_rapid",
+          "when": { "mode": "sfmg_rapid" },
+          "type": "sound",
+          "path": "weapons/sfmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F2D540 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "sfmg",
+          "when": { "mode": "sfmg" },
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F2D580 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "sfmg_rapid",
+          "when": { "mode": "sfmg_rapid" },
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "sfmg",
+          "when": { "mode": "sfmg" },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "sfmg_rapid",
+          "when": { "mode": "sfmg_rapid" },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "sfmg",
-      "sample": "weapons/sfmg-1.wav",
-      "when": {
-        "mode": "sfmg"
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F2D540): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    },
-    {
-      "event": "sfmg_rapid",
-      "sample": "weapons/sfmg-1.wav",
-      "when": {
-        "mode": "sfmg_rapid"
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F2D580): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "sfmg",
-      "model": "models/shell762.mdl",
-      "when": {
-        "mode": "sfmg"
-      },
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F2D540 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    },
-    {
-      "event": "sfmg_rapid",
-      "model": "models/shell762.mdl",
-      "when": {
-        "mode": "sfmg_rapid"
-      },
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F2D580 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "sfmg",
-      "when": {
-        "mode": "sfmg"
-      },
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    },
-    {
-      "event": "sfmg_rapid",
-      "when": {
-        "mode": "sfmg_rapid"
-      },
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ]
+  }
 }

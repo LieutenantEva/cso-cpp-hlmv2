@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_blockchange.mdl is the form change view model precached by CBlockAR, CBlockMG and CBlockSMG (slot 4 sub_18083B790 / sub_180847FB0 / sub_1808498D0); it has only the sequence change with the mdl sound event weapons/block_change.wav (5004), no fire event, so this file has no effects."
+  },
+  "models": {
+    "models/v_blockchange.mdl": {
+      "note": "blockchange (form change model of CBlockMG / CBlockSMG, weapon ids 328 / 369)",
+      "gameId": [328, 369]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperZBTag: deploy slot 2: row [0] (empty for 41). Primary slot 7 -> sub_181176480(0): midslash1 (6) / midslash2 (7) in turn (weapon + 184) and the result at once: a cone, any player body = row [12] zombi/Zombi_Attack_3.wav (channel 1, pitch 100); else a trace: nothing = row [2..4] Zombi_Swing_1-3.wav (pitch 94), world (IsBSPModel) = row [7..9] Zombi_Wall_1-3.wav (channel 1, pitch 100), another entity = row [12] (channel 1). Secondary slot 8: stap (4), 0.2 s later slot 10 sub_181175B70: a cone, any player = row [12] (channel 1) and sub_180A7E4F0: when the victim faces away, the finger skill: zombieTag/fingerskill_hit_male1 / female1.wav by the victim's sex (channel 4, on the victim, not modelled); nothing = row [2..4] (channel 0, pitch 94); world = row [7..9] (channel 1). CKnifeHelperZBTagH (no knife type in the table) changes only deploy / idle / secondary. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_emotion_z2.mdl": {
+      "effects": [
+        {
+          "note": "primary, results at once",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181176480 nothing hit: row 41 miss [+2..], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Swing_1.wav", "zombi/Zombi_Swing_2.wav", "zombi/Zombi_Swing_3.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "sub_181176480 world: row 41 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Wall_1.wav", "zombi/Zombi_Wall_2.wav", "zombi/Zombi_Wall_3.wav"],
+              "channel": 1
+            },
+            {
+              "note": "sub_181176480 body: row 41 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "zombi/Zombi_Attack_3.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary (finger), the result 0.2 s later",
+          "sequence": "stap",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 nothing hit: row 41 miss [+2..], channel 0, pitch 94, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Swing_1.wav", "zombi/Zombi_Swing_2.wav", "zombi/Zombi_Swing_3.wav"],
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 world: row 41 wall [+7..], channel 1, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": ["zombi/Zombi_Wall_1.wav", "zombi/Zombi_Wall_2.wav", "zombi/Zombi_Wall_3.wav"],
+              "channel": 1
+            },
+            {
+              "note": "slot 10 body: row 41 stab [+12..], channel 1, pitch 100, 0.20 s after the animation starts",
+              "delay": 0.2,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "zombi/Zombi_Attack_3.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

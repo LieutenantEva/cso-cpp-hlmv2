@@ -1,79 +1,61 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "p228 (CP228, weapon id 1)",
-  "source": "client.dll x64 (build 10977): CP228 vtable 0x181D285E8, precache (slot 4) sub_1810F55F0 (p228-1.wav, pshell.mdl, event \"p228\"); fire handler sub_180F27510 (dispatcher sub_180F56FA0). Weapon id 1 = item.csv p228; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    1
-  ],
-  "sounds": [
-    {
-      "event": "p228",
-      "sample": "weapons/p228-1.wav",
-      "channel": 1,
-      "attenuation": 0.8,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F27510: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "p228",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 4,
-      "velocityScale": 0.75,
-      "upAdd": 35,
-      "note": "sub_180F27510: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +35 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "p228",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CP228 vtable 0x181D285E8, precache (slot 4) sub_1810F55F0 (p228-1.wav, pshell.mdl, event \"p228\"); fire handler sub_180F27510 (dispatcher sub_180F56FA0). Weapon id 1 = item.csv p228; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_p228.mdl": {
+      "note": "p228 (CP228, weapon id 1)",
+      "gameId": [1],
+      "events": [
         {
-          "type": 3,
-          "speed": 0,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F27510: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "p228",
+          "type": "sound",
+          "path": "weapons/p228-1.wav",
+          "channel": 1,
+          "pitch": [94, 109]
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.3,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F27510: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.75 and +35 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 4); local player only",
+          "name": "p228",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 4,
+          "velocityScale": 0.75,
+          "upAdd": 35
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.2,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F27510, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "p228",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.3,
+              "forwardSpeed": 25,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.2,
+              "forwardSpeed": 50,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F27510, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

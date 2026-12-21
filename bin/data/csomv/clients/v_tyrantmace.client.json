@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_tyrantmace.server.json. CKnifeHelperTyrantmace (type 81). The model has a draw sound event. Not on the view model (verified 2026-12-22): sprites/ef_tyrantmace_bmode.spr is a world effect of the user-message hub sub_1811C0BB0."
+  },
+  "models": {
+    "models/v_tyrantmace.mdl": {
+      "note": "tyrantmace (CKnife + CKnifeHelperTyrantmace, knife type 81)",
+      "gameId": [4079],
+      "weaponClass": "CKnifeHelperTyrantmace",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "skillReady": {
+          "note": "Skill gauge full (weapon + 604 bit 2): the client shows the ready aura and plays tyrantmace_skill_ready.wav once. Off by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "not ready",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "ready (aura)"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "note": "skill ready: the aura on attachment 0",
+          "sequence": ["idle", "draw", "slash1", "slash2"],
+          "when": { "skillReady": 1 },
+          "steps": [
+            {
+              "note": "client.dll CKnifeHelperTyrantmace slot 20 sub_180A31F50 (when weapon + 604 bit 2 changes): set -> ISharedDataMgr vfunc +1680 command 0 -> hw.dll sub_180910070 type 0 (attachment 0, sprites/ef_tyrantmace_idle.spr, scale 170 / 1000, 30 fps, flags 9: the one attachment, drawn over the model) and sub_180EE23A0 weapons/tyrantmace_skill_ready.wav; cleared -> +1680 command 1. Slot 19 sub_180A31EF0 (holster) removes it.",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_tyrantmace_idle.spr",
+              "sizeScale": 0.17,
+              "fps": 30,
+              "flags": 9,
+              "skipIfLast": true
+            }
+          ]
+        },
+        {
+          "sequence": "idle",
+          "when": { "skillReady": 1 },
+          "steps": [
+            {
+              "note": "sub_180EE23A0, once when the gauge fills",
+              "type": "sound",
+              "path": "weapons/tyrantmace_skill_ready.wav"
+            }
+          ]
+        },
+        {
+          "note": "the skill spends the gauge: the aura goes out",
+          "sequence": "skill",
+          "steps": [
+            {
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

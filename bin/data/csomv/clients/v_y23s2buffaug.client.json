@@ -1,0 +1,92 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY23s2BuffAUG vtable 0x181C9CA48 (CSimpleWpn<CY23s2BuffAUG> 0x181C9C330), precache (slot 4) sub_180E2F1D0 (event \"y23s2buffaug\" -> sub_180F4DEC0, ef_y23s2buffaug_a / _b.spr, y23s2buffaug_soldier, the samples). The handler: for the local player bparam1 (args + 64) 2 -> weapon animation 6 (change1), 1 -> 10 + RandomLong(0,2) (shoot21-23), else 3 + RandomLong(0,2) (shoot1-3); one smoke puff when byte_182D1E8F8 == 1; EV_GetDefaultShellInfo (right offset -14 when cl_righthand is 0, else +14, reverse flag 1) and rshell.mdl at view attachment 1 (velocity * 1.25, -122 up), EV_EjectBrass (sound type 1, spin 8); y23s2buffaug-1.wav every time (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)); the bullet effects. The idle think (sub_180E34010, from sub_180E2F910) stops the old loop (vfunc +1192) and starts y23s2buffaug_idle2.wav (interval 2.585 s) while the state [this+604] is 1, y23s2buffaug_idle1.wav (interval 1.146 s, with the ef_y23s2buffaug_a.spr glow) while it is 0, through sub_180F55D10 + vfunc +1176; the json ties state 1 to the mode-2 sequences (ASSUMED)."
+  },
+  "models": {
+    "models/v_y23s2buffaug.mdl": {
+      "note": "y23s2buffaug (weapon id 543)",
+      "gameId": [543],
+      "precacheOnly": ["weapons/y23s2buffaug-2_1.wav", "weapons/y23s2buffaug-2_2.wav"],
+      "events": [
+        {
+          "note": "sub_180F4DEC0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "y23s2buffaug",
+          "type": "sound",
+          "path": "weapons/y23s2buffaug-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F4DEC0: EV_GetDefaultShellInfo sub_1814460F0 (reverse flag 1) then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "y23s2buffaug",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "side": [-1, 1],
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        },
+        {
+          "note": "sub_180F4DEC0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "y23s2buffaug",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle1", "reload", "draw", "shoot1", "shoot2", "shoot3", "change2"],
+          "steps": [
+            {
+              "note": "state 0: vfunc +1192 stops the old loop",
+              "type": "sound",
+              "path": ["weapons/y23s2buffaug_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state [this+604] 0 -> sub_180F55D10(interval 1.146 s)",
+              "type": "sound",
+              "path": "weapons/y23s2buffaug_idle1.wav",
+              "mode": 1,
+              "loopInterval": 1.146,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["change1", "idle2", "reload2", "draw2", "shoot21", "shoot22", "shoot23"],
+          "steps": [
+            {
+              "note": "state 1: vfunc +1192 stops the old loop",
+              "type": "sound",
+              "path": ["weapons/y23s2buffaug_idle1.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "state [this+604] 1 (ASSUMED: the mode-2 sequences) -> sub_180F55D10(interval 2.585 s)",
+              "type": "sound",
+              "path": "weapons/y23s2buffaug_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.585,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

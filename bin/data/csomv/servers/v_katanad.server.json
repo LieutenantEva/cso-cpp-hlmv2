@@ -1,0 +1,139 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperKatanaD: deploy slot 2 sub_181441090: draw (3), no sound (the model has a draw sound event). Primary slot 7 sub_181441270: midslash2 (7) / midslash3 (8) in turn, every fifth swing midslash1 (6); only timers are set. Secondary slot 8 sub_1814413F0: stab (4) and timers. No trace and no sound call was found for this helper in mp.dll or client.dll (the samples are only precached in slot 0 sub_181441010, and no code reads its sound row 15). ASSUMPTION: the row 15 samples are put on the sequences by name (katanad_slash1-3 on midslash1-3, katanad_stab / katanad_stab_miss on stab / stab_miss, katanad_hit1 / hit2 and mastercombat_wall.wav as results); channel and pitch are the CKnifeHelperNormal values."
+  },
+  "models": {
+    "models/v_katanad.mdl": {
+      "effects": [
+        {
+          "note": "name-matched (no code found)",
+          "sequence": "midslash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "assumed: katanad_slash1.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/katanad_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "assumed: row 15 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "assumed: row 15 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/katanad_hit1.wav", "weapons/katanad_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "name-matched (no code found)",
+          "sequence": "midslash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "assumed: katanad_slash2.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/katanad_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "assumed: row 15 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "assumed: row 15 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/katanad_hit1.wav", "weapons/katanad_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "name-matched (no code found)",
+          "sequence": "midslash3",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "assumed: katanad_slash3.wav, channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/katanad_slash3.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "assumed: row 15 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "assumed: row 15 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/katanad_hit1.wav", "weapons/katanad_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "name-matched (no code found)",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "assumed: row 15 wall [+7..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "assumed: row 15 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/katanad_stab.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "name-matched (no code found)",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "assumed: katanad_stab_miss.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/katanad_stab_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

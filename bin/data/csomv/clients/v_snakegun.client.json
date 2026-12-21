@@ -1,73 +1,67 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ump45 snake (CSnakegun, weapon id 194)",
-  "source": "client.dll x64 (build 10977): CSnakegun vtable 0x181D4ABD8, precache (slot 4) sub_18117DAA0 is a thunk to the CUMP45 precache sub_18117CAC0 (ump45-1.wav, pshell.mdl, event \"ump45\"), so it fires the \"ump45\" event; fire handler sub_180F423F0 (dispatcher sub_180F56FA0) is the UMP45 handler: fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2), ump45-1.wav (attenuation 0.64), pshell.mdl ejected, one gunsmoke puff. The client fire (slot 166 sub_18117CB10 -> sub_18117CD70) passes bparam1 = bparam2 = 0. Weapon id = Item.csv snakegun 194; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "weaponIds": [
-    194
-  ],
-  "sounds": [
-    {
-      "event": "ump45",
-      "sample": "weapons/ump45-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F423F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "ump45",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F423F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ump45",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSnakegun vtable 0x181D4ABD8, precache (slot 4) sub_18117DAA0 is a thunk to the CUMP45 precache sub_18117CAC0 (ump45-1.wav, pshell.mdl, event \"ump45\"), so it fires the \"ump45\" event; fire handler sub_180F423F0 (dispatcher sub_180F56FA0) is the UMP45 handler: fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2), ump45-1.wav (attenuation 0.64), pshell.mdl ejected, one gunsmoke puff. The client fire (slot 166 sub_18117CB10 -> sub_18117CD70) passes bparam1 = bparam2 = 0. Weapon id = Item.csv snakegun 194; no HUD_StudioEvent weapon-id branch. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index."
+  },
+  "models": {
+    "models/v_snakegun.mdl": {
+      "note": "ump45 snake (CSnakegun, weapon id 194)",
+      "gameId": [194],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F423F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ump45",
+          "type": "sound",
+          "path": "weapons/ump45-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F423F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "ump45",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F423F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ump45",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot1",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot2",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shoot3",
+          "overrideEventIndex": 1
         }
-      ],
-      "note": "sub_180F423F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shoot1",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot2",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shoot3",
-      "event": 1,
-      "note": "frame 0, event 5001, option \"11\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

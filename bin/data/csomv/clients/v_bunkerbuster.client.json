@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBunkerBuster precache (slot 4) sub_1808A2E00 (event \"bunkerbuster\" (qword_181B55EE8), bunkerbuster_gauge.wav; the missile / mine / bomber / beacon entity names) and fire (slot 166 sub_1808A2E70 (only a 0.05 s delay)); fire handler sub_180EF5AB0 (dispatcher sub_180F56FA0): the weapon has no fire sequence: the server fire (mp.dll slot 166 sub_180F05760) only acts while zoomed (state +604 == 1): it traces the target, sends the event and places the beacon (the bomber, its missiles and their sounds bunkerbuster_fly.wav, bunkerbuster_fire.wav, bunkerbuster_whistling1-3.wav, bunkerbuster_explosion_1st.wav, bunkerbuster_target_siren.wav are entities, not view model effects). The client handler, for the local player only: bparam1 (a1 + 64) set creates the target marker (models/bunkerbuster_target.mdl, temp entity api +400, not modelled) and plays bunkerbuster_gauge.wav (channel 1, volume 1.0, attenuation 0.8, pitch 100); bparam2 (a1 + 68) set removes the marker and stops the sound (vfunc +16, channel 1). No view model sequence starts with it (the zoomed idle), so the gauge sound is not attached to one. The zoom / draw sounds are mdl events. Weapon id = Item.csv bunkerbuster; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/bunkerbuster_gauge.wav (client.dll sub_180EF5AB0)."
+  },
+  "models": {
+    "models/v_bunkerbuster.mdl": {
+      "note": "bunkerbuster (CBunkerBuster, weapon id 375)",
+      "gameId": [375],
+      "precacheOnly": ["weapons/bunkerbuster_gauge.wav"]
+    }
+  }
+}

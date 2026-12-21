@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CPoisonGun vtable 0x181C34168 and CPoisonGun2 vtable 0x181C347F8 share precache (slot 4) sub_1810FEC80 (poisongun-1.wav, poisongun-2.wav, event \"poisongun\") and fire (slot 166 sub_1810FECD0, PlaybackEvent with the event stored in this+704); fire handler sub_180F29FC0 (dispatcher sub_180F56FA0): for the local player one RandomLong(0,5) == 0 roll puffs one gunsmoke from attachment 0 (this+3244; speed 50, scale 0.26, colour 15, type 3, wind on, 35 fps); no animation, no shell and no sound are played by the event. A beam / tempent along the trace follows (sub_180ED0F70 and a tempent with life 0.3 s, not modelled). poisongun-1.wav / poisongun-2.wav are the server's sounds (see servers/v_poisongun.server.json). The reload / draw sounds are mdl events. Weapon ids = Item.csv poisongun 171 and 470; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_poisongun.mdl": {
+      "note": "poison gun (CPoisonGun, weapon id 171; CPoisonGun2, weapon id 470)",
+      "gameId": [171, 470],
+      "precacheOnly": ["weapons/poisongun-1.wav", "weapons/poisongun-2.wav"],
+      "events": [
+        {
+          "note": "sub_180F29FC0: not guarded by the gunsmoke command; one puff when RandomLong(0,5) == 0 (one shot in six; the viewer puffs every shot)",
+          "name": "poisongun",
+          "type": "smoke",
+          "obeyCvar": false,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35,
+              "simulateWind": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

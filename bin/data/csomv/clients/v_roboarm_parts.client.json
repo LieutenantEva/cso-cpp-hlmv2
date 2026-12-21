@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): think slot 146 sub_180B12B40 (the weapon mode vfunc +1488 drives the parts animation, see v_roboarm.client.json): mode 0 -> 1 plays roboarm_charge.wav (local sound sub_180EE23A0), sets the parts animation change_start (0.33 s) and starts the roboarm_idle2.wav loop (sub_180F55D10, 2.149 s, repeat); mode 1 -> 0 sets change_end (0.67 s) and starts the roboarm_idle1.wav loop again. The viewer plays the main model idle loop (idle1) beside the parts loop; the real game replaces the stored sample (vfunc +1192)."
+  },
+  "models": {
+    "models/v_roboarm_parts.mdl": {
+      "note": "roboarm_parts parts model (models/v_roboarm_parts.mdl)",
+      "effects": [
+        {
+          "sequence": "change_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180B12B40 mode 0 -> 1: sub_180EE23A0(roboarm_charge.wav) (local sound); volume / attenuation / pitch not decoded",
+              "type": "sound",
+              "path": "weapons/roboarm_charge.wav"
+            },
+            {
+              "note": "then sub_180F55D10(roboarm_idle2.wav, 2.149 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/roboarm_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.149
+            }
+          ]
+        },
+        {
+          "sequence": "change_loop",
+          "steps": [
+            {
+              "note": "mode on: the roboarm_idle2.wav loop (2.149 s) stays",
+              "type": "sound",
+              "path": "weapons/roboarm_idle2.wav",
+              "mode": 1,
+              "loopInterval": 2.149
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

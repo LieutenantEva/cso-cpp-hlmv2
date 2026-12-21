@@ -1,43 +1,38 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ethereal (CEthereal weapon id 169, CY24S1Ethereal 570)",
-  "source": "client.dll x64 (build 10977): CEthereal vtable 0x181CA3BD0, precache (slot 4) sub_180FDE1D0 (ethereal-1.wav, rshell.mdl, event \"ethereal\"); fire handler sub_180F019E0 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); ethereal-1.wav every shot (attenuation 1.4); no shell (rshell.mdl is precached, not ejected). For the local player it then traces 8192 units along the aim and, unless the trace ends at once, makes a particle from view model attachment 0 moved 30 back, 8 down and 10 to the side (left for cl_righthand 0) towards the trace end (efx vfunc +368, color 12; not modelled). CY24S1Ethereal (vtable 0x181CA4258) precache sub_180E3C210 is a thunk to sub_180FDE1D0 and its fire (slot 166) is the same sub_180FDE220, so it fires the same event; it has no view model or textures of its own in the archives (only shop icons). Weapon ids = Item.csv ethereal 169, y24s1ethereal 570; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    169,
-    570
-  ],
-  "sounds": [
-    {
-      "event": "ethereal",
-      "sample": "weapons/ethereal-1.wav",
-      "channel": 1,
-      "attenuation": 1.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F019E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ethereal",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CEthereal vtable 0x181CA3BD0, precache (slot 4) sub_180FDE1D0 (ethereal-1.wav, rshell.mdl, event \"ethereal\"); fire handler sub_180F019E0 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3); for the local view model, when byte_182D1E8F8 == 1, smoke puffs (sub_180ED95A0, see \"smoke\"); ethereal-1.wav every shot (attenuation 1.4); no shell (rshell.mdl is precached, not ejected). For the local player it then traces 8192 units along the aim and, unless the trace ends at once, makes a particle from view model attachment 0 moved 30 back, 8 down and 10 to the side (left for cl_righthand 0) towards the trace end (efx vfunc +368, color 12; not modelled). CY24S1Ethereal (vtable 0x181CA4258) precache sub_180E3C210 is a thunk to sub_180FDE1D0 and its fire (slot 166) is the same sub_180FDE220, so it fires the same event; it has no view model or textures of its own in the archives (only shop icons). Weapon ids = Item.csv ethereal 169, y24s1ethereal 570; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_ethereal.mdl": {
+      "note": "ethereal (CEthereal weapon id 169, CY24S1Ethereal 570)",
+      "gameId": [169, 570],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.3,
-          "color": [
-            16,
-            16,
-            16
-          ],
-          "framerate": 35
+          "note": "sub_180F019E0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 1.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ethereal",
+          "type": "sound",
+          "path": "weapons/ethereal-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 1.4
+        },
+        {
+          "note": "sub_180F019E0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ethereal",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.3,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F019E0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

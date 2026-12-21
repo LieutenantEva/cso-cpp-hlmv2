@@ -1,0 +1,171 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM3Dragon precache (slot 4) sub_180C509F0 (m3dragon-1_1/1_2/2.wav, m3dragon_exp.wav, m3dragon_dragon_fx.wav, m3dragon_fire_loop.wav, shotgunshell.mdl, event \"m3dragon\", the entities m3dragoncannon / m3dragoncannon_dragon); fire handler sub_180F1B730 / sub_180F1BD70 (dispatcher sub_180F56FA0): for the local player animation 1 + RandomLong(0,1) (shoot1, shooot2 (sic)), or 8 (Secondary_shoot) when iparam1 (a1 + 56) > 0, body argument 2, EF_MUZZLEFLASH, four gunsmoke puffs; no shell; m3dragon-1_1.wav (shoot1), m3dragon-1_2.wav (shooot2) or m3dragon-2.wav (Secondary_shoot), channel 1, attenuation 0.48. A shot trace follows (sub_180EDAE80, type 91). Secondary_shoot has no muzzle event, so shotSequences marks it as a shot. The CM3DRAGONEX class (m3dragonex, weapon id 548) has its own model and its own json (v_m3dragonex). The dragon (m3dragon_dragon_fx.wav, m3dragon_exp.wav, m3dragon_fire_loop.wav) are server entity sounds. Weapon id = Item.csv m3dragon; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m3dragon.mdl": {
+      "note": "m3dragon (CM3Dragon / CM3DRAGONEX, weapon id 399 (m3dragon), 548 (m3dragonex))",
+      "gameId": [399],
+      "variables": {
+        "mode": {
+          "note": "the shot / animation: iparam1 (a1 + 56) > 0 plays Secondary_shoot (animation 8), else shoot1 / shooot2 (1 + RandomLong(0,1)); picks the m3dragon sample",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shooot2"
+            },
+            {
+              "value": 2,
+              "name": "Secondary_shoot"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shooot2",
+              "value": 1
+            },
+            {
+              "sequence": "Secondary_shoot",
+              "value": 2
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F1B730: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), shoot1",
+          "name": "m3dragon",
+          "when": { "mode": 0 },
+          "type": "sound",
+          "path": "weapons/m3dragon-1_1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F1B730: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), shooot2",
+          "name": "m3dragon",
+          "when": { "mode": 1 },
+          "type": "sound",
+          "path": "weapons/m3dragon-1_2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F1B730: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), Secondary_shoot (the game sends iparam2 == 1 with it)",
+          "name": "m3dragon",
+          "when": { "mode": 2 },
+          "type": "sound",
+          "path": "weapons/m3dragon-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F1B730, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m3dragon",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "Secondary_shoot"
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["Secondary_ready", "Secondary_draw", "Secondary_after_reload", "Secondary_before_reload"],
+          "steps": [
+            {
+              "note": "sub_180C50800 (vtable slot 223, called by the think slot 146 sub_180C501C0 while the dragon is loaded, [this+604] == 1; sub_180C50270 removes them): ISharedDataMgr vfunc +1680 (hw.dll sub_180910070, type 0, a sprite on an attachment, scale 80 / 1000, 30 fps, flags 9), attachment 2 (+728): sprites/m3dragon_flame.spr, swapped with m3dragon_flame2.spr when cl_righthand is 0 (and for m3dragonex, which the viewer does not swap)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/m3dragon_flame.spr",
+              "leftHandPath": "sprites/m3dragon_flame2.spr",
+              "attachment": 2,
+              "sizeScale": 0.08,
+              "fps": 30,
+              "flags": 9
+            },
+            {
+              "note": "sub_180C50800 (vtable slot 223, called by the think slot 146 sub_180C501C0 while the dragon is loaded, [this+604] == 1; sub_180C50270 removes them): ISharedDataMgr vfunc +1680 (hw.dll sub_180910070, type 0, a sprite on an attachment, scale 80 / 1000, 30 fps, flags 5), attachment 3 (+732): the other flame sprite (flag 4: the first one is kept)",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/m3dragon_flame2.spr",
+              "leftHandPath": "sprites/m3dragon_flame.spr",
+              "attachment": 3,
+              "sizeScale": 0.08,
+              "fps": 30,
+              "flags": 5
+            }
+          ]
+        },
+        {
+          "sequence": [
+            "idle",
+            "shoot1",
+            "shooot2",
+            "insert",
+            "after_reload",
+            "before_reload",
+            "draw",
+            "Secondary_shoot",
+            "Secondary_insert"
+          ],
+          "steps": [
+            {
+              "note": "sub_180C50270 (from the think slot 146 when the dragon is not loaded, [this+604] != 1) removes the flame sprites",
+              "type": "attach",
+              "attachType": "sprite_remove"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

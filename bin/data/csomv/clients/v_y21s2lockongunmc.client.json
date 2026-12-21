@@ -1,25 +1,139 @@
 {
-  "type": "client",
-  "weapon": "y21s2lockongunmc (CY21S2LockOnGunMC)",
-  "source": "client.dll x64 sub_1812BC820, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm) sub_180C21410 calls it: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. The later muzzle events of a shot sequence are extra flashes of one shot (the fire event comes once per shot), so they are in shotSkipEvents, by sequence name and event index.",
-  "uvScroll": [
-    {
-      "bodypart": 2,
-      "u": 255,
-      "v": 0,
-      "note": "bodypart \"weapon\": $0b_y21s2lockongunmd_eye3.bmp"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S2LockOnGunMC vtable 0x181C8C098 (a subclass of CLockOnGun with its own precache sub_180E13A20: the ef_lockongunmc_smokeL / smokeR.spr sprites); fire handler sub_180F13FE0 (dispatcher sub_180F56FA0), the \"lockongun\" event of CLockOnGun, bparam2 (a1 + 68) = 3: for the local player fire animation 2 + (bparam1 (a1 + 64) != 0) (shootA / shootA_on), body argument 2; one gunsmoke puff from attachment 0 (this+3244, type 4, speed 3, scale 0.26, colour 15); an rshell.mdl shell (EV_EjectBrass sound type 1, spin 8, velocity * 1.25, -122 to the vertical speed); lockongunmc-1.wav (volume 1.0, attenuation 0.48 (1056293520), pitch 94 + RandomLong(0,15)); a shot trace follows (sub_180EDAE80, range 8192, type 119). The shootB think (slot 146 sub_180E11960, shared by the four classes): shootB (state 12 / 13) plays lockongunma_shootB_fx_start.wav as a local sound and 1.8 s later lockongunma_shootB_fx_end.wav (not modelled: sound steps have no delay); the weapon-id branch of sub_1812BE100 puts the smoke sprites on the view model 17 / 30 s into shootB: smokeL on attachment 2 and smokeR on attachment 3 (ISharedDataMgr +1680, scale 100 / 1000, 30 fps, flags 37 = one attachment + keep + play once, life 12 = 1.2 s), cleared when the state ends. The deploy sets the bodypart UV scroll (sub_1812BC820). The scope / zoom / reload / draw / shootB sounds are mdl events. Weapon id = Item.csv y21s2lockongunmc 504; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y21s2lockongunmc.mdl": {
+      "note": "y21s2lockongunmc (CY21S2LockOnGunMC, weapon id 504)",
+      "gameId": [504],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"lockongun\" event: the animation is shootA (0) or shootA_on (set, the lcd-on skin)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shootA",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootA_on"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA_on*",
+              "value": 1
+            },
+            {
+              "sequence": "shootA*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F13FE0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "lockongun",
+          "type": "sound",
+          "path": "weapons/lockongunmc-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F13FE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "lockongun",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        },
+        {
+          "note": "sub_180F13FE0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "lockongun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "frame 3, event 5001, option \"#I191 S0.045 R2 F2 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootA",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 3, event 5001, option \"#I191 S0.045 R2 F2 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "shootA_on",
+          "overrideEventIndex": 1
+        }
+      ],
+      "bodypartEffects": [
+        {
+          "note": "bodypart \"weapon\": $0b_y21s2lockongunmd_eye3.bmp",
+          "bodypart": 2,
+          "type": "uvScroll",
+          "u": 255
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["shootB", "shootB_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180E11960 (slot 146), state 0 of the shootB think: sub_18142F680(\"weapons/lockongunma_shootB_fx_start.wav\"), a local sound",
+              "type": "sound",
+              "path": "weapons/lockongunma_shootB_fx_start.wav"
+            },
+            {
+              "note": "sub_180E11960, state 1 (the timer set 1.8 s after the start): lockongunma_shootB_fx_end.wav as a local sound",
+              "delay": 1.8,
+              "type": "sound",
+              "path": "weapons/lockongunma_shootB_fx_end.wav"
+            },
+            {
+              "note": "sub_1812BE100 (weapon id 504): ISharedDataMgr +1680 (command 0, type 0), attachment 2, scale 100 / 1000, 30 fps, flags 37, life 12 (1.2 s), 17 frames (0.567 s) into the shootB state",
+              "delay": 0.567,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_lockongunmc_smokeL.spr",
+              "attachment": 2,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 37,
+              "life": 1.2
+            },
+            {
+              "note": "sub_1812BE100: the right smoke sprite on attachment 3, the same values",
+              "delay": 0.567,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_lockongunmc_smokeR.spr",
+              "attachment": 3,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 37,
+              "life": 1.2
+            }
+          ]
+        }
+      ]
     }
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "shootA",
-      "event": 1,
-      "note": "frame 3, event 5001, option \"#I191 S0.045 R2 F2 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    },
-    {
-      "sequence": "shootA_on",
-      "event": 1,
-      "note": "frame 3, event 5001, option \"#I191 S0.045 R2 F2 P30 T999 A1 L0 O0 X0\": an extra flash of the shot (the fire event is once per shot)"
-    }
-  ]
+  }
 }

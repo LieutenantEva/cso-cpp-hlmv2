@@ -1,133 +1,116 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "janus-11 (CJanus11 / CJanus11Zhc, weapon id 240)",
-  "source": "client.dll x64 (build 10977): CJanus11 and CJanus11Zhc share precache (slot 4) sub_180B9E670 (janus11-1.wav, janus11-4.wav, uts15_reload.wav, shotgunshell.mdl, events \"janus11\", \"janus11Signal\", \"janus11Sniper\") and fire (slot 166 sub_180B9E730). Handlers (dispatcher sub_180F56FA0): \"janus11\" sub_180F0CB90 and \"janus11Signal\" sub_180F0CBA0 call sub_180EE2660(args, animation): animation 2 (shoot1) / 15 (shoot_signal), body argument 2, janus11-1.wav every shot (attenuation 0.48, pitch 94 + RandomLong(0,15)), four gunsmoke puffs and a shot trace (range 8192, type 4); \"janus11Sniper\" sub_180F0CBB0 plays animation 8 (shoot2) and janus11-4.wav (attenuation 0.52), no smoke, shot trace type 51. No shell is ejected. The insert / reload sounds are mdl events. Weapon id = Item.csv janus11 240; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    240
-  ],
-  "variables": {
-    "mode": {
-      "note": "which of the three fire events the sequence is: shoot1 = \"janus11\" (animation 2), shoot_signal = \"janus11Signal\" (15), shoot2 = \"janus11Sniper\" (8, sub_180F0CBB0)",
-      "default": "normal",
-      "values": [
-        "normal",
-        "signal",
-        "sniper"
-      ],
-      "bySequence": [
-        {
-          "label": "shoot_signal",
-          "value": "signal"
-        },
-        {
-          "label": "shoot2",
-          "value": "sniper"
-        }
-      ]
-    }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CJanus11 and CJanus11Zhc share precache (slot 4) sub_180B9E670 (janus11-1.wav, janus11-4.wav, uts15_reload.wav, shotgunshell.mdl, events \"janus11\", \"janus11Signal\", \"janus11Sniper\") and fire (slot 166 sub_180B9E730). Handlers (dispatcher sub_180F56FA0): \"janus11\" sub_180F0CB90 and \"janus11Signal\" sub_180F0CBA0 call sub_180EE2660(args, animation): animation 2 (shoot1) / 15 (shoot_signal), body argument 2, janus11-1.wav every shot (attenuation 0.48, pitch 94 + RandomLong(0,15)), four gunsmoke puffs and a shot trace (range 8192, type 4); \"janus11Sniper\" sub_180F0CBB0 plays animation 8 (shoot2) and janus11-4.wav (attenuation 0.52), no smoke, shot trace type 51. No shell is ejected. The insert / reload sounds are mdl events. Weapon id = Item.csv janus11 240; no HUD_StudioEvent weapon-id branch."
   },
-  "sounds": [
-    {
-      "event": "janus11",
-      "sample": "weapons/janus11-1.wav",
-      "when": {
+  "models": {
+    "models/v_janus11.mdl": {
+      "note": "janus-11 (CJanus11 / CJanus11Zhc, weapon id 240)",
+      "gameId": [240],
+      "variables": {
         "mode": {
-          "!=": "sniper"
+          "note": "which of the three fire events the sequence is: shoot1 = \"janus11\" (animation 2), shoot_signal = \"janus11Signal\" (15), shoot2 = \"janus11Sniper\" (8, sub_180F0CBB0)",
+          "values": [
+            {
+              "value": "normal",
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": "signal",
+              "name": "signal"
+            },
+            {
+              "value": "sniper",
+              "name": "sniper"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_signal",
+              "value": "signal"
+            },
+            {
+              "sequence": "shoot2",
+              "value": "sniper"
+            }
+          ]
         }
       },
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EE2660: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "janus11Sniper",
-      "sample": "weapons/janus11-4.wav",
-      "when": {
-        "mode": "sniper"
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F0CBB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "janus11",
-      "attachment": 0,
-      "when": {
-        "mode": {
-          "!=": "sniper"
-        }
-      },
-      "puffs": [
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180EE2660: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15))",
+          "name": "janus11",
+          "when": { "mode": {"!=": "sniper"} },
+          "type": "sound",
+          "path": "weapons/janus11-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180F0CBB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "janus11Sniper",
+          "when": { "mode": "sniper" },
+          "type": "sound",
+          "path": "weapons/janus11-4.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 75,
-          "scale": 0.35,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "note": "sub_180EE2660, when byte_182D1E8F8 == 1 (the gunsmoke command) (four puffs)",
+          "name": "janus11",
+          "when": { "mode": {"!=": "sniper"} },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
         }
       ],
-      "note": "sub_180EE2660, when byte_182D1E8F8 == 1 (the gunsmoke command) (four puffs)"
-    }
-  ],
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot_signal"
-      ],
-      "steps": [
+      "effects": [
         {
-          "sound": "weapons/change1_ready.wav",
-          "note": "The signal sound of the janus weapons (user-specified for v_janus11, as v_janusmk5 / v_janus1): plays once when the signal shot starts, it only announces that the B mode is ready."
+          "sequence": "shoot_signal",
+          "steps": [
+            {
+              "note": "The signal sound of the janus weapons (user-specified for v_janus11, as v_janusmk5 / v_janus1): plays once when the signal shot starts, it only announces that the B mode is ready.",
+              "type": "sound",
+              "path": "weapons/change1_ready.wav"
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

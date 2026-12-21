@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_blocksmg2.mdl is the missile form model of the CBlockSMG (slot 4 sub_1808498D0, together with v_blocksmg1.mdl and v_blockchange.mdl); the missile shot is server code (see ../servers/v_blocksmg2.server.json: blocksmg2-1.wav on shoot1-3) and the client fire handler only spawns the block missile temp entity (not modelled). shoot1-3 carry the mdl muzzle event 5001 (#I36) and every other sound is an mdl event (5004: idleA/B, reload, draw, changeA/B), so this file has no client effects."
+  },
+  "models": {
+    "models/v_blocksmg2.mdl": {
+      "note": "blocksmg2 (CBlockSMG missile form, weapon id 369)",
+      "gameId": [369],
+      "precacheOnly": ["weapons/blocksmg2-1.wav", "weapons/blocksmg2_idleA1.wav", "weapons/blocksmg2_idleB1.wav"]
+    }
+  }
+}

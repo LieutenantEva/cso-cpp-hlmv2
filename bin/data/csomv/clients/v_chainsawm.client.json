@@ -1,35 +1,36 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "chainsaw M (CChainsawM / CChainsawMZhc, weapon id 259)",
-  "source": "client.dll x64 (build 10977): CChainsawM precache (slot 4) sub_1808C0200 (chainsaw_hit1-4.wav, event \"chainsaw\") and fire (slot 166 sub_1808C0260): the CHAINSAW's event handler sub_180EF8280 (dispatcher sub_180F56FA0), see v_chainsaw. Weapon id = Item.csv chainsawm 259; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    259
-  ],
-  "smoke": [
-    {
-      "event": "chainsaw",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        }
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CChainsawM precache (slot 4) sub_1808C0200 (chainsaw_hit1-4.wav, event \"chainsaw\") and fire (slot 166 sub_1808C0260): the CHAINSAW's event handler sub_180EF8280 (dispatcher sub_180F56FA0), see v_chainsaw. Weapon id = Item.csv chainsawm 259; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/chainsaw_hit1.wav (client.dll sub_180B77BF0, client.dll sub_180B77F20, client.dll sub_180B97750); weapons/chainsaw_hit2.wav (client.dll sub_180B77BF0, client.dll sub_180B97750, client.dll sub_180B97B30); weapons/chainsaw_hit3.wav (client.dll sub_180B78360, client.dll sub_180FC3D90, client.dll sub_180B97F70); weapons/chainsaw_hit4.wav (client.dll sub_180B97F70, mp.dll sub_180FF8B40)."
+  },
+  "models": {
+    "models/v_chainsawm.mdl": {
+      "note": "chainsaw M (CChainsawM / CChainsawMZhc, weapon id 259)",
+      "gameId": [259],
+      "precacheOnly": [
+        "weapons/chainsaw_hit1.wav",
+        "weapons/chainsaw_hit2.wav",
+        "weapons/chainsaw_hit3.wav",
+        "weapons/chainsaw_hit4.wav"
       ],
-      "note": "sub_180EF8280, local player only, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      "events": [
+        {
+          "note": "sub_180EF8280, local player only, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "chainsaw",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/chainsaw_hit1.wav",
-    "weapons/chainsaw_hit2.wav",
-    "weapons/chainsaw_hit3.wav",
-    "weapons/chainsaw_hit4.wav"
-  ]
+  }
 }

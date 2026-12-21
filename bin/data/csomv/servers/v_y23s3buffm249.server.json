@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CY23S3BuffM249 secondary attack (slot 167 sub_1816A10E0): sends weapon animation 5 (shoot_fireball) and plays y23s3buffm249-2.wav (sub_181920A00, channel 0, attenuation 0.8, pitch 100); the fireball entity y23s3buffm249_fireball explodes with y23s3buffm249_exp.wav (not the view model). The client copy (nullsub_31) is disabled."
+  },
+  "models": {
+    "models/v_y23s3buffm249.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot_fireball",
+          "steps": [
+            {
+              "note": "slot 167: sub_181920A00(channel 0, attenuation 0.8, pitch 100) with animation 5",
+              "type": "sound",
+              "path": "weapons/y23s3buffm249-2.wav",
+              "attenuation": 0.8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

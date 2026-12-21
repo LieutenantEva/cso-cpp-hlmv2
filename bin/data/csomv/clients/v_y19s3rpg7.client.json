@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY19S3RPG7 vtable 0x181AFE950, precache (slot 4) sub_1807504B0 (rpg7_draw.wav, rpg7_reload.wav, y19s3_rpg7-1.wav, at4rocket, event \"rpg7\" (the base rpg7 event)) and fire (slot 166 sub_180CCC560); fire handler sub_180F2B190 (dispatcher sub_180F56FA0): the client event only plays fire animation 4 (shoot1) when bparam1 (a1 + 64) == 1, else 5 (shoot2); the shot sound is the server's (servers/v_y19s3rpg7.server.json). The second muzzle event of each shot (5011) is in shotSkipEvents. Weapon id = Item.csv y19s3rpg7 446; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y19s3rpg7.mdl": {
+      "note": "y19s3 rpg7 (CY19S3RPG7, weapon id 446)",
+      "gameId": [446],
+      "precacheOnly": ["weapons/rpg7_draw.wav", "weapons/rpg7_reload.wav", "weapons/y19s3_rpg7-1.wav"],
+      "events": [
+        {
+          "note": "shoot1 (frame 0, event 5011, option \"#I94 S0.06 R2 F0 P40 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5011, option \"#I96 S0.06 R2 F0 P40 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

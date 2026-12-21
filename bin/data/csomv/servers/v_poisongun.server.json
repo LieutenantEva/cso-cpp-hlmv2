@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CPoisonGun / CPoisonGun2 vtable 0x181E0A478 / 0x181E0AB08, fire (slot 166 sub_181505110; the fire helper sub_181504BA0) and slot 169 (sub_181505A30)."
+  },
+  "models": {
+    "models/v_poisongun.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot1",
+          "steps": [
+            {
+              "note": "Server weapon code: the first shot of a burst (sub_181505110 sets animation 1 and the next time, sub_181504BA0 the same for the other class) calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/poisongun-1.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/poisongun-1.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
+        {
+          "sequence": "shoot_end",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: when the attack ends (sub_181505A30, slot 169, and sub_181505110) the weapon sends animation 2 (shoot_end) and calls EMIT_SOUND_DYN(player, CHAN_WEAPON 1, weapons/poisongun-2.wav, volume 1.0, attenuation 0.52, 0, pitch 94 + RandomLong(0,15))",
+              "type": "sound",
+              "path": "weapons/poisongun-2.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CY21S1JetGunMB vtable 0x181C86F48 (a subclass; its precache sub_180E076C0 adds jetgunmb_dash.wav and registers the same event), the class registers the event \"y21s1jetgunma\"; fire handler sub_180F4CC90 (dispatcher sub_180F56FA0): jetgunma-1.wav (volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 3 (shoot1, iparam2 (a1 + 60) set) or 4 (shoot2), body argument 1, plus a short dynamic light at the event origin (radius 50, decay 200, colour 100 / 220 / 150, 0.1 s; not modelled). No shell, no smoke, no shot trace. The reload / draw sounds are mdl events; jetgunma_beep.wav is a server message sound (sub_1811C45C0 case 56). The dash (dash_start / loop / end, jetgunmb_dash.wav) is server code, see ../servers/v_y21s1jetgunmb.server.json. Weapon id = Item.csv y21s1jetgunmb 497; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y21s1jetgunmb.mdl": {
+      "note": "y21s1jetgunmb (CY21S1JetGunMB, weapon id 497)",
+      "gameId": [497],
+      "precacheOnly": ["weapons/jetgunma_beep.wav"],
+      "variables": {
+        "iparam2": {
+          "note": "event_args_t iparam2 (a1 + 60) of the \"y21s1jetgunma\" event: not 0 = fire animation 3 (shoot1), 0 = animation 4 (shoot2): the two guns alternate (shoot1 has the 5011 muzzle event, shoot2 the 5001)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot2",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot1"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": 1
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F4CC90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot",
+          "name": "y21s1jetgunma",
+          "type": "sound",
+          "path": "weapons/jetgunma-1.wav",
+          "channel": 1,
+          "pitch": [93, 108]
+        }
+      ]
+    }
+  }
+}

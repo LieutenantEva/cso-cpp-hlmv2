@@ -1,23 +1,25 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_tknife.mdl",
-  "source": "mp.dll x64 (build 10977): CThrowingKnife throw sub_1815B88A0 (shared by the three throwing knives; each step's note gives the details).",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot2"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CThrowingKnife throw sub_1815B88A0 (shared by the three throwing knives; each step's note gives the details). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/tknife_stone1.wav (mp.dll sub_181955CF0); weapons/tknife_stone2.wav (mp.dll sub_181955CF0); weapons/tknife_wood1.wav (mp.dll sub_181955CF0); weapons/tknife_wood2.wav (mp.dll sub_181955CF0); weapons/tknife_metal1.wav (mp.dll sub_181955CF0); weapons/tknife_metal2.wav (mp.dll sub_181955CF0); weapons/tknife_metal3.wav (mp.dll sub_181955CF0)."
+  },
+  "models": {
+    "models/v_tknife.mdl": {
+      "effects": [
         {
-          "sound": "weapons/tknife_shoot2.wav",
-          "channel": 1,
-          "attenuation": 0.8,
-          "pitch": 100,
-          "note": "Server weapon code (mp.dll sub_1815B88A0): the throw sends animation 3 (shoot2) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, tknife_shoot2.wav, volume 1.0, attenuation 0.8, 0, pitch 100); the sample depends on the knife kind (vfunc +1664: 0 tknife, 1 tknifeex, 2 tknifeex2) and this is kind 0."
+          "sequence": "shoot2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1815B88A0): the throw sends animation 3 (shoot2) and plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, tknife_shoot2.wav, volume 1.0, attenuation 0.8, 0, pitch 100); the sample depends on the knife kind (vfunc +1664: 0 tknife, 1 tknifeex, 2 tknifeex2) and this is kind 0.",
+              "type": "sound",
+              "path": "weapons/tknife_shoot2.wav",
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

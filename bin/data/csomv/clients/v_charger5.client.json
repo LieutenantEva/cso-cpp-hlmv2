@@ -1,0 +1,91 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCharger5 precache (slot 4) sub_1808C8F50 (rshell.mdl, event \"charger5\"; no sample) and fire (slot 166 sub_1808C8FA0 -> sub_1808C83A0; slot 167 sub_1808C9190 -> sub_1808C8910); fire handler sub_180EF92B0 (dispatcher sub_180F56FA0): with bparam1 (a1 + 64) == 0: animation 3 (shoot2) when bparam2 (a1 + 68) is set, else 2 (shoot1), body argument 2; one gunsmoke puff; an rshell.mdl shell (EV_EjectBrass sound type 1, spin 9, -75 to the vertical speed); charger5-1.wav (attenuation 0.4). A shot trace follows (sub_180EDAE80, type 11, 2 rays). With bparam1 (a1 + 64) == 1 (the laser, client slot 167 sub_1808C8910: only while the laser charge count sub_18145F7C0 (HUD data +164) is above 0) the handler plays no animation: the client fire itself plays shoot_laser2 (5) while charges remain after the shot, else shoot_laser1 (4); a laser beam from the muzzle attachment (sprites/laserbeam.spr, effects api +560, flags |= 0x4C, not modelled); charger7-2.wav, the CHARGER-7's laser sample (volume 1.0, attenuation 0.52). A shot trace follows (sub_180EDAE80, type 37, 5 rays). The rifle fire (sub_1808C83A0) plays shoot2 (3) while laser charges remain, else shoot1 (2), and the reload / idle / draw sets follow the same test (reload2 / idle2 / draw2). The laser sequences have no muzzle event, so shotSequences marks them as shots. Weapon id = Item.csv charger5; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_charger5.mdl": {
+      "note": "charger5 (CCharger5, weapon id 380)",
+      "gameId": [380],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): 0 = the rifle shot (client slot 166), 1 = the laser (client slot 167); the laser sequences have no muzzle event",
+          "values": [
+            {
+              "value": 0,
+              "name": "rifle",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "laser"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot_laser*",
+              "value": 1
+            },
+            {
+              "sequence": "shoot*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EF92B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "charger5",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/charger5-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF92B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "charger5",
+          "when": { "bparam1": 1 },
+          "type": "sound",
+          "path": "weapons/charger7-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180EF92B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "charger5",
+          "when": { "bparam1": 0 },
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF92B0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "charger5",
+          "when": { "bparam1": 0 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": "shoot_laser*"
+        }
+      ]
+    }
+  }
+}

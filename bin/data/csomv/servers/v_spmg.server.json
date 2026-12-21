@@ -1,40 +1,40 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_spmg.mdl",
-  "source": "mp.dll x64 (build 10977): CSPMG slot 167 SecondaryAttack sub_18156EA90 (flame); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot2"
-      ],
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSPMG slot 167 SecondaryAttack sub_18156EA90 (flame); each step's note gives the details."
+  },
+  "models": {
+    "models/v_spmg.mdl": {
+      "effects": [
         {
-          "loopSound": "weapons/flamegun-1.wav",
-          "interval": 0.9,
-          "channel": 1,
-          "attenuation": 0.52,
-          "pitch": [
-            94,
-            109
-          ],
-          "note": "Server weapon code (mp.dll sub_18156EA90): while the secondary attack runs (the flame, 2 rounds per shot) it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-1.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (this+704). The volume argument is not decoded (taken as 1.0)."
-        }
-      ]
-    },
-    {
-      "sequences": [
-        "idle1",
-        "shoot1",
-        "reload",
-        "draw"
-      ],
-      "steps": [
+          "sequence": "shoot2",
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_18156EA90): while the secondary attack runs (the flame, 2 rounds per shot) it plays EMIT_SOUND_DYN(player, CHAN_WEAPON 1, flamegun-1.wav, attenuation 0.52, 0, pitch 94 + RandomLong(0,15)) whenever 0.9 s have passed since the last one (this+704). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/flamegun-1.wav",
+              "mode": 1,
+              "loopInterval": 0.9,
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.52
+            }
+          ]
+        },
         {
-          "stopSound": true,
-          "note": "The flame sound is the secondary attack's: any other sequence (the attack ends or the weapon is changed) stops it."
+          "sequence": ["idle1", "shoot1", "reload", "draw"],
+          "steps": [
+            {
+              "note": "The flame sound is the secondary attack's: any other sequence (the attack ends or the weapon is changed) stops it.",
+              "type": "sound",
+              "path": "weapons/flamegun-1.wav",
+              "mode": 2,
+              "channel": 1
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): v_lightningmelee.mdl (weapon id 4133; weapons/weapon_lightningmelee.json has only comboGuideOnly: true (Item.csv row 31093, category 11)). Neither client.dll nor mp.dll names the model, a class or an event for it: no fire handler, no sample. The json only gives the weapon id and keeps the viewer from counting its effect events as shots."
+  },
+  "models": {
+    "models/v_lightningmelee.mdl": {
+      "note": "lightningmelee (weapon id 4133); no dll code",
+      "gameId": [4133],
+      "events": [
+        {
+          "note": "draw (frame 9, event 5021, option \"#I584 S0.07 R0 F0 P30 T999 A1 L0 O0 U1 X2 H1 \"): an effect: no dll code fires this model",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "draw (frame 23, event 5031, option \"#I584 S0.055 R0 F0 P30 T999 A1 L0 O0 U1 X3 H1 \"): an effect: no dll code fires this model",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "draw",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "bmode_start (frame 5, event 5041, option \"#I585 S0.2 R2 F0 P30 T999 A1 L0 O0 U1 X4 H1 \"): an effect: no dll code fires this model",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "bmode_start",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "bmode_idle (frame 0, event 5011, option \"#I586 S0.10 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: no dll code fires this model",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "bmode_idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "bmode_shoot (frame 0, event 5011, option \"#I587 S0.13 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: no dll code fires this model",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "bmode_shoot",
+          "overrideEventIndex": 0
+        }
+      ]
+    }
+  }
+}

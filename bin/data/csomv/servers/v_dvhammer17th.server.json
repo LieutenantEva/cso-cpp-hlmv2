@@ -1,0 +1,187 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDvhammer17th: deploy slot 2 sub_181075F20: row 121 [0] dvhammer_draw.wav (channel 3, volume 0.3, attenuation 2.4; the model also has a draw sound event), draw (1) or draw_b (6). Primary slot 7 sub_1810761F0: a combo counter (weapon + 184) against props + 1336: slash1 (2) with dvhammer_slash1.wav, the last swing slash2 (3) with dvhammer_slash2.wav; with a full gauge slash1_b (7) / slash2_b (8) with dvhammer_slash1_b / slash2_b.wav. All on channel 0, pitch 100, attenuation 0.8, played when the animation starts. Secondary slot 8 sub_1810764C0 (needs a full gauge): dvhammer_slash2_b.wav (channel 0) and skill1 (9) with two gauges, else skill2 (10); it spends one gauge and spawns knifedvhammer_spike (its explosion sounds dvhammer_skill_exp*.wav are the entity's). Idle slot 6: idle (0) or idle_b (5) by the gauge. No helper code plays dvhammer_slash_hit.wav or the row 121 wall samples (precache only); the json still plays them as hit / wall results (the user's silent-hit decision, see v_hdaggerb)."
+  },
+  "models": {
+    "models/v_dvhammer17th.mdl": {
+      "effects": [
+        {
+          "sequence": ["draw", "draw_b"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 121 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dvhammer_slash1.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_slash1.wav"
+            },
+            {
+              "note": "ASSUMED (no helper code plays it; silent-hit rule): row [7..] wall samples: row 121 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (precache only; silent-hit rule): dvhammer_slash_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dvhammer_slash_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary, last of the combo",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dvhammer_slash2.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_slash2.wav"
+            },
+            {
+              "note": "ASSUMED (no helper code plays it; silent-hit rule): row [7..] wall samples: row 121 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (precache only; silent-hit rule): dvhammer_slash_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dvhammer_slash_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary, full gauge",
+          "sequence": "slash1_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dvhammer_slash1_b.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_slash1_b.wav"
+            },
+            {
+              "note": "ASSUMED (no helper code plays it; silent-hit rule): row [7..] wall samples: row 121 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (precache only; silent-hit rule): dvhammer_slash_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dvhammer_slash_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary, full gauge, last of the combo",
+          "sequence": "slash2_b",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7: dvhammer_slash2_b.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_slash2_b.wav"
+            },
+            {
+              "note": "ASSUMED (no helper code plays it; silent-hit rule): row [7..] wall samples: row 121 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (precache only; silent-hit rule): dvhammer_slash_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dvhammer_slash_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary (gauge skill)",
+          "sequence": ["skill1", "skill2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: dvhammer_slash2_b.wav, channel 0, pitch 100",
+              "type": "sound",
+              "path": "weapons/dvhammer_slash2_b.wav"
+            },
+            {
+              "note": "ASSUMED (no helper code plays it; silent-hit rule): row [7..] wall samples: row 121 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/dgaxe_wall_metal1.wav",
+                "weapons/dgaxe_wall_metal2.wav",
+                "weapons/dgaxe_wall_stone1.wav",
+                "weapons/dgaxe_wall_stone2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (precache only; silent-hit rule): dvhammer_slash_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dvhammer_slash_hit.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

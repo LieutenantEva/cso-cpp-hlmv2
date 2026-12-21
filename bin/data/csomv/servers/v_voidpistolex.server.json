@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CVoidPistolEx vtable 0x181F0E400: slot 167 sub_1815FB4C0 (the black hole shot)."
+  },
+  "models": {
+    "models/v_voidpistolex.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot_blackhole_a", "shoot_blackhole_b"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_1815FB4C0, slot 167, shared by both classes): the black hole is fired, EMIT_SOUND_DYN(player, CHAN_WEAPON 1, voidpistol-2.wav, attenuation 0.8 (1061997773), 0, pitch 100) through sub_181920A00, then weapon animation 6 + (mode & 1) (shoot_blackhole_a / _b). The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/voidpistol-2.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

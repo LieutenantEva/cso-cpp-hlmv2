@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM134hero vtable 0x181C115B8 and CM134hero2 vtable 0x181C11F18 share precache (slot 4) sub_180C36740 (m134-1.wav, m134hero_spindown / spinup / overload.wav, shell762.mdl, shell762_m134_01.mdl, shell762_m134.mdl, events \"m134hero\", \"m134heroFA\", \"m134heroSmoke\") and fire (slot 166 sub_180C36810 / slot 167 sub_180C36960 -> sub_180C35FF0 (PlaybackEvent, bparam1 = a5: 0 primary, 1 secondary)); handlers (dispatcher sub_180F56FA0): \"m134hero\" sub_180F16740: animation 4 (shoot1) when bparam1 is 0, 13 (shoot2) otherwise, played at most once per second (dword_1829C22C8 timer), body argument 2; one gunsmoke puff from attachment 0 (type 4, speed 3, scale 0.26, colour 15); shell762_m134.mdl from attachment 1 and shell762_m134_01.mdl from attachment 2 (EV_EjectBrass sound type 1, spin 10, velocity * 1.2, -75 to the vertical speed, opposite offsets); m134-1.wav (m134ex-1.wav when bparam2 is set; the hero fire code sends 0) with attenuation 0.52, pitch 94 + RandomLong(0,15). A shot trace follows (sub_180EDAE80, range 8192, type 25). \"m134heroFA\" sub_180F16D60 only clears the animation timer. \"m134heroSmoke\" sub_180F507A0: bparam2 2 or 3 plays m134hero_overload.wav (channel 6, attenuation 0.8, pitch 94 + RandomLong(0,15), flags 0 or 32 for bparam2 3); otherwise at most every 0.3 s one vapour puff from attachment 4 + RandomLong(0,2) (type 4, speed 3, scale 0.25 + RandomFloat(0,0.2), colour 150 + RandomLong(0,100)). The spin up / down sounds are mdl events (fire_ready, fire_after, ...); m134hero_spinup / spindown are also played by the weapon code (sub_181484F20). Weapon ids = Item.csv m134hero 467, class id 292 of CM134hero; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m134hero.mdl": {
+      "note": "m134 hero (CM134hero, weapon id 292; CM134hero2, weapon id 467)",
+      "gameId": [292, 467],
+      "variables": {
+        "smokeEvent": {
+          "note": "which event the weapon sends: 0 = \"m134hero\" (the shot), 1 = \"m134heroSmoke\" with bparam2 0 / 1 (the overheat vapour puffs), 2 = \"m134heroSmoke\" with bparam2 2 or 3 (the overload sound); the viewer cannot tell, pick it by hand",
+          "values": [
+            {
+              "value": 0,
+              "name": "m134hero shot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "m134heroSmoke vapour"
+            },
+            {
+              "value": 2,
+              "name": "m134heroSmoke overload"
+            }
+          ]
+        },
+        "heat": {
+          "note": "barrel heat state, CM134hero this+604: 1 = heating (shoot2 plays), 2 = cooling (idle_overheat plays); the overheated state has no sequence of its own, so no value is set there and the tint keeps its amount. The viewer cannot read this+604, so it is picked by sequence; 3 = overheat_end, the barrels go back to normal",
+          "values": [
+            {
+              "value": 0,
+              "name": "none",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "heating"
+            },
+            {
+              "value": 2,
+              "name": "cooling"
+            },
+            {
+              "value": 3,
+              "name": "overheat_end"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2",
+              "value": 1
+            },
+            {
+              "sequence": "idle_overheat",
+              "value": 2
+            },
+            {
+              "sequence": "overheat_end",
+              "value": 3
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F16740: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "m134hero",
+          "when": { "smokeEvent": 0 },
+          "type": "sound",
+          "path": "weapons/m134-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F507A0: engine sound vfunc +8 (channel 6, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), bparam2 2 or 3 (3 adds flags 32)",
+          "name": "m134heroSmoke",
+          "when": { "smokeEvent": 2 },
+          "type": "sound",
+          "path": "weapons/m134hero_overload.wav",
+          "channel": 6,
+          "pitch": [94, 109]
+        },
+        {
+          "note": "sub_180F16740: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m134hero",
+          "when": { "smokeEvent": 0 },
+          "type": "shell",
+          "path": "models/shell762_m134.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F16740: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 2, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m134hero",
+          "when": { "smokeEvent": 0 },
+          "type": "shell",
+          "path": "models/shell762_m134_01.mdl",
+          "attachment": 2,
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F16740, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m134hero",
+          "when": { "smokeEvent": 0 },
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "sub_180F507A0: one vapour puff from attachment 4 + RandomLong(0,2) (this+3244 + 12 * (4 + n); the viewer uses 4), at most every 0.3 s; scale RandomFloat(0,0.2) + 0.25, colour RandomLong(0,100) + 150 (200 is the middle)",
+          "name": "m134heroSmoke",
+          "when": { "smokeEvent": 1 },
+          "type": "smoke",
+          "randomSizeScale": [0.0, 0.2],
+          "attachment": 4,
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [200, 200, 200],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 11
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 12
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 13
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 14
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 15
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 16
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 17
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 18
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 19
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 20
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 21
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 11
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 12
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 13
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 14
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 15
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 16
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 17
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 18
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 19
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 20
+        },
+        {
+          "note": "the second muzzle of the shot (event 5031, option \"127\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 13,
+          "overrideEventIndex": 21
+        }
+      ],
+      "bodypartEffects": [
+        {
+          "note": "overheating: while shoot2 plays the amount goes up from 0 to 1. barrel (bodypart 1, v_m134hero01) red: CM134hero slots 110 / 167 call ISharedDataMgr +1840 (1), +1856 (210,30,20), +1920 (amount). hw.dll only stores these fields, so the multiply and the rate are estimates (m134hero_barrel_tint.png)",
+          "when": { "heat": 1 },
+          "bodypart": 1,
+          "type": "tint",
+          "color": [210, 30, 20],
+          "target": 1.0,
+          "speed": 0.25
+        },
+        {
+          "note": "cooldown: while idle_overheat plays the amount goes down from 1 to 0. Overheated (no sequence): the amount is kept. barrel (bodypart 1, v_m134hero01) red: CM134hero slots 110 / 167 call ISharedDataMgr +1840 (1), +1856 (210,30,20), +1920 (amount). hw.dll only stores these fields, so the multiply and the rate are estimates (m134hero_barrel_tint.png)",
+          "when": { "heat": 2 },
+          "bodypart": 1,
+          "type": "tint",
+          "color": [210, 30, 20],
+          "speed": 0.25
+        },
+        {
+          "note": "overheat_end: the tint is set back to normal (amount 0) while the sequence plays",
+          "when": { "heat": 3 },
+          "bodypart": 1,
+          "type": "tint",
+          "color": [210, 30, 20],
+          "speed": -1.0
+        }
+      ],
+      "effects": [
+        {
+          "note": "the overheat vapour of the \"m134heroSmoke\" handler sub_180F507A0 (bparam2 0 / 1): at most every 0.3 s one rifle_smoke puff (type 4) from attachment 4 + RandomLong(0,2), scale 0.25 + RandomFloat(0,0.2), grey 150 + RandomLong(0,100); the weapon sends it while idle_overheat plays. The attachment is random (randomAttachment 4-6); the spawner cannot randomise the scale or colour, so scale 0.25 is fixed.",
+          "sequence": "idle_overheat",
+          "steps": [
+            {
+              "type": "spawner",
+              "spawnerType": "sprite",
+              "path": ["sprites/rifle_smoke1.spr", "sprites/rifle_smoke2.spr", "sprites/rifle_smoke3.spr"],
+              "interval": 0.3,
+              "fps": 35,
+              "randomGrowthRate": [0.0, 0.0],
+              "roundRobins": [
+                [
+                  {
+                    "startAttachment": [4, 5, 6],
+                    "startScale": 0.25
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

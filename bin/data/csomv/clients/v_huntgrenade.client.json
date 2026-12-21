@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHuntGrenade / CHuntGrenade1-4 vtable 0x181B85838: precache (slot 4) sub_18095F490 (event \"huntgrenade\", models ef_huntgrenade(6)_MissileB.mdl, sprites ef_huntgrenade(6)_MissileA / expA / expB.spr, huntgrenade-1 / -2 / _idle / _charge_loop1 / _charge_loop2 / _shootA_exp / _shootB_exp.wav; the subclasses CHuntGrenade1 / 2 / 3 / 4 / 6 only change the weapon-info name and id, slots 78 / 180); fire handler sub_180F0B450 (dispatcher sub_180F56FA0): huntgrenade-1.wav, or huntgrenade-2.wav when bparam1 (a1 + 64) != 0 (engine sound vfunc +8: channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)); no shell, no smoke, no trace. The primary fire (slot 166 sub_18095F950) sends the event without a parameter (bparam1 0); the charged shots (charge_shoot1 / charge_shoot2, no muzzle event of their own) are modelled as shots with bparam1 1. Idle (sub_18095FFC0): huntgrenade_idle.wav (2.13 s, repeat). Charge (think slot 146 sub_180960090): entering state 1 plays huntgrenade_charge_loop1.wav once at the player (channel 0, volume 1.0, attenuation 0.64, pitch 94) and arms a 2.35 s timer, from state 2 on huntgrenade_charge_loop2.wav is a local sound repeated every 2.44 s. The grenade entities and explosions are not modelled. Weapon id = Item.csv huntgrenade 595/710/711/712/713; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_huntgrenade.mdl": {
+      "note": "huntgrenade (CHuntGrenade / CHuntGrenade1-4, weapon id 595/710/711/712/713)",
+      "gameId": [595, 710, 711, 712, 713],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): 0 the primary shot (huntgrenade-1.wav), non-zero the charged shot (huntgrenade-2.wav)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shot",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "charged shot"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "charge_shoot*",
+              "value": 1
+            },
+            {
+              "sequence": "*",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F0B450: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "huntgrenade",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/huntgrenade-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F0B450: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "huntgrenade",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/huntgrenade-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "idle (frame 10, event 5021, option \"#I415 S0.03 R0 F0 P30 T999 A1 L0 U1 O0 X2 D0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle",
+          "overrideEventIndex": 0
+        },
+        {
+          "note": "idle (frame 60, event 5021, option \"#I414 S0.03 R0 F0 P30 T999 A1 L0 U1 O0 X2 D0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "idle (frame 90, event 5021, option \"#I415 S0.03 R0 F0 P30 T999 A1 L0 U1 O0 X2 D0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "idle",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "charge_loop2 (frame 0, event 5011, option \"#I412 S0.037 R0 F0 P30 T999 A1 L0 U1 O0 X1 D0 H1\"): a flash effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "charge_loop2",
+          "overrideEventIndex": 0
+        },
+        {
+          "type": "weaponFire",
+          "mode": 2,
+          "sequence": ["charge_shoot1", "charge_shoot2"]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "idle",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/huntgrenade_charge_loop2.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_18095FFC0: sub_180F55D10(huntgrenade_idle.wav, 2.13 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/huntgrenade_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.13
+            }
+          ]
+        },
+        {
+          "sequence": "charge_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_180960000: vfunc +1192 stops the idle sample",
+              "type": "sound",
+              "path": ["weapons/huntgrenade_idle.wav", "weapons/huntgrenade_charge_loop2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180960090 state 1 entry: engine sound vfunc +8 at the player (channel 0, volume 1.0, attenuation 0.64, pitch 94)",
+              "type": "sound",
+              "path": "weapons/huntgrenade_charge_loop1.wav",
+              "pitch": 94,
+              "attenuation": 0.64
+            }
+          ]
+        },
+        {
+          "sequence": "charge_loop2",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/huntgrenade_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_180960090 state >= 2: sub_180EE23A0(huntgrenade_charge_loop2.wav) every 2.44 s",
+              "type": "sound",
+              "path": "weapons/huntgrenade_charge_loop2.wav",
+              "mode": 1,
+              "loopInterval": 2.44
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

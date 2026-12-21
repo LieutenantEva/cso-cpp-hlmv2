@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperY25S1RuneBlade: primary slot 7 sub_181169410: slash1 (2) / slash2 (3) in turn with off_182475150 row [2 + n] y25s1runeblade_slash1 / 2.wav (channel 1, pitch 94) at once; the secondary slot 8 only sets the think. No helper code plays a hit sound; the json plays the row 93 results anyway (the user's silent-hit decision, see v_hdaggerb): body = row [17] tomahawk_slash1_hit.wav (channel 1, pitch 100), world = row [7] y25s1runeblade_wall.wav (channel 1, pitch 98-101)."
+  },
+  "models": {
+    "models/v_y25s1runeblade.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [2]: y25s1runeblade_slash1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/y25s1runeblade_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row 93 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/y25s1runeblade_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row 93 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [3]: y25s1runeblade_slash2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/y25s1runeblade_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row 93 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/y25s1runeblade_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): row 93 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSFTurret vtable 0x181E26390: throw slot 169 sub_1812BA0B0 spawns the sfturret_grenade entity (CSFTurretGrenade, sub_1812C25C0 plays the throw sample), BombTouch sub_1812C1360 plays sfturret_drop.wav at the landing (entity code, not a sequence). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/sfturret_drop.wav (mp.dll sub_1812C1360); weapons/sfturret_exp_beep.wav (mp.dll sub_1812C05D0); weapons/sfturret_exp_end.wav (mp.dll sub_1812C1570); weapons/sfturret_fire_exp.wav (mp.dll sub_1812BFE20); weapons/sfturret_spark_exp.wav (mp.dll sub_1812BFE20)."
+  },
+  "models": {
+    "models/v_sfturret.mdl": {
+      "effects": [
+        {
+          "sequence": "throw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_1812C25C0, the grenade spawn of the throw): sub_18193AC80(entity, origin, weapons/sfturret_throw.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100) at the player origin.",
+              "type": "sound",
+              "path": "weapons/sfturret_throw.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

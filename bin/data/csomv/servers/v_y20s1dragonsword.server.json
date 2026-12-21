@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperDragonSword: deploy slot 2 sub_1814320E0: draw (3), no helper sound (the model has draw / idle / stab sound events). Primary slot 7 sub_181432280: slash1 (1) / slash2 (2) in turn, think CKnife::DelayPrimaryAttack -> slot 9 sub_181433830: a cone attack, any body = row [17 + n] dragonsword_hit1 / 2 (channel 1, pitch 100); nothing hit: a trace, miss = row [2 + n] dragonsword_slash1 / 2.wav, world = row [7] skullaxe_wall.wav (channel 1, pitch 100). Secondary slot 8 sub_181432490: stab (4), think CKnife::DelaySecondaryAttack -> slot 10 sub_181434050: any body = off_1824751C8 (row [17] dragonsword_hit1.wav), else miss = off_1824751A0 (row [12] dragonsword_stab_hit.wav), world = off_182475178 (row [7]), channel 1, pitch 100; then stab_hit (5). Attenuation 0.8, volume 1. The think delays come from the props (run-time data), so the result sounds play when the animation starts."
+  },
+  "models": {
+    "models/v_y20s1dragonsword.mdl": {
+      "effects": [
+        {
+          "note": "primary result (slot 9)",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 miss row [2]: dragonsword_slash1.wav, channel 1, pitch 100",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragonsword_slash1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 world: row 66 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 cone body row [17]: dragonsword_hit1.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragonsword_hit1.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary result (slot 9)",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 miss row [3]: dragonsword_slash2.wav, channel 1, pitch 100",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragonsword_slash2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 world: row 66 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 cone body row [18]: dragonsword_hit2.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragonsword_hit2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary result (slot 10); the server starts stab_hit with the sound",
+          "sequence": "stab_hit",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 miss off_1824751A0: dragonsword_stab_hit.wav, channel 1, pitch 100",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/dragonsword_stab_hit.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 10 world off_182475178: row 66 wall [+7..], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/skullaxe_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 10 body off_1824751C8: dragonsword_hit1.wav, channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/dragonsword_hit1.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

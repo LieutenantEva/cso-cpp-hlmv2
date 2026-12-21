@@ -1,60 +1,50 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m60 gold (CM60G, weapon id 180)",
-  "source": "client.dll x64 (build 10977): CM60G vtable 0x181D182C8, precache (slot 4) sub_1810C25A0 is a thunk to the m60 precache sub_1810C1280, so it fires the \"m60\" event. Base data: CM60 vtable 0x181BB27E8, precache (slot 4) sub_1810C1280 (m60e4-1.wav, rshell.mdl, event \"m60\"); fire handler sub_180F1DCF0 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, m60-1.wav, 11, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot1-2), plays the passed sample when it is not null. The handler plays m60-1.wav although the precache loads m60e4-1.wav (and rshell.mdl, while the shell is shell762.mdl); the game plays what the handler passes. Weapon id = Item.csv m60g 180; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    180
-  ],
-  "sounds": [
-    {
-      "event": "m60",
-      "sample": "weapons/m60-1.wav",
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F23C80 (from sub_180F1DCF0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "m60",
-      "model": "models/shell762.mdl",
-      "attachment": 1,
-      "side": [
-        -1,
-        1
-      ],
-      "spin": 10,
-      "velocityScale": 1.2,
-      "upAdd": -75,
-      "note": "sub_180F1DCF0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m60",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM60G vtable 0x181D182C8, precache (slot 4) sub_1810C25A0 is a thunk to the m60 precache sub_1810C1280, so it fires the \"m60\" event. Base data: CM60 vtable 0x181BB27E8, precache (slot 4) sub_1810C1280 (m60e4-1.wav, rshell.mdl, event \"m60\"); fire handler sub_180F1DCF0 (dispatcher sub_180F56FA0) is sub_180F23C80(args, 1, shell762.mdl, m60-1.wav, 11, 1, 1), the generic fire helper: fire animation 1 + RandomLong(0,1) (shoot1-2), plays the passed sample when it is not null. The handler plays m60-1.wav although the precache loads m60e4-1.wav (and rshell.mdl, while the shell is shell762.mdl); the game plays what the handler passes. Weapon id = Item.csv m60g 180; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m60g.mdl": {
+      "note": "m60 gold (CM60G, weapon id 180)",
+      "gameId": [180],
+      "precacheOnly": ["weapons/m60e4-1.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
+          "note": "sub_180F23C80 (from sub_180F1DCF0): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m60",
+          "type": "sound",
+          "path": "weapons/m60-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F1DCF0 -> generic helper sub_180F23C80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.2 and -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m60",
+          "type": "shell",
+          "path": "models/shell762.mdl",
+          "side": [-1, 1],
+          "spinScale": 10,
+          "velocityScale": 1.2,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m60",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F23C80, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/m60e4-1.wav"
-  ]
+  }
 }

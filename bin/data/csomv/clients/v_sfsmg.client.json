@@ -1,58 +1,46 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "tempest (CSFSMG weapon id 135, CSFSMGZhc 639, CY25S2SFSMG 611)",
-  "source": "client.dll x64 (build 10977): CSFSMG vtable 0x181C9B288 and CSFSMGZhc vtable 0x181D306F0 share precache (slot 4) sub_18111EB40 (sfsmg-1.wav, pshell.mdl, event \"sfsmg\"); CY25S2SFSMG vtable 0x181CB0858 precache sub_180E64BE0 is a thunk to it and the three share the client fire code (slot 166 sub_18111EB90). Fire handler sub_180F2DC90 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and sfsmg-1.wav (attenuation 0.64); pshell.mdl from attachment 1 (forward 34, up -10, right -11 for cl_righthand 0 / +11 otherwise), -50 to the vertical speed, sound type 1, spin 13. CY25S2SFSMG has no model of its own (no v_y25s2sfsmg.mdl in the archives). CY23S1SFSMG (538) has its own models/v_y23s1sfsmg.mdl: see v_y23s1sfsmg.client.json. Weapon ids = Item.csv sfsmg 135, sfsmgZHC 639, y25s2sfsmg 611; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    135,
-    639,
-    611
-  ],
-  "sounds": [
-    {
-      "event": "sfsmg",
-      "sample": "weapons/sfsmg-1.wav",
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F2DC90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "sfsmg",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180F2DC90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "sfsmg",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CSFSMG vtable 0x181C9B288 and CSFSMGZhc vtable 0x181D306F0 share precache (slot 4) sub_18111EB40 (sfsmg-1.wav, pshell.mdl, event \"sfsmg\"); CY25S2SFSMG vtable 0x181CB0858 precache sub_180E64BE0 is a thunk to it and the three share the client fire code (slot 166 sub_18111EB90). Fire handler sub_180F2DC90 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (shoot1-3) and sfsmg-1.wav (attenuation 0.64); pshell.mdl from attachment 1 (forward 34, up -10, right -11 for cl_righthand 0 / +11 otherwise), -50 to the vertical speed, sound type 1, spin 13. CY25S2SFSMG has no model of its own (no v_y25s2sfsmg.mdl in the archives). CY23S1SFSMG (538) has its own models/v_y23s1sfsmg.mdl: see v_y23s1sfsmg.client.json. Weapon ids = Item.csv sfsmg 135, sfsmgZHC 639, y25s2sfsmg 611; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_sfsmg.mdl": {
+      "note": "tempest (CSFSMG weapon id 135, CSFSMGZhc 639, CY25S2SFSMG 611)",
+      "gameId": [135, 639, 611],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
+          "note": "sub_180F2DC90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "sfsmg",
+          "type": "sound",
+          "path": "weapons/sfsmg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180F2DC90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "sfsmg",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180F2DC90, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "sfsmg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F2DC90, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

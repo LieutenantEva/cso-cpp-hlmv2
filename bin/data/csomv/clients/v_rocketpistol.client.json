@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CRocketPistol vtable 0x181BC7C88: precache (slot 4) sub_180B1F630 (event \"rocketpistol\", ef_rocketpistol_rocket / _wave.mdl, ef_rocketpistol_hit / _hit2.spr, rocketpistol-1_1 / -1_2 / -1_end / -2 / -2_exp1 / -2_exp2 / -3.wav); event handler sub_180F2CA40 (dispatcher sub_180F56FA0): only for the local player: the view animation iparam1 (a1 + 56) with the flag 1 (vfunc +128), no sample, no shell, no smoke. The fire slot 166 sub_180B1F720 sets the animation 12 / 15 (shoot_b_start / shoot2_b_start, picked by sub_180B25410, the hand that fires), 13 / 16 (shoot_b_loop / shoot2_b_loop) while the fire key is held and slot 169 sub_180B1FAB0 the end 14 / 17 (shoot_b_end / shoot2_b_end); slot 164 (sub_180B20340) switches the player animation set between \"dualpistols\" and \"laserfist\" and the player word [pev+308] with it. The shot samples rocketpistol-1_1 / 1_2 are server sounds (see ../servers/v_rocketpistol.server.json); the reload / draw / shoot1 samples are mdl events; the rocket, the wave and the hit sprites are entity code (not modelled). Weapon id = Item.csv rocketpistol 536; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_rocketpistol.mdl": {
+      "note": "rocketpistol (CRocketPistol, weapon id 536)",
+      "gameId": [536],
+      "precacheOnly": [
+        "weapons/rocketpistol-1_end.wav",
+        "weapons/rocketpistol-2.wav",
+        "weapons/rocketpistol-2_exp1.wav",
+        "weapons/rocketpistol-2_exp2.wav",
+        "weapons/rocketpistol-3.wav"
+      ]
+    }
+  }
+}

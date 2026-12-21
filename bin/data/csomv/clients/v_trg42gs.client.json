@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CTRG42GS precache (slot 4) sub_180DA0B10 -> sub_181175E30 calls the CTRG42 precache (same samples) and registers event \"trg42gs\". The fire handler sub_180F3E530 -> sub_180F3DDB0 (dispatcher sub_180F56FA0) is the CTRG42 handler: the data below is the CTRG42 data (v_trg42), applied to the own view model v_trg42gs.mdl. Weapon id = Item.csv trg42gs 415; no HUD_StudioEvent weapon-id branch. Base description: client.dll x64 (build 10977): CTRG42 vtable 0x181C68840, precache (slot 4) sub_181175E30 (trg-1.wav, rshell_big.mdl, event \"trg42\"); fire handler sub_180F3DDB0 (dispatcher sub_180F56FA0) plays trg-1.wav and fire animation 1 + RandomLong(0,2), and ejects no shell (bolt action). Events \"trg42g\" / \"trg42gs\" (thunk) belong to the gold classes. Weapon id = Item.csv TRG42 47; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_trg42gs.mdl": {
+      "note": "trg42gs (CTRG42GS, weapon id 415)",
+      "gameId": [415],
+      "events": [
+        {
+          "note": "sub_180F3DDB0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.28, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "trg42gs",
+          "type": "sound",
+          "path": "weapons/trg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.28
+        },
+        {
+          "note": "sub_180F3DDB0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "trg42gs",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 40,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 80,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

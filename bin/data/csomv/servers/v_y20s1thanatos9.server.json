@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperY20S1Thanatos9: deploy slot 2 sub_18111AB30: drawA (0), no helper sound. Shares the mode A functions of CKnifeHelperThanatos9. Mode A primary slot 7 sub_18111B670: shootA1 (7) / shootA2 (8) in turn with row [17 + n] thanatos9_shootA1 / A2.wav (channel 1, pitch 100) at once, think CKnife::DelayPrimaryAttack after 0.5 s -> slot 9 sub_18111BA10 -> slot 61 sub_181119790: a cone attack; any body hit = row [2] mastercombat_hit1.wav (channel 3, pitch 100), else a trace: world = row [7] nata_wall.wav (channel 3, pitch 100), a miss is silent. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_y20s1thanatos9.mdl": {
+      "effects": [
+        {
+          "note": "mode A primary: swing sample at once, the result 0.5 s later (slot 9 -> slot 61)",
+          "sequence": "shootA1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [17]: thanatos9_shootA1.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/thanatos9_shootA1.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 61 cone, any body: row [2]: mastercombat_hit1.wav, channel 3, pitch 100, 0.50 s after the animation starts",
+              "delay": 0.5,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 61 trace, world: row [7]: nata_wall.wav, channel 3, pitch 100, 0.50 s after the animation starts",
+              "delay": 0.5,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "mode A primary: swing sample at once, the result 0.5 s later (slot 9 -> slot 61)",
+          "sequence": "shootA2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [18]: thanatos9_shootA2.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/thanatos9_shootA2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 61 cone, any body: row [2]: mastercombat_hit1.wav, channel 3, pitch 100, 0.50 s after the animation starts",
+              "delay": 0.5,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/mastercombat_hit1.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 61 trace, world: row [7]: nata_wall.wav, channel 3, pitch 100, 0.50 s after the animation starts",
+              "delay": 0.5,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/nata_wall.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

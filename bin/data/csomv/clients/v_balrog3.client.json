@@ -1,102 +1,83 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "balrog-iii (CBalrog3 weapon id 195, CBalrog3Zhc 674)",
-  "source": "client.dll x64 (build 10977): CBalrog3 and CBalrog3Zhc share precache (slot 4) sub_180FA4E00 (balrig3-1.wav, balrig3-2.wav, pshell.mdl, event \"balrog3\") and fire (slot 166 sub_180FA4E60 -> sub_180FA5CB0, PlaybackEvent call disassembly: bparam1 = [this+0x25C] (bit 0x100 is set on the charged shot, 0 otherwise), bparam2 = 0); fire handler sub_180EEE470 (dispatcher sub_180F56FA0): fire animation 3 + (bparam1 != 0) (shoot1, or shoot2 for the charged shot, body argument 2), one gunsmoke puff (type 3), pshell.mdl ejected; balrig3-2.wav when bparam1 (a1 + 64) is not 0, balrig3-1.wav otherwise (attenuation 0.64). The sound names have the game's spelling \"balrig3\". Weapon ids = Item.csv balrog3 195, balrog3zhc 674 (balrog3b 245 is another class); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    195,
-    674
-  ],
-  "variables": {
-    "bparam1": {
-      "note": "event_args_t bparam1 (a1 + 64) of the \"balrog3\" event = [this+0x25C] (sub_180FA5CB0, PlaybackEvent call disassembly): bit 0x100 set -> shoot2 and balrig3-2.wav, 0 -> shoot1 and balrig3-1.wav",
-      "default": 0,
-      "values": [
-        {
-          "value": 0,
-          "label": "normal (shoot1)"
-        },
-        {
-          "value": 256,
-          "label": "charged, bit 0x100 set (shoot2)"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBalrog3 and CBalrog3Zhc share precache (slot 4) sub_180FA4E00 (balrig3-1.wav, balrig3-2.wav, pshell.mdl, event \"balrog3\") and fire (slot 166 sub_180FA4E60 -> sub_180FA5CB0, PlaybackEvent call disassembly: bparam1 = [this+0x25C] (bit 0x100 is set on the charged shot, 0 otherwise), bparam2 = 0); fire handler sub_180EEE470 (dispatcher sub_180F56FA0): fire animation 3 + (bparam1 != 0) (shoot1, or shoot2 for the charged shot, body argument 2), one gunsmoke puff (type 3), pshell.mdl ejected; balrig3-2.wav when bparam1 (a1 + 64) is not 0, balrig3-1.wav otherwise (attenuation 0.64). The sound names have the game's spelling \"balrig3\". Weapon ids = Item.csv balrog3 195, balrog3zhc 674 (balrog3b 245 is another class); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_balrog3.mdl": {
+      "note": "balrog-iii (CBalrog3 weapon id 195, CBalrog3Zhc 674)",
+      "gameId": [195, 674],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"balrog3\" event = [this+0x25C] (sub_180FA5CB0, PlaybackEvent call disassembly): bit 0x100 set -> shoot2 and balrig3-2.wav, 0 -> shoot1 and balrig3-1.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal (shoot1)",
+              "isDefault": true
+            },
+            {
+              "value": 256,
+              "name": "charged, bit 0x100 set (shoot2)"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot2",
+              "value": 256
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            }
+          ]
         }
-      ],
-      "bySequence": [
+      },
+      "events": [
         {
-          "label": "shoot2",
-          "value": 256
+          "note": "sub_180EEE470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "balrog3",
+          "when": { "bparam1": 0 },
+          "type": "sound",
+          "path": "weapons/balrig3-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
         },
         {
-          "label": "shoot1",
-          "value": 0
+          "note": "sub_180EEE470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "balrog3",
+          "when": { "bparam1": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/balrig3-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180EEE470: EV_GetDefaultShellInfo sub_1814460F0 (forward 34, up -10, right -11 / +11 for cl_righthand 0 / other) then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only",
+          "name": "balrog3",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 13,
+          "upAdd": -50
+        },
+        {
+          "note": "sub_180EEE470, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "balrog3",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.25,
+              "forwardSpeed": 3,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            }
+          ]
         }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "balrog3",
-      "sample": "weapons/balrig3-1.wav",
-      "when": {
-        "bparam1": 0
-      },
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEE470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "balrog3",
-      "sample": "weapons/balrig3-2.wav",
-      "when": {
-        "bparam1": {
-          "!=": 0
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.64,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EEE470: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "balrog3",
-      "model": "models/pshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 13,
-      "upAdd": -50,
-      "note": "sub_180EEE470: EV_GetDefaultShellInfo sub_1814460F0 (forward 34, up -10, right -11 / +11 for cl_righthand 0 / other) then the origin = view model attachment 1, -50 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 13); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "balrog3",
-      "attachment": 0,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.25,
-          "color": [
-            10,
-            10,
-            10
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180EEE470, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ]
+  }
 }

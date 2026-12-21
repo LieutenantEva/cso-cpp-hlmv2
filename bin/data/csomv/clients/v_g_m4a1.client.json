@@ -1,91 +1,75 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m4a1 scope (CM4A1G, weapon id 54)",
-  "source": "client.dll x64 (build 10977): CM4A1G vtable 0x181D16408, precache (slot 4) sub_1810B90C0 (m4a1-1.wav, m4a1_unsil-1.wav, m4a1_unsil-2.wav, rshell.mdl, event \"m4a1_g\"); fire handler sub_180F1D7F0 (dispatcher sub_180F56FA0) has no silencer branch: it always plays fire animation 8 + RandomLong(0,2) (shoot1-3_unsil, mdl 5021) and m4a1_unsil-1.wav / -2.wav by RandomLong(0,1). The mdl's silenced shoot1-3 (5001) are never played by the game, so the sounds and shell carry muzzleEvent 5021. Weapon id = Item.csv M4A1G 54; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    54
-  ],
-  "variables": {
-    "pick": {
-      "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays m4a1_unsil-1.wav, 0 m4a1_unsil-2.wav",
-      "random": [
-        0,
-        1
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM4A1G vtable 0x181D16408, precache (slot 4) sub_1810B90C0 (m4a1-1.wav, m4a1_unsil-1.wav, m4a1_unsil-2.wav, rshell.mdl, event \"m4a1_g\"); fire handler sub_180F1D7F0 (dispatcher sub_180F56FA0) has no silencer branch: it always plays fire animation 8 + RandomLong(0,2) (shoot1-3_unsil, mdl 5021) and m4a1_unsil-1.wav / -2.wav by RandomLong(0,1). The mdl's silenced shoot1-3 (5001) are never played by the game, so the sounds and shell carry muzzleEvent 5021. Weapon id = Item.csv M4A1G 54; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_g_m4a1.mdl": {
+      "note": "m4a1 scope (CM4A1G, weapon id 54)",
+      "gameId": [54],
+      "precacheOnly": ["weapons/m4a1-1.wav"],
+      "variables": {
+        "pick": {
+          "note": "RandomLong(0,1) the handler rolls each shot: non-zero plays m4a1_unsil-1.wav, 0 m4a1_unsil-2.wav",
+          "values": [
+            {
+              "value": [0, 1],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F1D7F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "m4a1_g",
+          "when": { "pick": {"!=": 0} },
+          "id": 5021,
+          "type": "sound",
+          "path": "weapons/m4a1_unsil-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F1D7F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))",
+          "name": "m4a1_g",
+          "when": { "pick": 0 },
+          "id": 5021,
+          "type": "sound",
+          "path": "weapons/m4a1_unsil-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F1D7F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only",
+          "name": "m4a1_g",
+          "id": 5021,
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 10,
+          "upAdd": -45
+        },
+        {
+          "note": "sub_180F1D7F0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m4a1_g",
+          "id": 5021,
+          "type": "smoke",
+          "attachment": 2,
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.2,
+              "forwardSpeed": 3,
+              "colorTint": [16, 16, 16],
+              "fps": 35
+            }
+          ]
+        }
       ]
     }
-  },
-  "sounds": [
-    {
-      "event": "m4a1_g",
-      "sample": "weapons/m4a1_unsil-1.wav",
-      "muzzleEvent": 5021,
-      "when": {
-        "pick": {
-          "!=": 0
-        }
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1D7F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    },
-    {
-      "event": "m4a1_g",
-      "sample": "weapons/m4a1_unsil-2.wav",
-      "muzzleEvent": 5021,
-      "when": {
-        "pick": 0
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1D7F0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15))"
-    }
-  ],
-  "shells": [
-    {
-      "event": "m4a1_g",
-      "model": "models/rshell.mdl",
-      "muzzleEvent": 5021,
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 10,
-      "upAdd": -45,
-      "note": "sub_180F1D7F0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 10); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m4a1_g",
-      "muzzleEvent": 5021,
-      "attachment": 2,
-      "puffs": [
-        {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.2,
-          "color": [
-            16,
-            16,
-            16
-          ],
-          "framerate": 35
-        }
-      ],
-      "note": "sub_180F1D7F0, when byte_182D1E8F8 == 1 (the gunsmoke command)"
-    }
-  ],
-  "precacheOnly": [
-    "weapons/m4a1-1.wav"
-  ]
+  }
 }

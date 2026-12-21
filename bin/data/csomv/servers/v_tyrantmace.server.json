@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperTyrantmace: primary slot 7 sub_181123050: slash1 (2) / slash2 (3) in turn with row [2] / [3] tyrantmace_slash1 / 2.wav (channel 1, pitch 94). Secondary slot 8 sub_181123250 (gauge at 100): skill (4) with weapons/tyrantmace_skill.wav (channel 1, pitch 100). The damage runs through the inherited generic slots 9 / 10 (sub_1810648B0) and the hitbox slot 17; no helper code plays a hit, wall or explosion sound. The json still plays the row 81 results (the user's silent-hit decision, see v_hdaggerb): body = row [17..] tyrantmace_hit1 / 2.wav, world = row [7..] janus9_stone / wood samples (channel 1). The precached tyrantmace_exp sample is missing from the game files. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_tyrantmace.mdl": {
+      "effects": [
+        {
+          "note": "primary",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [2]: tyrantmace_slash1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/tyrantmace_slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): world: row 81 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/janus9_stone1.wav",
+                "weapons/janus9_stone2.wav",
+                "weapons/janus9_wood1.wav",
+                "weapons/janus9_wood2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): body: row 81 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tyrantmace_hit1.wav", "weapons/tyrantmace_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 7 row [3]: tyrantmace_slash2.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/tyrantmace_slash2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): world: row 81 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": [
+                "weapons/janus9_stone1.wav",
+                "weapons/janus9_stone2.wav",
+                "weapons/janus9_wood1.wav",
+                "weapons/janus9_wood2.wav"
+              ],
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "ASSUMED (silent-hit rule): body: row 81 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tyrantmace_hit1.wav", "weapons/tyrantmace_hit2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary with a full gauge",
+          "sequence": "skill",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: tyrantmace_skill.wav, channel 1, pitch 100",
+              "type": "sound",
+              "path": "weapons/tyrantmace_skill.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

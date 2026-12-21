@@ -1,28 +1,27 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_fglauncher.mdl",
-  "source": "mp.dll x64 (build 10977): CFGLauncher / CFGLauncherZhc server fire sub_1813BDD20 (precache sub_1813B9750: fglauncher-1.wav, event \"fglauncher\", fglauncher_rocket); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CFGLauncher / CFGLauncherZhc server fire sub_1813BDD20 (precache sub_1813B9750: fglauncher-1.wav, event \"fglauncher\", fglauncher_rocket); each step's note gives the details."
+  },
+  "models": {
+    "models/v_fglauncher.mdl": {
+      "effects": [
         {
-          "sound": "weapons/fglauncher-1.wav",
-          "volume": 0.7,
-          "channel": 3,
-          "attenuation": 0.8,
-          "when": {
-            "bparam1": {
-              "!=": 0
+          "sequence": "shoot",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1813BDD20) launches the rocket (sub_1813BD1C0), then, if the rounds left in the clip ([this+0x1F8], decremented at the start) are not 0, calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/fglauncher-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100), the same shot the client's fglauncher event animates with shoot. The client event passes the same count as bparam1.",
+              "when": { "bparam1": {"!=": 0} },
+              "type": "sound",
+              "path": "weapons/fglauncher-1.wav",
+              "channel": 3,
+              "volume": 0.7
             }
-          },
-          "note": "Server weapon code (mp.dll sub_1813BDD20) launches the rocket (sub_1813BD1C0), then, if the rounds left in the clip ([this+0x1F8], decremented at the start) are not 0, calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/fglauncher-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100), the same shot the client's fglauncher event animates with shoot. The client event passes the same count as bparam1."
+          ]
         }
       ]
     }
-  ]
+  }
 }

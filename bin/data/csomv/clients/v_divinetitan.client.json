@@ -1,0 +1,141 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CDivineTitan vtable 0x181B6E9E0: the one class serves divinetitan (528) and divinetitanex (574, the weapon id virtual (vtable +624) == 574 picks the ex samples and the ex model v_divinetitanex.mdl); precache (slot 4) sub_1808F4CE0 (entities divinetitan_drone / _grenade / _missile, models ef_divinetitan(ex)_summon.mdl, p_divinetitan_empty.mdl, w_divinetitan.mdl, ef_divinetitan(ex)_amode / _amode_hit / _bmode_explo / _summon0-2.spr, divinetitan(ex)_*.wav); it registers no playback event, so the client has no fire handler: the fire slots 166 / 167 (sub_1808F5240 / sub_1808F53E0) only set the view animation (5 / 9 / 11 / 13) and the timers. The weapon think (slot 146 sub_1808F5BA0) follows the view animation index [sub_18142F660] and, when it changes, stops the idle sample (vfunc +1192) and: animation 0 (idle_defualt) stores divinetitan_idle.wav as the weapon idle sound (sub_180F55D10, interval 1.9 s, repeat) and starts it (vfunc +1176); animation 2 (idle_pullpin) stores divinetitan_idle_pullpin.wav (interval 4.183 s, repeat); animations 5 / 8 (defualt_to_a_mode, draw_amode) play divinetitan_A_fx.wav and 9 / 12 (a_mode_to_b_mode, draw_bmode) divinetitan_fx.wav as local sounds (sub_180EE23A0); the same think tints the view model by the mode (amode / bmode colour fade). Slot 110 (sub_1808F5580) plays divinetitan_charge.wav and the full screen divinetitanfx.webm when the charge flag [this+705] turns on (not modelled, the flag is not tied to a sequence). The drone, grenade, missile and the summon sprites are entity code (not modelled). The idle / pullpin / throw / mode samples in the mdl are mdl events. Weapon id = Item.csv divinetitan 528; no HUD_StudioEvent weapon-id branch. B-mode idle (verified 2026-12-22): a per-player bit set by a server user message (sub_180ECA020) turns it on; while it is set the think sub_180ECA6F0 plays weapons/divinetitan_idle_B_mode.wav through qword_182C37D28 (sub_180ECA0F0, the ex sample when the weapon id is 574) and repeats it every 4.0 s; when the bit clears it stops both B-mode samples (sub_180EE2450). The json ties the bit to the B-mode sequences (ASSUMED). divinetitan_A_mode-1_start.wav, divinetitan_A_mode-1_loop.wav / divinetitanex_A_mode-1_loop.wav (every 2.6 s), divinetitan_A_mode-1_end.wav, divinetitan_B_mode-2.wav, divinetitan_B_mode-2_exp.wav and divinetitan_exp.wav are played by the thrown entities in mp.dll (sub_180F75EA0 and others), not the view model; sprites/ef_divinetitan_amode.spr / ef_divinetitanex_amode.spr is attached to that entity by the user-message hub sub_1811C0BB0. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/divinetitan_a_mode-1_end.wav (client.dll sub_1811C0BB0); weapons/divinetitan_a_mode-1_loop.wav (client.dll sub_1811C0BB0, mp.dll sub_180F75EA0); weapons/divinetitan_a_mode-1_start.wav (mp.dll sub_180F75EA0); weapons/divinetitan_b_mode-2.wav (mp.dll sub_180F76630); weapons/divinetitan_b_mode-2_exp.wav (mp.dll sub_180F792B0); weapons/divinetitan_exp.wav (mp.dll sub_180F78E10); weapons/divinetitan_charge.wav (client.dll sub_1808F5580, client.dll sub_180DED6D0)."
+  },
+  "models": {
+    "models/v_divinetitan.mdl": {
+      "note": "divinetitan (CDivineTitan, weapon id 528)",
+      "gameId": [528],
+      "precacheOnly": [
+        "weapons/divinetitan_A_mode-1_end.wav",
+        "weapons/divinetitan_A_mode-1_loop.wav",
+        "weapons/divinetitan_A_mode-1_start.wav",
+        "weapons/divinetitan_B_mode-2.wav",
+        "weapons/divinetitan_B_mode-2_exp.wav",
+        "weapons/divinetitan_exp.wav",
+        "weapons/divinetitan_charge.wav"
+      ],
+      "effects": [
+        {
+          "sequence": "idle_defualt",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/divinetitan_idle_pullpin.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_1808F5BA0 case 0: sub_180F55D10(divinetitan_idle.wav, 1.9 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/divinetitan_idle.wav",
+              "mode": 1,
+              "loopInterval": 1.9
+            }
+          ]
+        },
+        {
+          "sequence": "idle_pullpin",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/divinetitan_idle.wav",
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_1808F5BA0 case 2: sub_180F55D10(divinetitan_idle_pullpin.wav, 4.183 s, repeat) + vfunc +1176",
+              "type": "sound",
+              "path": "weapons/divinetitan_idle_pullpin.wav",
+              "mode": 1,
+              "loopInterval": 4.183
+            }
+          ]
+        },
+        {
+          "sequence": ["defualt_to_a_mode", "draw_amode"],
+          "steps": [
+            {
+              "note": "sub_1808F5BA0: vfunc +1192 stops the stored idle sample on every animation change",
+              "type": "sound",
+              "path": ["weapons/divinetitan_idle.wav", "weapons/divinetitan_idle_pullpin.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_1808F5BA0 cases 5 / 8: local sound (sub_180EE23A0)",
+              "type": "sound",
+              "path": "weapons/divinetitan_A_fx.wav"
+            }
+          ]
+        },
+        {
+          "sequence": ["a_mode_to_b_mode", "draw_bmode"],
+          "steps": [
+            {
+              "note": "sub_1808F5BA0: vfunc +1192 stops the stored idle sample on every animation change",
+              "type": "sound",
+              "path": ["weapons/divinetitan_idle.wav", "weapons/divinetitan_idle_pullpin.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "sub_1808F5BA0 cases 9 / 12: local sound (sub_180EE23A0)",
+              "type": "sound",
+              "path": "weapons/divinetitan_fx.wav"
+            }
+          ]
+        },
+        {
+          "sequence": [
+            "idle_a_mode",
+            "idle_b_mode",
+            "a_mode_to_defualt",
+            "b_mode_to_defualt",
+            "b_mode_to_a_mode",
+            "defualt_to_b_mode",
+            "draw_defualt",
+            "pullpin",
+            "throw"
+          ],
+          "steps": [
+            {
+              "note": "sub_1808F5BA0: the stored idle sample is stopped when the animation changes (vfunc +1192) and nothing replaces it",
+              "type": "sound",
+              "path": ["weapons/divinetitan_idle.wav", "weapons/divinetitan_idle_pullpin.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        },
+        {
+          "sequence": ["a_mode_to_b_mode", "defualt_to_b_mode", "draw_bmode"],
+          "steps": [
+            {
+              "note": "sub_180ECA0F0: qword_182C37D28 at once, then every 4.0 s (timer [state+12])",
+              "type": "sound",
+              "path": "weapons/divinetitan_idle_B_mode.wav",
+              "mode": 1,
+              "loopInterval": 4.0,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["b_mode_to_defualt", "b_mode_to_a_mode"],
+          "steps": [
+            {
+              "note": "sub_180ECA6F0: the bit clears, sub_180EE2450 stops both",
+              "type": "sound",
+              "path": ["weapons/divinetitan_idle_B_mode.wav", "weapons/divinetitanex_idle_B_mode.wav"],
+              "mode": 2,
+              "channel": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

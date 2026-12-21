@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CFunAT4 slot 208 sub_180F99CD0 spawns the rocket through the shared sub_180875640 (the CAT4 helper). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/zoom.wav (mp.dll sub_180E1FAA0, mp.dll sub_180E46280, mp.dll sub_180E74E20)."
+  },
+  "models": {
+    "models/v_funat4.mdl": {
+      "effects": [
+        {
+          "sequence": ["shoot1", "shoot2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code: CFunAT4 slot 208 (mp.dll sub_180F99CD0) through sub_180875640 spawns the rocket and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/at4-1.wav, volume 0.7, attenuation 0.8, 0, pitch 100) (a rpg7 / y19s3_rpg7 sample only for the weapon-type values 1 / 2 or id 446, not this class), the same shot the client's at4 event animates with shoot1 / shoot2.",
+              "type": "sound",
+              "path": "weapons/at4-1.wav",
+              "channel": 3,
+              "volume": 0.7
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

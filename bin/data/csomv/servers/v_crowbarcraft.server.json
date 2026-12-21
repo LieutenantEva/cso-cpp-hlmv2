@@ -1,0 +1,93 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CKnifeHelperCrowbarCraft: deploy and primary = CKnifeHelperNormal (sub_18144BA80 via sub_181050D40, sub_18144E400). Secondary slot 8 sub_181050D70: miss = stab_miss (5) and weapons/crowbarcraft_stab_miss.wav (channel 1, pitch 94); hit = stab (4), world or machine = row 31 [12..] (the stab sample, channel 3, pitch 98-101), body = row 31 [12..] (channel 1, pitch 100). All at once, attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_crowbarcraft.mdl": {
+      "effects": [
+        {
+          "sequence": "draw",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "deploy (slot 2): channel 3, volume 0.3, attenuation 2.4: row 31 draw [+0], channel 3, pitch 100",
+              "type": "sound",
+              "path": "weapons/crowbarcraft_draw.wav",
+              "channel": 3,
+              "volume": 0.3,
+              "attenuation": 2.4
+            }
+          ]
+        },
+        {
+          "note": "primary (CKnifeHelperNormal), any result",
+          "sequence": ["midslash1", "midslash2"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) miss: row 31 miss [+2..], channel 1, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": ["weapons/crowbarcraft_slash1.wav", "weapons/crowbarcraft_slash2.wav"],
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) world or machine: row 31 wall [+7..], channel 1, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/tomahawk_wall.wav",
+              "channel": 1,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "primary (Normal sub_18144E400, slots 37 / 38 / 39) body: row 31 hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/tomahawk_slash1_hit.wav", "weapons/tomahawk_slash2_hit.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary, miss",
+          "sequence": "stab_miss",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: crowbarcraft_stab_miss.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/crowbarcraft_stab_miss.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary, hit",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8 world or machine: row 31 stab [+12..], channel 3, pitch 98-101",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/crowbarcraft_stab.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 8 body: row 31 stab [+12..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/crowbarcraft_stab.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

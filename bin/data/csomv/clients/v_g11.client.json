@@ -1,26 +1,25 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "hk g11 (CG11, weapon id 189)",
-  "source": "client.dll x64 (build 10977): CG11 vtable 0x181BE3B48, precache (slot 4) sub_180FF9C20 (v_g11.mdl, w_g11.mdl, g11-1.wav, firemode_switch1.wav, firemode_switch2.wav, event \"g11\"); fire handler sub_180F04E00 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2); g11-1.wav every shot (attenuation 0.48); it computes the default shell info but never calls EV_EjectBrass (no shell: caseless ammunition) and has no smoke. The client fire (slot 166 sub_180FF9C90 -> sub_180FF9080) passes bparam1 = bparam2 = 0. Weapon id = Item.csv g11 189 (g11g 226 has its own model); no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    189
-  ],
-  "sounds": [
-    {
-      "event": "g11",
-      "sample": "weapons/g11-1.wav",
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F04E00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CG11 vtable 0x181BE3B48, precache (slot 4) sub_180FF9C20 (v_g11.mdl, w_g11.mdl, g11-1.wav, firemode_switch1.wav, firemode_switch2.wav, event \"g11\"); fire handler sub_180F04E00 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3, body argument 2); g11-1.wav every shot (attenuation 0.48); it computes the default shell info but never calls EV_EjectBrass (no shell: caseless ammunition) and has no smoke. The client fire (slot 166 sub_180FF9C90 -> sub_180FF9080) passes bparam1 = bparam2 = 0. Weapon id = Item.csv g11 189 (g11g 226 has its own model); no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/firemode_switch1.wav (client.dll sub_180BB1180, client.dll sub_180FF9F20, client.dll sub_181090CF0); weapons/firemode_switch2.wav (client.dll sub_180BB1180, client.dll sub_180FF9F20, client.dll sub_181090CF0)."
+  },
+  "models": {
+    "models/v_g11.mdl": {
+      "note": "hk g11 (CG11, weapon id 189)",
+      "gameId": [189],
+      "precacheOnly": ["weapons/firemode_switch1.wav", "weapons/firemode_switch2.wav"],
+      "events": [
+        {
+          "note": "sub_180F04E00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "g11",
+          "type": "sound",
+          "path": "weapons/g11-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        }
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/firemode_switch1.wav",
-    "weapons/firemode_switch2.wav"
-  ]
+  }
 }

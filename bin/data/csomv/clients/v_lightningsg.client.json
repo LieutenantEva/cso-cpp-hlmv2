@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CLightningSG precache (slot 4) sub_180A97350 (calls the mk3a1se precache sub_180C761F0, then registers event \"lightningsg\" itself and loads lightningsg-1.wav, lightningsg-2.wav, lightningsg_idle.wav, lightningsg-2_loop.wav, lightningsg-2_loop_end.wav) and fire (slot 166 sub_180A97500); fire handler sub_180F13B00 (dispatcher sub_180F56FA0): sub_180F13B00 is the shared shotgun helper sub_180F36DF0(args, 1, no shell model, lightningsg-1.wav, 133) and sets no argument itself: fire animation 1 + RandomLong(0,1) (shoot1-2), body argument 2, two gunsmoke puffs, no shell (the model argument is 0); lightningsg-1.wav every shot (attenuation 0.52). The client fire (sub_180A97500) sends the shot trace (type 133). The idle sound lightningsg_idle.wav is the weapon think's (sub_180A97C90 at the deploy, sub_180A97D90 when the clip count changes), see \"sequenceEffects\"; it also attaches a looping sprite to attachment 2 (ISharedDataMgr +1680 command 0, sprite handle dword_182CFD5E8, scale this+712, frame rate and flags from the weapon data table), not modelled because the sprite and its values are set elsewhere. The projectile (server lightningsgproj, lightningsg-2.wav, lightningsg-2_loop.wav, lightningsg-2_loop_end.wav, CLightningSGProj::ProjTouch) is not a view model effect. The shoot3 sequence (muzzle effect #I350) is not sent by this handler. Weapon id = Item.csv lightningsg; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/lightningsg-2_loop.wav (mp.dll sub_1811C2B10, mp.dll sub_1811C2DC0); weapons/lightningsg-2_loop_end.wav (mp.dll sub_1811C2DC0)."
+  },
+  "models": {
+    "models/v_lightningsg.mdl": {
+      "note": "lightningsg (CLightningSG, weapon id 596)",
+      "gameId": [596],
+      "precacheOnly": [
+        "weapons/mk3a1se-1.wav",
+        "weapons/lightningsg-2.wav",
+        "weapons/lightningsg-2_loop.wav",
+        "weapons/lightningsg-2_loop_end.wav"
+      ],
+      "events": [
+        {
+          "note": "sub_180F36DF0 (from sub_180F13B00): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "lightningsg",
+          "type": "sound",
+          "path": "weapons/lightningsg-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
+        },
+        {
+          "note": "sub_180F36DF0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "lightningsg",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.45,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 40,
+              "colorTint": [9, 9, 9],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "sequence": "draw",
+          "steps": [
+            {
+              "note": "CLightningSG deploy (sub_180A97C90): with ammo in the clip (vfunc +1488 > 0) it attaches the idle sprite (not modelled) and sub_180F55D10(idle, 2.0, repeat) + vfunc +1176 start the idle sound; it stores the clip count in this+708.",
+              "type": "sound",
+              "path": "weapons/lightningsg_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.0
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "shoot1", "shoot2", "shoot3", "reload"],
+          "steps": [
+            {
+              "note": "CLightningSG weapon think (sub_180A97D90, vtable slot 146): the idle sound only changes when the clip count (vfunc +1488) changes: 0 -> ammo restarts it (sprite + sub_180F55D10(idle, 2.0, repeat) + vfunc +1176), ammo -> 0 stops it (vfunc +1192). Any sequence with a loaded clip keeps it running (the viewer assumes a loaded clip).",
+              "type": "sound",
+              "path": "weapons/lightningsg_idle.wav",
+              "mode": 1,
+              "loopInterval": 2.0,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

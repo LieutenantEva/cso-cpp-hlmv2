@@ -1,77 +1,77 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "cannon M (CCannonM / CCannonMZhc, weapon id 258)",
-  "source": "client.dll x64 (build 10977): CCannonM precache (slot 4) sub_1808AFCD0 (only the event \"cannon\") and fire (slot 166 sub_1808AFD00): the handler sub_180EF6410 is sub_180ED6810(args, \"weapons/cannon-1.wav\", 0), the CANNON's, so it plays the same fire, see v_cannon. Weapon id = Item.csv cannonm 258; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    258
-  ],
-  "variables": {
-    "mode": {
-      "note": "which fire event the game sends: cannon (client fire code, shoot1) or cannon_fireball (server, shoot2), so the sequence label tells which",
-      "default": "cannon",
-      "values": [
-        "cannon",
-        "cannon_fireball"
-      ],
-      "bySequence": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CCannonM precache (slot 4) sub_1808AFCD0 (only the event \"cannon\") and fire (slot 166 sub_1808AFD00): the handler sub_180EF6410 is sub_180ED6810(args, \"weapons/cannon-1.wav\", 0), the CANNON's, so it plays the same fire, see v_cannon. Weapon id = Item.csv cannonm 258; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_cannonm.mdl": {
+      "note": "cannon M (CCannonM / CCannonMZhc, weapon id 258)",
+      "gameId": [258],
+      "variables": {
+        "mode": {
+          "note": "which fire event the game sends: cannon (client fire code, shoot1) or cannon_fireball (server, shoot2), so the sequence label tells which",
+          "values": [
+            {
+              "value": "cannon",
+              "name": "cannon",
+              "isDefault": true
+            },
+            {
+              "value": "cannon_fireball",
+              "name": "cannon_fireball"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": "cannon"
+            },
+            {
+              "sequence": "shoot2",
+              "value": "cannon_fireball"
+            }
+          ]
+        },
+        "smokeRoll": {
+          "note": "RandomLong(0,5) sub_180ED6810 rolls each shot: 0 makes its smoke puff",
+          "values": [
+            {
+              "value": [0, 5],
+              "name": "random"
+            }
+          ]
+        }
+      },
+      "events": [
         {
-          "label": "shoot1",
-          "value": "cannon"
+          "note": "sub_180ED6810 (from sub_180EF6410): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "cannon",
+          "when": { "mode": "cannon" },
+          "type": "sound",
+          "path": "weapons/cannon-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.52
         },
         {
-          "label": "shoot2",
-          "value": "cannon_fireball"
+          "note": "sub_180ED6810 (fire handler sub_180EF6410): when RandomLong(0,5) == 0, without the gunsmoke test, with the wind",
+          "name": "cannon",
+          "when": { "smokeRoll": 0 },
+          "type": "smoke",
+          "obeyCvar": false,
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.26,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35,
+              "simulateWind": true
+            }
+          ]
         }
       ]
-    },
-    "smokeRoll": {
-      "note": "RandomLong(0,5) sub_180ED6810 rolls each shot: 0 makes its smoke puff",
-      "random": [
-        0,
-        5
-      ]
     }
-  },
-  "sounds": [
-    {
-      "event": "cannon",
-      "sample": "weapons/cannon-1.wav",
-      "when": {
-        "mode": "cannon"
-      },
-      "channel": 1,
-      "attenuation": 0.52,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180ED6810 (from sub_180EF6410): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.52, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "cannon",
-      "when": {
-        "smokeRoll": 0
-      },
-      "attachment": 0,
-      "obey_cvar": false,
-      "puffs": [
-        {
-          "type": 3,
-          "speed": 50,
-          "scale": 0.26,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35,
-          "wind": true
-        }
-      ],
-      "note": "sub_180ED6810 (fire handler sub_180EF6410): when RandomLong(0,5) == 0, without the gunsmoke test, with the wind"
-    }
-  ]
+  }
 }

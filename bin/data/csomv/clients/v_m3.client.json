@@ -1,75 +1,62 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "m3 (CM3, weapon id 21)",
-  "source": "client.dll x64 (build 10977): CM3 vtable 0x181BB0570, precache (slot 4) sub_1810AC500 (m3-1.wav, shotgunshell.mdl, event \"m3\"); fire handler sub_180F1B310 (dispatcher sub_180F56FA0). Weapon id = Item.csv m3 21; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    21
-  ],
-  "sounds": [
-    {
-      "event": "m3",
-      "sample": "weapons/m3-1.wav",
-      "channel": 1,
-      "attenuation": 0.48,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180F1B310: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "m3",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CM3 vtable 0x181BB0570, precache (slot 4) sub_1810AC500 (m3-1.wav, shotgunshell.mdl, event \"m3\"); fire handler sub_180F1B310 (dispatcher sub_180F56FA0). Weapon id = Item.csv m3 21; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_m3.mdl": {
+      "note": "m3 (CM3, weapon id 21)",
+      "gameId": [21],
+      "events": [
         {
-          "type": 3,
-          "speed": 3,
-          "scale": 0.5,
-          "color": [
-            25,
-            25,
-            25
-          ],
-          "framerate": 35
+          "note": "sub_180F1B310: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "m3",
+          "type": "sound",
+          "path": "weapons/m3-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
         },
         {
-          "type": 2,
-          "speed": 25,
-          "scale": 0.5,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 50,
-          "scale": 0.45,
-          "color": [
-            15,
-            15,
-            15
-          ],
-          "framerate": 35
-        },
-        {
-          "type": 2,
-          "speed": 75,
-          "scale": 0.35,
-          "color": [
-            7,
-            7,
-            7
-          ],
-          "framerate": 35
+          "note": "sub_180F1B310, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "m3",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.5,
+              "forwardSpeed": 3,
+              "colorTint": [25, 25, 25],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.5,
+              "forwardSpeed": 25,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.45,
+              "forwardSpeed": 50,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.35,
+              "forwardSpeed": 75,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180F1B310, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ]
+  }
 }

@@ -1,26 +1,25 @@
 {
-  "version": 1,
-  "type": "mp",
-  "model": "models/v_petrolboomer.mdl",
-  "source": "mp.dll x64 (build 10977): CPetrolBoomer fire sub_1814F7A20 (launches the petrol grenade); each step's note gives the details.",
-  "sequenceEffects": [
-    {
-      "sequences": [
-        "shoot1"
-      ],
-      "everyLoop": true,
-      "steps": [
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CPetrolBoomer fire sub_1814F7A20 (launches the petrol grenade); each step's note gives the details."
+  },
+  "models": {
+    "models/v_petrolboomer.mdl": {
+      "effects": [
         {
-          "sound": "weapons/petrolboomer-1.wav",
-          "channel": 3,
-          "attenuation": 0.8,
-          "pitch": [
-            100,
-            100
-          ],
-          "note": "Server weapon code (mp.dll sub_1814F7A20) launches the projectile and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/petrolboomer-1.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100); the client's \"petrolboomer\" event only animates shoot1."
+          "sequence": "shoot1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_1814F7A20) launches the projectile and calls EMIT_SOUND_DYN(player, CHAN_ITEM 3, weapons/petrolboomer-1.wav, volume (not decoded, 1.0 taken), attenuation 0.8, 0, pitch 100); the client's \"petrolboomer\" event only animates shoot1.",
+              "type": "sound",
+              "path": "weapons/petrolboomer-1.wav",
+              "channel": 3
+            }
+          ]
         }
       ]
     }
-  ]
+  }
 }

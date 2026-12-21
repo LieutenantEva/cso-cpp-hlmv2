@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CY21S2SFPistol secondary attack (slot 167 sub_181694AC0): with ammo it sends weapon animation 5 (shoot2) and plays y22s2sfpistol_shoot-2.wav (sub_181920A00, channel 0, attenuation 0.8, pitch 100). The client copy of the call (nullsub_31) is disabled."
+  },
+  "models": {
+    "models/v_y22s2sfpistol.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot2",
+          "steps": [
+            {
+              "note": "slot 167: sub_181920A00(channel 0, attenuation 0.8, pitch 100) with animation 5",
+              "type": "sound",
+              "path": "weapons/y22s2sfpistol_shoot-2.wav",
+              "attenuation": 0.8
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

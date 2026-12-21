@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CIgniteMG vtable (server), WeaponIdle slot 169 sub_181019670: while the view animation is 8 or 9 (shoot2_start / shoot2_loop) and the secondary fire stopped, it sends animation 10 (shoot2_end) and plays ignitemg_shoot2_loop_end.wav through sub_181920A00 (channel 1, attenuation 0.52, pitch 94)."
+  },
+  "models": {
+    "models/v_ignitemg.mdl": {
+      "effects": [
+        {
+          "sequence": "shoot2_end",
+          "steps": [
+            {
+              "note": "slot 169 sub_181019670: channel 1, attenuation 0.52, pitch 94",
+              "type": "sound",
+              "path": "weapons/ignitemg_shoot2_loop_end.wav",
+              "channel": 1,
+              "attenuation": 0.52,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

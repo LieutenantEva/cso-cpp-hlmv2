@@ -1,13 +1,136 @@
 {
-  "type": "client",
-  "weapon": "lockongun (CLockOnGun)",
-  "source": "client.dll x64 sub_1812BC820, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm) sub_180C21410 calls it: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn.",
-  "uvScroll": [
-    {
-      "bodypart": 2,
-      "u": 255,
-      "v": 0,
-      "note": "bodypart \"weapon\": $0b_lockongun_lcd.bmp"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 sub_1812BC820, weapon vfunc +1152 (the deploy slot, as for linkattacksg and roboarm) sub_180C21410 calls it: ISharedDataMgr vfunc +2088 SetBodyPartUVScroll(bodypart, u, v) (2, 255, 0). The renderer (sub_1814EEF60) passes the view model's bodypart speeds to engine_studio_api SetUVScroll before each bodypart is drawn. | client.dll x64 (build 10977): CLockOnGun precache (slot 4) sub_180C20340 (lockongun-1.wav, lockongun_shootB.wav, the ef_lockongun reload / smoke / star sprites, lockongunma / mb / mc-1.wav, rshell.mdl, event \"lockongun\", the entity lockongun_missile); fire handler sub_180F13FE0 (dispatcher sub_180F56FA0): for the local player fire animation 2 + (bparam1 (a1 + 64) != 0) (shootA / shootA_on), body argument 2; one gunsmoke puff from attachment 0 (this+3244); an rshell.mdl shell (EV_EjectBrass sound type 1, spin 8, velocity * 1.25, -122 to the vertical speed); lockongun-1.wav (bparam2 0; attenuation 0.48, pitch 94 + RandomLong(0,15)). A shot trace follows (sub_180EDAE80, range 8192, type 102). The ma / mb / mc / md variants (bparam2 1 / 2 / 3) have their own jsons. The reload rainbow sprite and the smoke sprites are drawn by sub_1812BE100. The reload / draw / scope / zoom / shootB sounds are mdl events. Weapon id = Item.csv lockongun 450; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_lockongun.mdl": {
+      "note": "lockongun (CLockOnGun, weapon id 450)",
+      "gameId": [450],
+      "precacheOnly": ["weapons/lockongun_shootB.wav"],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64) of the \"lockongun\" event: the animation is shootA (0) or shootA_on (set, the lcd-on skin)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shootA",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootA_on"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootA_on",
+              "value": 1
+            },
+            {
+              "sequence": "shootA",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F13FE0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.48, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "lockongun",
+          "type": "sound",
+          "path": "weapons/lockongun-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.48
+        },
+        {
+          "note": "sub_180F13FE0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 1.25 and -122 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 8); local player only",
+          "name": "lockongun",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 8,
+          "velocityScale": 1.25,
+          "upAdd": -122
+        },
+        {
+          "note": "sub_180F13FE0, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "lockongun",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.26,
+              "forwardSpeed": 3,
+              "colorTint": [15, 15, 15],
+              "fps": 35
+            }
+          ]
+        }
+      ],
+      "bodypartEffects": [
+        {
+          "note": "bodypart \"weapon\": $0b_lockongun_lcd.bmp",
+          "bodypart": 2,
+          "type": "uvScroll",
+          "u": 255
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["reload", "reload_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1812BE100 (weapon id 450 only): while the weapon state ([player+784]) is 4 or 5 (reload) and 20 frames (20 / 30 s) have passed since it began ([player+844]), once per reload ([this+32] flag): ISharedDataMgr vfunc +1680 (hw.dll sub_180910070, type 0, a sprite on an attachment) on attachment 1, scale 50 / 1000, 30 fps, flags 33, life 5 (0.5 s): the rainbow sprite; the _left sprite when cl_righthand is 0. It is cleared (+1680 command 1) when the state ends",
+              "delay": 0.667,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_lockongun_reload.spr",
+              "leftHandPath": "sprites/ef_lockongun_reload_left.spr",
+              "attachment": 1,
+              "sizeScale": 0.05,
+              "fps": 30,
+              "flags": 33,
+              "life": 0.5
+            }
+          ]
+        },
+        {
+          "sequence": ["shootB", "shootB_on"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1812BE100: while the weapon state is 12 or 13 and 17 frames (17 / 30 s) have passed since it began, once per state ([this+33] flag): +1680 sprite on attachment 2, scale 100 / 1000, 30 fps, flags 37, life 12 (1.2 s); the _left sprite when cl_righthand is 0; the ma / mb / mc / md variants use their own smoke sprites",
+              "delay": 0.567,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_lockongun_smokeL.spr",
+              "leftHandPath": "sprites/ef_lockongun_smokeL_left.spr",
+              "attachment": 2,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 37,
+              "life": 1.2
+            },
+            {
+              "note": "sub_1812BE100: while the weapon state is 12 or 13 and 17 frames (17 / 30 s) have passed since it began, once per state ([this+33] flag): +1680 sprite on attachment 3, scale 100 / 1000, 30 fps, flags 37, life 12 (1.2 s); the _left sprite when cl_righthand is 0; the ma / mb / mc / md variants use their own smoke sprites",
+              "delay": 0.567,
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_lockongun_smokeR.spr",
+              "leftHandPath": "sprites/ef_lockongun_smokeR_left.spr",
+              "attachment": 3,
+              "sizeScale": 0.1,
+              "fps": 30,
+              "flags": 37,
+              "life": 1.2
+            }
+          ]
+        }
+      ]
     }
-  ]
+  }
 }

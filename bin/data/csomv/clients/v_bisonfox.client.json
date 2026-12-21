@@ -1,0 +1,149 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CBisonFox vtable 0x181B35B78 (CSimpleWpn<CBisonFox> 0x181B354A8), precache (slot 4) sub_180825A70 (event \"bisonfox\" -> sub_180EEFF00, ef_bisonfox_fireball.spr, ef_bisonfox_fire.spr, the idle and fx samples). The handler: with bparam2 set weapon animation 5 (shootb) and bisonfox-2.wav, else 3 + RandomLong(0,1) (shoota1 / shoota2) and bisonfox-1.wav (engine sound vfunc +8, channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15)), then the bullet effects (sub_180EDAE80); it loads pshell.mdl but ejects no shell. Idle (slot 146 sub_180826340): while the view animation [pev+668] is 1 (reload) the loop is bisonfox_idle_end.wav, else bisonfox_idle2.wav when sub_18145F7C0() > 0 and bisonfox_idle1.wav otherwise (the variable idleChoice); on a change it stops the old loop (vfunc +1192) and starts the new one through sub_180F55D10 (interval 4.136 s) + vfunc +1176. The reload start / end calls sub_180829830 / sub_1808298B0 (the fire sprites)."
+  },
+  "models": {
+    "models/v_bisonfox.mdl": {
+      "note": "bisonfox (weapon id 598)",
+      "gameId": [598],
+      "precacheOnly": [
+        "weapons/bisonfox_fx_follow.wav",
+        "weapons/bisonfox_fx_exp1.wav",
+        "weapons/bisonfox_fx_exp2.wav",
+        "weapons/bisonfox_fx.wav",
+        "weapons/bisonfox_fx_damage.wav"
+      ],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68): animation 5 (shootb) and bisonfox-2.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "a",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "b"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootb",
+              "value": 1
+            }
+          ]
+        },
+        "idleChoice": {
+          "note": "sub_18145F7C0() > 0 in the idle think: bisonfox_idle2.wav instead of bisonfox_idle1.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "idle1",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "idle2"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EEFF00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "bisonfox",
+          "when": { "bparam2": 0 },
+          "type": "sound",
+          "path": "weapons/bisonfox-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "sub_180EEFF00: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.64, pitch 94 + RandomLong(0,15))",
+          "name": "bisonfox",
+          "when": { "bparam2": {"!=": 0} },
+          "type": "sound",
+          "path": "weapons/bisonfox-2.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.64
+        },
+        {
+          "note": "reload (frame 50, event 5011, option \"#I423 S0.04 R0 F0 P30 T999 A1 L0 O0 X0 U1 H1\"): an effect, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "reload",
+          "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "sequence": ["idle", "draw", "shoota1", "shoota2", "shootb"],
+          "when": { "idleChoice": 0 },
+          "steps": [
+            {
+              "note": "slot 146: a change stops the old loop",
+              "type": "sound",
+              "path": ["weapons/bisonfox_idle2.wav", "weapons/bisonfox_idle_end.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 -> sub_180F55D10(interval 4.136 s)",
+              "type": "sound",
+              "path": "weapons/bisonfox_idle1.wav",
+              "mode": 1,
+              "loopInterval": 4.136,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": ["idle", "draw", "shoota1", "shoota2", "shootb"],
+          "when": { "idleChoice": 1 },
+          "steps": [
+            {
+              "note": "slot 146: a change stops the old loop",
+              "type": "sound",
+              "path": ["weapons/bisonfox_idle1.wav", "weapons/bisonfox_idle_end.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146 -> sub_180F55D10(interval 4.136 s)",
+              "type": "sound",
+              "path": "weapons/bisonfox_idle2.wav",
+              "mode": 1,
+              "loopInterval": 4.136,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "sequence": "reload",
+          "steps": [
+            {
+              "note": "slot 146: animation 1",
+              "type": "sound",
+              "path": ["weapons/bisonfox_idle1.wav", "weapons/bisonfox_idle2.wav"],
+              "mode": 2,
+              "channel": 0
+            },
+            {
+              "note": "slot 146: view animation 1 -> sub_180F55D10(interval 4.136 s)",
+              "type": "sound",
+              "path": "weapons/bisonfox_idle_end.wav",
+              "mode": 1,
+              "loopInterval": 4.136,
+              "loopNoCutting": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

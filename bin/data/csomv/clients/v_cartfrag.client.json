@@ -1,231 +1,312 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "cartfrag (CHEGrenade skin 7)",
-  "source": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 7 of table unk_1823B5090; helper CHEGrenadeImpl: animations pass through unchanged (vtable +56), deploy timings 0.75 / 1.5 (+64 / +72). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv cartfrag InGameID 2013 (Category 6 item-side id). The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents.",
-  "weaponIds": [
-    2013
-  ],
-  "skinIndex": [
-    7
-  ],
-  "helperClass": "CHEGrenadeImpl",
-  "precacheOnly": [
-    "weapons/hegrenade-1.wav",
-    "weapons/hegrenade-2.wav",
-    "weapons/he_bounce-1.wav",
-    "weapons/pinpull.wav"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": "pullpin",
-      "event": 1,
-      "note": "frame 17, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 2,
-      "note": "frame 20, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 3,
-      "note": "frame 23, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 4,
-      "note": "frame 26, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 5,
-      "note": "frame 29, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 6,
-      "note": "frame 32, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 7,
-      "note": "frame 36, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 8,
-      "note": "frame 39, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 9,
-      "note": "frame 42, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 10,
-      "note": "frame 45, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 11,
-      "note": "frame 48, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 12,
-      "note": "frame 51, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 13,
-      "note": "frame 54, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 14,
-      "note": "frame 57, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 15,
-      "note": "frame 60, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 16,
-      "note": "frame 63, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 17,
-      "note": "frame 66, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 18,
-      "note": "frame 69, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 19,
-      "note": "frame 72, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 20,
-      "note": "frame 75, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 21,
-      "note": "frame 78, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 22,
-      "note": "frame 81, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 23,
-      "note": "frame 84, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 24,
-      "note": "frame 87, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 25,
-      "note": "frame 90, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 26,
-      "note": "frame 93, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 27,
-      "note": "frame 96, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 28,
-      "note": "frame 99, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 29,
-      "note": "frame 102, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 30,
-      "note": "frame 105, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 31,
-      "note": "frame 108, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 32,
-      "note": "frame 111, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 33,
-      "note": "frame 114, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 34,
-      "note": "frame 117, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 35,
-      "note": "frame 120, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 36,
-      "note": "frame 123, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 37,
-      "note": "frame 126, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 38,
-      "note": "frame 129, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 39,
-      "note": "frame 132, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 40,
-      "note": "frame 135, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 41,
-      "note": "frame 138, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
-    },
-    {
-      "sequence": "pullpin",
-      "event": 42,
-      "note": "frame 141, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CHEGrenade vtable 0x181CEF898, precache (slot 4) sub_18100FD80 (hegrenade-1/-2, he_bounce-1, pinpull, event \"createexplo\" = the thrown grenade's explosion, plus skin assets). Deploy sub_18100F940 takes the HE skin index from sub_18145F350 and deploys the v_/p_ models of record 7 of table unk_1823B5090; helper CHEGrenadeImpl: animations pass through unchanged (vtable +56), deploy timings 0.75 / 1.5 (+64 / +72). No client fire event plays a view-model sound or muzzle for grenades; the mdl's own events still run (sounds, '#' effects). Weapon id = Item.csv cartfrag InGameID 2013 (Category 6 item-side id). The muzzle events of its draw / pull-pin sequences are flash effects, not shots, so they are in shotSkipEvents. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/he_bounce-1.wav (mp.dll sub_180C73C50, mp.dll sub_1818908C0, mp.dll sub_18194AE30)."
+  },
+  "models": {
+    "models/v_cartfrag.mdl": {
+      "note": "cartfrag (CHEGrenade skin 7)",
+      "gameId": [2013],
+      "weaponClass": "CHEGrenadeImpl",
+      "weaponSkinTableIndex": [7],
+      "precacheOnly": ["weapons/hegrenade-1.wav", "weapons/hegrenade-2.wav", "weapons/he_bounce-1.wav", "weapons/pinpull.wav"],
+      "events": [
+        {
+          "note": "frame 17, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "frame 20, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "frame 23, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 3
+        },
+        {
+          "note": "frame 26, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 4
+        },
+        {
+          "note": "frame 29, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 5
+        },
+        {
+          "note": "frame 32, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 6
+        },
+        {
+          "note": "frame 36, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 7
+        },
+        {
+          "note": "frame 39, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 8
+        },
+        {
+          "note": "frame 42, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 9
+        },
+        {
+          "note": "frame 45, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 10
+        },
+        {
+          "note": "frame 48, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 11
+        },
+        {
+          "note": "frame 51, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 12
+        },
+        {
+          "note": "frame 54, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 13
+        },
+        {
+          "note": "frame 57, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 14
+        },
+        {
+          "note": "frame 60, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 15
+        },
+        {
+          "note": "frame 63, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 16
+        },
+        {
+          "note": "frame 66, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 17
+        },
+        {
+          "note": "frame 69, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 18
+        },
+        {
+          "note": "frame 72, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 19
+        },
+        {
+          "note": "frame 75, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 20
+        },
+        {
+          "note": "frame 78, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 21
+        },
+        {
+          "note": "frame 81, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 22
+        },
+        {
+          "note": "frame 84, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 23
+        },
+        {
+          "note": "frame 87, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 24
+        },
+        {
+          "note": "frame 90, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 25
+        },
+        {
+          "note": "frame 93, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 26
+        },
+        {
+          "note": "frame 96, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 27
+        },
+        {
+          "note": "frame 99, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 28
+        },
+        {
+          "note": "frame 102, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 29
+        },
+        {
+          "note": "frame 105, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 30
+        },
+        {
+          "note": "frame 108, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 31
+        },
+        {
+          "note": "frame 111, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 32
+        },
+        {
+          "note": "frame 114, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 33
+        },
+        {
+          "note": "frame 117, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 34
+        },
+        {
+          "note": "frame 120, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 35
+        },
+        {
+          "note": "frame 123, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 36
+        },
+        {
+          "note": "frame 126, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 37
+        },
+        {
+          "note": "frame 129, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 38
+        },
+        {
+          "note": "frame 132, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 39
+        },
+        {
+          "note": "frame 135, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 40
+        },
+        {
+          "note": "frame 138, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 41
+        },
+        {
+          "note": "frame 141, event 5001, option \"100014\": a flash effect of the pullpin sequence, not a shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": "pullpin",
+          "overrideEventIndex": 42
+        }
+      ]
     }
-  ]
+  }
 }

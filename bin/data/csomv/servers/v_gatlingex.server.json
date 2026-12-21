@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CGatlingEX: gatlingex-1.wav is precached by the slot 4 function (sub_180FA0910); no function that plays it was found in mp.dll or client.dll, so the call (attenuation 0.4, pitch 94 + RandomLong(0,15), as the other gatlingex samples) is taken from the weapon's behaviour: it plays with each normal shot. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/gatlingex-2_exp.wav (mp.dll sub_180FA0710)."
+  },
+  "models": {
+    "models/v_gatlingex.mdl": {
+      "effects": [
+        {
+          "sequence": "shootA",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "The normal shot of the gatling: gatlingex-1.wav every shot (channel 1, attenuation 0.4 and pitch 94 + RandomLong(0,15) assumed like gatlingex-2.wav; the playing function was not found).",
+              "type": "sound",
+              "path": "weapons/gatlingex-1.wav",
+              "channel": 1,
+              "pitch": [94, 109],
+              "attenuation": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

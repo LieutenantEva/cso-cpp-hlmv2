@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CSterlingbayonet bayonet attack: sub_181577390 (the intact bayonet, knife01 / knife02 alternate) and sub_181576AA0 (slot 167, the broken bayonet, knife_broken01 / knife_broken02 alternate). The hit sound sterlingbayonet_hit.wav (CHAN_ITEM 3, only on a hit) is not modelled. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/sterlingbayonet_hit.wav (mp.dll sub_181577390)."
+  },
+  "models": {
+    "models/v_sterlingbayonet.mdl": {
+      "effects": [
+        {
+          "sequence": "knife01",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181577390): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sterlingbayonet_knife01.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00 with weapon animation 5 (knife01). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sterlingbayonet_knife01.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "knife02",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181577390): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sterlingbayonet_knife02.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00 with weapon animation 6 (knife02). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sterlingbayonet_knife02.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "knife_broken01",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181576AA0): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sterlingbayonet_knife_broken01.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00 with weapon animation 7 (knife_broken01). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sterlingbayonet_knife_broken01.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "sequence": "knife_broken02",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (mp.dll sub_181576AA0): EMIT_SOUND_DYN(player, CHAN_WEAPON 1, sterlingbayonet_knife_broken02.wav, attenuation 0.8, 0, pitch 100) through sub_181920A00 with weapon animation 8 (knife_broken02). The volume argument is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/sterlingbayonet_knife_broken02.wav",
+              "channel": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

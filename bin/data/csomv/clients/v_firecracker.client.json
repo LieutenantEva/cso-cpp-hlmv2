@@ -1,28 +1,36 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "firecracker (CFireCracker, weapon id 153)",
-  "source": "client.dll x64 (build 10977): CFireCracker vtable 0x181CE6780, precache (slot 4) sub_180FEA150 (firecracker-1.wav, -2.wav, _bounce1-3.wav, _explode.wav, -wick.wav, no shell model (+540 = 0), event \"firecracker\"). Fire handler sub_180F03630 (dispatcher sub_180F56FA0) only plays weapon animation 1 (shoot1) when bparam1 (a1 + 64) > 0, else 2 (shoot2): no sound, no shell. The server sends bparam1 = the clip left after the shot, so shoot1 is every shot but the last, shoot2 the shot that empties the clip; it plays the fire sound itself (see ../servers/v_firecracker.server.json). Weapon id = Item.csv firecracker 153; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot.",
-  "weaponIds": [
-    153
-  ],
-  "precacheOnly": [
-    "weapons/firecracker_bounce1.wav",
-    "weapons/firecracker_bounce2.wav",
-    "weapons/firecracker_bounce3.wav",
-    "weapons/firecracker_explode.wav",
-    "weapons/firecracker-wick.wav"
-  ],
-  "shotSkipEvents": [
-    {
-      "sequence": 1,
-      "event": 1,
-      "note": "shoot1 (frame 0, event 5001, option \"103112\")"
-    },
-    {
-      "sequence": 2,
-      "event": 1,
-      "note": "shoot2 (frame 0, event 5001, option \"21\")"
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CFireCracker vtable 0x181CE6780, precache (slot 4) sub_180FEA150 (firecracker-1.wav, -2.wav, _bounce1-3.wav, _explode.wav, -wick.wav, no shell model (+540 = 0), event \"firecracker\"). Fire handler sub_180F03630 (dispatcher sub_180F56FA0) only plays weapon animation 1 (shoot1) when bparam1 (a1 + 64) > 0, else 2 (shoot2): no sound, no shell. The server sends bparam1 = the clip left after the shot, so shoot1 is every shot but the last, shoot2 the shot that empties the clip; it plays the fire sound itself (see ../servers/v_firecracker.server.json). Weapon id = Item.csv firecracker 153; no HUD_StudioEvent weapon-id branch. Extra muzzle events of one shot (same frame or within 3 frames of the shot's first event, option never the first event of any sequence) are in shotSkipEvents: one sound and shell per shot."
+  },
+  "models": {
+    "models/v_firecracker.mdl": {
+      "note": "firecracker (CFireCracker, weapon id 153)",
+      "gameId": [153],
+      "precacheOnly": [
+        "weapons/firecracker_bounce1.wav",
+        "weapons/firecracker_bounce2.wav",
+        "weapons/firecracker_bounce3.wav",
+        "weapons/firecracker_explode.wav",
+        "weapons/firecracker-wick.wav"
+      ],
+      "events": [
+        {
+          "note": "shoot1 (frame 0, event 5001, option \"103112\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 1,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 0, event 5001, option \"21\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 2,
+          "overrideEventIndex": 1
+        }
+      ]
     }
-  ]
+  }
 }

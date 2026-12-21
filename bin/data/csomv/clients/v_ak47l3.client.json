@@ -1,59 +1,48 @@
 {
-  "version": 1,
-  "type": "client",
-  "weapon": "ak47 L3 (CAK47L3, weapon id 564)",
-  "source": "client.dll x64 (build 10977): CAK47L3 vtable 0x181B150F8, precache (slot 4) sub_180F64E30 = the CAK47 precache (ak47-1.wav, ak47-2.wav, rshell.mdl, event \"ak47\"), so it fires event \"ak47\": fire handler sub_180EE6F90 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (v_ak47l3.mdl shoot1-3 = sequences 3-5, mdl event 5001 at frame 0). For the local view model with view-model variant id dword_183008960 == 124 it plays akm-1.wav instead: that belongs to v_ak47_akm, not this model. Event \"ak47l\" (sub_180EE74A0, ak_long-1.wav) is the AK47L classes', not this one. Weapon id = Item.csv ak47L3 564; no HUD_StudioEvent weapon-id branch.",
-  "weaponIds": [
-    564
-  ],
-  "sounds": [
-    {
-      "event": "ak47",
-      "sample": "weapons/ak47-1.wav",
-      "channel": 1,
-      "attenuation": 0.4,
-      "pitch": [
-        94,
-        109
-      ],
-      "note": "sub_180EE6F90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot"
-    }
-  ],
-  "shells": [
-    {
-      "event": "ak47",
-      "model": "models/rshell.mdl",
-      "attachment": 1,
-      "side": [
-        1,
-        -1
-      ],
-      "spin": 9,
-      "upAdd": -75,
-      "note": "sub_180EE6F90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only"
-    }
-  ],
-  "smoke": [
-    {
-      "event": "ak47",
-      "attachment": 0,
-      "puffs": [
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CAK47L3 vtable 0x181B150F8, precache (slot 4) sub_180F64E30 = the CAK47 precache (ak47-1.wav, ak47-2.wav, rshell.mdl, event \"ak47\"), so it fires event \"ak47\": fire handler sub_180EE6F90 (dispatcher sub_180F56FA0) plays fire animation 3 + RandomLong(0,2) (v_ak47l3.mdl shoot1-3 = sequences 3-5, mdl event 5001 at frame 0). For the local view model with view-model variant id dword_183008960 == 124 it plays akm-1.wav instead: that belongs to v_ak47_akm, not this model. Event \"ak47l\" (sub_180EE74A0, ak_long-1.wav) is the AK47L classes', not this one. Weapon id = Item.csv ak47L3 564; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_ak47l3.mdl": {
+      "note": "ak47 L3 (CAK47L3, weapon id 564)",
+      "gameId": [564],
+      "precacheOnly": ["weapons/ak47-2.wav"],
+      "events": [
         {
-          "type": 4,
-          "speed": 3,
-          "scale": 0.35,
-          "color": [
-            20,
-            20,
-            20
-          ],
-          "framerate": 35
+          "note": "sub_180EE6F90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "ak47",
+          "type": "sound",
+          "path": "weapons/ak47-1.wav",
+          "channel": 1,
+          "pitch": [94, 109],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EE6F90: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "ak47",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EE6F90, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "ak47",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [20, 20, 20],
+              "fps": 35
+            }
+          ]
         }
-      ],
-      "note": "sub_180EE6F90, when byte_182D1E8F8 == 1 (the gunsmoke command)"
+      ]
     }
-  ],
-  "precacheOnly": [
-    "weapons/ak47-2.wav"
-  ]
+  }
 }

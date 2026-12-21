@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CGuillotineEx vtable 0x181B7E3E8: precache (slot 4) sub_180940130 (guillotineex_catch / _idle1 / _idle2 / _shoot_1_start / _shoot-1_exp / _shoot-1_end / _shoot-2 / _shoot-2_exp.wav, the guillotineexAmmo entity); it registers no playback event, so the client has no fire handler: the primary and secondary fire (slots 166 sub_1809401B0 / 167 sub_180940750) and the idle (slot 169 sub_180940930) only set the view animation (shoot 2 / shoot_empty 7, idle 0 / idle_empty 1) and the timers, deploy (slot 104 sub_18093FD80) selects the v_ / p_guillotineex.mdl pair. The shot samples are played by the server (see ../servers/v_guillotineex.server.json); the draw / draw_empty / catch samples are mdl events. The blade, the returning blade and the explosion belong to the guillotineexAmmo entity (not modelled). Weapon id = Item.csv guillotineex 508; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_guillotineex.mdl": {
+      "note": "guillotineex (CGuillotineEx, weapon id 508)",
+      "gameId": [508],
+      "precacheOnly": [
+        "weapons/guillotineex_catch.wav",
+        "weapons/guillotineex_idle1.wav",
+        "weapons/guillotineex_idle2.wav",
+        "weapons/guillotineex_shoot-1_end.wav",
+        "weapons/guillotineex_shoot-1_exp.wav",
+        "weapons/guillotineex_shoot-2_exp.wav"
+      ]
+    }
+  }
+}

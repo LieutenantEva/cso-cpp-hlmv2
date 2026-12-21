@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977): CKronos1 vtable 0x181C06758, precache (slot 4) sub_180BF7080 (kronos1-1.wav, kronos3_takeaim.wav, models/ef_kronos5.mdl, pshell.mdl, event \"kronos1\") and fire (slot 166 sub_180BF7100 -> sub_180BF6AC0); fire handler sub_180F104B0 (dispatcher sub_180F56FA0): for the local player fire animation 3 + (bparam1 (a1 + 64) != 0) (shoot1 / shoot2), or 5 (shoot3) when bparam2 (a1 + 68) is set, body argument 2; three gunsmoke puffs (the luger's) from attachment 0 - forward * 3; a pshell.mdl shell from attachment 1 (the luger's: forward 36, up -14, right -14 for cl_righthand 0 / +14 otherwise, velocity * 0.5, +45 to the vertical speed, EV_EjectBrass sound type 1, spin 5); kronos1-1.wav every shot (attenuation 0.8, pitch 87 + RandomLong(0,18)). A shot trace follows (sub_180EDAE80, range 4096, type 86). The reload / draw / scan / zoom sounds are mdl events; kronos3_takeaim.wav and the scan mode are not fire effects. Weapon id = Item.csv kronos1 439; no HUD_StudioEvent weapon-id branch. Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/kronos3_takeaim.wav (mp.dll sub_18117E7A0, mp.dll sub_181181F10, mp.dll sub_181189430)."
+  },
+  "models": {
+    "models/v_kronos1.mdl": {
+      "note": "kronos-1 (CKronos1, weapon id 439)",
+      "gameId": [439],
+      "precacheOnly": ["weapons/kronos3_takeaim.wav"],
+      "variables": {
+        "bparam2": {
+          "note": "event_args_t bparam2 (a1 + 68) of the \"kronos1\" event: set = the shoot3 animation. bparam1 (a1 + 64) set = shoot2, else shoot1 (the animation is 3 + (bparam1 != 0), or 5 when bparam2 is set)",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "set"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot3",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F104B0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 87 + RandomLong(0,18)), every shot",
+          "name": "kronos1",
+          "type": "sound",
+          "path": "weapons/kronos1-1.wav",
+          "channel": 1,
+          "pitch": [87, 105]
+        },
+        {
+          "note": "sub_180F104B0: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, velocity * 0.5 and +45 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 5); local player only",
+          "name": "kronos1",
+          "type": "shell",
+          "path": "models/pshell.mdl",
+          "spinScale": 5,
+          "velocityScale": 0.5,
+          "upAdd": 45
+        },
+        {
+          "note": "sub_180F104B0: the puffs start at attachment 0 - forward * 3; s = RandomFloat(0.1, 0.25) per shot, scales s, s + 0.1, s; when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "kronos1",
+          "type": "smoke",
+          "forwardPos": -3,
+          "randomSizeScale": [0.1, 0.25],
+          "steps": [
+            {
+              "type": "puff",
+              "sizeScale": 0.0,
+              "colorTint": [7, 7, 7],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.1,
+              "forwardSpeed": 20,
+              "colorTint": [10, 10, 10],
+              "fps": 35
+            },
+            {
+              "type": "puff",
+              "mode": 2,
+              "sizeScale": 0.0,
+              "forwardSpeed": 40,
+              "colorTint": [13, 13, 13],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
