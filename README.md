@@ -72,6 +72,7 @@ data/
     clients/<model>.client.json          fire sounds, shells, smoke, effects, view model parts (client.dll; shipped)
     servers/<model>.server.json          weapon sounds the server plays (mp.dll; shipped)
     engines/<model>.engine.json          model variants: skin models (hw.dll; shipped)
+    engines/<sprite>.spr.engine.json     sprite origins the engine changes (hw.dll; shipped)
     weaponpaints/<model>.weaponpaint.json  weapon paints (converter output, optional)
   <game path>                            your own game files, e.g. data/materials/common.json
   lstrike/common/<game path>             extracted from common_*.pak / tbl_*.pak, e.g. materials/common.json
@@ -140,7 +141,8 @@ Much of what a weapon plays and shows is set up by the game's code, not by game 
 and sounds of a sequence, view model parts (a second model drawn over the view model), bodypart UV scroll (`client.dll`),
 reload and launcher sounds (`mp.dll`), and model names drawn with another model (`hw.dll`). The viewer reads them from
 `<model>.client.json`, `.server.json` and `.engine.json`: next to the model first (not for a model opened from the archives),
-then in `data/csomv/`. There is no other fallback. The formats, and where the data comes from, are in the READMEs of
+then in `data/csomv/`. There is no other fallback. A view model part or an attached model reads its own client and server files too, and a
+sprite's `<sprite>.spr.engine.json` (the origin hw.dll gives `flame3.spr`) is read from `data/csomv/engines/` only. The formats, and where the data comes from, are in the READMEs of
 [clients](bin/data/csomv/clients/README.md), [servers](bin/data/csomv/servers/README.md) and
 [engines](bin/data/csomv/engines/README.md).
 
@@ -180,7 +182,7 @@ The images are game files (`resource/WeaponPaint/texture/*.bmp` in `resource_000
 
 In game, the view model's hand textures (`cso_highq_hand__long_512`, `cso_highq_hand_512`, `cso_girl_hand_long`,
 `cso_girl_hand`, `hand`, also with `#WWWHHH`) show the player's character or tattoo:
-`gfx/tattoo/<resource>_<type>.tga`. The **Hands** tab picks the character. The list is shared by all models and comes
+`gfx/tattoo/<resource>_<type>.tga`. The **Character Hands** tab picks the character. The list is shared by all models and comes
 from `data/csomv/character_hands.json` (made with the converter, see [Tools](#tools)) if it exists, else from the
 game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`, `resource/cso_<language>.txt`), each found in `data/`,
 `data/<archive root>/`, then the archives. While `character_hands.json` exists it hides newer game tables. The images
@@ -204,8 +206,10 @@ are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
   `cso_koreana.txt` (`kr2_00000.pak`). Optional `pak_list.txt` / `nar_list.txt` (listings of every archive) note which
   tattoo files exist. The last argument is the viewer's folder (`bin/`); the files go to its `data/csomv/`.
 * **`tools/scan_client_dll.py`**: reads an x64 `client.dll` (static only) and lists the bodypart UV scroll calls with
-  their values and weapon classes, and the view model parts models with the functions that load them: the data of
-  `bin/data/csomv/clients/*.client.json`. Guide, with the tools it needs: [docs/client-dll-extraction.md](docs/client-dll-extraction.md).
+  their values and weapon classes, and the view model parts models with the functions that load them: the
+  `bodypartEffects` scroll entries and `viewModelParts` models of `bin/data/csomv/clients/*.client.json`. The rest of
+  the client, server and engine data (fire events, sequence effects, variables, variants) is read from the decompiled
+  dlls by hand. Guide, with the tools it needs: [docs/client-dll-extraction.md](docs/client-dll-extraction.md).
 
   ```
   python -I tools/scan_client_dll.py <copy of Bin/client.dll>

@@ -8,7 +8,7 @@ this folder. No file: no server data.
 The data is split by the game file it comes from:
 
 * `clients/`: client.dll (fire sounds, shells, smoke, client effects). Its README describes the layout all files share.
-* `engines/`: hw.dll (model variants).
+* `engines/`: hw.dll (model variants, sprite origins).
 * `servers/`: mp.dll (this folder).
 
 ## Layout

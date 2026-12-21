@@ -5,7 +5,13 @@ hold view model data that no game file has: `client.dll` sets it up in weapon co
 data from a `client.dll` yourself, for example after a game update or for a weapon the viewer does not cover yet.
 
 The values are numbers compiled into x64 code, so they are read from the disassembly. Part of the work is a script
-(`tools/scan_client_dll.py`); the parts models' states need someone to read the weapon code in a disassembler.
+(`tools/scan_client_dll.py`, for the bodypart UV scroll and the parts models); everything else (fire events, sequence
+effects, variables, the parts models' states) needs someone to read the weapon code in a disassembler.
+
+The same reading gives the two other data folders: `bin/data/csomv/servers/` (what `mp.dll`'s weapon code plays, see
+its [README](../bin/data/csomv/servers/README.md)) and `bin/data/csomv/engines/` (`hw.dll`'s skin model table and sprite
+origins, see its [README](../bin/data/csomv/engines/README.md)). The guide below is about `client.dll`; the steps for the
+other two dlls are the same apart from the functions named in those READMEs.
 
 ## Required tools
 
@@ -15,7 +21,7 @@ The values are numbers compiled into x64 code, so they are read from the disasse
 | Python 3.9 or later, with `pefile` and `capstone` | `tools/scan_client_dll.py` | `pip install pefile capstone`. |
 | A disassembler with an x64 decompiler: **IDA Pro 9** with the Hex-Rays x64 decompiler, or **Ghidra 11** (free) | the parts models' states, and checking the scan | The analysis behind `bin/data/csomv/clients/` was done in IDA Pro 9 with Hex-Rays. Ghidra, or rizin/Cutter, works too: you need xrefs, vtables and a decompiler. |
 | `csoarc` (this repository, `src/libs/csoarchive`), or the viewer's **Load Model from Game Archives** (Ctrl+G) | the models, to turn sequence and bodypart numbers into names | `csoarc get <install> <locale\|-> models/v_x.mdl v_x.mdl` |
-| This viewer | checking the result | Open the model; the CSO **Model Info**, **View Model Parts** and **Textures** tabs show what the json sets. |
+| This viewer | checking the result | Open the model; the CSO **Model Info**, **Weapon State**, **Events & Effects**, **View Model Parts** and **Textures** tabs show what the json sets. |
 
 Optional: an LLM agent with disassembler access (for example Claude Code with an IDA or Ghidra MCP server) speeds up
 reading the weapon code. It does the same reading as a person and is not required.
@@ -30,6 +36,10 @@ protected by the NGS anti-cheat, so all of this is static analysis of a copy of 
 | `uvScroll` | `ISharedDataMgr::SetBodyPartUVScroll(bodypart, u, v)` (vtable `+2088` = `0x828`), called with constant arguments, mostly from a weapon's deploy | `tools/scan_client_dll.py`: complete |
 | `viewModelParts[].model` | `models/v_*_parts*.mdl` strings, loaded by the weapon's precache | `tools/scan_client_dll.py`: complete |
 | `viewModelParts[].states` (sequence, body, skin, frame, frame rate) | the weapon's deploy / update code and the `std::function` lambdas that edit the parts slots | disassembler, by hand |
+| `events` (`sound`, `shell`, `smoke`, `weaponFire`) | the weapon's fire event handler, registered by name in `sub_180F56FA0` | disassembler, by hand |
+| `effects` (`sound`, `attach`, `spawner` steps) | the weapon's think / update code that compares the view model's animation with the last one it handled | disassembler, by hand |
+| `variables` | what those handlers branch on (event args, random rolls, the weapon's mode or state) | disassembler, by hand |
+| `bodypartEffects` `tint` | the weapon's update code that sets a bodypart's render color | disassembler, by hand |
 
 ## 1. Run the scanner
 
@@ -110,9 +120,9 @@ an hour.
    * the view entity's own fields (leapstrikegun, linkattacksg, roboarm): `+932` model index, `+4080` sequence, `+4084`
      skin, `+4088` body, `+4092` frame, `+4096` frame rate, `+4100` start time.
 3. Each place the code writes these fields is a state: note the condition (mode on, attack, reload), the values, and
-   how long it lasts. Sequence numbers are indexes into the parts model: open the parts model to get their names, and
-   write the names in the json (`"sequence": "change_start"`), so the config still works when a model update adds
-   sequences.
+   how long it lasts. Sequence numbers are indexes into the parts model: write the index (`"sequence": 3`), since a
+   model can repeat a label, and open the parts model to name the state after its sequence (`"name": "change_start"`).
+   A label (`"sequence": "change_start"`) also works where the model has it only once.
 4. A sequence of `-1` means the part plays the main model's sequence and frame; a frame rate of 0 holds the start frame
    (the alteration ammogun gauge); a skin copied from the main model is `"skin": -1`.
 
@@ -123,7 +133,8 @@ is a complete example.
 ## 4. Check in the viewer
 
 Put the json next to the model, or in `bin/data/csomv/clients/` to ship it, and open the model. The CSO **Model Info** tab shows
-which json was read, **View Model Parts** lists the parts and their states, and **Textures** the scrolling bodyparts;
+which json was read, **View Model Parts** lists the parts and their states, **Textures** the scrolling bodyparts,
+**Events & Effects** everything the client and server data plays, and **Weapon State** sets the variables `when` tests;
 switch the states (after editing the json, **File > Reload Model** reads it again) and compare with the game's look (videos or
 screenshots, since the game itself cannot be inspected while it runs).
 

@@ -1,4 +1,6 @@
-"""Scan a CSO x64 client.dll for the data the viewer's <model>.client.json files hold.
+"""Scan a CSO x64 client.dll for the bodypart UV scroll calls and the view model parts models of the viewer's
+<model>.client.json files (bodypartEffects "uvScroll", viewModelParts "path"). The rest of the client data (events,
+effects, variables, the parts' states) is read from the weapon code in a disassembler.
 
 Static only: the file is read from disk, never loaded or run.
 
