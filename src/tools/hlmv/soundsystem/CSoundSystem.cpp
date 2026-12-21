@@ -37,6 +37,26 @@ bool _CheckALErrors(const char* file, int line)
 
 #define CheckALErrors() _CheckALErrors(__FILE__, __LINE__)
 
+//Sample names as model events write them: some CSO models use Windows paths with a leading separator
+//("\weapons\charger5_clipout.wav", v_charger5 / v_bunkerbuster), which the game plays as weapons/charger5_clipout.wav.
+//Backslashes become '/', leading and repeated separators are dropped.
+static std::string NormalizeSampleName( const char* pszFilename )
+{
+	std::string name;
+
+	for( ; *pszFilename; ++pszFilename )
+	{
+		const char c = *pszFilename == '\\' ? '/' : *pszFilename;
+
+		if( c == '/' && ( name.empty() || name.back() == '/' ) )
+			continue;
+
+		name += c;
+	}
+
+	return name;
+}
+
 static ALenum BufferFormat(const AudioFile<double>& file)
 {
 	switch (file.getBitDepth())
@@ -291,7 +311,10 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 	if( pszFilename[ 0 ] == '*' )
 		++pszFilename;
 
-	const std::string fileName = pszFilename;
+	const std::string fileName = NormalizeSampleName( pszFilename );
+
+	if( fileName.empty() )
+		return;
 
 	//hw.dll S_StartDynamicSound (sub_1809C2E80): a stream sample already playing is not started again, and a busy stream
 	//channel keeps voice sounds out.
@@ -307,7 +330,7 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 			return;
 	}
 
-	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", pszFilename );
+	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", fileName.c_str() );
 
 	if( iRet < 0 || static_cast<size_t>( iRet ) >= sizeof( szActualFilename ) )
 		return;
@@ -316,7 +339,7 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 
 	if( !m_pFileSystem->GetRelativePath( szActualFilename, szFullFilename, sizeof( szFullFilename ) ) )
 	{
-		Warning( "CSoundSystem::PlaySound: Unable to find sound file '%s'\n", pszFilename );
+		Warning( "CSoundSystem::PlaySound: Unable to find sound file '%s'\n", fileName.c_str() );
 		return;
 	}
 
@@ -455,10 +478,12 @@ void CSoundSystem::StopSound( const char* pszFilename, const int iChannel )
 	if( pszFilename[ 0 ] == '*' )
 		++pszFilename;
 
+	const std::string fileName = NormalizeSampleName( pszFilename );
+
 	//hw.dll S_AlterChannel (sub_1809C10E0) with the stop flag 0x200: every channel with this sample and channel.
 	for( size_t uiIndex = 0; uiIndex < MAX_SOUNDS; ++uiIndex )
 	{
-		if( !m_Sounds[ uiIndex ] || m_Sounds[ uiIndex ]->fileName != pszFilename )
+		if( !m_Sounds[ uiIndex ] || m_Sounds[ uiIndex ]->fileName != fileName )
 			continue;
 
 		if( iChannel != CHAN_ANY && m_Sounds[ uiIndex ]->iChannel != iChannel )

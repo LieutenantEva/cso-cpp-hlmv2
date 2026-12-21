@@ -1803,7 +1803,7 @@ float CStudioModelEntity::GetViewModelPartFrame( const ViewModelPart& part, int&
 
 	//Like the game's part record: start frame +16, frame rate +20, start time +24.
 	const float flLast = static_cast<float>( pseqdesc->numframes - 1 );
-	const float flElapsed = std::max( 0.0f, static_cast<float>( WorldTime.GetCurrentTime() - part.flStartTime ) );
+	const float flElapsed = std::max( 0.0f, m_flViewEffectClock - part.flStartTime );
 	const float flFrame = std::max( 0.0f, part.current.flFrame + flElapsed * pseqdesc->fps * part.current.flFrameRate );
 
 	if( pseqdesc->flags & STUDIO_LOOPING )
@@ -2378,8 +2378,6 @@ void CStudioModelEntity::LoadClientConfig()
 	if( !root.HasKey( "viewModelParts" ) || !root.Get( "viewModelParts" ).IsArray() )
 		return;
 
-	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
-
 	for( const auto& item : root.Get( "viewModelParts" ).AsArray() )
 	{
 		if( !item.IsObject() )
@@ -2470,7 +2468,7 @@ void CStudioModelEntity::LoadClientConfig()
 			}
 		}
 
-		part.flStartTime = flNow;
+		part.flStartTime = m_flViewEffectClock;
 
 		Message( "Loaded view model part '%s'\n", partFile.c_str() );
 
@@ -2514,7 +2512,7 @@ bool CStudioModelEntity::AddViewModelPart( const std::string& modelName )
 		part.modelName = partPath.filename().u8string();
 
 	part.iSlot = static_cast<int>( m_ViewModelParts.size() );
-	part.flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+	part.flStartTime = m_flViewEffectClock;
 
 	LoadViewModelPartPaintConfig( part );
 	RebuildViewModelPartOverrides( part );
@@ -2551,7 +2549,7 @@ void CStudioModelEntity::SetViewModelPartState( size_t uiIndex, int iState )
 void CStudioModelEntity::RestartViewModelPart( size_t uiIndex )
 {
 	if( uiIndex < m_ViewModelParts.size() )
-		m_ViewModelParts[ uiIndex ].flStartTime = static_cast<float>( WorldTime.GetCurrentTime() );
+		m_ViewModelParts[ uiIndex ].flStartTime = m_flViewEffectClock;
 }
 float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
 {
@@ -2865,6 +2863,21 @@ int CStudioModelEntity::GetNumFrames() const
 	const mstudioseqdesc_t* const pseqdesc = m_pModel->GetStudioHeader()->GetSequence( m_iSequence );
 
 	return pseqdesc->numframes;
+}
+
+void CStudioModelEntity::RestartSequence()
+{
+	if( !m_pModel )
+		return;
+
+	SetFrame( 0 );
+	m_flLastEventCheck = 0;
+
+	for( size_t i = 0; i < m_ViewModelParts.size(); ++i )
+		RestartViewModelPart( i );
+
+	//The sequence's effects run again, as for a new sequence.
+	m_iEffectSequence = -1;
 }
 
 int CStudioModelEntity::SetSequence( const int iSequence )

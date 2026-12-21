@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "shared/Const.h"
@@ -572,6 +573,37 @@ bool LoadSpriteInternal( byte* pIn, size_t bufferSize, msprite_t*& pSprite )
 }
 }
 
+/**
+*	hw.dll's frame loader (sub_180937730) compares the sprite's name with this one and replaces the file's vertical origin
+*	(64 of 128) by 120: the flame stands on its origin instead of being centered on it (Vulcanus-9's burning blade).
+*/
+void ApplyFlame3Origin( const char* const pszFilename, msprite_t* pSprite )
+{
+	static const std::string FLAME3_NAME = "sprites/flame3.spr";
+	const int FLAME3_ORIGIN_Y = 120;
+
+	std::string szName = pszFilename;
+
+	for( char& c : szName )
+	{
+		c = c == '\\' ? '/' : static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
+	}
+
+	if( szName.size() < FLAME3_NAME.size() || szName.compare( szName.size() - FLAME3_NAME.size(), FLAME3_NAME.size(), FLAME3_NAME ) != 0 )
+		return;
+
+	for( int iFrame = 0; iFrame < pSprite->numframes; ++iFrame )
+	{
+		if( pSprite->frames[ iFrame ].type != spriteframetype_t::SINGLE )
+			continue;
+
+		mspriteframe_t* const pFrame = pSprite->frames[ iFrame ].frameptr;
+
+		pFrame->up = static_cast<float>( FLAME3_ORIGIN_Y );
+		pFrame->down = static_cast<float>( FLAME3_ORIGIN_Y - pFrame->height );
+	}
+}
+
 bool LoadSprite( const char* const pszFilename, msprite_t*& pSprite )
 {
 	assert( pszFilename );
@@ -597,6 +629,11 @@ bool LoadSprite( const char* const pszFilename, msprite_t*& pSprite )
 	if( bSuccess )
 	{
 		bSuccess = LoadSpriteInternal( pBuffer.get(), static_cast<size_t>( size ), pSprite );
+	}
+
+	if( bSuccess )
+	{
+		ApplyFlame3Origin( pszFilename, pSprite );
 	}
 
 	if( !bSuccess )

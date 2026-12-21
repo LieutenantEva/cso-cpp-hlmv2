@@ -218,6 +218,15 @@ FoundFile GameArchives::MakeNar(const Ref& r) const {
     return f;
 }
 
+bool GameArchives::IsUtf8(const std::string& name) {
+    try {
+        (void)fs::u8path(name);
+        return true;
+    } catch (const std::system_error&) {
+        return false;
+    }
+}
+
 bool GameArchives::Find(const std::string& name, FoundFile& out, bool includeDisk) const {
     if (!mounted_ || name.empty()) return false;
     const std::string n = Slashes(name);
@@ -237,7 +246,7 @@ bool GameArchives::Find(const std::string& name, FoundFile& out, bool includeDis
             return true;
         }
     }
-    if (includeDisk) {
+    if (includeDisk && IsUtf8(n)) {
         std::error_code ec;
         const fs::path p = fs::u8path(dataDir_) / fs::u8path(n);
         if (fs::is_regular_file(p, ec)) {

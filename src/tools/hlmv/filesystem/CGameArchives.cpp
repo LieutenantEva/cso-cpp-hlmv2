@@ -192,7 +192,22 @@ bool CGameArchives::IsInDataDir( const std::string& szPath ) const
 
 std::string CGameArchives::CachePathOf( const std::string& szArchivePath ) const
 {
-	return ( fs::u8path( m_szCacheDir ) / fs::u8path( szArchivePath ) ).lexically_normal().u8string();
+	std::string szName = szArchivePath;
+
+	//A name stored as cp949 bytes gets those bytes as %XX.
+	if( !csoarc::GameArchives::IsUtf8( szArchivePath ) )
+	{
+		szName.clear();
+
+		for( const unsigned char c : szArchivePath )
+		{
+			char szByte[ 4 ];
+			std::snprintf( szByte, sizeof( szByte ), c < 0x80 ? "%c" : "%%%02X", c );
+			szName += szByte;
+		}
+	}
+
+	return ( fs::u8path( m_szCacheDir ) / fs::u8path( szName ) ).lexically_normal().u8string();
 }
 
 std::string CGameArchives::Extract( const csoarc::FoundFile& file, const std::string& szCachePath, bool bForce )

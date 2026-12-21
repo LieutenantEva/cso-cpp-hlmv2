@@ -64,6 +64,9 @@ public:
     const std::vector<std::unique_ptr<pak::Package>>& Packages() const { return packages_; }
     const std::vector<std::unique_ptr<nar::Archive>>& Nars() const { return nars_; }
 
+    // False for the few names stored as cp949 bytes: u8path throws on those, so they never name a file on disk.
+    static bool IsUtf8(const std::string& name);
+
     // Game lookup of a relative name (any case, '\' or '/'). includeDisk: also the loose file under Data (last).
     bool Find(const std::string& name, FoundFile& out, bool includeDisk = true) const;
     bool Exists(const std::string& name, bool includeDisk = true) const;

@@ -653,7 +653,7 @@ void CSequencesPanel::OnRestartSequence(wxCommandEvent& event)
 {
 	if (auto entity = m_pHLMV->GetState()->GetEntity(); entity)
 	{
-		entity->SetFrame(0);
+		entity->RestartSequence();
 	}
 }
 

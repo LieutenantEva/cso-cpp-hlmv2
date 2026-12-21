@@ -241,7 +241,8 @@ fs::path ResolveFile( const std::string& modelFilePath, const std::string& relat
 	if( relativePath.empty() )
 		return {};
 
-	const bool bArchivesOnly = IsOpenedFromArchives( modelFilePath );
+	//A texture name can be cp949 bytes (v_m134.mdl): only the archives know such a name.
+	const bool bArchivesOnly = IsOpenedFromArchives( modelFilePath ) || !csoarc::GameArchives::IsUtf8( relativePath );
 
 	//The whole chain for the name first, then the whole chain for its plain twin: an encrypted file anywhere
 	//(even in the archives) wins over a plain one.

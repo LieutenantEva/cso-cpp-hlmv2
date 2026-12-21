@@ -86,6 +86,12 @@ public:
 	*/
 	int SetFrame( const int iFrame );
 
+	/**
+	*	Starts the current sequence over like the game sending the animation again: frame 0, the view model parts and
+	*	the sequence's effects (attached models, sprites) restart.
+	*/
+	void RestartSequence();
+
 private:
 	studiomdl::CStudioModel* m_pModel = nullptr;
 
@@ -174,7 +180,7 @@ public:
 		std::vector<ViewModelPartState> states;		//!< Named game states from the json, may be empty.
 		int iState = -1;							//!< Index in states, -1 = custom.
 
-		float flStartTime = 0;		//!< Anim start time (record +24): set when the state or sequence changes.
+		float flStartTime = 0;		//!< Anim start time (record +24), on m_flViewEffectClock: set when the state or sequence changes.
 
 		//The part's own <model file stem>.weaponpaint.json, used with the main model's paint id: the part is drawn
 		//with the view entity (its paint field, +796) and the paint table is keyed by the drawn model's file name.

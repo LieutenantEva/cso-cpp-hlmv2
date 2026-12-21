@@ -48,6 +48,27 @@ std::string ToLowerAscii( std::string s )
 	return s;
 }
 
+//Archive names are not always valid UTF-8: NAR stores the few non-ASCII names as cp949 bytes. wxString::FromUTF8 turns
+//such a string into an empty one, so a name that is not valid UTF-8 is read as cp949 instead.
+wxString ToWx( const std::string& s )
+{
+	if( s.empty() )
+		return wxString();
+
+	wxString out = wxString::FromUTF8( s.c_str(), s.size() );
+
+	if( out.empty() )
+	{
+		const wxCSConv cp949( wxFONTENCODING_CP949 );
+		out = wxString( s.c_str(), cp949, s.size() );
+
+		if( out.empty() )
+			out = wxString( s.c_str(), wxConvISO8859_1, s.size() );
+	}
+
+	return out;
+}
+
 wxString FormatSize( uint64_t size )
 {
 	if( size < 1024 )
@@ -78,9 +99,9 @@ public:
 
 		switch( lColumn )
 		{
-		case 0: return wxString::FromUTF8( item.path.c_str() );
+		case 0: return ToWx( item.path );
 		case 1: return FormatSize( item.size );
-		default: return wxString::FromUTF8( item.archive.c_str() );
+		default: return ToWx( item.archive );
 		}
 	}
 
@@ -241,9 +262,9 @@ void CArchiveBrowserDialog::OnExtract( wxCommandEvent& )
 
 	const auto& item = GetFilteredItem( lSelection );
 
-	const auto fileName = std::filesystem::u8path( item.path ).filename();
+	const auto fileName = item.path.substr( item.path.find_last_of( '/' ) + 1 );
 
-	wxFileDialog dlg( this, "Extract file", wxEmptyString, wxString::FromUTF8( fileName.u8string().c_str() ), "All Files (*.*)|*.*",
+	wxFileDialog dlg( this, "Extract file", wxEmptyString, ToWx( fileName ), "All Files (*.*)|*.*",
 		wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
 	if( dlg.ShowModal() == wxID_CANCEL )
@@ -256,7 +277,7 @@ void CArchiveBrowserDialog::OnExtract( wxCommandEvent& )
 
 	if( !archives.FindArchivePath( item.path, file ) || !archives.Read( file, data ) )
 	{
-		wxMessageBox( wxString::Format( "Could not read \"%s\" from the archives.", wxString::FromUTF8( item.path.c_str() ) ) );
+		wxMessageBox( wxString::Format( "Could not read \"%s\" from the archives.", ToWx( item.path ) ) );
 		return;
 	}
 

@@ -660,11 +660,21 @@ void CStudioModelRenderer::DrawSpriteTempEnts( SpriteTempEnt* pTempEnts, const i
 		if( !tempEnt.bPlaced )
 		{
 			if( tempEnt.iAttachment < 0 || tempEnt.iAttachment >= m_pStudioHdr->numattachments )
-				continue;
+			{
+				//The spawn attachment (event - 5000) / 10 may not exist (v_rocketpistol reload: 5031 = attachment 3, the model has 3):
+				//a sprite that follows a valid attachment is drawn there every frame anyway, so it still spawns.
+				if( tempEnt.iFollowAttachment < 0 || tempEnt.iFollowAttachment >= m_pStudioHdr->numattachments )
+					continue;
 
-			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iAttachment ];
+				tempEnt.vecOrigin = glm::vec3( 0 );
+			}
+			else
+			{
+				const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iAttachment ];
 
-			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], tempEnt.vecOrigin );
+				VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], tempEnt.vecOrigin );
+			}
+
 			tempEnt.vecOrigin += tempEnt.vecPlaceOffset;
 			tempEnt.vecBase = tempEnt.vecOrigin;
 			tempEnt.bPlaced = true;
@@ -763,11 +773,13 @@ void CStudioModelRenderer::DrawSpriteQuad( const sprite::msprite_t* pSprite, con
 	const glm::vec3 vecRolledRight = vecRight * cosf( flRollRad ) + vecUp * sinf( flRollRad );
 	const glm::vec3 vecRolledUp = vecUp * cosf( flRollRad ) - vecRight * sinf( flRollRad );
 
-	const float flHalfWidth = pFrame->width * flScale * 0.5f / flModelScale;
-	const float flHalfHeight = pFrame->height * flScale * 0.5f / flModelScale;
+	//The quad spans the frame's extents around the origin (hw.dll R_DrawSpriteModel sub_18093E640), not always centered.
+	const float flFrameScale = flScale / flModelScale;
 
-	const glm::vec3 vecX = vecRolledRight * flHalfWidth;
-	const glm::vec3 vecY = vecRolledUp * flHalfHeight;
+	const glm::vec3 vecLeft = vecRolledRight * ( pFrame->left * flFrameScale );
+	const glm::vec3 vecRightEdge = vecRolledRight * ( pFrame->right * flFrameScale );
+	const glm::vec3 vecTop = vecRolledUp * ( pFrame->up * flFrameScale );
+	const glm::vec3 vecBottom = vecRolledUp * ( pFrame->down * flFrameScale );
 
 	glPushAttrib( GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_TEXTURE_BIT );
 
@@ -790,16 +802,16 @@ void CStudioModelRenderer::DrawSpriteQuad( const sprite::msprite_t* pSprite, con
 	glBegin( GL_TRIANGLE_STRIP );
 
 	glTexCoord2f( 0, 0 );
-	glVertex3fv( glm::value_ptr( vecOrigin - vecX + vecY ) );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecLeft + vecTop ) );
 
 	glTexCoord2f( 1, 0 );
-	glVertex3fv( glm::value_ptr( vecOrigin + vecX + vecY ) );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecRightEdge + vecTop ) );
 
 	glTexCoord2f( 0, 1 );
-	glVertex3fv( glm::value_ptr( vecOrigin - vecX - vecY ) );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecLeft + vecBottom ) );
 
 	glTexCoord2f( 1, 1 );
-	glVertex3fv( glm::value_ptr( vecOrigin + vecX - vecY ) );
+	glVertex3fv( glm::value_ptr( vecOrigin + vecRightEdge + vecBottom ) );
 
 	glEnd();
 
