@@ -298,6 +298,72 @@ void CSoundSystem::RunFrame()
 	}
 }
 
+std::unique_ptr<CSoundSystem::Sound> CSoundSystem::LoadSound( const std::string& fileName )
+{
+	char szActualFilename[ MAX_PATH_LENGTH ];
+
+	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", fileName.c_str() );
+
+	if( iRet < 0 || static_cast<size_t>( iRet ) >= sizeof( szActualFilename ) )
+		return {};
+
+	char szFullFilename[ MAX_PATH_LENGTH ];
+
+	if( !m_pFileSystem->GetRelativePath( szActualFilename, szFullFilename, sizeof( szFullFilename ) ) )
+	{
+		Warning( "CSoundSystem::PlaySound: Unable to find sound file '%s'\n", fileName.c_str() );
+		return {};
+	}
+
+	if (CheckALErrors())
+	{
+		return {};
+	}
+
+	std::unique_ptr<Sound> sound = TryLoadWaveFile(szFullFilename);
+
+	if (!sound)
+	{
+		sound = TryLoadOggVorbis(szFullFilename);
+	}
+
+	return sound;
+}
+
+float CSoundSystem::GetSoundDuration( const char* pszFilename )
+{
+	if( !m_Context || !pszFilename )
+		return 0;
+
+	if( pszFilename[ 0 ] == '*' )
+		++pszFilename;
+
+	const std::string fileName = NormalizeSampleName( pszFilename );
+
+	if( const auto it = m_Durations.find( fileName ); it != m_Durations.end() )
+		return it->second;
+
+	if( fileName.empty() )
+		return 0;
+
+	const auto sound = LoadSound( fileName );
+
+	if( !sound )
+		return 0;
+
+	ALint iSize = 0, iBits = 0, iChannels = 0, iFrequency = 0;
+
+	alGetBufferi( sound->buffer, AL_SIZE, &iSize );
+	alGetBufferi( sound->buffer, AL_BITS, &iBits );
+	alGetBufferi( sound->buffer, AL_CHANNELS, &iChannels );
+	alGetBufferi( sound->buffer, AL_FREQUENCY, &iFrequency );
+
+	if( CheckALErrors() || iSize <= 0 || iBits <= 0 || iChannels <= 0 || iFrequency <= 0 )
+		return 0;
+
+	return m_Durations[ fileName ] = static_cast<float>( iSize ) * 8 / ( static_cast<float>( iBits ) * iChannels * iFrequency );
+}
+
 void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitch, const int iChannel )
 {
 	if( !pszFilename || !( *pszFilename ) )
@@ -305,8 +371,6 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 
 	if( !m_Context )
 		return;
-
-	char szActualFilename[ MAX_PATH_LENGTH ];
 
 	if( pszFilename[ 0 ] == '*' )
 		++pszFilename;
@@ -330,33 +394,10 @@ void CSoundSystem::PlaySound( const char* pszFilename, float flVolume, int iPitc
 			return;
 	}
 
-	const int iRet = snprintf( szActualFilename, sizeof( szActualFilename ), "sound/%s", fileName.c_str() );
-
-	if( iRet < 0 || static_cast<size_t>( iRet ) >= sizeof( szActualFilename ) )
-		return;
-
-	char szFullFilename[ MAX_PATH_LENGTH ];
-
-	if( !m_pFileSystem->GetRelativePath( szActualFilename, szFullFilename, sizeof( szFullFilename ) ) )
-	{
-		Warning( "CSoundSystem::PlaySound: Unable to find sound file '%s'\n", fileName.c_str() );
-		return;
-	}
-
-	if (CheckALErrors())
-	{
-		return;
-	}
-
 	flVolume = clamp( flVolume, 0.0f, 1.0f );
 	iPitch = clamp( iPitch, 0, 255 );
 
-	std::unique_ptr<Sound> sound = TryLoadWaveFile(szFullFilename);
-
-	if (!sound)
-	{
-		sound = TryLoadOggVorbis(szFullFilename);
-	}
+	std::unique_ptr<Sound> sound = LoadSound( fileName );
 
 	if (!sound)
 	{
@@ -483,7 +524,7 @@ void CSoundSystem::StopSound( const char* pszFilename, const int iChannel )
 	//hw.dll S_AlterChannel (sub_1809C10E0) with the stop flag 0x200: every channel with this sample and channel.
 	for( size_t uiIndex = 0; uiIndex < MAX_SOUNDS; ++uiIndex )
 	{
-		if( !m_Sounds[ uiIndex ] || m_Sounds[ uiIndex ]->fileName != fileName )
+		if( !m_Sounds[ uiIndex ] || ( !fileName.empty() && m_Sounds[ uiIndex ]->fileName != fileName ) )
 			continue;
 
 		if( iChannel != CHAN_ANY && m_Sounds[ uiIndex ]->iChannel != iChannel )

@@ -33,6 +33,8 @@ class CWeaponPaintPanel;
 class CCharacterHandsPanel;
 class CModelInfoPanel;
 class CMiscPanel;
+class CWeaponPanel;
+class CEffectsPanel;
 class CCSOTexturesPanel;
 
 class CMainPanel final : public wxPanel, public studiomdl::IStudioModelRendererListener
@@ -169,6 +171,8 @@ private:
 	CWeaponPaintPanel*		m_pWeaponPaint;
 	CCharacterHandsPanel*	m_pCharacterHands;
 	CModelInfoPanel*		m_pModelInfo;
+	CWeaponPanel*			m_pWeapon;
+	CEffectsPanel*			m_pEffects;
 	CMiscPanel*				m_pMisc;
 	CCSOTexturesPanel*		m_pCSOTextures;
 

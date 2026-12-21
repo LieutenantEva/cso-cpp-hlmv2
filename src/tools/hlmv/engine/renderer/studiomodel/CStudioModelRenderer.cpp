@@ -259,6 +259,20 @@ void ApplyBodyPartUVScroll(MeshMaterialState& state, const CModelRenderInfo& inf
 }
 
 /**
+*	The client's per-bodypart colour multiplier (CModelRenderInfo::pBodyPartTint, "bodypartTint" of the client json).
+*/
+void ApplyBodyPartTint(MeshMaterialState& state, const CModelRenderInfo& info, const int iBodyPart)
+{
+	if (!info.pBodyPartTint || iBodyPart < 0 || iBodyPart >= MAX_UVSCROLL_BODYPARTS)
+		return;
+
+	const BodyPartTint& tint = info.pBodyPartTint[iBodyPart];
+	state.modR *= tint.r;
+	state.modG *= tint.g;
+	state.modB *= tint.b;
+}
+
+/**
 *	Sort key for a texture: blended "$" names are drawn after opaque meshes, like STUDIO_NF_ADDITIVE ones
 *	(the engine's transparent-pass split).
 */
@@ -691,6 +705,16 @@ void CStudioModelRenderer::DrawSpriteTempEnts( SpriteTempEnt* pTempEnts, const i
 			const mstudioattachment_t& attachment = m_pStudioHdr->GetAttachments()[ tempEnt.iFollowAttachment ];
 
 			VectorTransform( attachment.org, m_bonetransform[ attachment.bone ], vecOrigin );
+
+			//A start / end pair (the two attachments of one wing bone): the sprite travels from the first to the second.
+			if( tempEnt.iEndAttachment >= 0 && tempEnt.iEndAttachment < m_pStudioHdr->numattachments )
+			{
+				const mstudioattachment_t& end = m_pStudioHdr->GetAttachments()[ tempEnt.iEndAttachment ];
+
+				glm::vec3 vecEnd;
+				VectorTransform( end.org, m_bonetransform[ end.bone ], vecEnd );
+				vecOrigin += ( vecEnd - vecOrigin ) * std::clamp( tempEnt.flPath, 0.0f, 1.0f );
+			}
 		}
 
 		DrawSpriteQuad( tempEnt.pSprite, static_cast<int>( tempEnt.flFrame ), vecOrigin, tempEnt.flScale, tempEnt.flRoll, tempEnt.bAlpha, tempEnt.bOnTop, tempEnt.flAmount,
@@ -1827,6 +1851,7 @@ unsigned int CStudioModelRenderer::DrawMeshes( const bool bWireframe, const Sort
 			pOverride );
 
 		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
+		ApplyBodyPartTint( matState, *m_pRenderInfo, m_iBodyPart );
 
 		//"#WWWHHH" textures: the coordinates are in texels of the size in the name (the model stores a 4x1 placeholder).
 		int uvWidth, uvHeight;
@@ -2046,6 +2071,7 @@ unsigned int CStudioModelRenderer::DrawPointsV2026( const bool bWireframe )
 			GetTextureOverride( *m_pRenderInfo, draw.texture ) );
 
 		ApplyBodyPartUVScroll( matState, *m_pRenderInfo, m_iBodyPart, texture.flags );
+		ApplyBodyPartTint( matState, *m_pRenderInfo, m_iBodyPart );
 
 		const float flAlpha = m_pRenderInfo->flTransparency * matState.modA;
 

@@ -28,6 +28,10 @@ target_sources(${TARGET_NAME}
 		CCharacterHandsPanel.h
 		CCSOTexturesPanel.cpp
 		CCSOTexturesPanel.h
+		CWeaponPanel.cpp
+		CWeaponPanel.h
+		CEffectsPanel.cpp
+		CEffectsPanel.h
 		CMiscPanel.cpp
 		CMiscPanel.h
 		CModelInfoPanel.cpp

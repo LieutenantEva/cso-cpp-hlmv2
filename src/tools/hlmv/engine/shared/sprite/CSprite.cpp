@@ -3,7 +3,6 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
-#include <string>
 #include <vector>
 
 #include "shared/Const.h"
@@ -573,37 +572,6 @@ bool LoadSpriteInternal( byte* pIn, size_t bufferSize, msprite_t*& pSprite )
 }
 }
 
-/**
-*	hw.dll's frame loader (sub_180937730) compares the sprite's name with this one and replaces the file's vertical origin
-*	(64 of 128) by 120: the flame stands on its origin instead of being centered on it (Vulcanus-9's burning blade).
-*/
-void ApplyFlame3Origin( const char* const pszFilename, msprite_t* pSprite )
-{
-	static const std::string FLAME3_NAME = "sprites/flame3.spr";
-	const int FLAME3_ORIGIN_Y = 120;
-
-	std::string szName = pszFilename;
-
-	for( char& c : szName )
-	{
-		c = c == '\\' ? '/' : static_cast<char>( tolower( static_cast<unsigned char>( c ) ) );
-	}
-
-	if( szName.size() < FLAME3_NAME.size() || szName.compare( szName.size() - FLAME3_NAME.size(), FLAME3_NAME.size(), FLAME3_NAME ) != 0 )
-		return;
-
-	for( int iFrame = 0; iFrame < pSprite->numframes; ++iFrame )
-	{
-		if( pSprite->frames[ iFrame ].type != spriteframetype_t::SINGLE )
-			continue;
-
-		mspriteframe_t* const pFrame = pSprite->frames[ iFrame ].frameptr;
-
-		pFrame->up = static_cast<float>( FLAME3_ORIGIN_Y );
-		pFrame->down = static_cast<float>( FLAME3_ORIGIN_Y - pFrame->height );
-	}
-}
-
 bool LoadSprite( const char* const pszFilename, msprite_t*& pSprite )
 {
 	assert( pszFilename );
@@ -631,11 +599,6 @@ bool LoadSprite( const char* const pszFilename, msprite_t*& pSprite )
 		bSuccess = LoadSpriteInternal( pBuffer.get(), static_cast<size_t>( size ), pSprite );
 	}
 
-	if( bSuccess )
-	{
-		ApplyFlame3Origin( pszFilename, pSprite );
-	}
-
 	if( !bSuccess )
 	{
 		FreeSprite( pSprite );
@@ -643,6 +606,39 @@ bool LoadSprite( const char* const pszFilename, msprite_t*& pSprite )
 	}
 
 	return bSuccess;
+}
+
+void SetSpriteOrigin( msprite_t* pSprite, const int iX, const int iY )
+{
+	if( !pSprite )
+		return;
+
+	const auto setOrigin = [ = ]( mspriteframe_t* pFrame )
+	{
+		if( !pFrame )
+			return;
+
+		//The same as LoadSpriteFrame does with the file's origin.
+		pFrame->up = static_cast<float>( iY );
+		pFrame->down = static_cast<float>( iY - pFrame->height );
+		pFrame->left = static_cast<float>( iX );
+		pFrame->right = static_cast<float>( pFrame->width + iX );
+	};
+
+	for( int iFrame = 0; iFrame < pSprite->numframes; ++iFrame )
+	{
+		if( pSprite->frames[ iFrame ].type == spriteframetype_t::SINGLE )
+		{
+			setOrigin( pSprite->frames[ iFrame ].frameptr );
+		}
+		else if( const auto pGroup = reinterpret_cast<mspritegroup_t*>( pSprite->frames[ iFrame ].frameptr ) )
+		{
+			for( int iIndex = 0; iIndex < pGroup->numframes; ++iIndex )
+			{
+				setOrigin( pGroup->frames[ iIndex ] );
+			}
+		}
+	}
 }
 
 void FreeSprite( msprite_t* pSprite )

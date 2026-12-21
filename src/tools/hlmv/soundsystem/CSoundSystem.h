@@ -2,6 +2,7 @@
 #define SOUNDSYSTEM_CSOUNDSYSTEM_H
 
 #include <list>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -74,7 +75,14 @@ public:
 
 	void StopSound( const char* pszFilename, int iChannel ) override final;
 
+	float GetSoundDuration( const char* pszFilename ) override final;
+
 private:
+	/**
+	*	Finds and reads a sound file; null (with a warning if it is not found) on failure.
+	*/
+	std::unique_ptr<Sound> LoadSound( const std::string& fileName );
+
 	size_t GetSoundForPlayback();
 
 	/**
@@ -93,6 +101,8 @@ private:
 	std::unique_ptr<Sound> m_Sounds[MAX_SOUNDS];
 
 	std::list<size_t> m_SoundsLRU;
+
+	std::map<std::string, float> m_Durations;	//!< GetSoundDuration's results, only of sounds that could be read.
 
 private:
 	CSoundSystem( const CSoundSystem& ) = delete;

@@ -60,37 +60,6 @@ bool CHLMVStudioModelEntity::Spawn()
 	return true;
 }
 
-void CHLMVStudioModelEntity::PlayFireSounds( const int iMuzzleEvent, const std::map<std::string, ClientValue>& values )
-{
-	if( !s_ent_playsounds.GetBool() || !g_pSoundSystem || !GetModel() )
-		return;
-
-	for( const auto& sound : GetClientSounds() )
-	{
-		if( !ClientSoundMatches( sound, values ) )
-			continue;
-
-		//Dual weapons have one muzzle event per gun and a sound per gun: the json says which ("muzzleEvent").
-		if( sound.iMuzzleEvent != 0 && sound.iMuzzleEvent != iMuzzleEvent )
-			continue;
-
-		int iPitch;
-
-		if( const auto add = values.find( sound.pitchAdd ); !sound.pitchAdd.empty() && add != values.end() && !add->second.bString )
-		{
-			//The handler reuses a roll for the pitch (anaconda: 94 + the roll that also picks the sample).
-			iPitch = sound.iPitchMin + static_cast<int>( add->second.flNumber );
-		}
-		else
-		{
-			const int iPitchMax = std::max( sound.iPitchMin, sound.iPitchMax );
-			iPitch = sound.iPitchMin + ( iPitchMax > sound.iPitchMin ? std::rand() % ( iPitchMax - sound.iPitchMin + 1 ) : 0 );
-		}
-
-		g_pSoundSystem->PlaySound( sound.sample.c_str(), sound.flVolume * soundsystem::VOLUME_NORM, iPitch, sound.iChannel );
-	}
-}
-
 bool CHLMVStudioModelEntity::IsRepeatedClientEvent( const CAnimEvent& event )
 {
 	//sub_181441A10( entindex, event, frame ): server events pass untouched.
@@ -135,25 +104,10 @@ void CHLMVStudioModelEntity::HandleAnimEvent( const CAnimEvent& event )
 	if( bEffectEvent )
 		TriggerEffectEvent( event.iEvent, event.pszOptions );
 
+	//The flash comes from the mdl option; the client adds 10000 for the view entity (Weapon Origin view here). The game's
+	//fire event plays the sound and ejects the shell; the viewer takes the muzzle events for it.
 	if( IsMuzzleEvent( event.iEvent ) )
-	{
-		//The flash comes from the mdl option; the client adds 10000 for the view entity (Weapon Origin view here).
-		if( !bEffectEvent && !cl_zombie.GetBool() )
-			TriggerMuzzleFlash( event.iEvent, event.pszOptions, m_pState->UsingWeaponOrigin() );
-	}
-
-	//Shots: the game's fire event plays the sound and ejects the shell; the viewer takes the muzzle events for it,
-	//except the json's "shotSkipEvents" (a second flash of the same shot).
-	if( IsMuzzleEvent( event.iEvent ) && IsShotMuzzleEvent( event ) )
-	{
-		//The handler's inputs for this shot (event args, random rolls, mode) all come from the json's "variables";
-		//its sound and its shell see the same values.
-		const auto values = EvaluateClientVariables();
-
-		PlayFireSounds( event.iEvent, values );
-		TriggerShells( event.iEvent, values, m_pState->GetRightHand() );
-		TriggerSmoke( event.iEvent, values );
-	}
+		HandleMuzzleEvent( event, !bEffectEvent && !cl_zombie.GetBool(), m_pState->UsingWeaponOrigin(), m_pState->GetRightHand() );
 
 	//TODO: move to subclass.
 	switch( event.iEvent )
@@ -262,6 +216,11 @@ void CHLMVStudioModelEntity::PlayClientSample( const std::string& sample, const 
 		g_pSoundSystem->PlaySound( sample.c_str(), flVolume * soundsystem::VOLUME_NORM, iPitch, iChannel );
 }
 
+float CHLMVStudioModelEntity::GetClientSampleDuration( const std::string& sample )
+{
+	return g_pSoundSystem ? g_pSoundSystem->GetSoundDuration( sample.c_str() ) : 0.0f;
+}
+
 void CHLMVStudioModelEntity::AnimThink()
 {
 	//The weapon's client think: effects for a new view model sequence (stickybomb sprites...).
@@ -270,40 +229,17 @@ void CHLMVStudioModelEntity::AnimThink()
 	//The attached view models animate as entities of their own: their muzzle and sound events.
 	DispatchShellEvents();
 
-	//Models without muzzle events: the start of a "shotSequences" sequence is the shot (sound, shell, smoke as for a
-	//muzzle event 5001).
-	if( CheckShotSequence() )
-	{
-		const auto values = EvaluateClientVariables();
+	//The view model parts too: their events, sounds, flashes and json effects.
+	DispatchPartEvents( m_pState->GetRightHand() );
 
-		//"forceDrawMuzzleFlash": the flash of the model's first muzzle event, for a sequence without one.
-		if( ShotForcesMuzzleFlash() && !cl_zombie.GetBool() )
-		{
-			int iFlashEvent;
-			const char* pszFlashOptions;
-
-			if( FindFirstMuzzleEvent( iFlashEvent, pszFlashOptions ) && !IsEffectEvent( iFlashEvent, pszFlashOptions ) )
-				TriggerMuzzleFlash( iFlashEvent, pszFlashOptions, m_pState->UsingWeaponOrigin() );
-		}
-
-		PlayFireSounds( 5001, values );
-		TriggerShells( 5001, values, m_pState->GetRightHand() );
-		TriggerSmoke( 5001, values );
-	}
-
-	//A "shoot empty" sequence: the generic dry-fire sound. The game's sample pair is weapons/dryfire_pistol.wav /
-	//dryfire_rifle.wav (precached by mp.dll sub_181875100); only pistols have a shoot_empty sequence in their view model,
-	//so it is the pistol one.
-	if( CheckEmptySequence() )
-		PlayClientSample( "weapons/dryfire_pistol.wav", 0.8f, soundsystem::PITCH_NORM, soundsystem::CHAN_WEAPON );
+	//Delayed shots, and the shots of sequences without muzzle events.
+	UpdateShots( !cl_zombie.GetBool(), m_pState->UsingWeaponOrigin(), m_pState->GetRightHand() );
 
 	if( !m_pState->playSequence )
 		return;
 
-	//The weapon's idle sound (local sound: channel 0, volume 1, attenuation 0.8, pitch 100), or a loopSound step's own
-	//channel, volume and pitch.
-	if( const auto play = UpdateLoopSound( static_cast<float>( WorldTime.GetCurrentTime() ) ); !play.sample.empty() && s_ent_playsounds.GetBool() && g_pSoundSystem )
-		g_pSoundSystem->PlaySound( play.sample.c_str(), play.flVolume * soundsystem::VOLUME_NORM, play.iPitch, play.iChannel );
+	//The weapon's idle sound and other repeated sounds.
+	UpdateLoopSounds( static_cast<float>( WorldTime.GetCurrentTime() ) );
 
 	const float flTime = AdvanceFrame( 0.0f, 0.1f );
 

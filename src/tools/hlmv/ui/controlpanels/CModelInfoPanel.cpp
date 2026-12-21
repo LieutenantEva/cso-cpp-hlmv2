@@ -65,7 +65,7 @@ void CModelInfoPanel::InitializeUI()
 		text += "Client data: " + wxString::FromUTF8( pEntity->GetClientConfigFile() ) + "\n";
 
 		if( !pEntity->GetClientConfigWeapon().empty() )
-			text += "  Weapon: " + wxString::FromUTF8( pEntity->GetClientConfigWeapon() ) + "\n";
+			text += "  Model note: " + wxString::FromUTF8( pEntity->GetClientConfigWeapon() ) + "\n";
 
 		if( !pEntity->GetClientConfigSource().empty() )
 			text += "  Source: " + wxString::FromUTF8( pEntity->GetClientConfigSource() ) + "\n";
@@ -73,6 +73,17 @@ void CModelInfoPanel::InitializeUI()
 		text += wxString::Format( "  View model parts: %u\n", static_cast<unsigned int>( pEntity->GetViewModelPartCount() ) );
 		text += wxString( "  Bodypart UV scroll: " ) + ( pEntity->HasBodyPartUVScroll() ? "yes" : "no" ) + "\n";
 	}
+
+	const auto addDataFile = [ &text ]( const char* pszName, const std::string& file, const std::string& note )
+	{
+		text += wxString( pszName ) + " data: " + ( file.empty() ? wxString( "none" ) : wxString::FromUTF8( file ) ) + "\n";
+
+		if( !note.empty() )
+			text += "  Source: " + wxString::FromUTF8( note ) + "\n";
+	};
+
+	addDataFile( "Server", pEntity->GetServerConfigFile(), pEntity->GetServerConfigSource() );
+	addDataFile( "Engine", pEntity->GetEngineConfigFile(), pEntity->GetEngineConfigSource() );
 
 	text += wxString( "Materials (materials/common.json, <model>.json): " ) + ( pModel->GetConfig().HasConfig() ? "found" : "none" );
 

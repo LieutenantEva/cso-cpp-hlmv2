@@ -72,6 +72,8 @@ private:
 
 	void OnEditEvents( wxCommandEvent& event );
 
+	void OnStopSounds( wxCommandEvent& event );
+
 	void PlaySoundChanged( wxCommandEvent& event );
 
 	void PitchFramerateChanged( wxCommandEvent& event );
@@ -114,6 +116,7 @@ private:
 	wxCheckBox* m_pPitchFramerate;
 
 	wxButton* m_pEditEvents;
+	wxButton* m_pStopSounds;
 
 	wxPanel* m_pEventInfo;
 

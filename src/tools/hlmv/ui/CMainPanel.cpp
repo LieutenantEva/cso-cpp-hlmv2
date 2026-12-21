@@ -21,6 +21,8 @@
 #include "controlpanels/CCharacterHandsPanel.h"
 #include "controlpanels/CModelInfoPanel.h"
 #include "controlpanels/CMiscPanel.h"
+#include "controlpanels/CWeaponPanel.h"
+#include "controlpanels/CEffectsPanel.h"
 #include "controlpanels/CCSOTexturesPanel.h"
 
 #include "shared/studiomodel/CStudioModel.h"
@@ -108,6 +110,10 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 
 	m_pModelInfo = new CModelInfoPanel( m_pCSOPanels, m_pHLMV );
 
+	m_pWeapon = new CWeaponPanel( m_pCSOPanels, m_pHLMV );
+
+	m_pEffects = new CEffectsPanel( m_pCSOPanels, m_pHLMV );
+
 	m_pMisc = new CMiscPanel( m_pCSOPanels, m_pHLMV );
 
 	m_pViewModelParts = new CViewModelPartsPanel( m_pCSOPanels, m_pHLMV );
@@ -134,11 +140,13 @@ CMainPanel::CMainPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	CBaseControlPanel* const csoPanels[] =
 	{
 		m_pModelInfo,
-		m_pMisc,
+		m_pWeapon,
+		m_pEffects,
 		m_pViewModelParts,
 		m_pCSOTextures,
 		m_pWeaponPaint,
-		m_pCharacterHands
+		m_pCharacterHands,
+		m_pMisc
 	};
 
 	for( auto pPanel : goldSrcPanels )

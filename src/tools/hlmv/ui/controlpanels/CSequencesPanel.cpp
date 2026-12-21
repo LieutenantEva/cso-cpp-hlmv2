@@ -19,6 +19,11 @@
 
 #include "CSequencesPanel.h"
 
+#include "soundsystem/ISoundSystem.h"
+
+//TODO: remove
+extern soundsystem::ISoundSystem* g_pSoundSystem;
+
 namespace hlmv
 {
 wxBEGIN_EVENT_TABLE(CSequencesPanel, CBaseControlPanel)
@@ -141,6 +146,9 @@ CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLM
 
 	m_pEditEvents = new wxButton(pElemParent, wxID_SEQUENCE_EDITEVENTS, "Edit Events");
 
+	m_pStopSounds = new wxButton(pElemParent, wxID_ANY, "Stop Sounds");
+	m_pStopSounds->Bind(wxEVT_BUTTON, &CSequencesPanel::OnStopSounds, this);
+
 	m_pEventInfo = new wxPanel(pElemParent);
 	m_pEventInfo->SetSize(wxSize(wxDefaultSize.GetWidth(), wxDefaultSize.GetHeight()));
 
@@ -218,6 +226,7 @@ CSequencesPanel::CSequencesPanel( wxWindow* pParent, CModelViewerApp* const pHLM
 		eventsSizer->Add(m_pEvent, wxGBPosition(1, 0), wxGBSpan(1, 2), wxEXPAND);
 		eventsSizer->Add(m_pPlaySound, wxGBPosition(2, 0), wxGBSpan(1, 2), wxEXPAND);
 		eventsSizer->Add(m_pPitchFramerate, wxGBPosition(3, 0), wxGBSpan(1, 2), wxEXPAND);
+		eventsSizer->Add(m_pStopSounds, wxGBPosition(4, 0), wxGBSpan(1, 2), wxEXPAND);
 
 		sizer->Add(eventsSizer, wxGBPosition(0, 3), wxDefaultSpan, wxEXPAND);
 	}
@@ -655,6 +664,16 @@ void CSequencesPanel::OnRestartSequence(wxCommandEvent& event)
 	{
 		entity->RestartSequence();
 	}
+}
+
+void CSequencesPanel::OnStopSounds(wxCommandEvent& event)
+{
+	//Everything that is playing, and the weapon's idle sound so it does not start again at once.
+	if (g_pSoundSystem)
+		g_pSoundSystem->StopAllSounds();
+
+	if (auto entity = m_pHLMV->GetState()->GetEntity(); entity)
+		entity->StopLoopSounds();
 }
 
 void CSequencesPanel::OnSliderChanged(wxCommandEvent& event)

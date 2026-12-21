@@ -56,6 +56,8 @@ struct SpriteTempEnt
 	bool bAlpha = false;		//!< Render mode 4 (kRenderTransAlpha) instead of 5 (additive).
 	bool bOnTop = false;		//!< Drawn over the model (AppendTopTEntity): no depth test.
 	int iFollowAttachment = -1;	//!< Drawn at this attachment every frame (curstate.body - 1), -1 = stays put.
+	int iEndAttachment = -1;	//!< >= 0: drawn between iFollowAttachment (flPath 0) and this one (flPath 1), both followed.
+	float flPath = 0;			//!< 0 to 1 along the way from iFollowAttachment to iEndAttachment (set by the entity).
 
 	bool bPlaced = false;		//!< Whether vecOrigin / vecBase are set (by the renderer, at the attachment).
 	glm::vec3 vecOrigin{ 0 };	//!< In the model's draw space.
@@ -78,6 +80,8 @@ struct SpriteTempEnt
 	glm::vec3 vecColor{ 1.0f };	//!< Render color / 255.
 	int iSmokeThink = 0;		//!< 0 none, 1 drift (sub_180EE1680), 2 drift + wind (sub_180EE1770), 3 grow and fade (sub_180EE1A60).
 	float flScaleMax = 0;		//!< SmokeThink 3: the scale grows up to this.
+	float flGrow = 0;			//!< Scale units added per second (hw.dll sub_1809108E0).
+	float flAlphaLife = 0;		//!< > 0: the render amount is min( 100, remaining * 100 / ( flAlphaLife / 2 ) ) / 255 (sub_1809108E0).
 	bool bFadeSlow = false;		//!< renderfx 5 (kRenderFxFadeSlow): the render amount drops 1/255 each engine frame.
 };
 
@@ -110,6 +114,16 @@ struct BodyPartUVScroll
 *	Bodyparts the game keeps a scroll speed for (hw.dll SharedDataMgr table at +9072, index 0-14).
 */
 constexpr int MAX_UVSCROLL_BODYPARTS = 15;
+
+/**
+*	Colour multiplier of one bodypart ("bodypartTint" of the client json, e.g. the m134hero's heated barrels); 1,1,1 = none.
+*/
+struct BodyPartTint
+{
+	float r = 1.0f;
+	float g = 1.0f;
+	float b = 1.0f;
+};
 
 /**
 *	CSO only: which sequences read their animation values with STUDIO_FIXED_*_SCALE instead of the bone's scales.
@@ -161,6 +175,11 @@ struct CModelRenderInfo
 	*	since the client draws them with the view entity.
 	*/
 	const BodyPartUVScroll* pBodyPartUVScroll = nullptr;
+
+	/**
+	*	MAX_UVSCROLL_BODYPARTS colour multipliers by bodypart index, or null.
+	*/
+	const BodyPartTint* pBodyPartTint = nullptr;
 
 	/**
 	*	iNumTextureOverrides overrides by raw texture index of pModel (weapon paint, character hands), or null.

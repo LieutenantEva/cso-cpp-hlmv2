@@ -78,14 +78,15 @@ group with constant bodyparts, the vtable offset may have changed: open a known 
 `CHaloGun` vtable slot `+1152`, found from the RTTI name `.?AVCHaloGun@@`), read the offset of the call that passes
 `2, 255, 0`, and run the script with `--vfunc <offset>`.
 
-## 2. Write the `uvScroll` entries
+## 2. Write the UV scroll entries
 
 For each call in the `SetBodyPartUVScroll` group, take the weapon from the class name and its view model from the
-class's precache (the `models/v_*.mdl` strings it loads). Then add to `<view model file name>.client.json`:
+class's precache (the `models/v_*.mdl` strings it loads). Then add to the model's entry in
+`<view model file name>.client.json`:
 
 ```json
-"uvScroll": [
-  { "bodypart": 2, "u": 255, "v": 0, "note": "bodypart \"weapon\": $20_halogun_blue.bmp" }
+"bodypartEffects": [
+  { "type": "uvScroll", "bodypart": 2, "u": 255, "note": "bodypart \"weapon\": $20_halogun_blue.bmp" }
 ]
 ```
 
@@ -113,10 +114,10 @@ an hour.
    write the names in the json (`"sequence": "change_start"`), so the config still works when a model update adds
    sequences.
 4. A sequence of `-1` means the part plays the main model's sequence and frame; a frame rate of 0 holds the start frame
-   (the alteration ammogun gauge); a skin copied from the main model is `"skin": "main"`.
+   (the alteration ammogun gauge); a skin copied from the main model is `"skin": -1`.
 
-Write the result as `viewModelParts` (format in [bin/data/csomv/clients/README.md](../bin/data/csomv/clients/README.md#json-format)), with
-the functions you read in `source`, so the next update can be checked against them. `bin/data/csomv/clients/v_roboarm.client.json`
+Write the result as `viewModelParts` (format in [bin/data/csomv/clients/README.md](../bin/data/csomv/clients/README.md#view-model-parts-in-the-json)), with
+the functions you read in the `note` of `metadata`, so the next update can be checked against them. `bin/data/csomv/clients/v_roboarm.client.json`
 is a complete example.
 
 ## 4. Check in the viewer

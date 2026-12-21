@@ -62,9 +62,14 @@ public:
 	/**
 	*	Stops the playing sounds of this file (as given to PlaySound) on this channel, like the engine's StopSound
 	*	(hw.dll sub_180929550 -> S_AlterChannel sub_1809C10E0 with flag 0x200: every channel of the entity with that
-	*	channel and sample). CHAN_ANY stops the sample on every channel.
+	*	channel and sample). CHAN_ANY stops the sample on every channel, an empty filename every sound on the channel.
 	*/
 	virtual void StopSound( const char* pszFilename, int iChannel ) = 0;
+
+	/**
+	*	The length of a sound (as given to PlaySound) in seconds at the normal pitch, 0 if it can't be read. Remembered per file.
+	*/
+	virtual float GetSoundDuration( const char* pszFilename ) = 0;
 };
 }
 

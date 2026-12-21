@@ -46,6 +46,9 @@ static cvar::CCVar gunsmoke(
 
 namespace
 {
+//The built-in variable: the weapon picked in the Weapon State tab.
+const char* const GAME_ID = "gameId";
+
 CStudioModelEntity::ClientValue ReadClientValue( const util::JsonValue& value )
 {
 	CStudioModelEntity::ClientValue result;
@@ -63,17 +66,27 @@ CStudioModelEntity::ClientValue ReadClientValue( const util::JsonValue& value )
 	return result;
 }
 
-//"when": { "<variable>": <value> } or { "<variable>": { "<op>": <value>, "mod": n } }; all must hold.
-void ReadClientConditions( const util::JsonValue& when, const std::vector<CStudioModelEntity::ClientVariable>& variables,
-	const std::string& jsonFile, const std::string& context, std::vector<CStudioModelEntity::ClientCondition>& conditions )
+//"when": { "<variable>": <value> } or { "<variable>": { "<op>": <value>, "mod": n } }; all must hold. A test looks a variable up in
+//the model that has the test ("" = the main model), then in the main model.
+struct ReadContext
 {
+	const std::vector<CStudioModelEntity::ClientVariable>& variables;
+	std::string model;
+	std::string jsonFile;
+};
+
+void ReadConditions( const util::JsonValue& item, const ReadContext& context, std::vector<CStudioModelEntity::ClientCondition>& conditions )
+{
+	const auto& when = item.Get( "when" );
+
 	if( !when.IsObject() )
 		return;
 
 	for( const auto& [ name, test ] : when.AsObject() )
 	{
-		if( !std::any_of( variables.begin(), variables.end(), [ &name = name ]( const CStudioModelEntity::ClientVariable& variable ) { return variable.name == name; } ) )
-			Warning( "'%s': %s tests undeclared variable '%s' (never matches)\n", jsonFile.c_str(), context.c_str(), name.c_str() );
+		if( name != GAME_ID && std::none_of( context.variables.begin(), context.variables.end(), [ &, &name = name ]( const auto& variable )
+			{ return variable.name == name && ( variable.model.empty() || variable.model == context.model ); } ) )
+			Warning( "'%s': \"when\" tests undeclared variable '%s' (never matches)\n", context.jsonFile.c_str(), name.c_str() );
 
 		if( !test.IsObject() )
 		{
@@ -93,7 +106,7 @@ void ReadClientConditions( const util::JsonValue& when, const std::vector<CStudi
 
 			if( op != "==" && op != "!=" && op != "<" && op != "<=" && op != ">" && op != ">=" )
 			{
-				Warning( "'%s': %s: unknown operator '%s' for '%s'\n", jsonFile.c_str(), context.c_str(), op.c_str(), name.c_str() );
+				Warning( "'%s': unknown operator '%s' for '%s'\n", context.jsonFile.c_str(), op.c_str(), name.c_str() );
 				continue;
 			}
 
@@ -107,169 +120,303 @@ void ReadClientConditions( const util::JsonValue& when, const std::vector<CStudi
 	}
 }
 
-/**
-*	Reads a json's "sequenceEffects" (client or server data, same format) and appends them to effects.
-*/
-void ReadSequenceEffects( const util::JsonValue& root, const std::string& jsonFile, CStudioModelEntity::DataType source,
-	const std::vector<CStudioModelEntity::ClientVariable>& variables, std::vector<CStudioModelEntity::ClientSequenceEffect>& effects )
+//A key that is one value or a list of them.
+std::vector<util::JsonValue> ReadList( const util::JsonValue& item, const std::string& key )
 {
-	using ClientSequenceEffect = CStudioModelEntity::ClientSequenceEffect;
-	using ClientEffectStep = CStudioModelEntity::ClientEffectStep;
+	const auto& value = item.Get( key );
 
-	if( root.HasKey( "sequenceEffects" ) && root.Get( "sequenceEffects" ).IsArray() )
+	if( value.IsArray() )
+		return value.AsArray();
+
+	return value.IsNull() ? std::vector<util::JsonValue>() : std::vector<util::JsonValue>{ value };
+}
+
+std::vector<std::string> ReadPaths( const util::JsonValue& item )
+{
+	std::vector<std::string> paths;
+
+	for( const auto& path : ReadList( item, "path" ) )
 	{
-		for( const auto& item : root.Get( "sequenceEffects" ).AsArray() )
+		if( !path.AsString().empty() )
+			paths.push_back( modeldata::ToGamePath( path.AsString() ) );
+	}
+
+	return paths;
+}
+
+std::vector<int> ReadIntegers( const util::JsonValue& item, const std::string& key )
+{
+	std::vector<int> values;
+
+	for( const auto& value : ReadList( item, key ) )
+		values.push_back( value.AsInt() );
+
+	return values;
+}
+
+std::vector<CStudioModelEntity::SequenceSpec> ReadSequences( const util::JsonValue& item )
+{
+	std::vector<CStudioModelEntity::SequenceSpec> sequences;
+
+	for( const auto& sequence : ReadList( item, "sequence" ) )
+		sequences.push_back( CStudioModelEntity::ParseSequenceSpec( sequence ) );
+
+	return sequences;
+}
+
+//A number or [ min, max ].
+template<typename T>
+void ReadRange( const util::JsonValue& value, T& low, T& high )
+{
+	if( value.IsNumber() )
+		low = high = static_cast<T>( value.AsDouble() );
+	else if( value.IsArray() && value.AsArray().size() >= 2 )
+	{
+		low = static_cast<T>( value.AsArray()[ 0 ].AsDouble() );
+		high = static_cast<T>( value.AsArray()[ 1 ].AsDouble() );
+
+		if( high < low )
+			std::swap( low, high );
+	}
+}
+
+void ReadVariables( const util::JsonValue& entry, const std::string& model, const std::string& jsonFile, std::vector<CStudioModelEntity::ClientVariable>& variables )
+{
+	using ClientVariable = CStudioModelEntity::ClientVariable;
+
+	if( !entry.Get( "variables" ).IsObject() )
+		return;
+
+	for( const auto& [ name, item ] : entry.Get( "variables" ).AsObject() )
+	{
+		if( !item.Get( "values" ).IsArray() || item.Get( "values" ).AsArray().empty() )
 		{
-			if( !item.IsObject() || !item.HasKey( "steps" ) || !item.Get( "steps" ).IsArray() )
-				continue;
+			Warning( "'%s': variable '%s' has no \"values\"; not used\n", jsonFile.c_str(), name.c_str() );
+			continue;
+		}
 
-			ClientSequenceEffect effect;
+		//The client's and the server's data can both have it: their lists are combined.
+		auto it = std::find_if( variables.begin(), variables.end(), [ &, &name = name ]( const ClientVariable& variable ) { return variable.name == name && variable.model == model; } );
 
-			effect.bEveryLoop = item.GetBool( "everyLoop", false );
+		if( it == variables.end() )
+		{
+			it = variables.emplace( variables.end() );
+			it->name = name;
+			it->model = model;
+		}
 
-			if( item.HasKey( "sequences" ) && item.Get( "sequences" ).IsArray() )
+		if( it->note.empty() )
+			it->note = item.GetString( "note" );
+
+		//The first file's default stays.
+		bool bDefault = !it->values.empty();
+
+		for( const auto& valueItem : item.Get( "values" ).AsArray() )
+		{
+			ClientVariable::Choice choice;
+			choice.name = valueItem.GetString( "name" );
+
+			if( const auto& value = valueItem.Get( "value" ); value.IsArray() )
 			{
-				for( const auto& pattern : item.Get( "sequences" ).AsArray() )
-					effect.sequencePatterns.push_back( CStudioModelEntity::ParseSequenceSpec( pattern ) );
+				choice.bRandom = true;
+				ReadRange( value, choice.iRandomMin, choice.iRandomMax );
+			}
+			else
+				choice.value = ReadClientValue( value );
+
+			if( valueItem.GetBool( "isDefault", false ) && !bDefault )
+			{
+				it->uiDefault = it->values.size();
+				bDefault = true;
 			}
 
-			//"when" on the entry (all steps) and on single steps, as for sounds; the client's variables (weaponId built in).
-			if( item.HasKey( "when" ) )
-				ReadClientConditions( item.Get( "when" ), variables, jsonFile, "sequenceEffects entry", effect.conditions );
+			it->values.push_back( std::move( choice ) );
+		}
 
-			for( const auto& stepItem : item.Get( "steps" ).AsArray() )
-			{
-				if( !stepItem.IsObject() )
-					continue;
-
-				ClientEffectStep step;
-
-				if( stepItem.HasKey( "attach" ) )
-				{
-					step.type = stepItem.GetBool( "model", false ) ? ClientEffectStep::Type::AttachModel : ClientEffectStep::Type::Attach;
-
-					//"sequence" (a model effect): a sequence name, or a list of names (one at random; a name twice is twice
-					//as likely, like RandomLong's repeated index). Numbers still work: one index, or [ min, max ].
-					if( stepItem.HasKey( "sequence" ) )
-					{
-						const auto& sequence = stepItem.Get( "sequence" );
-
-						if( sequence.IsString() )
-							step.sequenceNames.push_back( sequence.AsString() );
-						else if( sequence.IsArray() && !sequence.AsArray().empty() && sequence.AsArray()[ 0 ].IsString() )
-						{
-							for( const auto& name : sequence.AsArray() )
-								step.sequenceNames.push_back( name.AsString() );
-						}
-						else if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
-						{
-							step.iSequenceMin = sequence.AsArray()[ 0 ].AsInt();
-							step.iSequenceMax = sequence.AsArray()[ 1 ].AsInt();
-						}
-						else if( sequence.IsNumber() )
-							step.iSequenceMin = step.iSequenceMax = sequence.AsInt();
-
-						if( step.iSequenceMax < step.iSequenceMin )
-							std::swap( step.iSequenceMin, step.iSequenceMax );
-					}
-
-					step.sprite = stepItem.GetString( "attach" );
-					step.leftHandSprite = stepItem.GetString( "leftHandSprite" );
-					step.iAttachment = stepItem.GetInt( "attachment", 0 );
-					step.flScale = stepItem.GetFloat( "scale", 0.1f );
-					//A sprite animates at "fps" frames per second (default 10); a model plays its sequence at its own rate times "speedMultiplier" (default 1).
-					step.flFrameRate = stepItem.GetBool( "model", false ) ? stepItem.GetFloat( "speedMultiplier", 1.0f ) : stepItem.GetFloat( "fps", 10.0f );
-					step.iFlags = stepItem.GetInt( "flags", 0 );
-					step.flLife = stepItem.GetFloat( "life", 0.0f );
-					step.bSkipIfLast = stepItem.GetBool( "skipIfLast", false );
-				}
-				else if( stepItem.HasKey( "remove" ) )
-				{
-					step.type = ClientEffectStep::Type::Remove;
-					step.bRemoveAll = stepItem.GetString( "remove" ) == "all";
-				}
-				else if( stepItem.HasKey( "loopSound" ) )
-				{
-					step.type = ClientEffectStep::Type::LoopSound;
-					step.sample = stepItem.GetString( "loopSound" );
-					step.flInterval = stepItem.GetFloat( "interval", 0.0f );
-					step.bRepeat = stepItem.GetBool( "repeat", true );
-					step.bContinue = stepItem.GetBool( "continue", false );
-
-					//Optional: a server sound repeated on a timer uses its own channel, volume and pitch range; the idle
-					//sound's are CHAN_AUTO, 1 and 100.
-					step.iChannel = stepItem.GetInt( "channel", 0 );
-					step.flVolume = stepItem.GetFloat( "volume", 1.0f );
-
-					if( stepItem.HasKey( "pitch" ) && stepItem.Get( "pitch" ).IsArray() && stepItem.Get( "pitch" ).AsArray().size() >= 2 )
-					{
-						step.iPitchMin = stepItem.Get( "pitch" ).AsArray()[ 0 ].AsInt();
-						step.iPitchMax = stepItem.Get( "pitch" ).AsArray()[ 1 ].AsInt();
-					}
-					else
-						step.iPitchMin = step.iPitchMax = stepItem.GetInt( "pitch", 100 );
-				}
-				else if( stepItem.HasKey( "stopSound" ) )
-				{
-					//true: the idle sound; a sample or a list: the engine's StopSound of those samples on "channel" (default
-					//CHAN_AUTO), wherever they play from (mdl events too).
-					step.type = ClientEffectStep::Type::StopSound;
-					step.iChannel = stepItem.GetInt( "channel", 0 );
-
-					const auto& stop = stepItem.Get( "stopSound" );
-
-					if( stop.IsArray() )
-					{
-						for( const auto& sample : stop.AsArray() )
-							step.samples.push_back( sample.AsString() );
-					}
-					else if( stop.IsString() )
-						step.samples.push_back( stop.AsString() );
-				}
-				else if( stepItem.HasKey( "sound" ) )
-				{
-					//"sound": a sample or a list to pick from at random; "volume"; "pitch": [ min, max ] or one number.
-					step.type = ClientEffectStep::Type::Sound;
-					step.iChannel = stepItem.GetInt( "channel", 0 );
-
-					const auto& sound = stepItem.Get( "sound" );
-
-					if( sound.IsArray() )
-					{
-						for( const auto& sample : sound.AsArray() )
-							step.samples.push_back( sample.AsString() );
-					}
-					else
-						step.samples.push_back( sound.AsString() );
-
-					step.flVolume = stepItem.GetFloat( "volume", 1.0f );
-
-					if( stepItem.HasKey( "pitch" ) && stepItem.Get( "pitch" ).IsArray() && stepItem.Get( "pitch" ).AsArray().size() >= 2 )
-					{
-						step.iPitchMin = stepItem.Get( "pitch" ).AsArray()[ 0 ].AsInt();
-						step.iPitchMax = stepItem.Get( "pitch" ).AsArray()[ 1 ].AsInt();
-					}
-					else
-						step.iPitchMin = step.iPitchMax = stepItem.GetInt( "pitch", 100 );
-				}
-				else
-				{
-					Warning( "'%s': sequenceEffects step without attach, remove, loopSound, stopSound or sound\n", jsonFile.c_str() );
-					continue;
-				}
-
-				if( stepItem.HasKey( "when" ) )
-					ReadClientConditions( stepItem.Get( "when" ), variables, jsonFile, "sequenceEffects step", step.conditions );
-
-				effect.steps.push_back( std::move( step ) );
-			}
-
-			effect.source = source;
-			effects.push_back( std::move( effect ) );
+		if( item.Get( "setBySequences" ).IsArray() )
+		{
+			for( const auto& rule : item.Get( "setBySequences" ).AsArray() )
+				it->bySequence.push_back( { ReadSequences( rule ), ReadClientValue( rule.Get( "value" ) ) } );
 		}
 	}
 }
 
+bool ReadEffectStep( const util::JsonValue& item, const ReadContext& context, CStudioModelEntity::ClientEffectStep& step )
+{
+	using Step = CStudioModelEntity::ClientEffectStep;
+
+	const char* const pszFile = context.jsonFile.c_str();
+	const std::string type = item.GetString( "type" );
+	const auto paths = ReadPaths( item );
+
+	step.flDelay = item.GetFloat( "delay", 0.0f );
+	ReadConditions( item, context, step.conditions );
+
+	if( type == "sound" )
+	{
+		const int iMode = item.GetInt( "mode", 0 );
+
+		step.type = iMode == 1 ? Step::Type::LoopSound : ( iMode == 2 ? Step::Type::StopSound : Step::Type::Sound );
+		step.samples = paths;
+		step.iChannel = item.GetInt( "channel", 0 );
+		step.flVolume = item.GetFloat( "volume", 1.0f );
+		ReadRange( item.Get( "pitch" ), step.iPitchMin, step.iPitchMax );
+		step.flInterval = item.GetFloat( "loopInterval", 0.0f );
+		step.bNoCutting = item.GetBool( "loopNoCutting", false );
+
+		if( iMode < 0 || iMode > 2 || ( iMode != 2 && paths.empty() ) || ( iMode == 1 && paths.size() != 1 ) )
+		{
+			Warning( "'%s': sound step with mode %d and %u paths; not used\n", pszFile, iMode, static_cast<unsigned int>( paths.size() ) );
+			return false;
+		}
+
+		return true;
+	}
+
+	if( type == "spawner" )
+	{
+		step.type = Step::Type::Spawner;
+		step.spawnSprites = paths;
+		step.flInterval = item.GetFloat( "interval", 1.0f );
+		step.flFrameRate = item.GetFloat( "fps", 10.0f );
+		step.flLife = item.GetFloat( "life", 1.0f );
+		ReadRange( item.Get( "randomGrowthRate" ), step.flGrowMin, step.flGrowMax );
+
+		for( const auto& setItem : ReadList( item, "roundRobins" ) )
+		{
+			std::vector<Step::SpawnSprite> set;
+
+			if( setItem.IsArray() )
+			{
+				for( const auto& spriteItem : setItem.AsArray() )
+				{
+					Step::SpawnSprite sprite;
+					sprite.attachments = ReadIntegers( spriteItem, "startAttachment" );
+					sprite.endAttachments = ReadIntegers( spriteItem, "endAttachment" );
+					sprite.flScale = spriteItem.GetFloat( "startScale", 1.0f );
+
+					if( !sprite.attachments.empty() )
+						set.push_back( std::move( sprite ) );
+				}
+			}
+
+			step.spawnSets.push_back( std::move( set ) );
+		}
+
+		if( step.spawnSets.empty() || step.spawnSprites.empty() )
+		{
+			Warning( "'%s': spawner step without \"path\" or \"roundRobins\"; not used\n", pszFile );
+			return false;
+		}
+
+		return true;
+	}
+
+	const std::string attachType = item.GetString( "attachType" );
+
+	if( type != "attach" )
+	{
+		Warning( "'%s': unknown effect step type \"%s\"\n", pszFile, type.c_str() );
+		return false;
+	}
+
+	if( attachType == "sprite_remove" )
+	{
+		step.type = Step::Type::RemoveSprites;
+		step.bRemoveAll = item.GetInt( "removeType", 0 ) == 0;
+		return true;
+	}
+
+	if( paths.empty() )
+	{
+		Warning( "'%s': attach step \"%s\" without a \"path\"; not used\n", pszFile, attachType.c_str() );
+		return false;
+	}
+
+	step.path = paths.front();
+	step.flLife = item.GetFloat( "life", -1.0f );
+	step.bSkipIfLast = item.GetBool( "skipIfLast", false );
+
+	if( attachType == "sprite" )
+	{
+		step.type = Step::Type::AttachSprite;
+		step.leftHandPath = modeldata::ToGamePath( item.GetString( "leftHandPath" ) );
+		step.iAttachment = item.GetInt( "attachment", 0 );
+		step.flScale = item.GetFloat( "sizeScale", 1.0f );
+		step.flFrameRate = item.GetFloat( "fps", 10.0f );
+		step.iFlags = item.GetInt( "flags", 0 );
+		return true;
+	}
+
+	if( attachType == "model" )
+	{
+		step.type = Step::Type::AttachModel;
+		step.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+
+		//One label, one index, or [ min, max ].
+		if( const auto& sequence = item.Get( "sequence" ); sequence.IsArray() )
+			ReadRange( sequence, step.iSequenceMin, step.iSequenceMax );
+		else if( sequence.IsNull() )
+			step.modelSequence.iIndex = 0;
+		else
+			step.modelSequence = CStudioModelEntity::ParseSequenceSpec( sequence );
+
+		return true;
+	}
+
+	if( attachType == "model_standalone" )
+	{
+		step.type = Step::Type::AttachStandalone;
+
+		for( const auto& stateItem : ReadList( item, "states" ) )
+		{
+			Step::ModelState state;
+			state.name = stateItem.GetString( "name" );
+			ReadConditions( stateItem, context, state.conditions );
+
+			const auto& sequence = stateItem.Get( "sequence" );
+			state.bFollowSequence = sequence.IsNumber() && sequence.AsInt() < 0;
+
+			if( sequence.IsNull() )
+				state.sequence.iIndex = 0;
+			else
+				state.sequence = CStudioModelEntity::ParseSequenceSpec( sequence );
+
+			state.iSkin = stateItem.GetInt( "skin", 0 );
+			state.iBody = stateItem.GetInt( "body", 0 );
+			state.flStartFrame = stateItem.GetFloat( "startFrame", 0.0f );
+			state.flFrameRate = stateItem.GetFloat( "frameRate", 1.0f );
+			step.states.push_back( std::move( state ) );
+		}
+
+		return true;
+	}
+
+	Warning( "'%s': unknown attachType \"%s\"\n", pszFile, attachType.c_str() );
+	return false;
+}
+
+//The "effects" of a model's client or server data, appended to effects.
+void ReadEffects( const util::JsonValue& entry, const ReadContext& context, std::vector<CStudioModelEntity::ClientSequenceEffect>& effects )
+{
+	for( const auto& item : ReadList( entry, "effects" ) )
+	{
+		CStudioModelEntity::ClientSequenceEffect effect;
+		effect.sequences = ReadSequences( item );
+		effect.bEachLoop = item.GetBool( "eachSequenceLoop", false );
+		ReadConditions( item, context, effect.conditions );
+
+		for( const auto& stepItem : ReadList( item, "steps" ) )
+		{
+			CStudioModelEntity::ClientEffectStep step;
+
+			if( ReadEffectStep( stepItem, context, step ) )
+				effect.steps.push_back( std::move( step ) );
+		}
+
+		effects.push_back( std::move( effect ) );
+	}
+}
 
 //'*' matches any text (also none), other characters match themselves, case ignored.
 bool MatchLabelPattern( const char* pszPattern, const char* pszText )
@@ -312,6 +459,24 @@ std::string CStudioModelEntity::ClientValue::ToString() const
 	return szBuffer;
 }
 
+std::string CStudioModelEntity::ClientVariable::Choice::ToString() const
+{
+	return bRandom ? "random " + std::to_string( iRandomMin ) + " - " + std::to_string( iRandomMax ) : value.ToString();
+}
+
+bool CStudioModelEntity::MatchesAny( const std::vector<SequenceSpec>& specs, const int iSequence, const char* const pszLabel )
+{
+	return std::any_of( specs.begin(), specs.end(), [ = ]( const SequenceSpec& spec ) { return SequenceMatches( spec, iSequence, pszLabel ); } );
+}
+
+const char* CStudioModelEntity::GetSequenceLabel( const int iSequence ) const
+{
+	if( !m_pModel || iSequence < 0 || iSequence >= m_pModel->GetStudioHeader()->numseq )
+		return "";
+
+	return m_pModel->GetStudioHeader()->GetSequence( iSequence )->label;
+}
+
 void CStudioModelEntity::SetClientVariablePick( const size_t uiVariable, const int iPicked )
 {
 	if( uiVariable >= m_ClientVariables.size() )
@@ -320,63 +485,71 @@ void CStudioModelEntity::SetClientVariablePick( const size_t uiVariable, const i
 	auto& variable = m_ClientVariables[ uiVariable ];
 	variable.iPicked = iPicked >= 0 && iPicked < static_cast<int>( variable.values.size() ) ? iPicked : -1;
 
-	//The weapon leads: a weapon id that the engine data gives a skin model draws that skin (any other id draws none), and
-	//the paint list is read again for the weapon (and the skin model's name).
-	if( variable.name == "weaponId" )
-	{
-		const int iSkin = m_EngineSkinModels.empty() ? -1 : FindEngineSkinModel( GetSelectedWeaponId() );
-
-		if( iSkin != m_iEngineSkinModel )
-			SetEngineSkinModel( iSkin );
-		else
-			RefillWeaponPaints();
-	}
+	//The paint list depends on the weapon.
+	if( variable.name == GAME_ID && variable.model.empty() )
+		RefillWeaponPaints();
 }
 
-std::map<std::string, CStudioModelEntity::ClientValue> CStudioModelEntity::EvaluateClientVariables() const
+std::map<std::string, CStudioModelEntity::ClientValue> CStudioModelEntity::EvaluateClientVariables( const std::string& model, const int iModelSequence, const char* const pszModelLabel ) const
 {
 	std::map<std::string, ClientValue> values;
 
-	const char* pszLabel = "";
-
-	if( m_pModel )
+	const auto evaluate = [ &values ]( const ClientVariable& variable, const int iSequence, const char* const pszLabel )
 	{
-		const studiohdr_t* const pHdr = m_pModel->GetStudioHeader();
+		if( variable.iPicked < 0 )
+		{
+			const auto rule = std::find_if( variable.bySequence.begin(), variable.bySequence.end(),
+				[ & ]( const ClientVariable::SequenceRule& rule ) { return MatchesAny( rule.sequences, iSequence, pszLabel ); } );
 
-		if( m_iSequence >= 0 && m_iSequence < pHdr->numseq )
-			pszLabel = pHdr->GetSequence( m_iSequence )->label;
-	}
+			if( rule != variable.bySequence.end() )
+			{
+				values[ variable.name ] = rule->value;
+				return;
+			}
+		}
+
+		const auto& choice = variable.values[ variable.iPicked >= 0 ? static_cast<size_t>( variable.iPicked ) : variable.uiDefault ];
+
+		ClientValue value = choice.value;
+
+		if( choice.bRandom )
+			value.flNumber = choice.iRandomMin + std::rand() % ( std::max( 0, choice.iRandomMax - choice.iRandomMin ) + 1 );
+
+		values[ variable.name ] = std::move( value );
+	};
 
 	for( const auto& variable : m_ClientVariables )
 	{
-		ClientValue value = variable.defaultValue;
+		if( variable.model.empty() )
+			evaluate( variable, m_iSequence, GetSequenceLabel( m_iSequence ) );
+	}
 
-		if( variable.bRandom )
+	if( !model.empty() )
+	{
+		for( const auto& variable : m_ClientVariables )
 		{
-			const int iRange = variable.iRandomMax - variable.iRandomMin;
-			value = ClientValue();
-			value.flNumber = variable.iRandomMin + ( iRange > 0 ? std::rand() % ( iRange + 1 ) : 0 );
+			if( variable.model == model )
+				evaluate( variable, iModelSequence, pszModelLabel );
 		}
-		else if( variable.iPicked >= 0 )
-			value = variable.values[ variable.iPicked ].value;
-		else
-		{
-			const auto rule = std::find_if( variable.bySequence.begin(), variable.bySequence.end(),
-				[ & ]( const ClientVariable::SequenceRule& rule ) { return SequenceMatches( rule.sequence, m_iSequence, pszLabel ); } );
-
-			if( rule != variable.bySequence.end() )
-				value = rule->value;
-		}
-
-		values[ variable.name ] = value;
 	}
 
 	return values;
 }
 
-bool CStudioModelEntity::ClientSoundMatches( const ClientSound& sound, const std::map<std::string, ClientValue>& values )
+bool CStudioModelEntity::SteadyConditionsHold( const std::vector<ClientCondition>& conditions, const std::map<std::string, ClientValue>& values ) const
 {
-	return ClientConditionsHold( sound.conditions, values );
+	std::vector<ClientCondition> steady;
+
+	for( const auto& condition : conditions )
+	{
+		const auto it = std::find_if( m_ClientVariables.begin(), m_ClientVariables.end(),
+			[ & ]( const ClientVariable& variable ) { return variable.model.empty() && variable.name == condition.variable; } );
+
+		if( it == m_ClientVariables.end() || !it->values[ it->iPicked >= 0 ? static_cast<size_t>( it->iPicked ) : it->uiDefault ].bRandom )
+			steady.push_back( condition );
+	}
+
+	return ClientConditionsHold( steady, values );
 }
 
 bool CStudioModelEntity::ClientConditionsHold( const std::vector<ClientCondition>& conditions, const std::map<std::string, ClientValue>& values )
@@ -480,9 +653,68 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 	renderInfo.iMouth = GetMouth();
 
+	//The variables' values now, for the bodypart effects.
+	std::map<std::string, ClientValue> bodyPartValues;
+
+	if( !m_ClientBodyPartScrolls.empty() || !m_ClientBodyPartTints.empty() )
+		bodyPartValues = EvaluateClientVariables();
+
 	//The client's per-bodypart UV scroll; parts below copy it, as they are drawn with the view entity.
-	if( HasBodyPartUVScroll() )
-		renderInfo.pBodyPartUVScroll = m_BodyPartUVScroll.data();
+	if( HasBodyPartUVScroll() || !m_ClientBodyPartScrolls.empty() )
+	{
+		m_BodyPartUVScrollNow = m_BodyPartUVScroll;
+
+		for( const auto& scroll : m_ClientBodyPartScrolls )
+		{
+			if( ClientConditionsHold( scroll.conditions, bodyPartValues ) )
+				m_BodyPartUVScrollNow[ scroll.iBodyPart ] = scroll.speed;
+		}
+
+		renderInfo.pBodyPartUVScroll = m_BodyPartUVScrollNow.data();
+	}
+
+	//The client's per-bodypart colour; the entries whose "when" holds now, the last one of a bodypart wins.
+	if( !m_ClientBodyPartTints.empty() )
+	{
+		const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
+		const float flFrameTime = m_flBodyPartTintTime < 0 ? 0.0f : std::max( 0.0f, flNow - m_flBodyPartTintTime );
+		m_flBodyPartTintTime = flNow;
+
+		std::array<const ClientBodyPartTint*, studiomdl::MAX_UVSCROLL_BODYPARTS> active{};
+
+		for( const auto& tint : m_ClientBodyPartTints )
+		{
+			if( ClientConditionsHold( tint.conditions, bodyPartValues ) )
+				active[ tint.iBodyPart ] = &tint;
+		}
+
+		for( size_t uiPart = 0; uiPart < active.size(); ++uiPart )
+		{
+			float& flAmount = m_flBodyPartTintAmount[ uiPart ];
+
+			if( const auto pTint = active[ uiPart ] )
+			{
+				m_BodyPartTintColor[ uiPart ] = pTint->color;
+
+				//"speed" is in strength per second: 0 leaves it, less than 0 sets it at once.
+				const float flStep = pTint->flSpeed * flFrameTime;
+
+				if( pTint->flSpeed < 0 )
+					flAmount = pTint->flTarget;
+				else if( flAmount < pTint->flTarget )
+					flAmount = std::min( pTint->flTarget, flAmount + flStep );
+				else
+					flAmount = std::max( pTint->flTarget, flAmount - flStep );
+			}
+
+			const auto& color = m_BodyPartTintColor[ uiPart ];
+			m_BodyPartTintNow[ uiPart ].r = 1.0f + ( color.r - 1.0f ) * flAmount;
+			m_BodyPartTintNow[ uiPart ].g = 1.0f + ( color.g - 1.0f ) * flAmount;
+			m_BodyPartTintNow[ uiPart ].b = 1.0f + ( color.b - 1.0f ) * flAmount;
+		}
+
+		renderInfo.pBodyPartTint = m_BodyPartTintNow.data();
+	}
 
 	//Weapon paint and character hands.
 	if( !m_TextureOverrides.empty() )
@@ -530,7 +762,7 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 	//View model parts: same origin, angles and controllers, their own model, sequence, body and skin
 	//(client.dll sub_1814F0310 draws them with the view entity after the main model). Their bones are merged by name
 	//onto the main model's bones (StudioMergeBones), so a part bone named like a main model bone follows it.
-	for( const auto& part : m_ViewModelParts )
+	for( auto& part : m_ViewModelParts )
 	{
 		if( !part.bEnabled )
 			continue;
@@ -539,10 +771,49 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 		partInfo.bMergeBones = true;
 
-		//The flash and the tempents belong to the main model's attachments.
+		//The flash and the tempents of the main model belong to its attachments; the part has its own (its events and json).
 		partInfo.pMuzzleFlash = nullptr;
 		partInfo.pSpriteTempEnts = nullptr;
 		partInfo.iNumSpriteTempEnts = 0;
+
+		{
+			const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
+			const float flFrameTime = part.flTempEntTime < 0 ? 0.0f : std::max( 0.0f, flNow - part.flTempEntTime );
+
+			part.flTempEntTime = flNow;
+			UpdateSpriteTempEntList( part.tempEnts, flFrameTime, flNow );
+
+			if( !part.tempEnts.empty() && !( flags & renderer::DrawFlag::NODRAW ) )
+			{
+				partInfo.pSpriteTempEnts = part.tempEnts.data();
+				partInfo.iNumSpriteTempEnts = static_cast<int>( part.tempEnts.size() );
+			}
+
+			ShellTempEnt& flash = part.flash;
+
+			if( flash.bMuzzleFlash && flash.bFlashAnimate )
+			{
+				const float flElapsed = flNow - flash.flFlashStart;
+				const int iFrames = flash.muzzleFlash.pSprite ? flash.muzzleFlash.pSprite->numframes : 0;
+				const int iFrame = static_cast<int>( flElapsed * flash.flFlashRate );
+
+				if( iFrames <= 0 || flElapsed >= flash.flFlashLife || ( !flash.bFlashLoop && iFrame >= iFrames ) )
+					flash.bMuzzleFlash = false;
+				else if( !( flags & renderer::DrawFlag::NODRAW ) )
+				{
+					flash.muzzleFlash.iFrame = iFrame % iFrames;
+					partInfo.pMuzzleFlash = &flash.muzzleFlash;
+				}
+			}
+			else if( flash.bMuzzleFlash )
+			{
+				if( flash.bMuzzleFlashDrawn && flNow >= flash.flMuzzleFlashEnd )
+					flash.bMuzzleFlash = false;
+				else if( !( flags & renderer::DrawFlag::NODRAW ) )
+					partInfo.pMuzzleFlash = &flash.muzzleFlash;
+			}
+		}
+
 		partInfo.pSparks = nullptr;
 		partInfo.iNumSparks = 0;
 		partInfo.pAttachmentOrigins = nullptr;
@@ -559,10 +830,13 @@ void CStudioModelEntity::Draw( renderer::DrawFlags_t flags )
 
 		partInfo.pModel = part.pModel.get();
 		partInfo.flFrame = GetViewModelPartFrame( part, partInfo.iSequence );
-		partInfo.iBodygroup = part.current.iBodygroup;
+		partInfo.iBodygroup = part.current.iBodygroup < 0 ? GetBodygroup() : part.current.iBodygroup;
 		partInfo.iSkin = part.current.iSkin < 0 ? GetSkin() : part.current.iSkin;
 
 		g_pStudioMdlRenderer->DrawModel( &partInfo, flags );
+
+		if( partInfo.pMuzzleFlash )
+			part.flash.bMuzzleFlashDrawn = true;
 	}
 
 	//The parts cover the main model's markers (selected attachment, bones...): draw those again, without the meshes.
@@ -595,6 +869,10 @@ sprite::msprite_t* CStudioModelEntity::GetMuzzleSprite( const int iIndex )
 		Warning( "Muzzle flash sprite '%s' not found\n", name.c_str() );
 		pSprite = nullptr;
 	}
+	else
+	{
+		ApplySpriteEngineData( name, pSprite );
+	}
 
 	m_MuzzleSprites[ iIndex ] = pSprite;
 
@@ -607,8 +885,27 @@ void CStudioModelEntity::UpdateSpriteTempEnts( const float flTime )
 
 	m_flSpriteTempEntTime = flTime;
 
-	for( auto& tempEnt : m_SpriteTempEnts )
+	UpdateSpriteTempEntList( m_SpriteTempEnts, flFrameTime, flTime );
+}
+
+void CStudioModelEntity::UpdateSpriteTempEntList( std::vector<studiomdl::SpriteTempEnt>& list, const float flFrameTime, const float flTime )
+{
+	for( auto& tempEnt : list )
 	{
+		//hw.dll sub_1809108E0 (the type 3 attach effect's think): the scale grows, the amount fades over the second half of the life.
+		if( tempEnt.flGrow > 0.0f )
+			tempEnt.flScale += flFrameTime * tempEnt.flGrow;
+
+		if( tempEnt.iEndAttachment >= 0 && tempEnt.flAlphaLife > 0.0f )
+			tempEnt.flPath = 1.0f - ( tempEnt.flDie - flTime ) / tempEnt.flAlphaLife;
+
+		if( tempEnt.flAlphaLife > 0.0f )
+		{
+			const float flRemaining = tempEnt.flDie - flTime;
+
+			tempEnt.flAmount = std::max( 0.0f, std::min( 100.0f, flRemaining * 100.0f / ( tempEnt.flAlphaLife * 0.5f ) ) ) / 255.0f;
+		}
+
 		//FTENT_SPRANIMATE: past the last frame keep the fraction with FTENT_SPRANIMATELOOP, else the tempent dies.
 		if( tempEnt.bAnimate )
 		{
@@ -652,8 +949,8 @@ void CStudioModelEntity::UpdateSpriteTempEnts( const float flTime )
 
 	//client.dll HUD_TempEntUpdate: past its die time a tempent fades as (life * fadeSpeed + 1) * baseline renderamt,
 	//which the muzzle tempents leave at 0, so they go away at once.
-	m_SpriteTempEnts.erase( std::remove_if( m_SpriteTempEnts.begin(), m_SpriteTempEnts.end(),
-		[ flTime ]( const studiomdl::SpriteTempEnt& tempEnt ) { return flTime > tempEnt.flDie; } ), m_SpriteTempEnts.end() );
+	list.erase( std::remove_if( list.begin(), list.end(),
+		[ flTime ]( const studiomdl::SpriteTempEnt& tempEnt ) { return flTime > tempEnt.flDie; } ), list.end() );
 }
 
 void CStudioModelEntity::FreeMuzzleSprites()
@@ -693,21 +990,19 @@ int ClientRandomLong( const int iLow, const int iHigh )
 	return iHigh <= iLow ? iLow : iLow + std::rand() % ( iHigh - iLow + 1 );
 }
 
-//The sequence of a tempent model: one of the names at random, or RandomLong( min, max ); clamped to the model's.
-int PickSequence( const studiohdr_t* pHdr, const int iMin, const int iMax, const std::vector<std::string>& names )
+//A sequence of an attached model, by index or label; clamped to the model's.
+int FindSequence( const studiohdr_t* pHdr, const CStudioModelEntity::SequenceSpec& spec )
 {
-	if( names.empty() )
-		return std::clamp( ClientRandomLong( iMin, iMax ), 0, std::max( 0, pHdr->numseq - 1 ) );
-
-	const std::string& name = names[ ClientRandomLong( 0, static_cast<int>( names.size() ) - 1 ) ];
+	if( spec.iIndex >= 0 )
+		return std::clamp( spec.iIndex, 0, std::max( 0, pHdr->numseq - 1 ) );
 
 	for( int i = 0; i < pHdr->numseq; ++i )
 	{
-		if( MatchLabelPattern( name.c_str(), pHdr->GetSequence( i )->label ) )
+		if( MatchLabelPattern( spec.pattern.c_str(), pHdr->GetSequence( i )->label ) )
 			return i;
 	}
 
-	Warning( "Sequence '%s' not found in the effect model\n", name.c_str() );
+	Warning( "Sequence '%s' not found in the attached model\n", spec.pattern.c_str() );
 	return 0;
 }
 
@@ -717,7 +1012,7 @@ constexpr float CLIENT_GRAVITY = 800.0f;
 //EV_EjectBrass passes 2.0 as the tempent's life (R_TempModel: die = cl.time + life).
 constexpr float SHELL_LIFE = 2.0f;
 
-//Attach effects without a life (0) live 1e9 s (hw.dll sub_180910070).
+//Attach effects without a life live 1e9 s (hw.dll sub_180910070).
 constexpr float ATTACH_EFFECT_FOREVER = 1000000000.0f;
 }
 
@@ -764,186 +1059,159 @@ sprite::msprite_t* CStudioModelEntity::GetEffectSprite( const std::string& name 
 		Warning( "Effect sprite '%s' not found\n", name.c_str() );
 		pSprite = nullptr;
 	}
+	else
+	{
+		ApplySpriteEngineData( name, pSprite );
+	}
 
 	m_EffectSprites[ name ] = pSprite;
 
 	return pSprite;
 }
 
-void CStudioModelEntity::TriggerShells( const int iMuzzleEvent, const std::map<std::string, ClientValue>& values, const int iRightHand )
+void CStudioModelEntity::EjectShell( const ClientShell& shell, const int iRightHand )
 {
 	if( !m_pModel )
 		return;
 
 	const float flTime = static_cast<float>( WorldTime.GetCurrentTime() );
 
-	for( const auto& shell : m_ClientShells )
+	studiomdl::CStudioModel* const pModel = GetShellModel( shell.models[ ClientRandomLong( 0, static_cast<int>( shell.models.size() ) - 1 ) ] );
+
+	if( !pModel )
+		return;
+
+	ShellTempEnt tempEnt;
+	tempEnt.pModel = pModel;
+	tempEnt.iAttachment = shell.iAttachment;
+
+	//EV_GetDefaultShellInfo: right * side * RandomFloat( 50, 90 ) + up * RandomFloat( 75, 175 ) + forward * RandomFloat( 25, 150 )
+	//(+ half the player's velocity: none here). The side's sign comes from the handler's right offset (positive: -1)
+	//and its reverse flag; the handlers pick the offset by cl_righthand == 0.
+	const int iHand = iRightHand == 0 ? 0 : 1;
+	const float flSide = shell.flSide[ iHand ];
+	float flRight = ClientRandomFloat( 50.0f, 90.0f ) * flSide;
+	float flUp = ClientRandomFloat( 75.0f, 175.0f );
+	const float flForward = ClientRandomFloat( 25.0f, 150.0f );
+
+	//"roll": the handler swapped the right / up vectors before EV_GetDefaultShellInfo (guns held sideways, e.g. the
+	//infinity rapid fire): 1 = right' -up, up' right; -1 = right' up, up' -right. Only quarter turns exist.
+	if( const int iRoll = shell.iRoll[ iHand ]; iRoll != 0 )
 	{
-		ClientSound test;
-		test.conditions = shell.conditions;
-
-		if( !ClientSoundMatches( test, values ) )
-			continue;
-
-		if( shell.iMuzzleEvent != 0 && shell.iMuzzleEvent != iMuzzleEvent )
-			continue;
-
-		studiomdl::CStudioModel* const pModel = GetShellModel( shell.model );
-
-		if( !pModel )
-			continue;
-
-		ShellTempEnt tempEnt;
-		tempEnt.pModel = pModel;
-		tempEnt.iAttachment = shell.iAttachment;
-
-		//EV_GetDefaultShellInfo: right * side * RandomFloat( 50, 90 ) + up * RandomFloat( 75, 175 ) + forward * RandomFloat( 25, 150 )
-		//(+ half the player's velocity: none here). The side's sign comes from the handler's right offset (positive: -1)
-		//and its reverse flag; the handlers pick the offset by cl_righthand == 0.
-		const int iHand = iRightHand == 0 ? 0 : 1;
-		const float flSide = shell.flSide[ iHand ];
-		float flRight = ClientRandomFloat( 50.0f, 90.0f ) * flSide;
-		float flUp = ClientRandomFloat( 75.0f, 175.0f );
-		const float flForward = ClientRandomFloat( 25.0f, 150.0f );
-
-		//"roll": the handler swapped the right / up vectors before EV_GetDefaultShellInfo (guns held sideways, e.g. the
-		//infinity rapid fire): 1 = right' -up, up' right; -1 = right' up, up' -right. Only quarter turns exist.
-		if( const int iRoll = shell.iRoll[ iHand ]; iRoll != 0 )
-		{
-			const float flOldRight = flRight;
-			flRight = iRoll * flUp;
-			flUp = -iRoll * flOldRight;
-		}
-
-		//View axes in the model's space: forward +X, right -Y, up +Z. Then the handler's own scale and vertical offset.
-		tempEnt.vecVelocity = glm::vec3( flForward, -flRight, flUp ) * shell.flVelocityScale;
-		tempEnt.vecVelocity.z += shell.flUpAdd;
-
-		//R_TempModel: a sound type adds FTENT_ROTATE with a random angular velocity, which EV_EjectBrass multiplies by its
-		//spin argument; the body is random among the model's body combinations; angles start at the view's yaw (0 here).
-		tempEnt.bRotate = shell.iBounce != 0;
-
-		if( tempEnt.bRotate )
-		{
-			tempEnt.vecAVelocity = glm::vec3(
-				ClientRandomFloat( -512.0f, 511.0f ),
-				ClientRandomFloat( -256.0f, 255.0f ),
-				ClientRandomFloat( -256.0f, 255.0f ) ) * static_cast<float>( shell.iSpin );
-		}
-
-		const studiohdr_t* const pHdr = pModel->GetStudioHeader();
-
-		int iVariations = 1;
-
-		for( int i = 0; i < pHdr->numbodyparts; ++i )
-			iVariations *= std::max( 1, pHdr->GetBodypart( i )->nummodels );
-
-		tempEnt.iBody = ClientRandomLong( 0, iVariations - 1 );
-		tempEnt.iSequence = PickSequence( pHdr, shell.iSequenceMin, shell.iSequenceMax, shell.sequenceNames );
-		tempEnt.flDie = flTime + SHELL_LIFE;
-
-		m_Shells.push_back( tempEnt );
+		const float flOldRight = flRight;
+		flRight = iRoll * flUp;
+		flUp = -iRoll * flOldRight;
 	}
+
+	//View axes in the model's space: forward +X, right -Y, up +Z. Then the handler's own scale and vertical offset.
+	tempEnt.vecVelocity = glm::vec3( flForward, -flRight, flUp ) * shell.flVelocityScale;
+	tempEnt.vecVelocity.z += shell.flUpAdd;
+
+	//R_TempModel: a sound type (every shell has one) adds FTENT_ROTATE with a random angular velocity, which EV_EjectBrass
+	//multiplies by its spin argument; the body is random among the model's body combinations; angles start at the view's yaw
+	//(0 here).
+	tempEnt.bRotate = true;
+	tempEnt.vecAVelocity = glm::vec3(
+		ClientRandomFloat( -512.0f, 511.0f ),
+		ClientRandomFloat( -256.0f, 255.0f ),
+		ClientRandomFloat( -256.0f, 255.0f ) ) * shell.flSpinScale;
+
+	const studiohdr_t* const pHdr = pModel->GetStudioHeader();
+
+	int iVariations = 1;
+
+	for( int i = 0; i < pHdr->numbodyparts; ++i )
+		iVariations *= std::max( 1, pHdr->GetBodypart( i )->nummodels );
+
+	tempEnt.iBody = ClientRandomLong( 0, iVariations - 1 );
+	tempEnt.flDie = flTime + SHELL_LIFE;
+
+	m_Shells.push_back( tempEnt );
 }
 
-void CStudioModelEntity::TriggerSmoke( const int iMuzzleEvent, const std::map<std::string, ClientValue>& values )
+void CStudioModelEntity::MakeSmoke( const ClientSmoke& smoke )
 {
-	if( !m_pModel )
+	//The handlers test byte_182D1E8F8 (the gunsmoke command) before calling sub_180ED95A0.
+	if( !m_pModel || ( smoke.bObeyCvar && !gunsmoke.GetBool() ) )
 		return;
 
 	const float flTime = static_cast<float>( WorldTime.GetCurrentTime() );
 
-	for( const auto& smoke : m_ClientSmokes )
+	//"randomSizeScale": one RandomFloat per shot that the handler adds to its puffs' scales (usp, luger: 0.1 - 0.25).
+	const float flShotScale = smoke.bRandomScale ? ClientRandomFloat( smoke.flRandomScale[ 0 ], smoke.flRandomScale[ 1 ] ) : 0.0f;
+
+	for( const auto& puff : smoke.puffs )
 	{
-		//The handlers test byte_182D1E8F8 (the gunsmoke command) before calling sub_180ED95A0.
-		if( smoke.bObeyCvar && !gunsmoke.GetBool() )
-			continue;
+		//sub_180ED95A0 picks the sprite by the smoke type (fastsprites 0: the black smoke is not swapped for wall_puff1).
+		std::string name;
 
-		ClientSound test;
-		test.conditions = smoke.conditions;
-
-		if( !ClientSoundMatches( test, values ) )
-			continue;
-
-		if( smoke.iMuzzleEvent != 0 && smoke.iMuzzleEvent != iMuzzleEvent )
-			continue;
-
-		//"randomScale": one RandomFloat per shot that the handler adds to its puffs' scales (usp, luger: 0.1 - 0.25).
-		const float flShotScale = smoke.bRandomScale ? ClientRandomFloat( smoke.flRandomScale[ 0 ], smoke.flRandomScale[ 1 ] ) : 0.0f;
-
-		for( const auto& puff : smoke.puffs )
+		switch( puff.iType )
 		{
-			//sub_180ED95A0 picks the sprite by the smoke type (fastsprites 0: the black smoke is not swapped for wall_puff1).
-			std::string name;
+		case 0:
+		case 1:
+			name = "sprites/black_smoke" + std::to_string( ClientRandomLong( 0, 3 ) + 1 ) + ".spr";
+			break;
 
-			switch( puff.iType )
-			{
-			case 0:
-			case 1:
-				name = "sprites/black_smoke" + std::to_string( ClientRandomLong( 0, 3 ) + 1 ) + ".spr";
-				break;
+		case 2:
+			name = "sprites/wall_puff" + std::to_string( ClientRandomLong( 0, 3 ) + 1 ) + ".spr";
+			break;
 
-			case 2:
-				name = "sprites/wall_puff" + std::to_string( ClientRandomLong( 0, 3 ) + 1 ) + ".spr";
-				break;
+		case 3:
+			name = ClientRandomLong( 0, 1 ) != 0 ? "sprites/pistol_smoke1.spr" : "sprites/pistol_smoke2.spr";
+			break;
 
-			case 3:
-				name = ClientRandomLong( 0, 1 ) != 0 ? "sprites/pistol_smoke1.spr" : "sprites/pistol_smoke2.spr";
-				break;
+		case 4:
+			name = "sprites/rifle_smoke" + std::to_string( ClientRandomLong( 0, 2 ) + 1 ) + ".spr";
+			break;
 
-			case 4:
-				name = "sprites/rifle_smoke" + std::to_string( ClientRandomLong( 0, 2 ) + 1 ) + ".spr";
-				break;
-
-			default:
-				continue;	//No sprite in the game either (an uninitialized index).
-			}
-
-			sprite::msprite_t* const pSprite = GetEffectSprite( name );
-
-			if( !pSprite || pSprite->numframes <= 0 )
-				continue;
-
-			studiomdl::SpriteTempEnt tempEnt;
-			tempEnt.pSprite = pSprite;
-			tempEnt.iAttachment = smoke.iAttachment;
-
-			//R_DefaultSprite: plays the frames once (FTENT_SPRANIMATE), dies after numframes / framerate (10 when 0).
-			tempEnt.bAnimate = true;
-			tempEnt.bLoop = false;
-			tempEnt.flFrameRate = puff.flFrameRate > 0 ? puff.flFrameRate : 10.0f;
-			tempEnt.flDie = flTime + static_cast<float>( pSprite->numframes ) / tempEnt.flFrameRate;
-
-			const float flScale = flShotScale + puff.flScale;
-			tempEnt.flScale = flScale + ClientRandomFloat( 0.0f, flScale * 0.5f );
-			tempEnt.vecPlaceOffset = glm::vec3( smoke.flForward, 0, 0 );
-			tempEnt.vecColor = puff.vecColor / 255.0f;
-
-			//Velocity = the view's forward (+X here) * (speed + RandomLong(0,5) when not 0) + the base velocity * (0.9, 0.9, 0.5).
-			//The base is the player's velocity (0 here), plus forward * "forwardVelocity" for some handlers (the musket);
-			//the forward is level here, so only its 0.9 applies.
-			const int iSpeed = puff.iSpeed != 0 ? puff.iSpeed + ClientRandomLong( 0, 5 ) : 0;
-			tempEnt.vecVelocity = glm::vec3( static_cast<float>( iSpeed ) + puff.flForwardVelocity * 0.9f, 0, 0 );
-
-			if( puff.iType <= 1 )
-			{
-				//Render mode 4 (fastsprites 0), amount 200; grows up to 1 (type 1) or 9 (type 0) and fades to 75.
-				tempEnt.bAlpha = true;
-				tempEnt.flAmount = 200.0f / 255.0f;
-				tempEnt.iSmokeThink = 3;
-				tempEnt.flScaleMax = puff.iType == 1 ? 1.0f : 9.0f;
-			}
-			else
-			{
-				//Render mode 5 (additive), amount 150, renderfx 5; rises and slows down, with the wind if asked.
-				tempEnt.bAlpha = false;
-				tempEnt.flAmount = 150.0f / 255.0f;
-				tempEnt.bFadeSlow = true;
-				tempEnt.iSmokeThink = puff.bWind ? 2 : 1;
-			}
-
-			m_SpriteTempEnts.push_back( tempEnt );
+		default:
+			continue;	//No sprite in the game either (an uninitialized index).
 		}
+
+		sprite::msprite_t* const pSprite = GetEffectSprite( name );
+
+		if( !pSprite || pSprite->numframes <= 0 )
+			continue;
+
+		studiomdl::SpriteTempEnt tempEnt;
+		tempEnt.pSprite = pSprite;
+		tempEnt.iAttachment = smoke.iAttachment;
+
+		//R_DefaultSprite: plays the frames once (FTENT_SPRANIMATE), dies after numframes / framerate (10 when 0).
+		tempEnt.bAnimate = true;
+		tempEnt.bLoop = false;
+		tempEnt.flFrameRate = puff.flFrameRate > 0 ? puff.flFrameRate : 10.0f;
+		tempEnt.flDie = flTime + static_cast<float>( pSprite->numframes ) / tempEnt.flFrameRate;
+
+		const float flScale = flShotScale + puff.flScale;
+		tempEnt.flScale = flScale + ClientRandomFloat( 0.0f, flScale * 0.5f );
+		tempEnt.vecPlaceOffset = glm::vec3( smoke.flForward, 0, 0 );
+		tempEnt.vecColor = puff.vecColor / 255.0f;
+
+		//Velocity = the view's forward (+X here) * (speed + RandomLong(0,5) when not 0) + the base velocity * (0.9, 0.9, 0.5).
+		//The base is the player's velocity (0 here), plus forward * "forwardVelocity" for some handlers (the musket);
+		//the forward is level here, so only its 0.9 applies.
+		const int iSpeed = puff.iSpeed != 0 ? puff.iSpeed + ClientRandomLong( 0, 5 ) : 0;
+		tempEnt.vecVelocity = glm::vec3( static_cast<float>( iSpeed ) + puff.flForwardVelocity * 0.9f, 0, 0 );
+
+		if( puff.iType <= 1 )
+		{
+			//Render mode 4 (fastsprites 0), amount 200; grows up to 1 (type 1) or 9 (type 0) and fades to 75.
+			tempEnt.bAlpha = true;
+			tempEnt.flAmount = 200.0f / 255.0f;
+			tempEnt.iSmokeThink = 3;
+			tempEnt.flScaleMax = puff.iType == 1 ? 1.0f : 9.0f;
+		}
+		else
+		{
+			//Render mode 5 (additive), amount 150, renderfx 5; rises and slows down, with the wind if asked.
+			tempEnt.bAlpha = false;
+			tempEnt.flAmount = 150.0f / 255.0f;
+			tempEnt.bFadeSlow = true;
+			tempEnt.iSmokeThink = puff.bWind ? 2 : 1;
+		}
+
+		m_SpriteTempEnts.push_back( tempEnt );
 	}
 }
 
@@ -1049,7 +1317,7 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 
 	for( auto& shell : m_Shells )
 	{
-		if( !shell.bPlaced || !shell.pModel )
+		if( !shell.bPlaced || !shell.pModel || shell.bHidden )
 			continue;
 
 		//Drawn in the view model's frame: undo its scale (and mirror), so the shell is a world model at its own size.
@@ -1072,12 +1340,27 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 		if( shell.bView )
 			info.flFrame = GetShellFrame( shell );
 
-		info.iBodygroup = shell.iBody;
-		info.iSkin = 0;
+		info.iBodygroup = shell.iBody < 0 ? GetBodygroup() : shell.iBody;
+		info.iSkin = shell.iSkin < 0 ? GetSkin() : shell.iSkin;
 		info.pLocalTransform = &local;
 
 		//The flash of the model's own muzzle events (at its own attachment), drawn for at least one frame.
-		if( shell.bMuzzleFlash )
+		if( shell.bMuzzleFlash && shell.bFlashAnimate )
+		{
+			//An effect event of the model (#I...): its sprite plays by itself, once or looping, for its life.
+			const float flElapsed = static_cast<float>( WorldTime.GetCurrentTime() ) - shell.flFlashStart;
+			const int iFrames = shell.muzzleFlash.pSprite ? shell.muzzleFlash.pSprite->numframes : 0;
+			const int iFrame = static_cast<int>( flElapsed * shell.flFlashRate );
+
+			if( iFrames <= 0 || flElapsed >= shell.flFlashLife || ( !shell.bFlashLoop && iFrame >= iFrames ) )
+				shell.bMuzzleFlash = false;
+			else if( !( flags & renderer::DrawFlag::NODRAW ) )
+			{
+				shell.muzzleFlash.iFrame = iFrame % iFrames;
+				info.pMuzzleFlash = &shell.muzzleFlash;
+			}
+		}
+		else if( shell.bMuzzleFlash )
 		{
 			if( shell.bMuzzleFlashDrawn && static_cast<float>( WorldTime.GetCurrentTime() ) >= shell.flMuzzleFlashEnd )
 				shell.bMuzzleFlash = false;
@@ -1092,23 +1375,216 @@ void CStudioModelEntity::DrawShells( const studiomdl::CModelRenderInfo& baseInfo
 	}
 }
 
-bool CStudioModelEntity::IsShotMuzzleEvent( const CAnimEvent& event ) const
+void CStudioModelEntity::HandleMuzzleEvent( const CAnimEvent& event, const bool bFlash, const bool bViewModel, const int iRightHand )
 {
-	if( m_ShotSkipEvents.empty() )
-		return true;
+	//The handler's inputs for this shot (event args, random rolls, mode) all come from the data's "variables"; everything the
+	//shot does sees the same values.
+	Shot shot;
+	shot.iEvent = event.iEvent;
+	shot.bViewModel = bViewModel;
+	shot.iRightHand = iRightHand;
+	shot.values = EvaluateClientVariables();
 
-	const char* pszLabel = "";
+	if( bFlash )
+	{
+		shot.iFlashEvent = event.iEvent;
+		shot.flashOptions = event.pszOptions ? event.pszOptions : "";
+	}
 
-	if( m_pModel && event.iSequence >= 0 && event.iSequence < m_pModel->GetStudioHeader()->numseq )
-		pszLabel = m_pModel->GetStudioHeader()->GetSequence( event.iSequence )->label;
+	const char* const pszLabel = GetSequenceLabel( event.iSequence );
 
-	return std::none_of( m_ShotSkipEvents.begin(), m_ShotSkipEvents.end(), [ & ]( const ShotSkipEvent& skip )
+	for( const auto& fire : m_ClientWeaponFires )
+	{
+		if( !fire.bChangesEvent )
+			continue;
+
+		if( fire.iEventIndex >= 0 ? fire.iEventIndex != event.iIndex : ( fire.iMuzzleEvent >= 0 && fire.iMuzzleEvent != event.iEvent ) )
+			continue;
+
+		if( !MatchesAny( fire.sequences, event.iSequence, pszLabel ) || !ClientConditionsHold( fire.conditions, shot.values ) )
+			continue;
+
+		shot.mode = fire.mode;
+		shot.iMuzzleOptionAdd = fire.iMuzzleOptionAdd;
+
+		if( fire.flDelay > 0 )
 		{
-			if( skip.iEvent != event.iIndex )
-				return false;
+			shot.flDue = static_cast<float>( WorldTime.GetCurrentTime() ) + fire.flDelay;
+			m_PendingShots.push_back( std::move( shot ) );
+			return;
+		}
 
-			return SequenceMatches( skip.sequence, event.iSequence, pszLabel );
+		break;
+	}
+
+	FireShot( shot );
+}
+
+void CStudioModelEntity::UpdateShots( const bool bFlash, const bool bViewModel, const int iRightHand )
+{
+	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
+
+	for( size_t i = 0; i < m_PendingShots.size(); )
+	{
+		if( m_PendingShots[ i ].flDue > flNow )
+		{
+			++i;
+			continue;
+		}
+
+		const Shot shot = std::move( m_PendingShots[ i ] );
+		m_PendingShots.erase( m_PendingShots.begin() + i );
+		FireShot( shot );
+	}
+
+	for( size_t i = 0; i < m_PendingShotEvents.size(); )
+	{
+		if( m_PendingShotEvents[ i ].flDue > flNow )
+		{
+			++i;
+			continue;
+		}
+
+		const PendingShotEvent pending = std::move( m_PendingShotEvents[ i ] );
+		m_PendingShotEvents.erase( m_PendingShotEvents.begin() + i );
+
+		if( pending.pSound )
+			PlayFireSound( *pending.pSound, pending.values );
+		else if( pending.pShell )
+			EjectShell( *pending.pShell, pending.iRightHand );
+		else if( pending.pSmoke )
+			MakeSmoke( *pending.pSmoke );
+	}
+
+	if( !m_pModel || std::none_of( m_ClientWeaponFires.begin(), m_ClientWeaponFires.end(), []( const ClientWeaponFire& fire ) { return !fire.bChangesEvent; } ) )
+		return;
+
+	const int iSequence = GetSequence();
+
+	//As the effects: a new sequence, or the same one starting over (its frame went back).
+	const bool bStarted = iSequence != m_iShotSequence || m_flFrame < m_flShotFrame;
+
+	m_iShotSequence = iSequence;
+	m_flShotFrame = m_flFrame;
+
+	if( !bStarted )
+		return;
+
+	Shot shot;
+	shot.values = EvaluateClientVariables();
+
+	const char* const pszLabel = GetSequenceLabel( iSequence );
+
+	const auto fire = std::find_if( m_ClientWeaponFires.begin(), m_ClientWeaponFires.end(), [ & ]( const ClientWeaponFire& fire )
+		{
+			return !fire.bChangesEvent && MatchesAny( fire.sequences, iSequence, pszLabel ) && ClientConditionsHold( fire.conditions, shot.values );
 		} );
+
+	if( fire == m_ClientWeaponFires.end() )
+		return;
+
+	shot.mode = fire->mode;
+	shot.iMuzzleOptionAdd = fire->iMuzzleOptionAdd;
+	shot.bViewModel = bViewModel;
+	shot.iRightHand = iRightHand;
+
+	//The sequence has no muzzle event of its own: the flash is the one of the model's first muzzle event.
+	int iFlashEvent;
+	const char* pszFlashOptions;
+
+	if( bFlash && FindFirstMuzzleEvent( iFlashEvent, pszFlashOptions ) && !IsEffectEvent( iFlashEvent, pszFlashOptions ) )
+	{
+		shot.iFlashEvent = iFlashEvent;
+		shot.flashOptions = pszFlashOptions;
+	}
+
+	if( fire->flDelay > 0 )
+	{
+		shot.flDue = flNow + fire->flDelay;
+		m_PendingShots.push_back( std::move( shot ) );
+	}
+	else
+		FireShot( shot );
+}
+
+void CStudioModelEntity::FireShot( const Shot& shot )
+{
+	using Mode = ClientWeaponFire::Mode;
+
+	//The game's sample pair is weapons/dryfire_pistol.wav / dryfire_rifle.wav (precached by mp.dll sub_181875100); only pistols
+	//have a "shoot empty" sequence in their view model, so it is the pistol one.
+	if( shot.mode == Mode::Empty )
+	{
+		PlayClientSample( "weapons/dryfire_pistol.wav", 0.8f, 100, 1 );
+		return;
+	}
+
+	if( shot.mode != Mode::NoMuzzle && shot.iFlashEvent != 0 )
+		TriggerMuzzleFlash( shot.iFlashEvent, shot.flashOptions.c_str(), shot.bViewModel, nullptr, shot.iMuzzleOptionAdd );
+
+	if( shot.mode == Mode::MuzzleOnly )
+		return;
+
+	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
+
+	//Dual weapons have one muzzle event per gun and a sound per gun: the data says which ("id").
+	const auto runs = [ & ]( const ClientEvent& event )
+	{
+		return ( event.iMuzzleEvent < 0 || event.iMuzzleEvent == shot.iEvent ) && ClientConditionsHold( event.conditions, shot.values );
+	};
+
+	const auto wait = [ & ]( const ClientEvent& event ) -> PendingShotEvent&
+	{
+		PendingShotEvent pending;
+		pending.flDue = flNow + event.flDelay;
+		pending.iRightHand = shot.iRightHand;
+		pending.values = shot.values;
+		return m_PendingShotEvents.emplace_back( std::move( pending ) );
+	};
+
+	for( const auto& sound : m_ClientSounds )
+	{
+		if( !runs( sound ) )
+			continue;
+
+		if( sound.flDelay > 0 )
+			wait( sound ).pSound = &sound;
+		else
+			PlayFireSound( sound, shot.values );
+	}
+
+	for( const auto& shell : m_ClientShells )
+	{
+		if( !runs( shell ) )
+			continue;
+
+		if( shell.flDelay > 0 )
+			wait( shell ).pShell = &shell;
+		else
+			EjectShell( shell, shot.iRightHand );
+	}
+
+	for( const auto& smoke : m_ClientSmokes )
+	{
+		if( !runs( smoke ) )
+			continue;
+
+		if( smoke.flDelay > 0 )
+			wait( smoke ).pSmoke = &smoke;
+		else
+			MakeSmoke( smoke );
+	}
+}
+
+void CStudioModelEntity::PlayFireSound( const ClientSound& sound, const std::map<std::string, ClientValue>& values )
+{
+	int iPitch = ClientRandomLong( sound.iPitchMin, sound.iPitchMax );
+
+	//The handler reuses a roll for the pitch (anaconda: 94 + the roll that also picks the sample).
+	if( const auto add = values.find( sound.pitchAddFrom ); !sound.pitchAddFrom.empty() && add != values.end() && !add->second.bString )
+		iPitch = sound.iPitchMin + static_cast<int>( add->second.flNumber );
+
+	PlayClientSample( sound.samples[ ClientRandomLong( 0, static_cast<int>( sound.samples.size() ) - 1 ) ], sound.flVolume, iPitch, sound.iChannel );
 }
 
 float CStudioModelEntity::GetShellFrame( const ShellTempEnt& shell ) const
@@ -1121,7 +1597,7 @@ float CStudioModelEntity::GetShellFrame( const ShellTempEnt& shell ) const
 	const mstudioseqdesc_t* const pSeq = pHdr->GetSequence( shell.iSequence );
 	const float flElapsed = m_flViewEffectClock - shell.flStart;
 	const float flLast = static_cast<float>( std::max( 0, pSeq->numframes - 1 ) );
-	const float flFrame = std::max( 0.0f, flElapsed * pSeq->fps * shell.flFrameRate );
+	const float flFrame = shell.bFollowMain ? m_flFrame : std::max( 0.0f, shell.flStartFrame + flElapsed * pSeq->fps * shell.flFrameRate );
 
 	//A looping sequence (an idle) keeps playing, as the engine animates a model entity.
 	if( ( pSeq->flags & STUDIO_LOOPING ) && flLast > 0.0f )
@@ -1149,6 +1625,9 @@ void CStudioModelEntity::DispatchShellEvents()
 
 		shell.flLastFrame = flFrame;
 
+		if( shell.bHidden )
+			continue;
+
 		const mstudioevent_t* const pEvents = reinterpret_cast<const mstudioevent_t*>( reinterpret_cast<const byte*>( pHdr ) + pSeq->eventindex );
 
 		for( int i = 0; i < pSeq->numevents; ++i )
@@ -1169,7 +1648,9 @@ void CStudioModelEntity::DispatchShellEvents()
 
 			if( IsMuzzleEvent( event.iEvent ) )
 			{
-				if( !IsEffectEvent( event.iEvent, event.pszOptions ) )
+				if( IsEffectEvent( event.iEvent, event.pszOptions ) )
+					TriggerShellEffectEvent( event.iEvent, event.pszOptions, shell );
+				else
 					TriggerMuzzleFlash( event.iEvent, event.pszOptions, true, &shell );
 			}
 			else
@@ -1178,38 +1659,66 @@ void CStudioModelEntity::DispatchShellEvents()
 	}
 }
 
-bool CStudioModelEntity::CheckShotSequence()
+void CStudioModelEntity::DispatchPartEvents( const int iRightHand )
 {
-	if( !m_pModel || m_ShotSequences.empty() )
-		return false;
-
-	const int iSequence = GetSequence();
-
-	//As the sequence effects: a new sequence, or the same one starting over (its frame went back).
-	const bool bStarted = iSequence != m_iShotSequence || m_flFrame < m_flShotFrame;
-
-	m_iShotSequence = iSequence;
-	m_flShotFrame = m_flFrame;
-
-	const studiohdr_t* const pHdr = m_pModel->GetStudioHeader();
-
-	if( !bStarted || iSequence < 0 || iSequence >= pHdr->numseq )
-		return false;
-
-	const char* const pszLabel = pHdr->GetSequence( iSequence )->label;
-
-	m_bShotForceFlash = false;
-
-	for( size_t i = 0; i < m_ShotSequences.size(); ++i )
+	for( auto& part : m_ViewModelParts )
 	{
-		if( SequenceMatches( m_ShotSequences[ i ], iSequence, pszLabel ) )
+		if( !part.bEnabled || !part.pModel )
+			continue;
+
+		int iSequence = 0;
+		const float flFrame = GetViewModelPartFrame( part, iSequence );
+		const studiohdr_t* const pHdr = part.pModel->GetStudioHeader();
+
+		if( iSequence < 0 || iSequence >= pHdr->numseq )
+			continue;
+
+		const bool bNew = iSequence != part.iEventSequence;
+		const bool bStartedOver = !bNew && flFrame < part.flEventFrame;
+		const float flFrom = ( bNew || part.flEventFrame < 0 ) ? 0.0f : part.flEventFrame;
+		const bool bWrapped = flFrame < flFrom;
+
+		part.iEventSequence = iSequence;
+		part.flEventFrame = flFrame;
+
+		part.flash.pModel = part.pModel.get();
+
+		//The part's own data: its sequence effects (loops, sounds, sprites at the part's attachments).
+		if( bNew || bStartedOver )
 		{
-			m_bShotForceFlash = i < m_ShotForceFlash.size() && m_ShotForceFlash[ i ];
-			return true;
+			m_pTempEntTarget = &part.tempEnts;
+			RunAttachedModelEffects( part.modelName, iSequence, iRightHand, pHdr, bStartedOver );
+			m_pTempEntTarget = nullptr;
+		}
+
+		const mstudioseqdesc_t* const pSeq = pHdr->GetSequence( iSequence );
+		const mstudioevent_t* const pEvents = reinterpret_cast<const mstudioevent_t*>( reinterpret_cast<const byte*>( pHdr ) + pSeq->eventindex );
+
+		for( int i = 0; i < pSeq->numevents; ++i )
+		{
+			const float flEventFrame = static_cast<float>( pEvents[ i ].frame );
+			const bool bFire = bWrapped ? ( flEventFrame >= flFrom || flEventFrame < flFrame )
+										: ( flEventFrame >= flFrom && flEventFrame < flFrame );
+
+			if( !bFire || pEvents[ i ].event < EVENT_CLIENT )
+				continue;
+
+			CAnimEvent event;
+			event.iEvent = pEvents[ i ].event;
+			event.iFrame = pEvents[ i ].frame;
+			event.pszOptions = pEvents[ i ].options;
+
+			if( IsMuzzleEvent( event.iEvent ) )
+			{
+				if( IsEffectEvent( event.iEvent, event.pszOptions ) )
+					TriggerShellEffectEvent( event.iEvent, event.pszOptions, part.flash );
+				else
+					TriggerMuzzleFlash( event.iEvent, event.pszOptions, true, &part.flash );
+			}
+			else
+				HandleShellSoundEvent( event );
 		}
 	}
-
-	return false;
 }
 
 bool CStudioModelEntity::FindFirstMuzzleEvent( int& iEvent, const char*& pszOptions ) const
@@ -1238,32 +1747,142 @@ bool CStudioModelEntity::FindFirstMuzzleEvent( int& iEvent, const char*& pszOpti
 	return false;
 }
 
-bool CStudioModelEntity::CheckEmptySequence()
+void CStudioModelEntity::LoadAttachedModelConfig( const std::string& modelName )
 {
-	if( !m_pModel || m_EmptySequences.empty() )
-		return false;
+	if( !m_pModel || modelName.empty() || m_AttachedConfigs.find( modelName ) != m_AttachedConfigs.end() )
+		return;
 
-	const int iSequence = GetSequence();
+	auto& config = m_AttachedConfigs[ modelName ];
+	config.model = modelName;
 
-	const bool bStarted = iSequence != m_iEmptySequence || m_flFrame < m_flEmptyFrame;
+	//Looked up as if it were next to the main model.
+	const auto modelFile = std::filesystem::u8path( m_pModel->GetFileName() ).parent_path() / std::filesystem::u8path( modelName ).filename();
 
-	m_iEmptySequence = iSequence;
-	m_flEmptyFrame = m_flFrame;
+	for( const auto type : { modeldata::Type::Client, modeldata::Type::Mp } )
+	{
+		const std::string jsonFile = modeldata::FindFile( modelFile.u8string(), type );
+		util::JsonValue root;
 
-	const studiohdr_t* const pHdr = m_pModel->GetStudioHeader();
+		if( jsonFile.empty() || !modeldata::ReadFile( jsonFile, type, root ) )
+			continue;
 
-	if( !bStarted || iSequence < 0 || iSequence >= pHdr->numseq )
-		return false;
+		const auto entry = modeldata::GetEntry( root, modelName, {} );
 
+		ReadVariables( entry, modelName, jsonFile, m_ClientVariables );
+		ReadEffects( entry, { m_ClientVariables, modelName, jsonFile }, config.effects );
+		modeldata::AddRows( entry, type, modelName, m_DataRows );
+	}
+}
+
+void CStudioModelEntity::RunAttachedModelEffects( const std::string& modelName, const int iSequence, const int iRightHand, const studiohdr_t* const pHdr, const bool bStartedOver )
+{
+	const auto itConfig = m_AttachedConfigs.find( modelName );
+
+	if( itConfig == m_AttachedConfigs.end() || itConfig->second.effects.empty() || iSequence < 0 || iSequence >= pHdr->numseq )
+		return;
+
+	//The attached model's own sequence names the effects of its data.
 	const char* const pszLabel = pHdr->GetSequence( iSequence )->label;
+	const auto values = EvaluateClientVariables( modelName, iSequence, pszLabel );
 
-	return std::any_of( m_EmptySequences.begin(), m_EmptySequences.end(),
-		[ & ]( const SequenceSpec& spec ) { return SequenceMatches( spec, iSequence, pszLabel ); } );
+	for( const auto& effect : itConfig->second.effects )
+	{
+		if( bStartedOver && !effect.bEachLoop )
+			continue;
+
+		if( !MatchesAny( effect.sequences, iSequence, pszLabel ) || !ClientConditionsHold( effect.conditions, values ) )
+			continue;
+
+		for( const auto& step : effect.steps )
+		{
+			if( !ClientConditionsHold( step.conditions, values ) )
+				continue;
+
+			//A delayed step runs from the entity's list, so a part's sprites (its own list) are made at once.
+			if( step.flDelay > 0 && !( m_pTempEntTarget && step.type == ClientEffectStep::Type::AttachSprite ) )
+				m_PendingSteps.push_back( { &step, static_cast<float>( WorldTime.GetCurrentTime() ) + step.flDelay, iRightHand } );
+			else
+				RunEffectStep( step, iRightHand );
+		}
+	}
+}
+
+void CStudioModelEntity::UpdateAttachedModels( const int iRightHand )
+{
+	if( std::none_of( m_Shells.begin(), m_Shells.end(), []( const ShellTempEnt& shell ) { return shell.pStep != nullptr; } ) )
+		return;
+
+	const auto values = EvaluateClientVariables();
+
+	//Run after the loop: they can attach or remove models.
+	struct Started
+	{
+		std::string model;
+		int iSequence;
+		const studiohdr_t* pHdr;
+	};
+
+	std::vector<Started> started;
+
+	for( auto& shell : m_Shells )
+	{
+		if( !shell.pStep )
+			continue;
+
+		//The game's think shows and hides the model as the weapon's state changes (CBloodHunter, sub_18084AF30).
+		shell.bHidden = !SteadyConditionsHold( shell.pStep->conditions, values );
+
+		if( shell.pStep->type != ClientEffectStep::Type::AttachStandalone )
+			continue;
+
+		//The model runs by itself, whatever the weapon plays: the first state that holds.
+		const auto& states = shell.pStep->states;
+		const auto itState = std::find_if( states.begin(), states.end(), [ & ]( const auto& state ) { return SteadyConditionsHold( state.conditions, values ); } );
+
+		if( itState == states.end() )
+			shell.bHidden = true;
+
+		const int iState = itState == states.end() ? -1 : static_cast<int>( itState - states.begin() );
+
+		if( iState == shell.iState && !( iState >= 0 && itState->bFollowSequence && shell.iSequence != m_iSequence ) )
+			continue;
+
+		shell.iState = iState;
+
+		if( iState < 0 )
+			continue;
+
+		const studiohdr_t* const pHdr = shell.pModel->GetStudioHeader();
+
+		shell.bFollowMain = itState->bFollowSequence;
+		shell.iSequence = shell.bFollowMain ? std::clamp( m_iSequence, 0, std::max( 0, pHdr->numseq - 1 ) ) : FindSequence( pHdr, itState->sequence );
+		shell.iSkin = itState->iSkin;
+		shell.iBody = itState->iBody;
+		shell.flStartFrame = itState->flStartFrame;
+		shell.flFrameRate = itState->flFrameRate;
+		shell.flStart = m_flViewEffectClock;
+		shell.flLastFrame = -1;	//Its events (the muzzle flash at frame 0) are dispatched from the start.
+
+		started.push_back( { shell.pStep->path, shell.iSequence, pHdr } );
+	}
+
+	for( const auto& entry : started )
+		RunAttachedModelEffects( entry.model, entry.iSequence, iRightHand, entry.pHdr );
 }
 
 void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 {
-	if( !m_pModel || m_SequenceEffects.empty() )
+	if( !m_pModel )
+		return;
+
+	RunSequenceEffects( iRightHand );
+	UpdateAttachedModels( iRightHand );
+}
+
+void CStudioModelEntity::RunSequenceEffects( const int iRightHand )
+{
+	//The parts' and attached models' delayed steps wait in the same list.
+	if( m_SequenceEffects.empty() && m_PendingSteps.empty() )
 		return;
 
 	const int iSequence = GetSequence();
@@ -1272,9 +1891,46 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 	const bool bNewSequence = iSequence != m_iEffectSequence;
 	const bool bStartedOver = !bNewSequence && m_flFrame < m_flEffectFrame;
 
+	//A sprite spawner belongs to the sequence it started on (the think stops with the weapon state); an entry of the new
+	//sequence starts it again.
+	if( bNewSequence )
+		m_bSpawner = false;
+
+	//Delayed sprites belong to the sequence run they were scheduled in (the game's timer is re-armed by the next state).
+	if( bNewSequence || bStartedOver )
+		m_PendingSteps.clear();
+
+	const float flNow = static_cast<float>( WorldTime.GetCurrentTime() );
+
+	//cl_righthand toggled: the attach sprites are made again with the other hand's sprites (the game picks them when it
+	//makes them); waiting delayed sprites take the new hand.
+	const bool bHandChanged = m_iEffectHand != -1 && m_iEffectHand != iRightHand;
+	m_iEffectHand = iRightHand;
+
+	if( bHandChanged )
+	{
+		for( auto& pending : m_PendingSteps )
+			pending.iRightHand = iRightHand;
+	}
+
+	UpdateSpawner( flNow );
+
+	for( size_t i = 0; i < m_PendingSteps.size(); )
+	{
+		if( m_PendingSteps[ i ].flDue > flNow )
+		{
+			++i;
+			continue;
+		}
+
+		const PendingEffectStep pending = m_PendingSteps[ i ];
+		m_PendingSteps.erase( m_PendingSteps.begin() + i );
+		RunEffectStep( *pending.pStep, pending.iRightHand );
+	}
+
 	m_flEffectFrame = m_flFrame;
 
-	//A Misc pick changed on the current sequence: the game's think sends an attached model again when its state changes
+	//A pick in the Weapon State tab changed on the current sequence: the game's think sends an attached model again when its state changes
 	//(CBloodHunter, sub_18084AF30), so only those steps run again.
 	std::vector<int> picks;
 	picks.reserve( m_ClientVariables.size() );
@@ -1285,7 +1941,7 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 	const bool bPicksChanged = !bNewSequence && !bStartedOver && picks != m_EffectPicks;
 	m_EffectPicks = std::move( picks );
 
-	if( !bNewSequence && !bStartedOver && !bPicksChanged )
+	if( !bNewSequence && !bStartedOver && !bPicksChanged && !bHandChanged )
 		return;
 
 	m_iEffectSequence = iSequence;
@@ -1316,17 +1972,44 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 		return ClientConditionsHold( conditions, values );
 	};
 
+	//A partial rerun (no new sequence): picks re-send the attached models; a hand change makes the attach sprites again, a
+	//delayed one only if a sprite is showing and it is not waiting already.
+	const bool bPartial = !bNewSequence && !bStartedOver;
+	const bool bSpritesAlive = std::any_of( m_SpriteTempEnts.begin(), m_SpriteTempEnts.end(),
+		[]( const studiomdl::SpriteTempEnt& tempEnt ) { return tempEnt.bAttachEffect; } );
+
+	//An entry that sends an attached model: the sounds of its steps run again with it (a model state change with its own sound).
+	bool bModelEntry = false;
+
+	const auto partialStep = [ & ]( const ClientEffectStep& step )
+	{
+		if( bPicksChanged && ( step.type == ClientEffectStep::Type::AttachModel || ( bModelEntry && step.type == ClientEffectStep::Type::Sound ) ) )
+			return true;
+
+		if( bHandChanged && step.type == ClientEffectStep::Type::AttachSprite )
+		{
+			if( step.flDelay <= 0 )
+				return true;
+
+			return bSpritesAlive && std::none_of( m_PendingSteps.begin(), m_PendingSteps.end(),
+				[ &step ]( const PendingEffectStep& pending ) { return pending.pStep == &step; } );
+		}
+
+		return false;
+	};
+
 	for( const auto& effect : m_SequenceEffects )
 	{
-		if( bStartedOver && !effect.bEveryLoop )
+		if( bStartedOver && !effect.bEachLoop )
 			continue;
 
-		if( bPicksChanged && std::none_of( effect.steps.begin(), effect.steps.end(),
-			[]( const ClientEffectStep& step ) { return step.type == ClientEffectStep::Type::AttachModel; } ) )
+		bModelEntry = std::any_of( effect.steps.begin(), effect.steps.end(),
+			[]( const ClientEffectStep& step ) { return step.type == ClientEffectStep::Type::AttachModel; } );
+
+		if( bPartial && std::none_of( effect.steps.begin(), effect.steps.end(), partialStep ) )
 			continue;
 
-		if( std::none_of( effect.sequencePatterns.begin(), effect.sequencePatterns.end(),
-			[ & ]( const SequenceSpec& spec ) { return SequenceMatches( spec, iSequence, pszLabel ); } ) )
+		if( !MatchesAny( effect.sequences, iSequence, pszLabel ) )
 			continue;
 
 		if( !holds( effect.conditions ) )
@@ -1334,10 +2017,15 @@ void CStudioModelEntity::UpdateSequenceEffects( const int iRightHand )
 
 		for( const auto& step : effect.steps )
 		{
-			if( bPicksChanged && step.type != ClientEffectStep::Type::AttachModel )
+			if( bPartial && !partialStep( step ) )
 				continue;
 
-			if( holds( step.conditions ) )
+			if( !holds( step.conditions ) )
+				continue;
+
+			if( step.flDelay > 0 )
+				m_PendingSteps.push_back( { &step, flNow + step.flDelay, iRightHand } );
+			else
 				RunEffectStep( step, iRightHand );
 		}
 	}
@@ -1356,9 +2044,9 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 
 	switch( step.type )
 	{
-	case ClientEffectStep::Type::Attach:
+	case ClientEffectStep::Type::AttachSprite:
 		{
-			const std::string& name = ( iRightHand == 0 && !step.leftHandSprite.empty() ) ? step.leftHandSprite : step.sprite;
+			const std::string& name = ( iRightHand == 0 && !step.leftHandPath.empty() ) ? step.leftHandPath : step.path;
 
 			if( step.bSkipIfLast && name == m_LastSkipSprite )
 				break;
@@ -1399,11 +2087,12 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 				tempEnt.bLoop = !( step.iFlags & 0x20 );
 				tempEnt.bAlpha = ( step.iFlags & 0x80 ) != 0;
 				tempEnt.flAmount = 250.0f / 255.0f;
-				tempEnt.flDie = flTime + ( step.flLife > 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
+				tempEnt.flDie = flTime + ( step.flLife >= 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
 				tempEnt.bAttachEffect = true;
+				tempEnt.bOnTop = ( step.iFlags & 0x8 ) != 0;	//Flag 8, the view pass: drawn over the model, no depth test.
 				tempEnt.bPersistent = ( step.iFlags & 0x10 ) != 0;
 
-				m_SpriteTempEnts.push_back( tempEnt );
+				( m_pTempEntTarget ? *m_pTempEntTarget : m_SpriteTempEnts ).push_back( tempEnt );
 			}
 
 			break;
@@ -1413,74 +2102,113 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 		{
 			//hw.dll sub_180910070 case 1: the entity's non-persistent attach effects (sprites and earlier models) go first,
 			//then a model entity at the view origin with the view's angles plays the sequence; nothing moves it.
+			studiomdl::CStudioModel* const pModel = GetShellModel( step.path );
+
+			//"skipIfLast": nothing happens while that model is already showing.
+			if( step.bSkipIfLast && pModel && std::any_of( m_Shells.begin(), m_Shells.end(),
+				[ pModel ]( const ShellTempEnt& shell ) { return shell.bView && shell.pModel == pModel; } ) )
+				break;
+
 			removeAttachEffects( false );
 			m_Shells.erase( std::remove_if( m_Shells.begin(), m_Shells.end(),
-				[]( const ShellTempEnt& shell ) { return shell.bView; } ), m_Shells.end() );
-
-			studiomdl::CStudioModel* const pModel = GetShellModel( step.sprite );
+				[]( const ShellTempEnt& shell ) { return shell.bView && shell.pStep && shell.pStep->type == ClientEffectStep::Type::AttachModel; } ), m_Shells.end() );
 
 			if( !pModel )
 				break;
 
 			const studiohdr_t* const pHdr = pModel->GetStudioHeader();
 
+			SequenceSpec sequence = step.modelSequence;
+
+			if( step.iSequenceMin >= 0 )
+				sequence.iIndex = ClientRandomLong( step.iSequenceMin, step.iSequenceMax );
+
 			ShellTempEnt tempEnt;
 			tempEnt.pModel = pModel;
 			tempEnt.bView = true;
 			tempEnt.bPlaced = true;
-			tempEnt.iSequence = PickSequence( pHdr, step.iSequenceMin, step.iSequenceMax, step.sequenceNames );
+			tempEnt.pStep = &step;
+			tempEnt.iSequence = FindSequence( pHdr, sequence );
 			tempEnt.flStart = m_flViewEffectClock;
 			tempEnt.flFrameRate = step.flFrameRate;
-			tempEnt.flDie = flTime + ( step.flLife > 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
+			tempEnt.flDie = flTime + ( step.flLife >= 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
+
+			m_Shells.push_back( tempEnt );
+			RunAttachedModelEffects( step.path, tempEnt.iSequence, iRightHand, pHdr );
+			break;
+		}
+
+	case ClientEffectStep::Type::AttachStandalone:
+		{
+			//It stays while the weapon's sequences change; UpdateAttachedModels puts it in its state.
+			if( std::any_of( m_Shells.begin(), m_Shells.end(), [ &step ]( const ShellTempEnt& shell ) { return shell.pStep == &step; } ) )
+				break;
+
+			studiomdl::CStudioModel* const pModel = GetShellModel( step.path );
+
+			if( !pModel )
+				break;
+
+			ShellTempEnt tempEnt;
+			tempEnt.pModel = pModel;
+			tempEnt.bView = true;
+			tempEnt.bPlaced = true;
+			tempEnt.bHidden = true;
+			tempEnt.pStep = &step;
+			tempEnt.flDie = flTime + ( step.flLife >= 0 ? step.flLife : ATTACH_EFFECT_FOREVER );
 
 			m_Shells.push_back( tempEnt );
 			break;
 		}
 
-	case ClientEffectStep::Type::Remove:
+	case ClientEffectStep::Type::RemoveSprites:
 		removeAttachEffects( step.bRemoveAll );
-		//The remove call (+1680 command 1) also clears the attached model entity.
-		m_Shells.erase( std::remove_if( m_Shells.begin(), m_Shells.end(),
-			[]( const ShellTempEnt& shell ) { return shell.bView; } ), m_Shells.end() );
 		break;
 
 	case ClientEffectStep::Type::LoopSound:
 		{
-			if( step.bContinue && m_LoopSample == step.sample && m_flLoopNext > 0 )
+			const std::string& sample = step.samples.front();
+
+			auto loop = std::find_if( m_Loops.begin(), m_Loops.end(),
+				[ & ]( const Loop& loop ) { return loop.iChannel == step.iChannel && loop.sample == sample; } );
+
+			if( loop != m_Loops.end() && step.bNoCutting )
 				break;
 
-			//sub_180F55D10 stores the sample, interval and repeat flag; then vfunc +1192 stops the stored sample (the new
-			//one: an earlier sample plays on to its end) and +1176 sets the next play time to now.
-			m_LoopSample = step.sample;
-			m_flLoopInterval = step.flInterval;
-			m_bLoopRepeat = step.bRepeat;
-			m_iLoopChannel = step.iChannel;
-			m_flLoopVolume = step.flVolume;
-			m_iLoopPitchMin = step.iPitchMin;
-			m_iLoopPitchMax = std::max( step.iPitchMin, step.iPitchMax );
+			//sub_180F55D10 stores the sample and interval; then vfunc +1192 stops the sample and +1176 sets the next play time to
+			//now.
+			StopClientSample( sample, step.iChannel );
 
-			StopClientSample( m_LoopSample, m_iLoopChannel );
+			if( loop == m_Loops.end() )
+				loop = m_Loops.emplace( m_Loops.end() );
 
-			m_bLoopPlayed = false;
-			m_flLoopNext = flTime;
+			*loop = Loop{ sample, step.iChannel, step.flInterval, step.flVolume, step.iPitchMin, step.iPitchMax, flTime };
 			break;
 		}
 
 	case ClientEffectStep::Type::StopSound:
 		{
-			if( !step.samples.empty() )
-			{
-				for( const auto& sample : step.samples )
-					StopClientSample( sample, step.iChannel );
+			//The samples on that channel wherever they play from (mdl events too), and their timers.
+			if( step.samples.empty() )
+				StopClientSample( {}, step.iChannel );
 
-				break;
-			}
+			for( const auto& sample : step.samples )
+				StopClientSample( sample, step.iChannel );
 
-			if( !m_LoopSample.empty() && m_flLoopNext > 0 )
-				StopClientSample( m_LoopSample, m_iLoopChannel );
+			m_Loops.erase( std::remove_if( m_Loops.begin(), m_Loops.end(), [ &step ]( const Loop& loop )
+				{
+					return loop.iChannel == step.iChannel
+						&& ( step.samples.empty() || std::find( step.samples.begin(), step.samples.end(), loop.sample ) != step.samples.end() );
+				} ), m_Loops.end() );
+			break;
+		}
 
-			m_flLoopNext = -1;
-			m_bLoopPlayed = false;
+	case ClientEffectStep::Type::Spawner:
+		{
+			m_Spawner = step;
+			m_bSpawner = !step.spawnSets.empty() && !step.spawnSprites.empty();
+			m_flSpawnerNext = flTime;
+			m_iSpawnerSet = 0;
 			break;
 		}
 
@@ -1490,80 +2218,119 @@ void CStudioModelEntity::RunEffectStep( const ClientEffectStep& step, const int 
 				break;
 
 			const std::string& sample = step.samples[ std::rand() % step.samples.size() ];
-			const int iPitchMax = std::max( step.iPitchMin, step.iPitchMax );
-			const int iPitch = step.iPitchMin + ( iPitchMax > step.iPitchMin ? std::rand() % ( iPitchMax - step.iPitchMin + 1 ) : 0 );
 
-			PlayClientSample( sample, step.flVolume, iPitch, step.iChannel );
+			PlayClientSample( sample, step.flVolume, ClientRandomLong( step.iPitchMin, step.iPitchMax ), step.iChannel );
 			break;
 		}
 	}
 }
 
-CStudioModelEntity::LoopSoundPlay CStudioModelEntity::UpdateLoopSound( const float flTime )
+void CStudioModelEntity::UpdateSpawner( const float flTime )
 {
-	if( m_LoopSample.empty() || m_flLoopNext <= 0 || ( !m_bLoopRepeat && m_bLoopPlayed ) || flTime < m_flLoopNext )
-		return {};
+	if( !m_bSpawner || flTime < m_flSpawnerNext )
+		return;
 
-	m_flLoopNext = flTime + m_flLoopInterval;
-	m_bLoopPlayed = true;
+	//The weapon's think makes the next set once its timer is up and restarts the timer from now (sub_18087B430).
+	m_flSpawnerNext = flTime + m_Spawner.flInterval;
 
-	LoopSoundPlay play;
-	play.sample = m_LoopSample;
-	play.flVolume = m_flLoopVolume;
-	play.iPitch = m_iLoopPitchMin + ( m_iLoopPitchMax > m_iLoopPitchMin ? std::rand() % ( m_iLoopPitchMax - m_iLoopPitchMin + 1 ) : 0 );
-	play.iChannel = m_iLoopChannel;
+	const auto& set = m_Spawner.spawnSets[ m_iSpawnerSet % m_Spawner.spawnSets.size() ];
+	++m_iSpawnerSet;
 
-	return play;
+	for( const auto& entry : set )
+	{
+		sprite::msprite_t* const pSprite = GetEffectSprite( m_Spawner.spawnSprites[ std::rand() % m_Spawner.spawnSprites.size() ] );
+
+		if( !pSprite || pSprite->numframes <= 0 )
+			continue;
+
+		studiomdl::SpriteTempEnt tempEnt;
+
+		tempEnt.pSprite = pSprite;
+		//One of the attachments each time (the m134hero vapour: 4 + RandomLong(0, 2)).
+		const auto pick = []( const std::vector<int>& list ) { return list.empty() ? -1 : list[ ClientRandomLong( 0, static_cast<int>( list.size() ) - 1 ) ]; };
+		const int iAttachment = pick( entry.attachments );
+
+		tempEnt.iAttachment = iAttachment;
+		//"endAttachment" (the second point of the wing bone) is where the sprite travels to over its life; without it the sprite stays on its attachment.
+		tempEnt.iFollowAttachment = iAttachment;
+		tempEnt.iEndAttachment = pick( entry.endAttachments );
+		tempEnt.flScale = entry.flScale;
+		tempEnt.flFrameRate = m_Spawner.flFrameRate;
+		tempEnt.bAnimate = true;
+		tempEnt.bLoop = true;
+		tempEnt.flAmount = 100.0f / 255.0f;
+		tempEnt.flDie = flTime + m_Spawner.flLife;
+		tempEnt.bAttachEffect = true;
+		tempEnt.flAlphaLife = m_Spawner.flLife;
+
+		//sub_1809888F0( min, max ): the sprite's own growth rate.
+		const float flRandom = static_cast<float>( std::rand() ) / static_cast<float>( RAND_MAX );
+		tempEnt.flGrow = m_Spawner.flGrowMin + ( m_Spawner.flGrowMax - m_Spawner.flGrowMin ) * flRandom;
+
+		m_SpriteTempEnts.push_back( tempEnt );
+	}
+}
+
+void CStudioModelEntity::UpdateLoopSounds( const float flTime )
+{
+	for( auto& loop : m_Loops )
+	{
+		if( flTime < loop.flNext )
+			continue;
+
+		const int iPitch = ClientRandomLong( loop.iPitchMin, loop.iPitchMax );
+		float flInterval = loop.flInterval;
+
+		if( flInterval <= 0 )
+		{
+			//The sample's length at the pitch it plays at. An unreadable sample is tried again once a second.
+			const float flDuration = GetClientSampleDuration( loop.sample );
+			flInterval = flDuration > 0 ? flDuration * 100.0f / std::max( 1, iPitch ) : 1.0f;
+		}
+
+		loop.flNext = flTime + flInterval;
+
+		PlayClientSample( loop.sample, loop.flVolume, iPitch, loop.iChannel );
+	}
 }
 
 void CStudioModelEntity::ClearClientEffects()
 {
-	if( !m_LoopSample.empty() && m_flLoopNext > 0 )
-		StopClientSample( m_LoopSample, m_iLoopChannel );
+	for( const auto& loop : m_Loops )
+		StopClientSample( loop.sample, loop.iChannel );
 
-	m_LoopSample.clear();
-	m_flLoopNext = -1;
-	m_bLoopPlayed = false;
+	m_Loops.clear();
+	m_PendingShots.clear();
+	m_PendingShotEvents.clear();
+	m_bSpawner = false;
 
 	m_Shells.clear();
 	m_flShellTime = -1;
 	m_iNumAttachmentOrigins = 0;
 
 	m_iEffectSequence = -1;
+	m_PendingSteps.clear();
 	m_LastSkipSprite.clear();
 
 	m_SpriteTempEnts.erase( std::remove_if( m_SpriteTempEnts.begin(), m_SpriteTempEnts.end(),
 		[]( const studiomdl::SpriteTempEnt& tempEnt ) { return tempEnt.bAttachEffect; } ), m_SpriteTempEnts.end() );
+
+	for( auto& part : m_ViewModelParts )
+	{
+		part.tempEnts.clear();
+		part.flash.bMuzzleFlash = false;
+		part.iEventSequence = -1;
+		part.flEventFrame = -1;
+	}
 }
 
-void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const pszOptions, const bool bViewModel, ShellTempEnt* const pShell )
+void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const pszOptions, const bool bViewModel, ShellTempEnt* const pShell, const int iOptionAdd )
 {
 	if( !IsMuzzleEvent( iEvent ) )
 		return;
 
-	//Weapons the client ignores this event for (HUD_StudioEvent: ids 221/277/391/508/614 drop 5001).
-	if( std::find( m_MuzzleSkipEvents.begin(), m_MuzzleSkipEvents.end(), iEvent ) != m_MuzzleSkipEvents.end() )
-		return;
-
 	//client.dll HUD_StudioEvent: atoi( option ), + 10000 for the view entity, + the per weapon id offset.
-	int iOption = atoi( pszOptions ? pszOptions : "" ) + ( bViewModel ? 10000 : 0 );
-
-	if( !m_MuzzleOptionAdds.empty() )
-	{
-		const auto values = EvaluateClientVariables();
-
-		for( const auto& add : m_MuzzleOptionAdds )
-		{
-			ClientSound test;
-			test.conditions = add.conditions;
-
-			if( ClientSoundMatches( test, values ) )
-			{
-				iOption += add.iAdd;
-				break;
-			}
-		}
-	}
+	const int iOption = atoi( pszOptions ? pszOptions : "" ) + ( bViewModel ? 10000 : 0 ) + iOptionAdd;
 
 	const int iAttachment = ( iEvent - 5000 ) / 10;
 
@@ -1668,6 +2435,7 @@ void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const
 		pShell->muzzleFlash.iFrame = std::rand() % pSprite->numframes;
 		pShell->muzzleFlash.flRoll = flRoll;
 		pShell->bMuzzleFlash = true;
+		pShell->bFlashAnimate = false;
 		pShell->bMuzzleFlashDrawn = false;
 		pShell->flMuzzleFlashEnd = static_cast<float>( WorldTime.GetCurrentTime() ) + 0.01f;
 		return;
@@ -1682,6 +2450,38 @@ void CStudioModelEntity::TriggerMuzzleFlash( const int iEvent, const char* const
 	m_bMuzzleFlash = true;
 	m_bMuzzleFlashDrawn = false;
 	m_flMuzzleFlashEnd = static_cast<float>( WorldTime.GetCurrentTime() ) + 0.01f;
+}
+
+void CStudioModelEntity::TriggerShellEffectEvent( const int iEvent, const char* const pszOptions, ShellTempEnt& shell )
+{
+	const CEffectEventInfo info = ParseEffectEvent( pszOptions );
+
+	if( info.iSprite < 1 || info.iSprite > 1024 )
+		return;
+
+	sprite::msprite_t* const pSprite = GetMuzzleSprite( info.iSprite - 1 );
+
+	if( !pSprite || pSprite->numframes <= 0 )
+		return;
+
+	//Drawn by the attached model's own flash slot, at its own attachment (event - 5000) / 10.
+	shell.muzzleFlash.pSprite = pSprite;
+	shell.muzzleFlash.iAttachment = ( iEvent - 5000 ) / 10;
+	shell.muzzleFlash.flScale = info.flScale;
+	shell.muzzleFlash.iFrame = info.bRandomFrame ? std::rand() % pSprite->numframes : 0;
+	shell.muzzleFlash.flRoll = info.iRoll == 1 ? static_cast<float>( std::rand() % 21 ) : ( info.iRoll == 2 ? static_cast<float>( std::rand() % 360 ) : 0.0f );
+
+	shell.bMuzzleFlash = true;
+	shell.bMuzzleFlashDrawn = false;
+	shell.bFlashAnimate = info.bAnimate;
+	shell.bFlashLoop = info.bLoop;
+	shell.flFlashStart = static_cast<float>( WorldTime.GetCurrentTime() );
+	shell.flFlashRate = static_cast<float>( info.iFrameRate );
+	shell.flFlashLife = info.flLife;
+
+	//As the weapon's own effect events: a play-once animation with a life of 998 s or more lasts as long as its frames.
+	if( info.bAnimate && !info.bLoop && info.flLife >= 998.0f && info.iFrameRate != 0 )
+		shell.flFlashLife = static_cast<float>( pSprite->numframes ) / static_cast<float>( info.iFrameRate );
 }
 
 void CStudioModelEntity::TriggerEffectEvent( const int iEvent, const char* const pszOptions )
@@ -1846,54 +2646,62 @@ int FindSequenceByName( const studiohdr_t* pHdr, const std::string& name )
 }
 
 /**
-*	Reads the record fields of a part or state object; keys that are missing keep their value in state.
-*	"sequence": index or name, -1 follows the main model. "skin": index or "main" (the main model's skin).
+*	Reads one of a part's "states". "sequence": index or label. -1 for sequence, skin and body follows the main model,
+*	default 0.
 */
 void ParseViewModelPartState( const util::JsonValue& item, const studiohdr_t* pHdr, const std::string& partFile,
 	CStudioModelEntity::ViewModelPartState& state )
 {
-	if( item.HasKey( "name" ) )
-		state.name = item.GetString( "name" );
+	state.name = item.GetString( "name" );
+	state.note = item.GetString( "note" );
 
-	if( item.HasKey( "note" ) )
-		state.note = item.GetString( "note" );
-
-	if( item.HasKey( "sequence" ) )
+	if( const auto& sequence = item.Get( "sequence" ); sequence.IsString() )
 	{
-		const auto& sequence = item.Get( "sequence" );
+		state.iSequence = FindSequenceByName( pHdr, sequence.AsString() );
 
-		if( sequence.IsString() )
+		if( state.iSequence == -2 )
 		{
-			state.iSequence = FindSequenceByName( pHdr, sequence.AsString() );
-
-			if( state.iSequence == -2 )
-			{
-				Warning( "View model part '%s': no sequence \"%s\", using 0\n", partFile.c_str(), sequence.AsString().c_str() );
-				state.iSequence = 0;
-			}
+			Warning( "View model part '%s': no sequence \"%s\", using 0\n", partFile.c_str(), sequence.AsString().c_str() );
+			state.iSequence = 0;
 		}
-		else
-			state.iSequence = sequence.AsInt();
 	}
+	else if( sequence.IsNumber() )
+		state.iSequence = sequence.AsInt();
 
-	if( item.HasKey( "body" ) )
-		state.iBodygroup = item.GetInt( "body", 0 );
+	state.iSkin = item.GetInt( "skin", 0 );
+	state.iBodygroup = item.GetInt( "body", 0 );
+	state.flFrame = item.GetFloat( "startFrame", 0.0f );
+	state.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+}
 
-	if( item.HasKey( "skin" ) )
+//What the entries of "events" have in common.
+void ReadEvent( const util::JsonValue& item, const ReadContext& context, CStudioModelEntity::ClientEvent& event )
+{
+	event.eventName = item.GetString( "name" );
+	event.iMuzzleEvent = item.GetInt( "id", -1 );
+	event.flDelay = item.GetFloat( "delay", 0.0f );
+	ReadConditions( item, context, event.conditions );
+}
+
+//A value for the right hand, or [ cl_righthand 0, other values ].
+void ReadHandPair( const util::JsonValue& value, float ( &pair )[ 2 ] )
+{
+	if( value.IsNumber() )
+		pair[ 0 ] = pair[ 1 ] = value.AsFloat();
+	else if( value.IsArray() && value.AsArray().size() >= 2 )
 	{
-		const auto& skin = item.Get( "skin" );
-
-		if( skin.IsString() )
-			state.iSkin = !strcasecmp( skin.AsString().c_str(), "main" ) ? -1 : 0;
-		else
-			state.iSkin = skin.AsInt( 0 );
+		pair[ 0 ] = value.AsArray()[ 0 ].AsFloat();
+		pair[ 1 ] = value.AsArray()[ 1 ].AsFloat();
 	}
+}
 
-	if( item.HasKey( "frame" ) )
-		state.flFrame = item.GetFloat( "frame", 0.0f );
+void ReadColor( const util::JsonValue& value, float ( &color )[ 3 ] )
+{
+	if( !value.IsArray() || value.AsArray().size() < 3 )
+		return;
 
-	if( item.HasKey( "frameRate" ) )
-		state.flFrameRate = item.GetFloat( "frameRate", 1.0f );
+	for( size_t i = 0; i < 3; ++i )
+		color[ i ] = value.AsArray()[ i ].AsFloat( 255.0f );
 }
 }
 
@@ -1930,465 +2738,285 @@ bool CStudioModelEntity::HasBodyPartUVScroll() const
 		[]( const studiomdl::BodyPartUVScroll& scroll ) { return scroll.iU != 0 || scroll.iV != 0; } );
 }
 
-void CStudioModelEntity::LoadClientConfig()
+void CStudioModelEntity::LoadDataFiles()
 {
+	m_ClientData = util::JsonValue();
+	m_ServerData = util::JsonValue();
+	m_EngineData = util::JsonValue();
+
+	m_ClientConfigFile.clear();
+	m_ClientConfigWeapon.clear();
+	m_ClientConfigSource.clear();
+	m_ServerConfigFile.clear();
+	m_ServerConfigSource.clear();
+	m_EngineConfigFile.clear();
+	m_EngineConfigSource.clear();
+
+	if( !m_pModel )
+		return;
+
+	const auto load = [ this ]( const modeldata::Type type, util::JsonValue& root, std::string& file, std::string& source )
+	{
+		const std::string jsonFile = modeldata::FindFile( m_pModel->GetFileName(), type );
+
+		if( jsonFile.empty() )
+			return;
+
+		util::JsonValue data;
+
+		if( !modeldata::ReadFile( jsonFile, type, data ) )
+			return;
+
+		root = std::move( data );
+		file = jsonFile;
+		source = root.Get( "metadata" ).GetString( "note" );
+
+		Message( "Loaded %s data from '%s'\n", modeldata::GetTypeName( type ), jsonFile.c_str() );
+	};
+
+	load( modeldata::Type::Client, m_ClientData, m_ClientConfigFile, m_ClientConfigSource );
+	load( modeldata::Type::Mp, m_ServerData, m_ServerConfigFile, m_ServerConfigSource );
+	load( modeldata::Type::Hw, m_EngineData, m_EngineConfigFile, m_EngineConfigSource );
+}
+
+void CStudioModelEntity::LoadModelData()
+{
+	//First: the run-time lists point into what is cleared below.
+	ClearClientEffects();
+
 	m_ViewModelParts.clear();
 	m_ClientSounds.clear();
-	m_ClientVariables.clear();
-	m_bBuiltInWeaponIdVariable = false;
-	m_MuzzleOptionAdds.clear();
-	m_MuzzleSkipEvents.clear();
-	m_ShotSkipEvents.clear();
-	m_ShotSequences.clear();
-	m_ShotForceFlash.clear();
-	m_bShotForceFlash = false;
-	m_iShotSequence = -1;
-	m_EmptySequences.clear();
-	m_iEmptySequence = -1;
 	m_ClientShells.clear();
 	m_ClientSmokes.clear();
+	m_ClientWeaponFires.clear();
+	m_ClientVariables.clear();
+	m_ClientBodyPartTints.clear();
+	m_ClientBodyPartScrolls.clear();
 	m_SequenceEffects.clear();
-	ClearClientEffects();
+	m_AttachedConfigs.clear();
+	m_DataRows.clear();
+	m_EffectPicks.clear();
+
+	m_iShotSequence = -1;
+	m_flBodyPartTintAmount.fill( 0.0f );
+	m_flBodyPartTintTime = -1;
 	m_bMuzzleFlash = false;
 	m_BodyPartUVScroll = {};
 
 	for( auto& note : m_BodyPartUVScrollNotes )
 		note.clear();
 
-	m_ClientConfigFile.clear();
 	m_ClientConfigWeapon.clear();
-	m_ClientConfigSource.clear();
 
 	if( !m_pModel )
 		return;
 
+	struct Source
+	{
+		modeldata::Type type;
+		util::JsonValue entry;
+		const std::string& jsonFile;
+	};
+
 	const std::string& modelFileName = m_pModel->GetFileName();
+	const std::string variantPath = GetVariantPath();
 
-	const auto modelPath = std::filesystem::u8path( modelFileName );
-	const std::string stem = modelPath.stem().u8string();
-
-	std::error_code error;
-
-	//<model file stem>.client.json next to the model (not for a model opened from the archives), then
-	//data/csomv/clients/ (the configs extracted from client.dll). No fallback: none means no client data.
-	const auto fileName = std::filesystem::u8path( stem + ".client.json" );
-
-	std::filesystem::path jsonPath;
-
-	if( !filesystem::IsOpenedFromArchives( modelFileName ) )
+	//Lists combine both files' entries, the client's first.
+	const Source sources[] =
 	{
-		if( auto local = modelPath.parent_path() / fileName; std::filesystem::is_regular_file( local, error ) )
-			jsonPath = std::move( local );
-	}
+		{ modeldata::Type::Client, modeldata::GetEntry( m_ClientData, modelFileName, variantPath ), m_ClientConfigFile },
+		{ modeldata::Type::Mp, modeldata::GetEntry( m_ServerData, modelFileName, variantPath ), m_ServerConfigFile }
+	};
 
-	if( jsonPath.empty() )
+	m_ClientConfigWeapon = sources[ 0 ].entry.GetString( "note" );
+
+	//The game path the data gives the model, for display.
+	const std::string gamePath = !variantPath.empty() ? variantPath : "models/" + std::filesystem::u8path( modelFileName ).filename().u8string();
+
+	//All variables first: the "when" tests look them up.
+	for( const auto& source : sources )
+		ReadVariables( source.entry, {}, source.jsonFile, m_ClientVariables );
+
+	for( const auto& source : sources )
 	{
-		if( auto shared = filesystem::GetCsomvDataDir() / "clients" / fileName; std::filesystem::is_regular_file( shared, error ) )
-			jsonPath = std::move( shared );
-	}
+		const ReadContext context{ m_ClientVariables, {}, source.jsonFile };
+		const char* const pszFile = source.jsonFile.c_str();
 
-	if( jsonPath.empty() )
-		return;
-
-	const std::string jsonFile = jsonPath.u8string();
-
-	std::ifstream file( jsonPath, std::ios::in | std::ios::binary );
-
-	if( !file.is_open() )
-		return;
-
-	std::ostringstream content;
-	content << file.rdbuf();
-
-	util::JsonValue root;
-	std::string parseError;
-
-	if( !util::JsonValue::Parse( content.str(), root, &parseError ) )
-	{
-		Warning( "Failed to parse '%s': %s\n", jsonFile.c_str(), parseError.c_str() );
-		return;
-	}
-
-	if( !root.IsObject() )
-	{
-		Warning( "'%s': expected an object\n", jsonFile.c_str() );
-		return;
-	}
-
-	if( !CheckDataType( root, DataType::Client, jsonFile ) )
-		return;
-
-	m_ClientConfigFile = jsonFile;
-	m_ClientConfigWeapon = root.GetString( "weapon" );
-	m_ClientConfigSource = root.GetString( "source" );
-
-	//"uvScroll": [ { "bodypart": 2, "u": 255, "v": 0, "note": "..." } ], speeds in 1/255 texture per second.
-	if( root.HasKey( "uvScroll" ) && root.Get( "uvScroll" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "uvScroll" ).AsArray() )
+		for( const auto& item : ReadList( source.entry, "events" ) )
 		{
-			if( !item.IsObject() )
-				continue;
+			const std::string type = item.GetString( "type" );
 
+			if( type == "sound" )
+			{
+				ClientSound sound;
+				ReadEvent( item, context, sound );
+				sound.samples = ReadPaths( item );
+				sound.iChannel = item.GetInt( "channel", 0 );
+				sound.flVolume = item.GetFloat( "volume", 1.0f );
+				ReadRange( item.Get( "pitch" ), sound.iPitchMin, sound.iPitchMax );
+				sound.pitchAddFrom = item.GetString( "pitchAddFrom" );
+
+				if( !sound.samples.empty() )
+					m_ClientSounds.push_back( std::move( sound ) );
+			}
+			else if( type == "shell" )
+			{
+				ClientShell shell;
+				ReadEvent( item, context, shell );
+				shell.models = ReadPaths( item );
+				shell.iAttachment = item.GetInt( "attachment", 1 );
+				shell.bShotgun = item.GetInt( "mode", 0 ) == 1;
+				shell.flSpinScale = item.GetFloat( "spinScale", 1.0f );
+				shell.flVelocityScale = item.GetFloat( "velocityScale", 1.0f );
+				shell.flUpAdd = item.GetFloat( "upAdd", 0.0f );
+				ReadHandPair( item.Get( "side" ), shell.flSide );
+
+				float flRoll[ 2 ] = { 0, 0 };
+				ReadHandPair( item.Get( "roll" ), flRoll );
+				shell.iRoll[ 0 ] = static_cast<int>( flRoll[ 0 ] );
+				shell.iRoll[ 1 ] = static_cast<int>( flRoll[ 1 ] );
+
+				if( !shell.models.empty() )
+					m_ClientShells.push_back( std::move( shell ) );
+			}
+			else if( type == "smoke" )
+			{
+				ClientSmoke smoke;
+				ReadEvent( item, context, smoke );
+				smoke.iAttachment = item.GetInt( "attachment", 0 );
+				smoke.bObeyCvar = item.GetBool( "obeyCvar", true );
+				smoke.flForward = item.GetFloat( "forwardPos", 0.0f );
+				smoke.bRandomScale = item.HasKey( "randomSizeScale" );
+				ReadRange( item.Get( "randomSizeScale" ), smoke.flRandomScale[ 0 ], smoke.flRandomScale[ 1 ] );
+
+				for( const auto& step : ReadList( item, "steps" ) )
+				{
+					ClientSmokePuff puff;
+					puff.iType = step.GetInt( "mode", 3 );
+					puff.iSpeed = step.GetInt( "forwardSpeed", 0 );
+					puff.flScale = step.GetFloat( "sizeScale", 1.0f );
+					puff.flFrameRate = step.GetFloat( "fps", 10.0f );
+					puff.bWind = step.GetBool( "simulateWind", false );
+					puff.flForwardVelocity = step.GetFloat( "forwardVelocity", 0.0f );
+
+					float flColor[ 3 ] = { 255, 255, 255 };
+					ReadColor( step.Get( "colorTint" ), flColor );
+					puff.vecColor = glm::vec3( flColor[ 0 ], flColor[ 1 ], flColor[ 2 ] );
+
+					smoke.puffs.push_back( puff );
+				}
+
+				if( !smoke.puffs.empty() )
+					m_ClientSmokes.push_back( std::move( smoke ) );
+			}
+			else if( type == "weaponFire" )
+			{
+				const int iMode = item.GetInt( "mode", 0 );
+
+				if( iMode < 0 || iMode > 3 )
+				{
+					Warning( "'%s': unknown weaponFire mode %d\n", pszFile, iMode );
+					continue;
+				}
+
+				ClientWeaponFire fire;
+				fire.mode = static_cast<ClientWeaponFire::Mode>( iMode );
+				fire.sequences = ReadSequences( item );
+				fire.flDelay = item.GetFloat( "delay", 0.0f );
+				fire.iMuzzleEvent = item.GetInt( "id", -1 );
+				fire.iEventIndex = item.GetInt( "overrideEventIndex", -1 );
+				fire.iMuzzleOptionAdd = item.GetInt( "muzzleOptionAdd", 0 );
+				fire.bChangesEvent = item.Get( "id" ).IsNumber() || item.Get( "overrideEventIndex" ).IsNumber();
+				ReadConditions( item, context, fire.conditions );
+
+				m_ClientWeaponFires.push_back( std::move( fire ) );
+			}
+			else
+				Warning( "'%s': unknown event type \"%s\"\n", pszFile, type.c_str() );
+		}
+
+		for( const auto& item : ReadList( source.entry, "bodypartEffects" ) )
+		{
+			const std::string type = item.GetString( "type" );
 			const int iBodyPart = item.GetInt( "bodypart", -1 );
 
 			if( iBodyPart < 0 || iBodyPart >= studiomdl::MAX_UVSCROLL_BODYPARTS )
 			{
-				Warning( "'%s': uvScroll bodypart %d is outside 0-%d\n", jsonFile.c_str(), iBodyPart, studiomdl::MAX_UVSCROLL_BODYPARTS - 1 );
+				Warning( "'%s': bodypart %d of a bodypart effect is out of range\n", pszFile, iBodyPart );
 				continue;
 			}
 
-			m_BodyPartUVScroll[ iBodyPart ].iU = item.GetInt( "u", 0 );
-			m_BodyPartUVScroll[ iBodyPart ].iV = item.GetInt( "v", 0 );
-			m_BodyPartUVScrollNotes[ iBodyPart ] = item.GetString( "note" );
-		}
-
-		if( HasBodyPartUVScroll() )
-			Message( "Loaded bodypart UV scroll from '%s'\n", jsonFile.c_str() );
-	}
-
-	//The muzzle events and their flashes come from the mdl (event 5001 + 10 * attachment, the option); the json only
-	//has what client.dll HUD_StudioEvent changes for the weapon id: "muzzleSkipEvents": [ 5001 ] and
-	//"muzzleOptionAdd": 900003 or [ { "when": { ... }, "add": 600002 }, { "add": 200008 } ] (first match).
-	if( root.HasKey( "muzzleSkipEvents" ) && root.Get( "muzzleSkipEvents" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "muzzleSkipEvents" ).AsArray() )
-			m_MuzzleSkipEvents.push_back( item.AsInt() );
-	}
-
-	//"shotSkipEvents": [ { "sequence": 3, "event": 1 } ]: those muzzle events (sequence index or name, event index in that
-	//sequence's list) only flash; they are no shot (no fire sound, no shell, no smoke).
-	if( root.HasKey( "shotSkipEvents" ) && root.Get( "shotSkipEvents" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "shotSkipEvents" ).AsArray() )
-		{
-			if( !item.IsObject() || !item.HasKey( "sequence" ) || !item.HasKey( "event" ) )
-				continue;
-
-			ShotSkipEvent skip;
-			skip.iEvent = item.GetInt( "event", -1 );
-
-			//"sequence": an index, or a name (a label, '*' = any text).
-			skip.sequence = ParseSequenceSpec( item.Get( "sequence" ) );
-
-			m_ShotSkipEvents.push_back( std::move( skip ) );
-		}
-	}
-
-	//"shotSequences": [ "shoot*" ]: sequences (labels, '*' = any text) whose start stands for a shot, for models without
-	//muzzle events.
-	if( root.HasKey( "shotSequences" ) && root.Get( "shotSequences" ).IsArray() )
-	{
-		//An entry is a label pattern, or { "sequence": pattern, "forceDrawMuzzleFlash": true } (default false): the sequence
-		//has no muzzle event of its own, but the game's fire event does flash, so draw the model's first muzzle event's flash.
-		for( const auto& item : root.Get( "shotSequences" ).AsArray() )
-		{
-			if( item.IsObject() )
+			if( type == "uvScroll" )
 			{
-				m_ShotSequences.push_back( item.HasKey( "sequence" ) ? ParseSequenceSpec( item.Get( "sequence" ) ) : SequenceSpec() );
-				m_ShotForceFlash.push_back( item.HasKey( "forceDrawMuzzleFlash" ) && item.Get( "forceDrawMuzzleFlash" ).AsBool() );
-			}
-			else
-			{
-				m_ShotSequences.push_back( ParseSequenceSpec( item ) );
-				m_ShotForceFlash.push_back( false );
-			}
-		}
-	}
+				studiomdl::BodyPartUVScroll speed;
+				speed.iU = item.GetInt( "u", 0 );
+				speed.iV = item.GetInt( "v", 0 );
 
-	//"emptySequences": [ "shoot_empty" ]: the "shoot empty" sequences (fire with an empty clip); the viewer plays the
-	//generic dry-fire sound when one starts.
-	if( root.HasKey( "emptySequences" ) && root.Get( "emptySequences" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "emptySequences" ).AsArray() )
-			m_EmptySequences.push_back( ParseSequenceSpec( item ) );
-	}
-
-	//"variables": { "bparam1": { "note": "...", "default": 1, "values": [ { "value": 1, "label": "silenced" }, 0 ],
-	//"random": [ 0, 1 ], "bySequence": [ { "label": "*unsil*", "value": 0 } ] } }: the inputs of the fire handlers.
-	if( root.HasKey( "variables" ) && root.Get( "variables" ).IsObject() )
-	{
-		for( const auto& [ name, item ] : root.Get( "variables" ).AsObject() )
-		{
-			if( !item.IsObject() )
-				continue;
-
-			ClientVariable variable;
-			variable.name = name;
-			variable.note = item.GetString( "note" );
-
-			if( item.HasKey( "default" ) )
-				variable.defaultValue = ReadClientValue( item.Get( "default" ) );
-
-			if( item.HasKey( "values" ) && item.Get( "values" ).IsArray() )
-			{
-				for( const auto& choice : item.Get( "values" ).AsArray() )
-				{
-					if( choice.IsObject() )
-						variable.values.push_back( { ReadClientValue( choice.Get( "value" ) ), choice.GetString( "label" ) } );
-					else
-						variable.values.push_back( { ReadClientValue( choice ), {} } );
-				}
-			}
-
-			if( item.HasKey( "random" ) && item.Get( "random" ).IsArray() && item.Get( "random" ).AsArray().size() >= 2 )
-			{
-				variable.bRandom = true;
-				variable.iRandomMin = item.Get( "random" ).AsArray()[ 0 ].AsInt();
-				variable.iRandomMax = item.Get( "random" ).AsArray()[ 1 ].AsInt();
-			}
-
-			if( item.HasKey( "bySequence" ) && item.Get( "bySequence" ).IsArray() )
-			{
-				for( const auto& rule : item.Get( "bySequence" ).AsArray() )
-				{
-					if( rule.IsObject() && rule.HasKey( "label" ) && rule.HasKey( "value" ) )
-						variable.bySequence.push_back( { ParseSequenceSpec( rule.Get( "label" ) ), ReadClientValue( rule.Get( "value" ) ) } );
-				}
-			}
-
-			m_ClientVariables.push_back( std::move( variable ) );
-		}
-	}
-
-	//"weaponIds": [ 5, 606 ]: the weapons using this model, the built-in "weaponId" choice. The weapons/*.json records
-	//drawing this model add theirs after the json's (declared here: "when" tests below look the variable up).
-	{
-		std::vector<int> weaponIds;
-
-		if( root.HasKey( "weaponIds" ) && root.Get( "weaponIds" ).IsArray() )
-		{
-			for( const auto& item : root.Get( "weaponIds" ).AsArray() )
-				weaponIds.push_back( item.AsInt() );
-		}
-
-		for( const int iId : GetWeaponDataIds() )
-		{
-			if( std::find( weaponIds.begin(), weaponIds.end(), iId ) == weaponIds.end() )
-				weaponIds.push_back( iId );
-		}
-
-		AddWeaponIdVariable( weaponIds );
-	}
-
-	//"sounds": [ { "event": "usp", "sample": "weapons/usp1.wav", "volume": 1.0, "pitch": [ 94, 109 ],
-	//"when": { "bparam2": { "!=": 0 } } } ]; played at the muzzle events.
-	if( root.HasKey( "sounds" ) && root.Get( "sounds" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "sounds" ).AsArray() )
-		{
-			if( !item.IsObject() )
-				continue;
-
-			ClientSound sound;
-			sound.sample = item.GetString( "sample" );
-
-			if( sound.sample.empty() )
-				continue;
-
-			sound.eventName = item.GetString( "event" );
-			sound.iMuzzleEvent = item.GetInt( "muzzleEvent", 0 );
-			sound.iChannel = item.GetInt( "channel", 0 );
-			sound.flVolume = item.GetFloat( "volume", 1.0f );
-			sound.pitchAdd = item.GetString( "pitchAdd" );
-
-			if( item.HasKey( "pitch" ) && item.Get( "pitch" ).IsArray() && item.Get( "pitch" ).AsArray().size() >= 2 )
-			{
-				const auto& pitch = item.Get( "pitch" ).AsArray();
-				sound.iPitchMin = pitch[ 0 ].AsInt( 100 );
-				sound.iPitchMax = pitch[ 1 ].AsInt( sound.iPitchMin );
-			}
-
-			if( item.HasKey( "when" ) )
-				ReadClientConditions( item.Get( "when" ), m_ClientVariables, jsonFile, "sound '" + sound.sample + "'", sound.conditions );
-
-			m_ClientSounds.push_back( std::move( sound ) );
-		}
-	}
-
-	//"shells": [ { "event": "usp", "model": "models/pshell.mdl", "attachment": 1, "side": [ 1, -1 ], "spin": 5,
-	//"bounce": 1, "velocityScale": 1.25, "upAdd": -50, "when": { ... }, "muzzleEvent": 5021 } ]; at the muzzle events.
-	if( root.HasKey( "shells" ) && root.Get( "shells" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "shells" ).AsArray() )
-		{
-			if( !item.IsObject() )
-				continue;
-
-			ClientShell shell;
-			shell.model = item.GetString( "model" );
-
-			if( shell.model.empty() )
-				continue;
-
-			shell.eventName = item.GetString( "event" );
-			shell.iMuzzleEvent = item.GetInt( "muzzleEvent", 0 );
-			shell.iAttachment = item.GetInt( "attachment", 1 );
-			shell.iBounce = item.GetInt( "bounce", 1 );
-			shell.iSpin = item.GetInt( "spin", 1 );
-			shell.flVelocityScale = item.GetFloat( "velocityScale", 1.0f );
-			shell.flUpAdd = item.GetFloat( "upAdd", 0.0f );
-
-			//"sequence": one number, or [ min, max ] for RandomLong( min, max ) (the tempent's sequence, frame 0).
-			if( item.HasKey( "sequence" ) )
-			{
-				const auto& sequence = item.Get( "sequence" );
-
-				if( sequence.IsString() )
-					shell.sequenceNames.push_back( sequence.AsString() );
-				else if( sequence.IsArray() && !sequence.AsArray().empty() && sequence.AsArray()[ 0 ].IsString() )
-				{
-					for( const auto& name : sequence.AsArray() )
-						shell.sequenceNames.push_back( name.AsString() );
-				}
-				else if( sequence.IsArray() && sequence.AsArray().size() >= 2 )
-				{
-					shell.iSequenceMin = sequence.AsArray()[ 0 ].AsInt();
-					shell.iSequenceMax = sequence.AsArray()[ 1 ].AsInt();
-				}
-				else if( sequence.IsNumber() )
-					shell.iSequenceMin = shell.iSequenceMax = sequence.AsInt();
-
-				if( shell.iSequenceMax < shell.iSequenceMin )
-					std::swap( shell.iSequenceMin, shell.iSequenceMax );
-			}
-
-			//"side": one sign for both hands, or [ cl_righthand 0, other values ].
-			if( item.HasKey( "side" ) )
-			{
-				const auto& side = item.Get( "side" );
-
-				if( side.IsArray() && side.AsArray().size() >= 2 )
-				{
-					shell.flSide[ 0 ] = side.AsArray()[ 0 ].AsFloat( 1.0f );
-					shell.flSide[ 1 ] = side.AsArray()[ 1 ].AsFloat( -1.0f );
-				}
-				else if( side.IsNumber() )
-					shell.flSide[ 0 ] = shell.flSide[ 1 ] = side.AsFloat( 1.0f );
-			}
-
-			//"roll": quarter turn of the right / up axes (1, -1, 0 none), one value for both hands or [ cl_righthand 0, other values ].
-			if( item.HasKey( "roll" ) )
-			{
-				const auto& roll = item.Get( "roll" );
-				const auto sign = []( const int iValue ) { return iValue > 0 ? 1 : ( iValue < 0 ? -1 : 0 ); };
-
-				if( roll.IsArray() && roll.AsArray().size() >= 2 )
-				{
-					shell.iRoll[ 0 ] = sign( roll.AsArray()[ 0 ].AsInt() );
-					shell.iRoll[ 1 ] = sign( roll.AsArray()[ 1 ].AsInt() );
-				}
-				else if( roll.IsNumber() )
-					shell.iRoll[ 0 ] = shell.iRoll[ 1 ] = sign( roll.AsInt( 0 ) );
-			}
-
-			if( item.HasKey( "when" ) )
-				ReadClientConditions( item.Get( "when" ), m_ClientVariables, jsonFile, "shell '" + shell.model + "'", shell.conditions );
-
-			m_ClientShells.push_back( std::move( shell ) );
-		}
-	}
-
-	//"smoke": [ { "event": "m82", "attachment": 0, "obey_cvar": true, "when": { ... }, "muzzleEvent": 5001,
-	//"puffs": [ { "type": 3, "speed": 3, "scale": 0.25, "color": [ 25, 25, 25 ], "framerate": 35, "wind": false } ] } ];
-	//at the muzzle events, like the shells.
-	if( root.HasKey( "smoke" ) && root.Get( "smoke" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "smoke" ).AsArray() )
-		{
-			if( !item.IsObject() || !item.HasKey( "puffs" ) || !item.Get( "puffs" ).IsArray() )
-				continue;
-
-			ClientSmoke smoke;
-			smoke.eventName = item.GetString( "event" );
-			smoke.iMuzzleEvent = item.GetInt( "muzzleEvent", 0 );
-			smoke.iAttachment = item.GetInt( "attachment", 0 );
-			smoke.bObeyCvar = !item.HasKey( "obey_cvar" ) || item.Get( "obey_cvar" ).AsBool( true );
-			smoke.flForward = item.GetFloat( "forward", 0.0f );
-
-			//"randomScale": [ min, max ], drawn once per shot and added to every puff's "scale".
-			if( item.HasKey( "randomScale" ) && item.Get( "randomScale" ).IsArray() && item.Get( "randomScale" ).AsArray().size() >= 2 )
-			{
-				smoke.bRandomScale = true;
-				smoke.flRandomScale[ 0 ] = item.Get( "randomScale" ).AsArray()[ 0 ].AsFloat( 0.0f );
-				smoke.flRandomScale[ 1 ] = item.Get( "randomScale" ).AsArray()[ 1 ].AsFloat( 0.0f );
-			}
-
-			for( const auto& entry : item.Get( "puffs" ).AsArray() )
-			{
-				if( !entry.IsObject() )
-					continue;
-
-				ClientSmokePuff puff;
-				puff.iType = entry.GetInt( "type", 3 );
-				puff.iSpeed = entry.GetInt( "speed", 0 );
-				puff.flScale = entry.GetFloat( "scale", 0.0f );
-				puff.flFrameRate = entry.GetFloat( "framerate", 10.0f );
-				puff.bWind = entry.HasKey( "wind" ) && entry.Get( "wind" ).AsBool( false );
-				puff.flForwardVelocity = entry.GetFloat( "forwardVelocity", 0.0f );
-
-				if( entry.HasKey( "color" ) && entry.Get( "color" ).IsArray() && entry.Get( "color" ).AsArray().size() >= 3 )
-				{
-					const auto& color = entry.Get( "color" ).AsArray();
-
-					for( int i = 0; i < 3; ++i )
-						puff.vecColor[ i ] = color[ i ].AsFloat( 255.0f );
-				}
-
-				smoke.puffs.push_back( puff );
-			}
-
-			if( item.HasKey( "when" ) )
-				ReadClientConditions( item.Get( "when" ), m_ClientVariables, jsonFile, "smoke '" + smoke.eventName + "'", smoke.conditions );
-
-			if( !smoke.puffs.empty() )
-				m_ClientSmokes.push_back( std::move( smoke ) );
-		}
-	}
-
-	//"sequenceEffects": [ { "sequences": [ "red_*" ], "steps": [ { "attach": "sprites/x.spr", "attachment": 0,
-	//"scale": 0.03, "fps": 10, "flags": 9 }, { "remove": "nonPersistent" }, { "loopSound": "weapons/x.wav",
-	//"interval": 2.97 }, { "stopSound": true } ] } ]: run when the view model's sequence changes to a matching one.
-	ReadSequenceEffects( root, jsonFile, DataType::Client, m_ClientVariables, m_SequenceEffects );
-
-	if( root.HasKey( "muzzleOptionAdd" ) )
-	{
-		const auto& value = root.Get( "muzzleOptionAdd" );
-
-		if( value.IsNumber() )
-			m_MuzzleOptionAdds.push_back( { {}, value.AsInt() } );
-		else if( value.IsArray() )
-		{
-			for( const auto& item : value.AsArray() )
-			{
-				if( !item.IsObject() )
-					continue;
-
-				ClientMuzzleOptionAdd add;
-				add.iAdd = item.GetInt( "add", 0 );
+				m_BodyPartUVScrollNotes[ iBodyPart ] = item.GetString( "note" );
 
 				if( item.HasKey( "when" ) )
-					ReadClientConditions( item.Get( "when" ), m_ClientVariables, jsonFile, "muzzleOptionAdd", add.conditions );
-
-				m_MuzzleOptionAdds.push_back( std::move( add ) );
+				{
+					ClientBodyPartScroll scroll;
+					scroll.iBodyPart = iBodyPart;
+					scroll.speed = speed;
+					ReadConditions( item, context, scroll.conditions );
+					m_ClientBodyPartScrolls.push_back( std::move( scroll ) );
+				}
+				else
+					m_BodyPartUVScroll[ iBodyPart ] = speed;
 			}
+			else if( type == "tint" )
+			{
+				float flColor[ 3 ] = { 255, 255, 255 };
+				ReadColor( item.Get( "color" ), flColor );
+
+				ClientBodyPartTint tint;
+				tint.iBodyPart = iBodyPart;
+				tint.color.r = flColor[ 0 ] / 255.0f;
+				tint.color.g = flColor[ 1 ] / 255.0f;
+				tint.color.b = flColor[ 2 ] / 255.0f;
+				tint.flTarget = item.GetFloat( "target", 0.0f );
+				tint.flSpeed = item.GetFloat( "speed", 1.0f );
+				ReadConditions( item, context, tint.conditions );
+				m_ClientBodyPartTints.push_back( std::move( tint ) );
+			}
+			else
+				Warning( "'%s': unknown bodypart effect type \"%s\"\n", pszFile, type.c_str() );
+		}
+
+		ReadEffects( source.entry, context, m_SequenceEffects );
+		modeldata::AddRows( source.entry, source.type, gamePath, m_DataRows );
+	}
+
+	for( const auto& source : sources )
+		ReadViewModelParts( source.entry, source.jsonFile );
+
+	//The attached models' own data.
+	for( const auto& effect : m_SequenceEffects )
+	{
+		for( const auto& step : effect.steps )
+		{
+			if( step.type == ClientEffectStep::Type::AttachModel || step.type == ClientEffectStep::Type::AttachStandalone )
+				LoadAttachedModelConfig( step.path );
 		}
 	}
 
-	if( !root.HasKey( "viewModelParts" ) || !root.Get( "viewModelParts" ).IsArray() )
-		return;
+	UpdateGameIdVariable();
+}
 
-	for( const auto& item : root.Get( "viewModelParts" ).AsArray() )
+void CStudioModelEntity::ReadViewModelParts( const util::JsonValue& entry, const std::string& jsonFile )
+{
+	for( const auto& item : ReadList( entry, "viewModelParts" ) )
 	{
-		if( !item.IsObject() )
-			continue;
-
-		const std::string partName = item.GetString( "model" );
+		const std::string partName = modeldata::ToGamePath( item.GetString( "path" ) );
 
 		if( partName.empty() )
+		{
+			Warning( "'%s': view model part without a \"path\"\n", jsonFile.c_str() );
 			continue;
+		}
 
-		const std::string partFile = ResolveViewModelPartFile( modelFileName, partName );
+		const std::string partFile = ResolveViewModelPartFile( m_pModel->GetFileName(), partName );
 
 		if( partFile.empty() )
 		{
@@ -2413,66 +3041,31 @@ void CStudioModelEntity::LoadClientConfig()
 		part.modelName = partName;
 		part.note = item.GetString( "note" );
 		part.iSlot = item.GetInt( "slot", static_cast<int>( m_ViewModelParts.size() ) );
-		part.bEnabled = item.GetBool( "enabled", true );
 
-		//Part-level fields are the custom state (and the only one in the old format).
-		ParseViewModelPartState( item, pHdr, partFile, part.current );
-		part.current.name.clear();
-		part.current.note.clear();
-
-		if( item.HasKey( "states" ) && item.Get( "states" ).IsArray() )
+		for( const auto& stateItem : ReadList( item, "states" ) )
 		{
-			for( const auto& stateItem : item.Get( "states" ).AsArray() )
-			{
-				if( !stateItem.IsObject() )
-					continue;
+			ViewModelPartState state;
+			ParseViewModelPartState( stateItem, pHdr, partFile, state );
 
-				ViewModelPartState state;
-				ParseViewModelPartState( stateItem, pHdr, partFile, state );
+			if( state.name.empty() )
+				state.name = "State " + std::to_string( part.states.size() );
 
-				if( state.name.empty() )
-					state.name = "State " + std::to_string( part.states.size() );
+			//The first one is the default unless another says so.
+			if( part.states.empty() || stateItem.GetBool( "isDefault", false ) )
+				part.iState = static_cast<int>( part.states.size() );
 
-				part.states.emplace_back( std::move( state ) );
-			}
+			part.states.emplace_back( std::move( state ) );
 		}
 
-		//"state": index or name of the state to start in; without it, the first state unless the part sets a sequence.
-		if( !part.states.empty() )
-		{
-			int iState = item.HasKey( "sequence" ) ? -1 : 0;
-
-			if( item.HasKey( "state" ) )
-			{
-				const auto& stateKey = item.Get( "state" );
-
-				if( stateKey.IsString() )
-				{
-					for( size_t i = 0; i < part.states.size(); ++i )
-					{
-						if( !strcasecmp( part.states[ i ].name.c_str(), stateKey.AsString().c_str() ) )
-						{
-							iState = static_cast<int>( i );
-							break;
-						}
-					}
-				}
-				else
-					iState = stateKey.AsInt( -1 );
-			}
-
-			if( iState >= 0 && static_cast<size_t>( iState ) < part.states.size() )
-			{
-				part.iState = iState;
-				part.current = part.states[ iState ];
-			}
-		}
+		if( part.iState >= 0 )
+			part.current = part.states[ part.iState ];
 
 		part.flStartTime = m_flViewEffectClock;
 
 		Message( "Loaded view model part '%s'\n", partFile.c_str() );
 
 		LoadViewModelPartPaintConfig( part );
+		LoadAttachedModelConfig( part.modelName );
 
 		m_ViewModelParts.emplace_back( std::move( part ) );
 	}
@@ -2516,6 +3109,7 @@ bool CStudioModelEntity::AddViewModelPart( const std::string& modelName )
 
 	LoadViewModelPartPaintConfig( part );
 	RebuildViewModelPartOverrides( part );
+	LoadAttachedModelConfig( part.modelName );
 
 	m_ViewModelParts.emplace_back( std::move( part ) );
 
@@ -2549,7 +3143,13 @@ void CStudioModelEntity::SetViewModelPartState( size_t uiIndex, int iState )
 void CStudioModelEntity::RestartViewModelPart( size_t uiIndex )
 {
 	if( uiIndex < m_ViewModelParts.size() )
-		m_ViewModelParts[ uiIndex ].flStartTime = m_flViewEffectClock;
+	{
+		auto& part = m_ViewModelParts[ uiIndex ];
+
+		part.flStartTime = m_flViewEffectClock;
+		part.iEventSequence = -1;	//Its events and effects start over.
+		part.flEventFrame = -1;
+	}
 }
 float CStudioModelEntity::AdvanceFrame( float dt, const float flMax )
 {
@@ -2744,102 +3344,6 @@ int CStudioModelEntity::SetFrame( const int iFrame )
 	return static_cast<int>( m_flFrame );
 }
 
-const char* CStudioModelEntity::GetDataTypeName( DataType type )
-{
-	switch( type )
-	{
-	case DataType::Hw:	return "hw";
-	case DataType::Mp:	return "mp";
-	default:			return "client";
-	}
-}
-
-bool CStudioModelEntity::CheckDataType( const util::JsonValue& root, DataType expected, const std::string& jsonFile )
-{
-	if( !root.HasKey( "type" ) )
-		return true;
-
-	const std::string type = root.GetString( "type" );
-
-	if( type == GetDataTypeName( expected ) )
-		return true;
-
-	Warning( "'%s': type \"%s\", expected \"%s\"; not used\n", jsonFile.c_str(), type.c_str(), GetDataTypeName( expected ) );
-	return false;
-}
-
-void CStudioModelEntity::LoadServerConfig()
-{
-	//The client data cleared m_SequenceEffects; only this file's state is reset here.
-	m_ServerConfigFile.clear();
-	m_ServerConfigSource.clear();
-
-	if( !m_pModel )
-		return;
-
-	const std::string& modelFileName = m_pModel->GetFileName();
-	const auto modelPath = std::filesystem::u8path( modelFileName );
-	const auto fileName = std::filesystem::u8path( modelPath.stem().u8string() + ".server.json" );
-
-	std::error_code error;
-	std::filesystem::path jsonPath;
-
-	//Same lookup as the client data: next to the model (not for a model opened from the archives), then data/csomv/servers/.
-	if( !filesystem::IsOpenedFromArchives( modelFileName ) )
-	{
-		if( auto local = modelPath.parent_path() / fileName; std::filesystem::is_regular_file( local, error ) )
-			jsonPath = std::move( local );
-	}
-
-	if( jsonPath.empty() )
-	{
-		if( auto shared = filesystem::GetCsomvDataDir() / "servers" / fileName; std::filesystem::is_regular_file( shared, error ) )
-			jsonPath = std::move( shared );
-	}
-
-	if( jsonPath.empty() )
-		return;
-
-	const std::string jsonFile = jsonPath.u8string();
-
-	std::ifstream file( jsonPath, std::ios::in | std::ios::binary );
-
-	if( !file.is_open() )
-		return;
-
-	std::ostringstream content;
-	content << file.rdbuf();
-
-	util::JsonValue root;
-	std::string parseError;
-
-	if( !util::JsonValue::Parse( content.str(), root, &parseError ) )
-	{
-		Warning( "Failed to parse '%s': %s\n", jsonFile.c_str(), parseError.c_str() );
-		return;
-	}
-
-	if( !root.IsObject() )
-	{
-		Warning( "'%s': expected an object\n", jsonFile.c_str() );
-		return;
-	}
-
-	if( !CheckDataType( root, DataType::Mp, jsonFile ) )
-		return;
-
-	m_ServerConfigFile = jsonFile;
-	m_ServerConfigSource = root.GetString( "source" );
-
-	//Merged into the client's list: one lookup per sequence change for both.
-	const size_t uiBefore = m_SequenceEffects.size();
-
-	ReadSequenceEffects( root, jsonFile, DataType::Mp, m_ClientVariables, m_SequenceEffects );
-
-	Message( "Loaded server data from '%s' (%u sequence effects)\n", jsonFile.c_str(),
-		static_cast<unsigned int>( m_SequenceEffects.size() - uiBefore ) );
-}
-
 void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 {
 	//TODO: release old model.
@@ -2847,10 +3351,12 @@ void CStudioModelEntity::SetModel( studiomdl::CStudioModel* pModel )
 
 	m_EnvMapPreviews.clear();
 
-	LoadClientConfig();
-	LoadServerConfig();
-	LoadEngineConfig();
-	AddEngineSkinWeaponIds();
+	m_iEngineSkinModel = -1;
+	m_EngineSkinTextures.clear();
+
+	LoadDataFiles();
+	LoadVariants();
+	LoadModelData();
 
 	LoadWeaponPaintConfig();
 	RebuildTextureOverrides();
@@ -2878,6 +3384,8 @@ void CStudioModelEntity::RestartSequence()
 
 	//The sequence's effects run again, as for a new sequence.
 	m_iEffectSequence = -1;
+	m_PendingSteps.clear();
+	m_iShotSequence = -1;
 }
 
 int CStudioModelEntity::SetSequence( const int iSequence )

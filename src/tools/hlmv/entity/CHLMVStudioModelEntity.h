@@ -27,15 +27,11 @@ public:
 	void PlaySoundEvent( const CAnimEvent& event );
 
 	/**
-	*	Plays the client json's fire sounds for a muzzle event. Which samples play comes from the json alone: each sound's "when" against the "variables" (event args, random rolls, mode) for this shot.
-	*/
-	void PlayFireSounds( int iMuzzleEvent, const std::map<std::string, ClientValue>& values );
-
-	/**
-	*	Stops a sample the client effects started on a channel (the engine's StopSound).
+	*	Stops a sample the effects started on a channel (the engine's StopSound), an empty one = every sound on it.
 	*/
 	virtual void StopClientSample( const std::string& sample, int iChannel ) override;
 	virtual void PlayClientSample( const std::string& sample, float flVolume, int iPitch, int iChannel ) override;
+	virtual float GetClientSampleDuration( const std::string& sample ) override;
 
 	void AnimThink();
 

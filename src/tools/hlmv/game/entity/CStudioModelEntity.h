@@ -16,11 +16,7 @@
 
 #include "CBaseAnimating.h"
 #include "CSOGameTables.h"
-
-namespace util
-{
-class JsonValue;
-}
+#include "ModelData.h"
 
 enum class StudioLoopingMode
 {
@@ -92,6 +88,11 @@ public:
 	*/
 	void RestartSequence();
 
+	/**
+	*	Stops the repeated sounds: they do not play again until a step starts them.
+	*/
+	void StopLoopSounds() { m_Loops.clear(); }
+
 private:
 	studiomdl::CStudioModel* m_pModel = nullptr;
 
@@ -156,17 +157,56 @@ public:
 		std::string name;
 		std::string note;
 		int iSequence = 0;			//!< -1: the main model's sequence and frame.
-		int iBodygroup = 0;
+		int iBodygroup = 0;			//!< -1: the main model's body.
 		int iSkin = 0;				//!< -1: the main model's skin (sfboomerang parts copy it).
 		float flFrame = 0;			//!< Start frame.
 		float flFrameRate = 1.0f;	//!< 0 holds flFrame (alteration ammogun gauge).
 	};
 
+	struct ClientEffectStep;
+
+	/**
+	*	An ejected shell: a studio model tempent (R_TempModel: FTENT_GRAVITY | FTENT_COLLIDEWORLD, + FTENT_ROTATE for a
+	*	sound type). Simulated in the view model's space after its scale (mirrored by cl_righthand), placed at the first draw.
+	*/
+	struct ShellTempEnt
+	{
+		studiomdl::CStudioModel* pModel = nullptr;
+		int iAttachment = 0;
+		bool bPlaced = false;
+		glm::vec3 vecOrigin{ 0 };
+		glm::vec3 vecVelocity{ 0 };
+		glm::vec3 vecAngles{ 0 };		//!< Pitch, yaw, roll in degrees.
+		glm::vec3 vecAVelocity{ 0 };
+		bool bRotate = false;
+		int iBody = 0;
+		int iSequence = 0;
+		int iSkin = 0;					//!< -1: the main model's skin.
+		bool bView = false;				//!< A view effect: stays at the view origin, no gravity, plays its sequence.
+		const ClientEffectStep* pStep = nullptr;	//!< View effect: the step that attached it; its "when" (or its states') shows and hides it.
+		int iState = -1;				//!< Standalone model: the state it is in, -1 = none (hidden).
+		bool bHidden = false;
+		bool bFollowMain = false;		//!< Plays the main model's sequence and frame.
+		float flStartFrame = 0;
+		float flStart = 0;
+		float flFrameRate = 1;
+		float flDie = 0;
+		float flLastFrame = -1;			//!< View effect: the frame its animation events were last dispatched for, -1 = none yet.
+		studiomdl::MuzzleFlash muzzleFlash;	//!< View effect: the flash of its own muzzle events, at its own attachment.
+		bool bMuzzleFlash = false;
+		bool bMuzzleFlashDrawn = false;
+		float flMuzzleFlashEnd = 0;
+		bool bFlashAnimate = false;		//!< The flash is an effect event (#I...): its sprite animates by itself for flFlashLife seconds.
+		bool bFlashLoop = false;
+		float flFlashStart = 0;
+		float flFlashRate = 0;
+		float flFlashLife = 0;
+	};
+
 	/**
 	*	A model drawn together with this one, like the game's view model parts (ISharedDataMgr::ViewModelParts slots,
 	*	or the view entity's own parts fields, e.g. models/v_roboarm_parts.mdl). The game picks them in client code per
-	*	weapon, so the viewer reads them from "viewModelParts" in <model file stem>.client.json next to the model, or
-	*	in data/csomv/clients/ (the configs extracted from client.dll).
+	*	weapon, so the viewer reads them from the model's "viewModelParts" in its client data.
 	*/
 	struct ViewModelPart
 	{
@@ -187,6 +227,14 @@ public:
 		std::vector<WeaponPaint> paints;
 		std::string paintFile;
 		PartTextureOverrides textureOverrides;
+
+		//Run time: the part is an animated model of its own, with its own events and effects. Its muzzle flash and effect
+		//events live in 'flash' (the shell struct holds the same fields), the sprites of its json in 'tempEnts'.
+		ShellTempEnt flash;
+		std::vector<studiomdl::SpriteTempEnt> tempEnts;
+		float flTempEntTime = -1;
+		int iEventSequence = -1;		//!< Sequence the events were last dispatched for, -1 = none (starts over).
+		float flEventFrame = -1;		//!< Frame they were dispatched up to.
 	};
 
 	/**
@@ -216,11 +264,6 @@ public:
 	};
 
 	/**
-	*	One input of the client's fire handlers ("variables" in the client json), e.g. an event_args_t field, a random
-	*	roll or the weapon's mode. Its value for a shot: a new roll if "random", else the value picked in the Misc tab,
-	*	else the first "bySequence" rule whose label pattern matches the current sequence, else "default".
-	*/
-	/**
 	*	A sequence given in the client json: an integer is the sequence's index in the model (sequence names can repeat),
 	*	a string a label pattern ('*' matches any text, case ignored).
 	*/
@@ -234,28 +277,40 @@ public:
 
 	static SequenceSpec ParseSequenceSpec( const util::JsonValue& value );
 	static bool SequenceMatches( const SequenceSpec& spec, int iSequence, const char* pszLabel );
+	static bool MatchesAny( const std::vector<SequenceSpec>& specs, int iSequence, const char* pszLabel );
 
+	/** The label of a sequence of the model, empty if there is none. */
+	const char* GetSequenceLabel( int iSequence ) const;
+
+	/**
+	*	One input of the fire handlers and effects ("variables" of a model's data), e.g. an event_args_t field, a random roll or
+	*	the weapon's mode. Its value: the one picked in the Weapon State tab, else the first "setBySequences" rule for the current
+	*	sequence, else the default. It belongs to the model that declares it: that model's "when" tests look there first, then
+	*	in the main model's. The built-in "gameId" is the weapon picked in the Weapon State tab.
+	*/
 	struct ClientVariable
 	{
 		std::string name;
+		std::string model;		//!< Game path of the attached model or part that declares it, empty = the main model.
 		std::string note;
-		ClientValue defaultValue;
 
 		struct Choice
 		{
 			ClientValue value;
-			std::string label;
+			bool bRandom = false;		//!< RandomLong( iRandomMin, iRandomMax ), rolled once per shot, instead of value.
+			int iRandomMin = 0;
+			int iRandomMax = 0;
+			std::string name;
+
+			std::string ToString() const;
 		};
 
-		std::vector<Choice> values;		//!< Settable values for the Misc tab.
-
-		bool bRandom = false;			//!< RandomLong( iRandomMin, iRandomMax ), rolled once per shot.
-		int iRandomMin = 0;
-		int iRandomMax = 0;
+		std::vector<Choice> values;		//!< Never empty.
+		size_t uiDefault = 0;			//!< Index into values.
 
 		struct SequenceRule
 		{
-			SequenceSpec sequence;		//!< The sequence the rule is for: an index, or a label pattern.
+			std::vector<SequenceSpec> sequences;
 			ClientValue value;
 		};
 
@@ -276,40 +331,41 @@ public:
 	};
 
 	/**
-	*	A fire sound the client plays for the weapon ("sounds" in the client json), played at the model's muzzle events
-	*	when all its "when" conditions hold.
+	*	What the "events" of a model's data have in common: they run at a shot when all their "when" conditions hold.
 	*/
-	struct ClientSound
+	struct ClientEvent
 	{
-		std::string eventName;		//!< The client's fire event name ("usp", "deagled_left").
-		std::string sample;			//!< Sound path relative to the sound directory.
+		std::string eventName;		//!< "name": the client's fire event name ("usp", "deagled_left").
 		std::vector<ClientCondition> conditions;	//!< "when", empty = always.
-		int iMuzzleEvent = 0;		//!< Plays only at this muzzle event (dual weapons: one per gun), 0 = at any.
-		int iChannel = 0;			//!< Engine channel (CHAN_*), "channel", default CHAN_AUTO.
-		float flVolume = 1.0f;
-		int iPitchMin = 100;
-		int iPitchMax = 100;
-		std::string pitchAdd;		//!< "pitchAdd": pitch = iPitchMin + this variable's value instead of a random pitch.
+		int iMuzzleEvent = -1;		//!< "id": only at this mdl event (dual weapons: one per gun), -1 = at any shot.
+		float flDelay = 0;			//!< Seconds after the shot.
 	};
 
 	/**
-	*	A shell the client's fire handler ejects for the local player ("shells" in the client json), at the same muzzle events
-	*	as the sounds: EV_GetDefaultShellInfo (client.dll sub_1814460F0) gives the velocity, the handler replaces the origin
-	*	with a view model attachment and may scale the velocity, EV_EjectBrass (sub_181445FB0) makes the tempent through
-	*	efx R_TempModel (hw.dll sub_18090DD10) and HUD_TempEntUpdate (client.dll) moves it.
+	*	A fire sound the client plays for the weapon.
 	*/
-	struct ClientShell
+	struct ClientSound : ClientEvent
 	{
-		std::string eventName;
-		std::vector<ClientCondition> conditions;	//!< "when", empty = always.
-		int iMuzzleEvent = 0;			//!< Only at this muzzle event, 0 = at any.
-		std::string model;				//!< "models/pshell.mdl".
+		std::vector<std::string> samples;	//!< "path", relative to the sound directory; one of these at random.
+		int iChannel = 0;			//!< Engine channel (CHAN_*).
+		float flVolume = 1.0f;
+		int iPitchMin = 100;
+		int iPitchMax = 100;
+		std::string pitchAddFrom;	//!< Pitch = iPitchMin + this variable's value instead of a random pitch.
+	};
+
+	/**
+	*	A shell the client's fire handler ejects for the local player: EV_GetDefaultShellInfo (client.dll sub_1814460F0) gives
+	*	the velocity, the handler replaces the origin with a view model attachment and may scale the velocity, EV_EjectBrass
+	*	(sub_181445FB0) makes the tempent through efx R_TempModel (hw.dll sub_18090DD10) and HUD_TempEntUpdate (client.dll)
+	*	moves it.
+	*/
+	struct ClientShell : ClientEvent
+	{
+		std::vector<std::string> models;	//!< "path": "models/pshell.mdl"; one of these at random.
 		int iAttachment = 1;			//!< View model attachment the shell starts at.
-		int iBounce = 1;				//!< R_TempModel sound type: 0 = no spin, 1 = shell, 2 = shotgun shell.
-		int iSpin = 1;					//!< EV_EjectBrass multiplies the random angular velocity by this.
-		int iSequenceMin = 0;			//!< The tempent's sequence is RandomLong( min, max ) (the frame stays 0).
-		int iSequenceMax = 0;
-		std::vector<std::string> sequenceNames;	//!< Instead of min / max: one of these sequence names, picked at random.
+		bool bShotgun = false;			//!< "mode" 1: R_TempModel sound type 2 (shotgun shell) instead of 1.
+		float flSpinScale = 1;			//!< EV_EjectBrass multiplies the random angular velocity by this.
 		float flSide[ 2 ] = { 1, -1 };	//!< Sign of the sideways speed along the view's right: cl_righthand 0, other values.
 		int iRoll[ 2 ] = { 0, 0 };		//!< Quarter turn of the view's right / up axes before the velocity: 0 none,
 										//!< 1 right = -up and up = right, -1 right = up and up = -right; cl_righthand 0, other values.
@@ -318,106 +374,142 @@ public:
 	};
 
 	/**
-	*	Gun smoke the client's fire handler makes ("smoke" in the client json), at the same muzzle events as the shells:
-	*	each puff is one call of client.dll sub_180ED95A0 (CS 1.6 EV_HLDM_CreateSmoke) from a view model attachment along
-	*	the view's forward. The handlers make it only while the client command "gunsmoke" has toggled it on
-	*	(byte_182D1E8F8, off at start); "obey_cvar": false would be a call without that test.
+	*	Gun smoke the client's fire handler makes: each puff is one call of client.dll sub_180ED95A0 (CS 1.6
+	*	EV_HLDM_CreateSmoke) from a view model attachment along the view's forward. The handlers make it only while the client
+	*	command "gunsmoke" has toggled it on (byte_182D1E8F8, off at start); "obeyCvar": false is a call without that test.
 	*/
 	struct ClientSmokePuff
 	{
-		int iType = 3;					//!< 0/1 black_smoke1-4 (grows, fades), 2 wall_puff1-4, 3 pistol_smoke1-2, 4 rifle_smoke1-3.
-		int iSpeed = 0;					//!< Along the forward; the game adds RandomLong(0,5) when not 0.
-		float flScale = 0;				//!< The sprite scale is this + RandomFloat(0, this / 2).
+		int iType = 3;					//!< "mode": 0/1 black_smoke1-4 (grows, fades), 2 wall_puff1-4, 3 pistol_smoke1-2, 4 rifle_smoke1-3.
+		int iSpeed = 0;					//!< "forwardSpeed"; the game adds RandomLong(0,5) when not 0.
+		float flScale = 1;				//!< The sprite scale is this + RandomFloat(0, this / 2).
 		glm::vec3 vecColor{ 255.0f };	//!< Render color 0-255.
 		float flFrameRate = 10;			//!< Sprite frames per second; it lives one pass of its frames.
 		bool bWind = false;				//!< Drifts with the shared wind (sub_180EE1770) as it rises.
-		float flForwardVelocity = 0;	//!< "forwardVelocity": the base velocity the handler passes = forward * this (+ the player's).
+		float flForwardVelocity = 0;	//!< The base velocity the handler passes = forward * this (+ the player's).
 	};
 
-	struct ClientSmoke
+	struct ClientSmoke : ClientEvent
 	{
-		std::string eventName;
-		std::vector<ClientCondition> conditions;	//!< "when", empty = always.
-		int iMuzzleEvent = 0;			//!< Only at this muzzle event, 0 = at any.
 		int iAttachment = 0;			//!< View model attachment the puffs start at.
-		bool bObeyCvar = true;			//!< "obey_cvar": only while the viewer's gunsmoke cvar is on.
-		float flForward = 0;			//!< "forward": the puffs start this far along the view's forward from the attachment.
-		bool bRandomScale = false;		//!< "randomScale": [ min, max ] drawn once per shot and added to each puff's scale.
+		bool bObeyCvar = true;			//!< Only while the viewer's gunsmoke cvar is on.
+		float flForward = 0;			//!< The puffs start this far along the view's forward from the attachment.
+		bool bRandomScale = false;		//!< "randomSizeScale": [ min, max ] drawn once per shot and added to each puff's scale.
 		float flRandomScale[ 2 ] = { 0, 0 };
 		std::vector<ClientSmokePuff> puffs;
 	};
 
 	/**
-	*	The game file a data json was read from, its "type" key: "client" (client.dll, clients/<stem>.client.json),
-	*	"hw" (hw.dll, engines/<stem>.engine.json), "mp" (mp.dll, servers/<stem>.server.json).
+	*	A "weaponFire" event. With neither "id" nor "overrideEventIndex" it adds a shot each time its sequence starts (over), for
+	*	models whose fire sequences have no muzzle event (v_mg36xmas, v_chainsawex); else it changes the mdl's muzzle events it
+	*	matches. The first entry that matches wins (a failed "when" is no match).
 	*/
-	enum class DataType
+	struct ClientWeaponFire
 	{
-		Client,
-		Hw,
-		Mp
+		enum class Mode
+		{
+			Normal = 0,		//!< Muzzle flash and shot (sounds, shells, smoke).
+			MuzzleOnly = 1,	//!< An extra flash of a shot, not a shot.
+			NoMuzzle = 2,
+			Empty = 3		//!< The dry-fire sound (an empty clip).
+		};
+
+		std::vector<ClientCondition> conditions;
+		float flDelay = 0;
+		Mode mode = Mode::Normal;
+		std::vector<SequenceSpec> sequences;
+		bool bChangesEvent = false;
+		int iMuzzleEvent = -1;		//!< "id" of the mdl events it changes, -1 = every muzzle event.
+		int iEventIndex = -1;		//!< "overrideEventIndex": the event at this position in the sequence's list instead.
+		int iMuzzleOptionAdd = 0;	//!< What client.dll HUD_StudioEvent adds to the mdl's muzzle option for the weapon id (e.g. 200004).
 	};
 
-	static const char* GetDataTypeName( DataType type );
-
 	/**
-	*	Checks a data json's "type" against the kind it was looked up as. A missing key is accepted (hand-made files);
-	*	another type is a warning and the file is not used.
+	*	Applies data/csomv/engines/<sprite file name>.engine.json to a sprite just loaded: what hw.dll's sprite loader
+	*	changes for that name ("origin"). None found: the sprite stays as its file says.
+	*	@param name Game path of the sprite, e.g. "sprites/flame3.spr": its key in the json's "sprites".
 	*/
-	static bool CheckDataType( const util::JsonValue& root, DataType expected, const std::string& jsonFile );
+	static void ApplySpriteEngineData( const std::string& name, sprite::msprite_t* pSprite );
 
 	/**
-	*	One step of a "sequenceEffects" entry: what a weapon's client code does when the view model's sequence changes.
+	*	One step of an "effects" entry: what a weapon's code does when the view model's sequence changes.
 	*/
 	struct ClientEffectStep
 	{
 		enum class Type
 		{
-			Attach,		//!< ISharedDataMgr +1680 command 0: sprites following attachments (hw.dll sub_180910070, type 2).
+			AttachSprite,	//!< ISharedDataMgr +1680 command 0: sprites following attachments (hw.dll sub_180910070, type 2).
 			AttachModel,	//!< +1680 command 0, type 1: a model at the view origin playing a sequence (sub_180910070 case 1).
-			Remove,		//!< +1680 command 2 (attach effects without flag 0x10) or 1 ("all").
-			LoopSound,	//!< The weapon's idle sound (client.dll sub_180F55D10 + vfuncs +1192 / +1176).
-			StopSound,	//!< Stops the idle sound, or the named samples (the engine's StopSound, e.g. the water pistol's fire).
-			Sound		//!< One sound, picked at random from samples (e.g. the server's shotgun insert sound, mp.dll sub_181958D60).
+			AttachStandalone,	//!< A model at the view origin that runs by itself: the first state whose "when" holds (the mgsm launcher).
+			RemoveSprites,	//!< +1680 command 2 (attach effects without flag 0x10) or 1 (all).
+			Sound,			//!< One sound, picked at random from samples (e.g. the server's shotgun insert sound, mp.dll sub_181958D60).
+			LoopSound,		//!< A sound repeated on a timer: the weapon's idle sound (client.dll sub_180F55D10 + vfuncs +1192 / +1176)...
+			StopSound,		//!< Stops samples on a channel (all of them without samples) and their timers.
+			Spawner			//!< The weapon's think respawning sprites on a timer (CBuffM249, sub_18087B430) until the sequence changes.
 		};
 
-		Type type = Type::Attach;
+		struct SpawnSprite
+		{
+			std::vector<int> attachments;		//!< One of these at random each time.
+			std::vector<int> endAttachments;	//!< The attachment the sprite travels to over its life, empty = it stays.
+			float flScale = 1;
+		};
 
-		std::string sprite;
-		std::string leftHandSprite;		//!< Used instead when cl_righthand is 0.
+		/** A state of a standalone model. */
+		struct ModelState
+		{
+			std::string name;
+			std::vector<ClientCondition> conditions;
+			SequenceSpec sequence;
+			bool bFollowSequence = false;	//!< "sequence" -1: the main model's sequence and frame.
+			int iSkin = 0;					//!< -1: the main model's.
+			int iBody = 0;					//!< -1: the main model's.
+			float flStartFrame = 0;
+			float flFrameRate = 1;
+		};
+
+		Type type = Type::Sound;
+		std::vector<ClientCondition> conditions;	//!< "when": the step runs only if all hold; an attached model shows only while they do.
+		float flDelay = 0;				//!< Seconds after the sequence starts (cancelled if the sequence changes first).
+
+		std::string path;				//!< The sprite or model attached.
+		std::string leftHandPath;		//!< Used instead when cl_righthand is 0.
 		int iAttachment = 0;			//!< Flag 1: this attachment; else attachments 0 to iAttachment - 1.
-		float flScale = 0.1f;
+		float flScale = 1;
 		float flFrameRate = 10;
 		int iFlags = 0;					//!< The game's flags (1 one attachment, 4 keep others, 0x10 persistent, 0x20 once, 0x40 random frame, 0x80 alpha).
-		float flLife = 0;				//!< Seconds, 0 = until removed.
-		int iSequenceMin = 0;			//!< AttachModel: the model's sequence is RandomLong( min, max ).
-		int iSequenceMax = 0;
-		std::vector<std::string> sequenceNames;	//!< Instead of min / max: one of these sequence names, picked at random.
+		float flLife = -1;				//!< Seconds, less than 0 = until removed.
+		SequenceSpec modelSequence;		//!< AttachModel: a label or an index...
+		int iSequenceMin = -1;			//!< ...or RandomLong( min, max ) when not -1.
+		int iSequenceMax = -1;
 		bool bSkipIfLast = false;		//!< Not added when it is the sprite the last such step added (the weapon remembers it until deployed).
+		std::vector<ModelState> states;	//!< AttachStandalone.
 
 		bool bRemoveAll = false;
 
-		std::string sample;
-		float flInterval = 0;			//!< Seconds between plays.
-		bool bRepeat = true;			//!< Plays again every flInterval, else once.
-		bool bContinue = false;			//!< Keeps an idle sound of the same sample that is running instead of restarting it.
-
-		std::vector<ClientCondition> conditions;	//!< "when": the step runs only if all hold (checked when its entry runs).
-
-		std::vector<std::string> samples;	//!< Sound: one of these at random; StopSound: the samples to stop.
-		int iChannel = 0;				//!< Sound / StopSound with samples: engine channel (CHAN_*), "channel", default CHAN_AUTO.
+		std::vector<std::string> samples;	//!< Sound: one of these at random; LoopSound: the one sample; StopSound: the samples to stop.
+		int iChannel = 0;				//!< Engine channel (CHAN_*).
 		float flVolume = 1;
 		int iPitchMin = 100;
 		int iPitchMax = 100;
+		float flInterval = 0;			//!< LoopSound: seconds between plays, <= 0 = the sample's duration at the pitch played.
+		bool bNoCutting = false;		//!< LoopSound: a loop of the same sample and channel that runs is kept instead of restarted.
+
+		//Spawner: every flInterval seconds the next set of sprites is made (the sets alternate), each on its attachment with
+		//one of spawnSprites at random, flFrameRate fps, living flLife seconds. Each grows by RandomFloat( flGrowMin, flGrowMax )
+		//scale units per second and fades out over the last half of its life (hw.dll sub_180910070 type 3, think sub_1809108E0).
+		std::vector<std::vector<SpawnSprite>> spawnSets;
+		std::vector<std::string> spawnSprites;
+		float flGrowMin = 0;
+		float flGrowMax = 0;
 	};
 
 	struct ClientSequenceEffect
 	{
-		std::vector<SequenceSpec> sequencePatterns;	//!< Sequences by index or label pattern.
+		std::vector<SequenceSpec> sequences;	//!< Sequences by index or label pattern.
 		std::vector<ClientEffectStep> steps;
-		bool bEveryLoop = false;	//!< Runs again each time the sequence starts over (the game sends the animation again).
+		bool bEachLoop = false;		//!< Runs again each time the sequence starts over (the game sends the animation again).
 		std::vector<ClientCondition> conditions;	//!< "when": the entry runs only if all hold when its sequence starts.
-		DataType source = DataType::Client;	//!< The json it came from (mp: <stem>.server.json, merged after the client's).
 	};
 
 private:
@@ -426,37 +518,75 @@ private:
 	std::vector<ClientSound> m_ClientSounds;
 	std::vector<ClientVariable> m_ClientVariables;
 
-	/**
-	*	"muzzleOptionAdd" of the client json: what client.dll HUD_StudioEvent adds to the mdl's muzzle option for this
-	*	weapon id (e.g. 900003); the first entry whose "when" holds counts.
-	*/
-	struct ClientMuzzleOptionAdd
-	{
-		std::vector<ClientCondition> conditions;
-		int iAdd = 0;
-	};
-
-	std::vector<ClientMuzzleOptionAdd> m_MuzzleOptionAdds;
-	std::vector<int> m_MuzzleSkipEvents;	//!< "muzzleSkipEvents": muzzle events the client ignores for this weapon id.
-	struct ShotSkipEvent
-	{
-		SequenceSpec sequence;		//!< The sequence: an index, or a label pattern.
-		int iEvent = -1;			//!< The event's index in the sequence's list.
-	};
-
-	std::vector<ShotSkipEvent> m_ShotSkipEvents;	//!< "shotSkipEvents": the muzzle events that are an extra flash of a shot, not a shot.
-	std::vector<SequenceSpec> m_ShotSequences;	//!< "shotSequences": sequences whose start stands for a shot (mdls without muzzle events).
-	std::vector<bool> m_ShotForceFlash;	//!< Parallel to m_ShotSequences: "forceDrawMuzzleFlash" of that entry (default false).
-	bool m_bShotForceFlash = false;	//!< The entry CheckShotSequence last matched has "forceDrawMuzzleFlash".
-	int m_iShotSequence = -1;	//!< Sequence CheckShotSequence last saw.
+	std::vector<ClientWeaponFire> m_ClientWeaponFires;
+	int m_iShotSequence = -1;	//!< Sequence UpdateShots last saw.
 	float m_flShotFrame = 0;
-	std::vector<SequenceSpec> m_EmptySequences;	//!< "emptySequences": the "shoot empty" sequences (labels, '*' = any text).
-	int m_iEmptySequence = -1;	//!< Sequence CheckEmptySequence last saw.
-	float m_flEmptyFrame = 0;
+
+	/** A shot of the weapon: what an mdl muzzle event, or a "weaponFire" entry that adds one, does. */
+	struct Shot
+	{
+		float flDue = 0;
+		ClientWeaponFire::Mode mode = ClientWeaponFire::Mode::Normal;
+		int iEvent = 5001;
+		int iFlashEvent = 0;		//!< 0 = no muzzle flash.
+		std::string flashOptions;
+		int iMuzzleOptionAdd = 0;
+		bool bViewModel = false;
+		int iRightHand = 1;
+		std::map<std::string, ClientValue> values;	//!< The variables' values of this shot, shared by everything it does.
+	};
+
+	/** An event of a shot that waits for its "delay". */
+	struct PendingShotEvent
+	{
+		float flDue = 0;
+		const ClientSound* pSound = nullptr;
+		const ClientShell* pShell = nullptr;
+		const ClientSmoke* pSmoke = nullptr;
+		int iRightHand = 1;
+		std::map<std::string, ClientValue> values;
+	};
+
+	std::vector<Shot> m_PendingShots;
+	std::vector<PendingShotEvent> m_PendingShotEvents;
+
+	void FireShot( const Shot& shot );
+	void PlayFireSound( const ClientSound& sound, const std::map<std::string, ClientValue>& values );
+	void EjectShell( const ClientShell& shell, int iRightHand );
+	void MakeSmoke( const ClientSmoke& smoke );
 
 	std::vector<ClientShell> m_ClientShells;
 	std::vector<ClientSmoke> m_ClientSmokes;
 	std::vector<ClientSequenceEffect> m_SequenceEffects;
+
+	/**
+	*	A "tint" of "bodypartEffects": while its "when" holds, the strength of the bodypart's tint goes to flTarget by flSpeed per
+	*	second (0 = no change, less than 0 = at once); it stays when no entry holds. The colour is lerp(white, color, strength).
+	*/
+	struct ClientBodyPartTint
+	{
+		int iBodyPart = 0;
+		studiomdl::BodyPartTint color;
+		float flTarget = 0;
+		float flSpeed = 1;
+		std::vector<ClientCondition> conditions;
+	};
+
+	/** A "uvScroll" of "bodypartEffects" with a "when": it scrolls the bodypart while that holds. */
+	struct ClientBodyPartScroll
+	{
+		int iBodyPart = 0;
+		studiomdl::BodyPartUVScroll speed;
+		std::vector<ClientCondition> conditions;
+	};
+
+	std::vector<ClientBodyPartTint> m_ClientBodyPartTints;
+	std::vector<ClientBodyPartScroll> m_ClientBodyPartScrolls;
+	std::array<float, studiomdl::MAX_UVSCROLL_BODYPARTS> m_flBodyPartTintAmount{};	//!< Current strength of each bodypart's tint...
+	std::array<studiomdl::BodyPartTint, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartTintColor{};	//!< ...and its full colour.
+	float m_flBodyPartTintTime = -1;
+	std::array<studiomdl::BodyPartTint, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartTintNow{};
+	std::array<studiomdl::BodyPartUVScroll, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartUVScrollNow{};
 
 	//The wind of the smoke callback sub_180EE1770 (client.dll globals: speed dword_1829C22BC / 22C0, direction
 	//dword_18239679C / 686C), shared by all puffs.
@@ -464,32 +594,6 @@ private:
 	int m_iSmokeWindDir[ 2 ] = { 0, 0 };
 	void SmokeThink( studiomdl::SpriteTempEnt& tempEnt, float flFrameTime );
 
-	/**
-	*	An ejected shell: a studio model tempent (R_TempModel: FTENT_GRAVITY | FTENT_COLLIDEWORLD, + FTENT_ROTATE for a
-	*	sound type). Simulated in the view model's space after its scale (mirrored by cl_righthand), placed at the first draw.
-	*/
-	struct ShellTempEnt
-	{
-		studiomdl::CStudioModel* pModel = nullptr;
-		int iAttachment = 0;
-		bool bPlaced = false;
-		glm::vec3 vecOrigin{ 0 };
-		glm::vec3 vecVelocity{ 0 };
-		glm::vec3 vecAngles{ 0 };		//!< Pitch, yaw, roll in degrees.
-		glm::vec3 vecAVelocity{ 0 };
-		bool bRotate = false;
-		int iBody = 0;
-		int iSequence = 0;
-		bool bView = false;				//!< A view effect: stays at the view origin, no gravity, plays its sequence.
-		float flStart = 0;
-		float flFrameRate = 1;
-		float flDie = 0;
-		float flLastFrame = -1;			//!< View effect: the frame its animation events were last dispatched for, -1 = none yet.
-		studiomdl::MuzzleFlash muzzleFlash;	//!< View effect: the flash of its own muzzle events, at its own attachment.
-		bool bMuzzleFlash = false;
-		bool bMuzzleFlashDrawn = false;
-		float flMuzzleFlashEnd = 0;
-	};
 
 	std::vector<ShellTempEnt> m_Shells;
 	float m_flViewEffectClock = 0;	//!< Seconds the weapon's animation has played (speed applied); the attached view models' clock.
@@ -503,19 +607,67 @@ private:
 	std::map<std::string, sprite::msprite_t*> m_EffectSprites;	//!< Attach effect sprites by name, null if not found.
 	int m_iEffectSequence = -1;		//!< Sequence the effects last ran for, -1 = none (the helper's +24).
 	float m_flEffectFrame = 0;		//!< Frame seen by the last effects update, to tell when the sequence starts over.
-	std::vector<int> m_EffectPicks;	//!< The Misc picks seen by the last effects update: a change re-sends the attached models.
+	std::vector<int> m_EffectPicks;	//!< The Weapon State tab picks seen by the last effects update: a change re-sends the attached models.
+
+	/** A step with a "delay", waiting for its time. Dropped when the sequence changes or starts over. */
+	struct PendingEffectStep
+	{
+		const ClientEffectStep* pStep = nullptr;
+		float flDue = 0;
+		int iRightHand = 1;
+	};
+
+	std::vector<PendingEffectStep> m_PendingSteps;
+	int m_iEffectHand = -1;			//!< cl_righthand seen by the last effects update, -1 = none yet.
+
+	bool m_bSpawner = false;			//!< A Spawner step is running (stops when the sequence changes).
+	ClientEffectStep m_Spawner;
+	float m_flSpawnerNext = 0;
+	size_t m_iSpawnerSet = 0;
 	std::string m_LastSkipSprite;	//!< The helper's +20: the sprite the last bSkipIfLast step added.
 
-	//The weapon's idle sound: sample (+392), interval (+424), repeat (+428), played (+429), next play time (+388, < 0 = stopped).
-	std::string m_LoopSample;
-	float m_flLoopInterval = 0;
-	bool m_bLoopRepeat = false;
-	bool m_bLoopPlayed = false;
-	float m_flLoopNext = -1;
-	int m_iLoopChannel = 0;			//!< The idle sound is a local sound (CHAN_AUTO); a loopSound step may name another channel...
-	float m_flLoopVolume = 1;		//!< ...volume...
-	int m_iLoopPitchMin = 100;		//!< ...and pitch range (a new pitch each play).
-	int m_iLoopPitchMax = 100;
+	/**
+	*	A sound repeated on a timer, told apart by its sample and channel; several run at once. (The game's idle sound: sample
+	*	+392, interval +424, next play time +388.)
+	*/
+	struct Loop
+	{
+		std::string sample;
+		int iChannel = 0;
+		float flInterval = 0;
+		float flVolume = 1;
+		int iPitchMin = 100;
+		int iPitchMax = 100;
+		float flNext = 0;
+	};
+
+	std::vector<Loop> m_Loops;
+
+	/**
+	*	The data of an attached model or a view model part (its own <model stem>.client.json / .server.json): its variables join
+	*	this entity's under its name, its effects run for the sequence that model plays.
+	*/
+	struct AttachedModelConfig
+	{
+		std::string model;
+		std::vector<ClientSequenceEffect> effects;
+	};
+
+	std::map<std::string, AttachedModelConfig> m_AttachedConfigs;	//!< By the model name of the step or part; no effects = none.
+
+	void LoadAttachedModelConfig( const std::string& modelName );
+	void RunAttachedModelEffects( const std::string& modelName, int iSequence, int iRightHand, const studiohdr_t* pHdr, bool bStartedOver = false );
+
+	/**
+	*	Shows, hides and switches the attached models by the variables' values now.
+	*/
+	void UpdateAttachedModels( int iRightHand );
+	void RunSequenceEffects( int iRightHand );
+
+	/**
+	*	ClientConditionsHold for a test repeated every frame: variables that are random now are left out.
+	*/
+	bool SteadyConditionsHold( const std::vector<ClientCondition>& conditions, const std::map<std::string, ClientValue>& values ) const;
 
 	studiomdl::CStudioModel* GetShellModel( const std::string& name );
 	sprite::msprite_t* GetEffectSprite( const std::string& name );
@@ -532,6 +684,8 @@ private:
 
 	//Muzzle tempents of the view model option styles 1-4 (the guitar's music notes), moved in Draw.
 	std::vector<studiomdl::SpriteTempEnt> m_SpriteTempEnts;
+	std::vector<studiomdl::SpriteTempEnt>* m_pTempEntTarget = nullptr;	//!< Where the effect steps put their sprites (a part's list while its effects run), null = m_SpriteTempEnts.
+	void UpdateSpriteTempEntList( std::vector<studiomdl::SpriteTempEnt>& list, float flFrameTime, float flTime );
 	float m_flSpriteTempEntTime = -1;	//!< Time of the last update, -1 = none yet.
 	std::vector<studiomdl::SparkParticle> m_Sparks;	//!< Event 5002 spark shower particles.
 	float m_flSparkTime = -1;
@@ -551,16 +705,28 @@ private:
 	std::array<studiomdl::BodyPartUVScroll, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartUVScroll{};
 	std::array<std::string, studiomdl::MAX_UVSCROLL_BODYPARTS> m_BodyPartUVScrollNotes;
 
-	std::string m_ClientConfigFile;		//!< The json the client configs came from, empty if none.
-	std::string m_ClientConfigWeapon;	//!< "weapon" and "source" of that json, for display.
+	util::JsonValue m_ClientData;	//!< The data files of the model (see ModelData.h), null if none.
+	util::JsonValue m_ServerData;
+	util::JsonValue m_EngineData;
+
+	std::string m_ClientConfigFile;		//!< The json of m_ClientData, empty if none.
+	std::string m_ClientConfigWeapon;	//!< The model's "note" and the metadata's of that json, for display.
 	std::string m_ClientConfigSource;
+	std::string m_ServerConfigFile;
+	std::string m_ServerConfigSource;
+
+	std::vector<modeldata::Row> m_DataRows;
+
+	/** Finds and reads the model's client, server and engine json. */
+	void LoadDataFiles();
 
 	/**
-	*	Reads <model file stem>.client.json: the settings the game makes in client.dll code rather than in game data,
-	*	"viewModelParts" and "uvScroll". Looked for next to the model (not for a model opened from the archives), then
-	*	in data/csomv/clients/. None found: no client data.
+	*	Sets the entity up from the client and server data of the model, or of the selected variant; both files' lists are
+	*	combined, the client's entries first.
 	*/
-	void LoadClientConfig();
+	void LoadModelData();
+
+	void ReadViewModelParts( const util::JsonValue& entry, const std::string& jsonFile );
 
 	float GetViewModelPartFrame( const ViewModelPart& part, int& iSequence ) const;
 
@@ -582,20 +748,17 @@ public:
 	*/
 	bool HasBodyPartUVScroll() const;
 
-	const std::vector<ClientSound>& GetClientSounds() const { return m_ClientSounds; }
+	/**
+	*	Runs a muzzle event of the model: its flash and the shot (fire sounds, shell, smoke) it stands for, as the "weaponFire"
+	*	entries change it. The game plays those from the fire event, once per bullet; the viewer uses the mdl's muzzle events.
+	*	@param bFlash Whether a muzzle flash may be drawn.
+	*/
+	void HandleMuzzleEvent( const CAnimEvent& event, bool bFlash, bool bViewModel, int iRightHand );
 
 	/**
-	*	"shotSequences": for models whose fire sequences have no muzzle event (v_mg36xmas, v_chainsawex) the game's fire
-	*	event still plays the sound and ejects the shell, so the start of such a sequence (or its start over) is a shot.
-	*	@return true when the current sequence just started (over) and is one of them.
+	*	Runs the delayed shots that are due and the shots "weaponFire" entries add at the start of a sequence.
 	*/
-	bool CheckShotSequence();
-
-	/**
-	*	@return true when the shotSequences entry CheckShotSequence just matched has "forceDrawMuzzleFlash": the viewer then draws
-	*	the flash of the model's first muzzle event (see FindFirstMuzzleEvent) although the sequence has none of its own.
-	*/
-	bool ShotForcesMuzzleFlash() const { return m_bShotForceFlash; }
+	void UpdateShots( bool bFlash, bool bViewModel, int iRightHand );
 
 	/**
 	*	Finds the first muzzle event (5001...) in the model's sequences (lowest sequence index first).
@@ -603,71 +766,44 @@ public:
 	*/
 	bool FindFirstMuzzleEvent( int& iEvent, const char*& pszOptions ) const;
 
-	/**
-	*	"emptySequences": the view model's "shoot empty" sequences (fire with an empty clip). The viewer plays the generic
-	*	dry-fire sound when one starts (over).
-	*	@return true when the current sequence just started (over) and is one of them.
-	*/
-	bool CheckEmptySequence();
-
-	/**
-	*	Whether a muzzle event stands for a shot (fire sounds, shell, smoke). The game plays those from the fire event,
-	*	once per bullet; the viewer uses the model's muzzle events instead, minus the json's extra flashes
-	*	(shotSkipEvents, by sequence index or name and event index).
-	*/
-	bool IsShotMuzzleEvent( const CAnimEvent& event ) const;
-
 	const std::vector<ClientVariable>& GetClientVariables() const { return m_ClientVariables; }
 
-	const std::vector<ClientShell>& GetClientShells() const { return m_ClientShells; }
-	const std::vector<ClientSequenceEffect>& GetSequenceEffects() const { return m_SequenceEffects; }
-
 	/**
-	*	Ejects the json's shells for a muzzle event whose "when" holds for these values (the shot's, shared with the sounds).
-	*	iRightHand is cl_righthand: the handlers pick the sideways direction by whether it is 0.
+	*	The events and effects of the model, its parts and its attached models, for display.
 	*/
-	void TriggerShells( int iMuzzleEvent, const std::map<std::string, ClientValue>& values, int iRightHand );
-
-	/**
-	*	Makes the json's gun smoke puffs for a muzzle event whose "when" holds for these values (the shot's), unless an
-	*	entry obeys the gunsmoke cvar and it is off.
-	*/
-	void TriggerSmoke( int iMuzzleEvent, const std::map<std::string, ClientValue>& values );
+	const std::vector<modeldata::Row>& GetDataRows() const { return m_DataRows; }
 
 	const std::vector<ClientSmoke>& GetClientSmokes() const { return m_ClientSmokes; }
 
 	/**
-	*	Runs the "sequenceEffects" of the current sequence when it is not the one they last ran for, as the weapons' think
+	*	Runs the "effects" of the current sequence when it is not the one they last ran for, as the weapons' think
 	*	does with the view model's animation.
 	*/
 	void UpdateSequenceEffects( int iRightHand );
 
-	/**
-	*	A repeating sound to play now: the sample (empty = none), volume, pitch and engine channel.
-	*/
-	struct LoopSoundPlay
-	{
-		std::string sample;
-		float flVolume = 1;
-		int iPitch = 100;
-		int iChannel = 0;
-	};
+	void UpdateSpawner( float flTime );
 
 	/**
-	*	The weapon's idle sound think (client.dll sub_180F55C80), or a loopSound step's own channel / volume / pitch (a
-	*	server sound repeated on a timer while a sequence runs): what to play now, if anything.
+	*	Plays the repeated sounds that are due (the weapon's idle sound think, client.dll sub_180F55C80; a server sound repeated
+	*	on a timer).
 	*/
-	LoopSoundPlay UpdateLoopSound( float flTime );
+	void UpdateLoopSounds( float flTime );
 
 	/**
-	*	Stops a sample the client effects started (the game's engine StopSound). The viewer entity plays and stops sounds.
+	*	Stops a sample the effects started (the game's engine StopSound); an empty one = every sound on the channel. The viewer
+	*	entity plays and stops sounds.
 	*/
 	virtual void StopClientSample( const std::string& sample, int iChannel ) {}
 
 	/**
-	*	Plays a sample for a "sound" effect step. The viewer entity plays sounds.
+	*	Plays a sample of an event or effect.
 	*/
 	virtual void PlayClientSample( const std::string& sample, float flVolume, int iPitch, int iChannel ) {}
+
+	/**
+	*	The length of a sample in seconds at pitch 100, 0 if it can't be read.
+	*/
+	virtual float GetClientSampleDuration( const std::string& sample ) { return 0; }
 
 	/**
 	*	Picks a settable value of a variable for the next shots, -1 = automatic (by sequence, else default).
@@ -675,33 +811,16 @@ public:
 	void SetClientVariablePick( size_t uiVariable, int iPicked );
 
 	/**
-	*	Adds the built-in "weaponId" variable (first in the list) from the client json's "weaponIds" when the json declares
-	*	none: one choice per id, labelled from the install's Item.csv, default the first id.
+	*	The ids of the weapons that draw the model itself: the "gameId" sets of the client, server and engine data, then those of
+	*	the weapons/*.json records (hw.dll sub_180B51180) with it as one of their own v, p, w or s models.
 	*/
-	void AddWeaponIdVariable( const std::vector<int>& weaponIds );
-
-	/**
-	*	The InGameIDs of the weapons/*.json records (hw.dll sub_180B51180) that draw this model as one of their own v, p, w
-	*	or s models, lowest first; empty without weapon data.
-	*/
-	std::vector<int> GetWeaponDataIds() const;
-
-	/**
-	*	After the engine data: the weapon ids of this model's skin models (and of the weapon data, for a model without a
-	*	client json) are added to the built-in "weaponId" variable, which is created when there is none, so picking the
-	*	id of a texture skin picks its skin model. A json-declared "weaponId" is left as it is.
-	*/
-	void AddEngineSkinWeaponIds();
+	std::vector<int> GetBaseGameIds() const;
 
 	/**
 	*	The variables' values for one shot (random ones rolled now), by name.
+	*	@param model An attached model or part: its own variables over the main model's; the sequence it plays is for their rules.
 	*/
-	std::map<std::string, ClientValue> EvaluateClientVariables() const;
-
-	/**
-	*	Whether all of the sound's "when" conditions hold for these values (an unknown variable fails).
-	*/
-	static bool ClientSoundMatches( const ClientSound& sound, const std::map<std::string, ClientValue>& values );
+	std::map<std::string, ClientValue> EvaluateClientVariables( const std::string& model = {}, int iSequence = -1, const char* pszLabel = "" ) const;
 
 	/**
 	*	Whether all of these "when" conditions hold for these values (an unknown variable fails; none = true).
@@ -719,11 +838,12 @@ public:
 
 	/**
 	*	Starts the muzzle flash of a muzzle event, as the client's HUD_StudioEvent does with the mdl option: atoi(option),
-	*	+10000 on the view model, + the json's muzzleOptionAdd; the engine call decodes it (units digit = the sprite index,
+	*	+10000 on the view model, + iOptionAdd (a "weaponFire" entry's muzzleOptionAdd); the engine call decodes it (units digit = the sprite index,
 	*	file sprites/muzzleflash<index + 1>.spr, tens digit = scale / 10, hundreds digit 1 = no roll), draws a random
 	*	frame at a random roll. View model styles 1-4 (thousands digit) make a moving tempent instead, e.g. music notes.
 	*/
-	void TriggerMuzzleFlash( int iEvent, const char* pszOptions, bool bViewModel, ShellTempEnt* pShell = nullptr );
+	void TriggerMuzzleFlash( int iEvent, const char* pszOptions, bool bViewModel, ShellTempEnt* pShell = nullptr, int iOptionAdd = 0 );
+	void TriggerShellEffectEvent( int iEvent, const char* pszOptions, ShellTempEnt& shell );
 
 	/**
 	*	The frame of a view effect model's animation now.
@@ -735,6 +855,9 @@ public:
 	*	muzzle and sound events run like the weapon's): the flash comes at their own attachment.
 	*/
 	void DispatchShellEvents();
+
+	/** The view model parts animate as entities of their own: their events (sounds, muzzle flashes, effect events) and the effects of their json. */
+	void DispatchPartEvents( int iRightHand );
 
 	/**
 	*	A sound event (5004 ...) of an attached view model.
@@ -806,15 +929,15 @@ public:
 	};
 
 	/**
-	*	A skin model from the engine data (<model file stem>.engine.json, "skinModels"): hw.dll's table of model names
-	*	without a file of their own, drawn with this model and its textures renamed to <texturePrefix><texture name>
+	*	A variant of the model ("models" entries with a "basePath"): a model name without a file of its own, drawn with this
+	*	model. The engine data lists hw.dll's table of them; its textures are renamed to <texturePrefix><texture name>
 	*	(models/texture/; a texture whose renamed file is missing stays the model's).
 	*/
 	struct EngineSkinModel
 	{
-		std::string model;			//!< Game path of the skin model, e.g. "models/v_19s1usas12.mdl".
+		std::string model;			//!< Game path of the variant, e.g. "models/v_19s1usas12.mdl".
 		std::string texturePrefix;	//!< e.g. "@19s1usas12_"; empty = same textures.
-		std::vector<int> weaponIds;	//!< Item.csv InGameIDs using the skin model, may be empty.
+		std::vector<int> weaponIds;	//!< Item.csv InGameIDs using the variant (a set), may be empty.
 		std::string note;
 		std::string label;			//!< For the UI: model file name, prefix and weapon names (Item.csv).
 	};
@@ -835,26 +958,22 @@ private:
 	int m_iEngineSkinModel = -1;	//!< Applied skin model (index), -1 = none.
 	std::string m_EngineConfigFile;
 	std::string m_EngineConfigSource;
-	bool m_bBuiltInWeaponIdVariable = false;	//!< The "weaponId" variable is AddWeaponIdVariable's.
 
 	/**
-	*	Reads <model file stem>.engine.json: settings made in hw.dll code, next to the model (not for a model opened from
-	*	the archives), then data/csomv/engines/. None found: no engine data.
+	*	Lists the variants: the entries of the engine, client and server data, then the weapon data's run-time skin models.
 	*/
-	void LoadEngineConfig();
+	void LoadVariants();
+
+	/** Game path of the selected variant, empty for the model itself. */
+	std::string GetVariantPath() const;
+
+	/**
+	*	Makes the built-in "gameId" variable (first in the list) for the model or its selected variant: one choice per id, named
+	*	from the install's Item.csv, the first is the default. Removed when there are no ids.
+	*/
+	void UpdateGameIdVariable();
 
 	void ApplyEngineSkinModel();
-
-	std::string m_ServerConfigFile;
-	std::string m_ServerConfigSource;
-
-	/**
-	*	Reads <model file stem>.server.json: what mp.dll's weapon code plays (reload, launcher and timed fire sounds), next
-	*	to the model (not for a model opened from the archives), then data/csomv/servers/. Its "sequenceEffects" have the
-	*	client data's format and are appended to m_SequenceEffects (source DataType::Mp), so both run as one list.
-	*	Call after LoadClientConfig.
-	*/
-	void LoadServerConfig();
 
 public:
 	const std::string& GetServerConfigFile() const { return m_ServerConfigFile; }
@@ -868,14 +987,9 @@ public:
 	int GetEngineSkinModel() const { return m_iEngineSkinModel; }
 
 	/**
-	*	Applies a skin model by index (-1 = none).
+	*	Selects a variant by index (-1 = the model itself): its textures, its weapon ids and the settings it has of its own.
 	*/
 	void SetEngineSkinModel( int iIndex );
-
-	/**
-	*	The skin model a weapon id uses, -1 if none.
-	*/
-	int FindEngineSkinModel( int iWeaponId ) const;
 
 private:
 	std::vector<WeaponPaint> m_WeaponPaints;
@@ -884,7 +998,7 @@ private:
 	int m_iWeaponPaint = 0;		//!< Applied paint id, 0 = none.
 
 	/**
-	*	The weapon id the Misc tab's "Weapon" stands at (picked, else the default), 0 if the client data has none.
+	*	The weapon id the Weapon State tab's "In-game" stands at (picked, else the default), 0 if the data has none.
 	*/
 	int GetSelectedWeaponId() const;
 

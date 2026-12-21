@@ -69,7 +69,9 @@ CSOMV.exe
 data/
   csomv/
     character_hands.json                 character and tattoo hands list (converter output, optional)
-    clients/<model>.client.json          view model parts, bodypart UV scroll (shipped)
+    clients/<model>.client.json          fire sounds, shells, smoke, effects, view model parts (client.dll; shipped)
+    servers/<model>.server.json          weapon sounds the server plays (mp.dll; shipped)
+    engines/<model>.engine.json          model variants: skin models (hw.dll; shipped)
     weaponpaints/<model>.weaponpaint.json  weapon paints (converter output, optional)
   <game path>                            your own game files, e.g. data/materials/common.json
   lstrike/common/<game path>             extracted from common_*.pak / tbl_*.pak, e.g. materials/common.json
@@ -132,14 +134,18 @@ black square without the JSON and `sprites/ef_radiant_v_round.spr`.
 Player models keep most of their sequences in `<model>1.seq`, `<model>2.seq`, ... next to the model. Keep them next to
 the `.mdl`: they are loaded in order until one is missing and added after the model's own sequences.
 
-### Client configs (`data/csomv/clients/`)
+### Client, server and engine data (`data/csomv/clients/`, `servers/`, `engines/`)
 
-Some view model effects are set up by `client.dll` code, not by game data: the view model parts (a second model drawn
-over the view model) and the bodypart UV scroll. The viewer reads them from `<model>.client.json`: next to the model
-first (not for a model opened from the archives), then `data/csomv/clients/`. There is no other fallback; without one
-the model has no client data. All the setups found in the x64 `client.dll` are in
-[bin/data/csomv/clients](bin/data/csomv/clients) (see its [README](bin/data/csomv/clients/README.md) for the format
-and where each comes from). The json is read only: the CSO **View Model Parts** and **Textures** tabs change
+Much of what a weapon plays and shows is set up by the game's code, not by game data: fire sounds, shells, gun smoke, sprites
+and sounds of a sequence, view model parts (a second model drawn over the view model), bodypart UV scroll (`client.dll`),
+reload and launcher sounds (`mp.dll`), and model names drawn with another model (`hw.dll`). The viewer reads them from
+`<model>.client.json`, `.server.json` and `.engine.json`: next to the model first (not for a model opened from the archives),
+then in `data/csomv/`. There is no other fallback. The formats, and where the data comes from, are in the READMEs of
+[clients](bin/data/csomv/clients/README.md), [servers](bin/data/csomv/servers/README.md) and
+[engines](bin/data/csomv/engines/README.md).
+
+The CSO **Weapon State** tab picks the model variant, the weapon id and the state the effects see (mode, ammo...); **Events &
+Effects** lists what the data plays. The json is read only: the CSO **View Model Parts** and **Textures** tabs change
 the parts and the scroll speeds live, without saving; **File > Reload Model** reads the json again. To change a
 setup for good, edit the json (or put a copy next to the model).
 
