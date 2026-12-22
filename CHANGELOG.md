@@ -56,6 +56,7 @@
 * **Sample names with backslashes** in model events (`v_charger5` / `v_bunkerbuster` 5004 `"\weapons\charger5_clipout.wav"`) play: names are normalized to `/` with no leading or repeated separators.
 * **Effect sprites whose spawn attachment does not exist** start at their `X` (follow) attachment (`v_rocketpistol` reload).
 * **Archive browser**: names that are not valid UTF-8 (NAR cp949 names, PAK unpaired surrogates) no longer show empty or garbled.
+* **`.seq` files made for fewer bones than the model**: playing one of their sequences closed the viewer (`v_emotion13.seq` has 75 bones per animation, `v_emotion1.mdl` 77: the `empty` and `buffclass25s5ct_*` emotes). Read with the model's bone count, the headers of the extra bones were animation values that pointed past the loaded data. Each file's run-length data is now checked against the model's bone count; when it doesn't fit, the largest bone count that does is taken, the extra bones get no animation (default pose) and a warning names the file. A file that fits no bone count is skipped like a malformed one.
 
 ### V3.0
 

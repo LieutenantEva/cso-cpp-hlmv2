@@ -1343,6 +1343,250 @@ std::string RelocateSeqFile(const std::vector<byte>& data, const size_t uiBase, 
 }
 
 /**
+*	A .seq file may hold animations made for fewer bones than the model has: v_emotion13.seq stores 75 bone headers per
+*	sequence while v_emotion1.mdl has 77. Read with the model's count, the headers of the extra bones are the start of
+*	the value data and point past the end of the buffer (a crash when such a sequence plays).
+*	This checks every channel's run-length data for the model's bone count. When it does not fit, it finds the largest
+*	bone count whose data fits inside each sequence's own block and rewrites the file with the model's count: the
+*	headers of the extra bones get no data (offset 0, the bone keeps its default pose) and the other offsets are moved
+*	by the inserted bytes. The game files were not checked for how hw.dll handles such a file.
+*	@param data File contents; rewritten when the bone count is fixed.
+*	@param numbones Bones of the model.
+*	@param fileBones Receives the bone count the file was made for (numbones when it fits).
+*	@return Empty string on success, otherwise why the file was rejected.
+*/
+std::string FitSeqFileBones(std::vector<byte>& data, const int numbones, int& fileBones)
+{
+	fileBones = numbones;
+
+	if (data.size() < 8 || numbones <= 0)
+	{
+		return {};	//RelocateSeqFile reports it.
+	}
+
+	int numseq, seqindex;
+	memcpy(&numseq, data.data(), sizeof(int));
+	memcpy(&seqindex, data.data() + sizeof(int), sizeof(int));
+
+	if (numseq <= 0 || seqindex < 8 || static_cast<size_t>(seqindex) + static_cast<size_t>(numseq) * sizeof(mstudioseqdesc_t) != data.size())
+	{
+		return {};	//RelocateSeqFile reports it.
+	}
+
+	std::vector<mstudioseqdesc_t> sequences(static_cast<size_t>(numseq));
+	memcpy(sequences.data(), data.data() + seqindex, sequences.size() * sizeof(mstudioseqdesc_t));
+
+	//Animation block of each sequence, laid out as in RelocateSeqFile.
+	struct Block
+	{
+		int64_t start, end;
+	};
+
+	std::vector<Block> blocks(sequences.size());
+	int64_t pos = 8;
+
+	for (const auto& seq : sequences)
+	{
+		if (seq.numevents < 0 || seq.numpivots < 0 || seq.numblends < 0)
+		{
+			return {};	//RelocateSeqFile reports it.
+		}
+
+		pos += static_cast<int64_t>(seq.numevents) * sizeof(mstudioevent_t) + static_cast<int64_t>(seq.numpivots) * sizeof(mstudiopivot_t);
+	}
+
+	for (size_t i = 0; i < sequences.size(); ++i)
+	{
+		blocks[i].start = pos;
+		pos = i + 1 < sequences.size() ? pos + (static_cast<int64_t>(sequences[i + 1].animindex) - sequences[i].animindex) : seqindex;
+		blocks[i].end = pos;
+
+		if (blocks[i].end < blocks[i].start || blocks[i].end > seqindex)
+		{
+			return {};	//RelocateSeqFile reports it.
+		}
+	}
+
+	const auto ReadOffset = [&](const int64_t header, const bool bWide, const int channel) -> int64_t
+	{
+		if (bWide)
+		{
+			uint32_t offset;
+			memcpy(&offset, data.data() + header + channel * sizeof(uint32_t), sizeof(offset));
+			return offset;
+		}
+
+		uint16_t offset;
+		memcpy(&offset, data.data() + header + channel * sizeof(uint16_t), sizeof(offset));
+		return offset;
+	};
+
+	//True when every channel of every sequence, read with this bone count, stays inside its block.
+	const auto Fits = [&](const int bones) -> bool
+	{
+		for (size_t i = 0; i < sequences.size(); ++i)
+		{
+			const auto& seq = sequences[i];
+			const auto& block = blocks[i];
+			const int stride = StudioAnimStride(seq);
+			const bool bWide = stride != 1;
+			const int64_t headerSize = static_cast<int64_t>(stride) * sizeof(mstudioanim_t);
+
+			const int64_t valuesStart = block.start + static_cast<int64_t>(seq.numblends) * bones * headerSize;
+
+			if (valuesStart > block.end)
+			{
+				return false;
+			}
+
+			for (int blend = 0; blend < seq.numblends; ++blend)
+			{
+				for (int bone = 0; bone < bones; ++bone)
+				{
+					const int64_t header = block.start + (static_cast<int64_t>(blend) * bones + bone) * headerSize;
+
+					for (int channel = 0; channel < 6; ++channel)
+					{
+						const int64_t offset = ReadOffset(header, bWide, channel);
+
+						if (offset == 0)
+						{
+							continue;
+						}
+
+						//Walk the runs (mstudioanimvalue_t: valid, total, then valid values) up to the last frame.
+						int64_t p = header + offset;
+						int frame = 0;
+
+						while (true)
+						{
+							//The values follow all headers of the sequence.
+							if (p < valuesStart || p + 2 > block.end)
+							{
+								return false;
+							}
+
+							const int valid = data[static_cast<size_t>(p)];
+							const int total = data[static_cast<size_t>(p) + 1];
+
+							if (total == 0 || p + 2 * (valid + 1) > block.end)
+							{
+								return false;
+							}
+
+							if (frame + total >= seq.numframes)
+							{
+								break;
+							}
+
+							frame += total;
+							p += 2 * (valid + 1);
+						}
+					}
+				}
+			}
+		}
+
+		return true;
+	};
+
+	if (Fits(numbones))
+	{
+		return {};
+	}
+
+	int bones = numbones - 1;
+
+	while (bones > 0 && !Fits(bones))
+	{
+		--bones;
+	}
+
+	if (bones <= 0)
+	{
+		return "the animation data does not fit the model's " + std::to_string(numbones) + " bones (nor fewer)";
+	}
+
+	fileBones = bones;
+
+	//Rebuild: the bytes before the first block, then each block with numbones headers per blend, then the records.
+	std::vector<byte> rebuilt(data.begin(), data.begin() + static_cast<ptrdiff_t>(blocks.front().start));
+	std::vector<int> newAnimIndex(sequences.size());
+
+	for (size_t i = 0; i < sequences.size(); ++i)
+	{
+		const auto& seq = sequences[i];
+		const auto& block = blocks[i];
+		const int stride = StudioAnimStride(seq);
+		const bool bWide = stride != 1;
+		const int64_t headerSize = static_cast<int64_t>(stride) * sizeof(mstudioanim_t);
+		const int64_t oldHeaders = static_cast<int64_t>(seq.numblends) * bones * headerSize;
+		const int64_t newHeaders = static_cast<int64_t>(seq.numblends) * numbones * headerSize;
+		const int64_t newStart = static_cast<int64_t>(rebuilt.size());
+
+		newAnimIndex[i] = static_cast<int>(sequences[i].animindex + (newStart - block.start));
+
+		rebuilt.resize(static_cast<size_t>(newStart + newHeaders), 0);
+
+		for (int blend = 0; blend < seq.numblends; ++blend)
+		{
+			for (int bone = 0; bone < bones; ++bone)
+			{
+				const int64_t oldHeader = block.start + (static_cast<int64_t>(blend) * bones + bone) * headerSize;
+				const int64_t newHeader = newStart + (static_cast<int64_t>(blend) * numbones + bone) * headerSize;
+
+				for (int channel = 0; channel < 6; ++channel)
+				{
+					const int64_t offset = ReadOffset(oldHeader, bWide, channel);
+					int64_t newOffset = 0;
+
+					if (offset != 0)
+					{
+						//The values follow all headers; they move with the end of the header area.
+						const int64_t target = oldHeader + offset - (block.start + oldHeaders);
+						newOffset = newStart + newHeaders + target - newHeader;
+					}
+
+					if (bWide)
+					{
+						const auto value = static_cast<uint32_t>(newOffset);
+						memcpy(rebuilt.data() + newHeader + channel * sizeof(uint32_t), &value, sizeof(value));
+					}
+					else
+					{
+						if (newOffset > std::numeric_limits<uint16_t>::max())
+						{
+							return "the animation data is for " + std::to_string(bones) + " bones and does not fit 16 bit offsets with "
+								+ std::to_string(numbones);
+						}
+
+						const auto value = static_cast<uint16_t>(newOffset);
+						memcpy(rebuilt.data() + newHeader + channel * sizeof(uint16_t), &value, sizeof(value));
+					}
+				}
+			}
+		}
+
+		rebuilt.insert(rebuilt.end(), data.begin() + static_cast<ptrdiff_t>(block.start + oldHeaders), data.begin() + static_cast<ptrdiff_t>(block.end));
+	}
+
+	//RelocateSeqFile sizes each block by the animindex difference of the next record; keep them in step.
+	for (size_t i = 0; i < sequences.size(); ++i)
+	{
+		sequences[i].animindex = newAnimIndex[i];
+	}
+
+	const int newSeqIndex = static_cast<int>(rebuilt.size());
+	rebuilt.resize(rebuilt.size() + sequences.size() * sizeof(mstudioseqdesc_t));
+	memcpy(rebuilt.data() + newSeqIndex, sequences.data(), sequences.size() * sizeof(mstudioseqdesc_t));
+	memcpy(rebuilt.data() + sizeof(int), &newSeqIndex, sizeof(int));
+
+	data = std::move(rebuilt);
+
+	return {};
+}
+
+/**
 *	CSO keeps the animations of player models in extra files next to the model: "<model>1.seq", "<model>2.seq", ...
 *	hw.dll's Mod_LoadModel (0x180936AD0) opens them in order until one is missing and merges them into the header.
 *	The merged buffer here is: the whole model file, then the data of each .seq file, then every sequence record.
@@ -1379,7 +1623,19 @@ void MergeSeqFiles(studio_ptr<studiohdr_t>& header, const std::filesystem::path&
 		//Each file starts 4 byte aligned so its events and pivots are too (version 2026 validation requires it).
 		file.uiOffset = Align4(uiLength);
 
-		const auto error = RelocateSeqFile(file.data, file.uiOffset, header->numbones, file.sequences);
+		int fileBones = header->numbones;
+		auto error = FitSeqFileBones(file.data, header->numbones, fileBones);
+
+		if (error.empty() && fileBones != header->numbones)
+		{
+			Warning("%s: the animations are for %d bones, the model has %d; the other bones keep their default pose\n",
+				fileName.u8string().c_str(), fileBones, header->numbones);
+		}
+
+		if (error.empty())
+		{
+			error = RelocateSeqFile(file.data, file.uiOffset, header->numbones, file.sequences);
+		}
 
 		if (!error.empty())
 		{
