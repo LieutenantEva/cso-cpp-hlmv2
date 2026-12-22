@@ -28,7 +28,8 @@ the packet: u16 count, then per weapon u16 weapon item number, u16 n, n x u16 pa
 
 The **Weapon Paint** tab leaves out a paint that any row lists for a weapon whose row does not list it; a paint no row
 lists stays for every weapon whose model has its textures. Without this file the game's `WeaponPaint_ItemID.csv` is
-used the same way.
+used the same way. **Ignore item id mapping** (next to **Reload**) shows the left-out paints too, for weapons newer than
+the capture.
 
 The shipped capture lists 237 weapons and 105 paints. Weapons newer than the capture (for example vsk94w 760) have no
 row, so they lose the listed paints until the file is replaced by a newer capture.
