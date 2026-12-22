@@ -25,7 +25,7 @@ namespace filesystem
 *	A model opened from the game archives (extracted to the archive cache) takes its files from the archives only (step 4).
 *
 *	The viewer's data folder is never the install's Data folder (NARs, Data/Packer PAKs): that one is read only through
-*	the archives. The viewer's own json lives in data/csomv/ (character_hands.json, clients/, weaponpaints/).
+*	the archives. The viewer's own json lives in data/csomv/ (engine_*.json, clients/, servers/, engines/, weaponpaints/).
 */
 
 /**

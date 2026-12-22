@@ -16,13 +16,13 @@ class GameArchives;
 
 /**
 *	The game's tables, each file read from the viewer's data/<path>, data/<archive root>/<path>, then the archives of
-*	the mounted install (the same data tools/gen_skin_configs.py writes as json).
+*	the mounted install (tools/gen_skin_configs.py writes the weapon paint table as json).
 */
 namespace cso
 {
 /**
-*	A record of the hand texture table (hw.dll off_18175B0F0): the model texture it replaces, the file suffix in
-*	gfx/tattoo, the texture height that selects the coordinate size, that size, and an offset.
+*	A record of the hand texture table (hw.dll build 10977 off_18175B0F0, 40 byte records): the model texture it replaces,
+*	the file suffix in gfx/tattoo, the texture height that selects the coordinate size, that size, and an offset.
 */
 struct HandTextureType
 {
@@ -54,18 +54,34 @@ struct CharacterHandsTable
 };
 
 /**
-*	The 5 records of hw.dll's hand texture table.
+*	hw.dll's hand texture table and where it came from.
 */
-const std::vector<HandTextureType>& GetHandTextureTypes();
+struct HandTextureTable
+{
+	std::vector<HandTextureType> types;
+	std::string source;		//!< Where the records came from, for the log.
+	std::string warning;	//!< What went wrong (scan failed, bad file), empty if nothing.
+};
 
 /**
-*	Builds the character hands table from the game's files, like gen_skin_configs.py:
+*	Reads the hand texture table from hw.dll with the layout of data/csomv/engine_handtextures.json (layout:
+*	engines/README.md), else takes the file's "fallback" records. Without a usable data file the table is empty (no
+*	character hands). tools/scan_hw_dll.py --hands does the same scan.
+*	@param jsonFileName The data file.
+*	@param hwDllFileName The mounted install's Bin/hw.dll, read only (never opened for writing); empty or missing: the
+*	fallback records.
+*/
+HandTextureTable LoadHandTextureTable( const std::string& jsonFileName, const std::string& hwDllFileName );
+
+/**
+*	Builds the character hands table from the game's files:
 *	gfx/tattoo/tattoo.cso (TEA; plain gfx/tattoo/tattoo.csv if missing) for the characters and tattoos,
 *	resource/Item.csv and resource/cso_<language>.txt (the install's locale) for their names and titles,
 *	and the archive index for the gfx/tattoo/<resource>_<type>.tga/.dds files that exist.
+*	@param types The hand texture records (LoadHandTextureTable), copied to the table.
 *	@return Whether the tattoo table was found and had any row.
 */
-bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHandsTable& table );
+bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, const std::vector<HandTextureType>& types, CharacterHandsTable& table );
 
 /**
 *	One texture of a weapon paint: the model texture index and the image that replaces it.

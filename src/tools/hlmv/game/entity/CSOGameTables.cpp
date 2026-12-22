@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -419,20 +420,6 @@ struct ItemNames
 };
 }
 
-const std::vector<HandTextureType>& GetHandTextureTypes()
-{
-	static const std::vector<HandTextureType> TYPES =
-	{
-		{ "MaleLong", "MaleLong.tga", "cso_highq_hand__long_512.bmp", 502, 512, 512, 3, 4 },
-		{ "MaleShort", "MaleShort.tga", "cso_highq_hand_512.bmp", 505, 512, 512, 2, 1 },
-		{ "FemaleLong", "FemaleLong.tga", "cso_girl_hand_long.bmp", 505, 512, 512, 4, 3 },
-		{ "FemaleShort", "FemaleShort.tga", "cso_girl_hand.bmp", 506, 512, 512, 2, 1 },
-		{ "MaleOrg", "MaleOrg.tga", "hand.bmp", 252, 256, 256, 0, 2 },
-	};
-
-	return TYPES;
-}
-
 void DecryptTable( std::vector<std::uint8_t>& data )
 {
 	for( std::size_t block = 0; block + 8 <= data.size(); block += 8 )
@@ -561,7 +548,7 @@ std::string DecodeGameText( const std::uint8_t* pData, std::size_t uiSize )
 	return Cp949ToUtf8( reinterpret_cast<const char*>( pData ), uiSize );
 }
 
-bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHandsTable& table )
+bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, const std::vector<HandTextureType>& types, CharacterHandsTable& table )
 {
 	table = {};
 
@@ -575,8 +562,6 @@ bool LoadCharacterHandsTable( const csoarc::GameArchives& archives, CharacterHan
 	const auto tattooRows = ParseCsv( DecodeGameText( data.data(), data.size() ) );
 
 	//Which gfx/tattoo/<resource>_<type>.tga/.dds exist.
-	const auto& types = GetHandTextureTypes();
-
 	std::unordered_map<std::string, std::unordered_set<std::string>> tattooFiles;
 
 	archives.ForEachEntry( [ & ]( const csoarc::FoundFile& file )
@@ -937,6 +922,15 @@ public:
 		const unsigned int uiCount = U16( uiPe + 6 );
 		const std::size_t uiFirst = uiPe + 24 + U16( uiPe + 20 );
 
+		//Optional header: PE32+ keeps an 8-byte ImageBase at +24, PE32 a 4-byte one at +28.
+		if( uiPe + 24 + 32 <= data.size() )
+		{
+			if( U16( uiPe + 24 ) == 0x20B )
+				std::memcpy( &m_uiImageBase, &data[ uiPe + 24 + 24 ], 8 );
+			else if( U16( uiPe + 24 ) == 0x10B )
+				m_uiImageBase = U32( uiPe + 24 + 28 );
+		}
+
 		for( unsigned int i = 0; i < uiCount; ++i )
 		{
 			const std::size_t uiSection = uiFirst + i * 40;
@@ -958,6 +952,9 @@ public:
 	}
 
 	bool IsValid() const { return !m_Sections.empty(); }
+
+	//!< The preferred load address of the optional header: absolute pointers in the image's data are relative to it.
+	std::uint64_t ImageBase() const { return m_uiImageBase; }
 
 	//!< File offset of an RVA with at least uiSize bytes behind it in the same section, else -1.
 	std::int64_t ToOffset( const std::int64_t iRva, const std::size_t uiSize ) const
@@ -1017,6 +1014,7 @@ public:
 private:
 	const std::vector<std::uint8_t>& m_Data;
 	std::vector<Section> m_Sections;
+	std::uint64_t m_uiImageBase = 0;
 };
 
 /**
@@ -1324,6 +1322,172 @@ bool ScanHwWeaponIds( const std::vector<std::uint8_t>& data, const std::string& 
 	error = "no signature matched once";
 	return false;
 }
+
+/**
+*	The engine_handtextures.json "layout": the size of a record and the byte offsets of its fields (8-byte pointers to the
+*	file and texture names, 4-byte ints for the rest).
+*/
+struct HandRecordLayout
+{
+	int iRecordSize = -1;
+	int iFile = -1;
+	int iTexture = -1;
+	int iMatchHeight = -1;
+	int iWidth = -1;
+	int iHeight = -1;
+	int iOffsetX = -1;
+	int iOffsetY = -1;
+
+	bool IsValid() const
+	{
+		const auto pointer = [ this ]( const int iField ) { return iField >= 0 && iField + 8 <= iRecordSize; };
+		const auto integer = [ this ]( const int iField ) { return iField >= 0 && iField + 4 <= iRecordSize; };
+
+		return iRecordSize > 0 && pointer( iFile ) && pointer( iTexture ) && integer( iMatchHeight ) && integer( iWidth )
+			&& integer( iHeight ) && integer( iOffsetX ) && integer( iOffsetY );
+	}
+};
+
+/**
+*	The printable, NUL terminated string a pointer (virtual address) of the image points at, at most 128 characters.
+*/
+bool ReadImageString( const PeImage& image, const std::uint64_t uiAddress, std::string& text )
+{
+	if( uiAddress <= image.ImageBase() || uiAddress - image.ImageBase() > 0x7FFFFFFFu )
+		return false;
+
+	const std::int64_t iOffset = image.ToOffset( static_cast<std::int64_t>( uiAddress - image.ImageBase() ), 1 );
+
+	if( iOffset < 0 )
+		return false;
+
+	const auto& data = image.Data();
+	text.clear();
+
+	for( std::size_t i = static_cast<std::size_t>( iOffset ); i < data.size() && text.size() <= 128; ++i )
+	{
+		if( data[ i ] == 0 )
+			return !text.empty();
+
+		if( data[ i ] < 0x20 || data[ i ] > 0x7E )
+			return false;
+
+		text.push_back( static_cast<char>( data[ i ] ) );
+	}
+
+	return false;
+}
+
+/**
+*	The hand texture record at an RVA, if it looks like one: a "*.tga" file name, a texture name and sizes in range.
+*/
+bool ReadHandRecord( const PeImage& image, const std::int64_t iRva, const HandRecordLayout& layout, HandTextureType& type )
+{
+	const std::int64_t iOffset = image.ToOffset( iRva, static_cast<std::size_t>( layout.iRecordSize ) );
+
+	if( iRva < 0 || iOffset < 0 )
+		return false;
+
+	const auto pointer = [ & ]( const int iField )
+	{
+		std::uint64_t uiValue;
+		std::memcpy( &uiValue, &image.Data()[ static_cast<std::size_t>( iOffset + iField ) ], 8 );
+		return uiValue;
+	};
+
+	const auto integer = [ & ]( const int iField ) { return image.I32( static_cast<std::size_t>( iOffset + iField ) ); };
+
+	HandTextureType record;
+
+	if( !ReadImageString( image, pointer( layout.iFile ), record.file ) || !ReadImageString( image, pointer( layout.iTexture ), record.texture ) )
+		return false;
+
+	if( record.file.size() <= 4 || ToLower( record.file.substr( record.file.size() - 4 ) ) != ".tga" )
+		return false;
+
+	record.type = record.file.substr( 0, record.file.size() - 4 );
+	record.iMatchHeight = integer( layout.iMatchHeight );
+	record.iWidth = integer( layout.iWidth );
+	record.iHeight = integer( layout.iHeight );
+	record.iOffsetX = integer( layout.iOffsetX );
+	record.iOffsetY = integer( layout.iOffsetY );
+
+	const auto size = []( const int iValue ) { return iValue > 0 && iValue <= 16384; };
+	const auto offset = []( const int iValue ) { return iValue >= -4096 && iValue <= 4096; };
+
+	if( !size( record.iMatchHeight ) || !size( record.iWidth ) || !size( record.iHeight ) || !offset( record.iOffsetX ) || !offset( record.iOffsetY ) )
+		return false;
+
+	type = std::move( record );
+	return true;
+}
+
+/**
+*	Finds hw.dll's hand texture table: the one record whose file name pointer points at the anchor string ("MaleLong.tga"),
+*	then the records before and after it while they look like records (at most 64).
+*/
+bool ScanHwHandTextures( const std::vector<std::uint8_t>& data, const std::string& anchor, const HandRecordLayout& layout,
+	std::vector<HandTextureType>& types, std::int64_t& iTableRva, std::string& error )
+{
+	const PeImage image( data );
+
+	if( !image.IsValid() || image.ImageBase() == 0 )
+	{
+		error = "not a PE file";
+		return false;
+	}
+
+	std::vector<std::int64_t> records;
+	const std::string needle = anchor + '\0';
+
+	for( auto it = data.begin(); ( it = std::search( it, data.end(), needle.begin(), needle.end() ) ) != data.end(); ++it )
+	{
+		if( it != data.begin() && *( it - 1 ) != 0 )
+			continue;
+
+		const std::int64_t iStringRva = image.ToRva( static_cast<std::size_t>( it - data.begin() ) );
+
+		if( iStringRva < 0 )
+			continue;
+
+		const std::uint64_t uiAddress = image.ImageBase() + static_cast<std::uint64_t>( iStringRva );
+		std::uint8_t pointer[ 8 ];
+		std::memcpy( pointer, &uiAddress, 8 );
+
+		for( auto ref = data.begin(); ( ref = std::search( ref, data.end(), pointer, pointer + 8 ) ) != data.end(); ++ref )
+		{
+			const std::int64_t iRva = image.ToRva( static_cast<std::size_t>( ref - data.begin() ) ) - layout.iFile;
+			HandTextureType type;
+
+			if( iRva >= 0 && ( iRva + layout.iFile ) % 8 == 0 && ReadHandRecord( image, iRva, layout, type )
+				&& std::find( records.begin(), records.end(), iRva ) == records.end() )
+			{
+				records.push_back( iRva );
+			}
+		}
+	}
+
+	if( records.size() != 1 )
+	{
+		error = records.empty() ? "no record names \"" + anchor + "\"" : std::to_string( records.size() ) + " records name \"" + anchor + "\"";
+		return false;
+	}
+
+	const int MAX_RECORDS = 64;
+	HandTextureType type;
+	std::int64_t iFirst = records.front();
+
+	for( int i = 0; i < MAX_RECORDS && ReadHandRecord( image, iFirst - layout.iRecordSize, layout, type ); ++i )
+		iFirst -= layout.iRecordSize;
+
+	types.clear();
+
+	for( std::int64_t iRva = iFirst; static_cast<int>( types.size() ) < MAX_RECORDS && ReadHandRecord( image, iRva, layout, type ); iRva += layout.iRecordSize )
+		types.push_back( type );
+
+	iTableRva = iFirst;
+	return true;
+}
 }
 
 bool WeaponIdFilter::IsEnabled( const int iInGameId ) const
@@ -1447,6 +1611,117 @@ WeaponIdFilter LoadWeaponIdFilter( const std::string& jsonFileName, const std::s
 	}
 
 	return filter;
+}
+
+HandTextureTable LoadHandTextureTable( const std::string& jsonFileName, const std::string& hwDllFileName )
+{
+	HandTextureTable table;
+	table.source = "none (no usable " + jsonFileName + ")";
+
+	std::vector<std::uint8_t> bytes;
+
+	if( !ReadWholeFile( jsonFileName, bytes ) )
+	{
+		table.warning = "'" + jsonFileName + "' not found: no hand texture records, character hands are not drawn";
+		return table;
+	}
+
+	util::JsonValue root;
+
+	if( !util::JsonValue::Parse( std::string( bytes.begin(), bytes.end() ), root ) || !root.IsObject() )
+	{
+		table.warning = "'" + jsonFileName + "': not valid json, character hands are not drawn";
+		return table;
+	}
+
+	const auto& metadata = root.Get( "metadata" );
+
+	if( metadata.GetInt( "version", 0 ) != 1 || metadata.GetString( "type" ) != "hw" )
+	{
+		table.warning = "'" + jsonFileName + "': metadata version 1, type \"hw\" expected, the file is not used";
+		return table;
+	}
+
+	HandRecordLayout layout;
+	const auto& layoutJson = root.Get( "layout" );
+	layout.iRecordSize = layoutJson.GetInt( "recordSize", -1 );
+	layout.iFile = layoutJson.GetInt( "file", -1 );
+	layout.iTexture = layoutJson.GetInt( "texture", -1 );
+	layout.iMatchHeight = layoutJson.GetInt( "matchHeight", -1 );
+	layout.iWidth = layoutJson.GetInt( "width", -1 );
+	layout.iHeight = layoutJson.GetInt( "height", -1 );
+	layout.iOffsetX = layoutJson.GetInt( "offsetX", -1 );
+	layout.iOffsetY = layoutJson.GetInt( "offsetY", -1 );
+
+	const std::string anchor = root.GetString( "anchorString" );
+
+	std::string scanError = "no hw.dll";
+	std::vector<std::uint8_t> hwBytes;
+
+	if( !layout.IsValid() || anchor.empty() )
+		scanError = "no valid layout / anchorString";
+	else if( !hwDllFileName.empty() && ReadWholeFile( hwDllFileName, hwBytes ) )
+	{
+		std::int64_t iTableRva = -1;
+
+		if( ScanHwHandTextures( hwBytes, anchor, layout, table.types, iTableRva, scanError ) )
+		{
+			char szRva[ 32 ];
+			std::snprintf( szRva, sizeof( szRva ), "0x%llX", static_cast<unsigned long long>( iTableRva ) );
+
+			const int iBuild = GetGoldSrcBuild( hwBytes );
+			table.source = "scanned from " + hwDllFileName + " (" + ( iBuild >= 0 ? "build " + std::to_string( iBuild ) + ", " : std::string() )
+				+ "table at RVA " + szRva + ", " + std::to_string( table.types.size() ) + " records)";
+			return table;
+		}
+	}
+
+	const auto& fallback = root.Get( "fallback" );
+
+	if( fallback.Get( "handTextures" ).IsArray() )
+	{
+		for( const auto& item : fallback.Get( "handTextures" ).AsArray() )
+		{
+			if( !item.IsObject() )
+				continue;
+
+			HandTextureType type;
+			type.file = item.GetString( "file" );
+			type.texture = item.GetString( "texture" );
+			type.iMatchHeight = item.GetInt( "matchHeight", 0 );
+			type.iWidth = item.GetInt( "width", 0 );
+			type.iHeight = item.GetInt( "height", 0 );
+
+			if( item.Get( "offset" ).IsArray() && item.Get( "offset" ).AsArray().size() == 2 )
+			{
+				type.iOffsetX = item.Get( "offset" ).AsArray()[ 0 ].AsInt();
+				type.iOffsetY = item.Get( "offset" ).AsArray()[ 1 ].AsInt();
+			}
+
+			const auto dot = type.file.find_last_of( '.' );
+			type.type = type.file.substr( 0, dot );
+
+			if( !type.type.empty() && !type.texture.empty() )
+				table.types.push_back( std::move( type ) );
+		}
+	}
+
+	if( table.types.empty() )
+	{
+		table.warning = "'" + jsonFileName + "': hw.dll scan failed (" + scanError + ") and no fallback records, character hands are not drawn";
+		return table;
+	}
+
+	table.source = "fallback records of " + fallback.GetString( "build", "unknown build" ) + " (hw.dll scan: " + scanError + ")";
+
+	if( !hwDllFileName.empty() )
+	{
+		const int iBuild = hwBytes.empty() ? -1 : GetGoldSrcBuild( hwBytes );
+		table.warning = "hw.dll" + ( iBuild >= 0 ? " build " + std::to_string( iBuild ) : std::string() ) + " hand texture scan failed (" + scanError
+			+ "), the records are the fallback of " + fallback.GetString( "build", "unknown build" );
+	}
+
+	return table;
 }
 
 bool LoadWeaponDataTable( const csoarc::GameArchives& archives, const WeaponIdFilter& filter, WeaponDataTable& table )

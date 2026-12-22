@@ -141,7 +141,7 @@ void CCharacterHandsPanel::UpdateInfo()
 
 	if( table.file.empty() )
 	{
-		m_pTableFile->SetLabelText( "Table: none (no data\\csomv\\character_hands.json and no game tattoo table)" );
+		m_pTableFile->SetLabelText( "Table: none (no game tattoo table)" );
 		m_pMatches->SetValue( wxEmptyString );
 		return;
 	}

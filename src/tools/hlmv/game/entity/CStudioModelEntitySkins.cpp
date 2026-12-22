@@ -11,12 +11,13 @@
 *	game's table (CSOGameTables.cpp) or from <model file stem>.weaponpaint.json (next to the model, or in
 *	data/csomv/weaponpaints/).
 *
-*	Character hands (hw.dll sub_180B7C4F0, view model only): a texture named like one of the 5 records of the hand table
+*	Character hands (hw.dll sub_180B7C4F0, view model only): a texture named like a record of the hand table
 *	(after a leading "#WWWHHH", compared in lower case without extension) is replaced by
 *	gfx/tattoo/<resource>_<record file>, where <resource> is the player's character or tattoo in gfx/tattoo/tattoo.cso.
-*	If that file is missing the other 4 records are tried. A texture whose height is the record's iMatchHeight gets the
-*	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the table from the mounted
-*	game's own tables (CSOGameTables.cpp) or from data/csomv/character_hands.json, and lets the user pick the character.
+*	If that file is missing the other records are tried. A texture whose height is the record's iMatchHeight gets the
+*	record's coordinate size (StudioDrawPoints_gpumesh, sub_180B7E4D0). The viewer reads the records from the mounted
+*	install's hw.dll (data/csomv/engine_handtextures.json), the characters from the game's own tables
+*	(CSOGameTables.cpp), and lets the user pick the character.
 *
 *	A tattoo (tattooAble 1) smaller than 512x512 is only the forearm. sub_180B7CDC0 pastes it onto the bottom left of
 *	a second image, but loads the tattoo's own file as that image, so nothing changes there. The viewer pastes it onto
@@ -122,10 +123,10 @@ bool IsCharacterHandsTableLoaded()
 }
 
 /**
-*	The table is shared by all models (not per model). Order: data/csomv/character_hands.json (made by
-*	tools/gen_skin_configs.py or by hand; it hides newer game tables while it is there), then the game's own tables
-*	(gfx/tattoo/tattoo.cso, Item.csv, cso_<language>.txt), each file looked up in data/, data/<archive root>/, then the
-*	archives of the mounted install.
+*	The table is shared by all models (not per model). The hand texture records come from hw.dll: scanned from the
+*	mounted install's Bin/hw.dll (read only) with the layout of data/csomv/engine_handtextures.json, else its fallback
+*	records. The characters and tattoos come from the game's own tables (gfx/tattoo/tattoo.cso, Item.csv,
+*	cso_<language>.txt), each file looked up in data/, data/<archive root>/, then the archives of the mounted install.
 */
 void LoadCharacterHandsTable()
 {
@@ -133,102 +134,30 @@ void LoadCharacterHandsTable()
 	g_CharacterHandsTableMount = GetArchivesMountKey();
 	g_bCharacterHandsTableLoaded = true;
 
-	std::string fileName;
+	const auto& archives = filesystem::CGameArchives::Instance().GetArchives();
 
+	std::string hwDll;
+
+	if( archives.IsMounted() && !archives.Root().empty() )
+		hwDll = ( std::filesystem::u8path( archives.Root() ) / "Bin" / "hw.dll" ).u8string();
+
+	auto hands = cso::LoadHandTextureTable( ( filesystem::GetCsomvDataDir() / "engine_handtextures.json" ).u8string(), hwDll );
+
+	if( !hands.warning.empty() )
+		Warning( "%s\n", hands.warning.c_str() );
+
+	//Texture names are compared in lower case.
+	for( auto& type : hands.types )
+		type.texture = ToLower( type.texture );
+
+	if( cso::LoadCharacterHandsTable( archives, hands.types, g_CharacterHandsTable ) )
 	{
-		std::error_code error;
-
-		if( const auto json = filesystem::GetCsomvDataDir() / "character_hands.json"; std::filesystem::is_regular_file( json, error ) )
-			fileName = json.u8string();
+		Message( "Loaded character hands from the %s (%u characters and tattoos); hand textures: %s\n",
+			g_CharacterHandsTable.file.c_str(), static_cast<unsigned int>( g_CharacterHandsTable.entries.size() ),
+			hands.source.c_str() );
 	}
-
-	if( fileName.empty() )
-	{
-		auto& archives = filesystem::CGameArchives::Instance();
-
-		if( cso::LoadCharacterHandsTable( archives.GetArchives(), g_CharacterHandsTable ) )
-		{
-			Message( "Loaded character hands from the %s (%u hand textures, %u characters and tattoos)\n",
-				g_CharacterHandsTable.file.c_str(), static_cast<unsigned int>( g_CharacterHandsTable.types.size() ),
-				static_cast<unsigned int>( g_CharacterHandsTable.entries.size() ) );
-		}
-		else
-			g_CharacterHandsTable = {};
-
-		return;
-	}
-
-	util::JsonValue root;
-
-	if( !ReadJsonFile( fileName, root ) )
-		return;
-
-	auto& table = g_CharacterHandsTable;
-
-	if( root.HasKey( "handTextures" ) && root.Get( "handTextures" ).IsArray() )
-	{
-		for( const auto& item : root.Get( "handTextures" ).AsArray() )
-		{
-			if( !item.IsObject() )
-				continue;
-
-			CStudioModelEntity::HandTextureType type;
-
-			type.type = item.GetString( "type" );
-			type.file = item.GetString( "file" );
-			type.texture = ToLower( item.GetString( "texture" ) );
-			type.iMatchHeight = item.GetInt( "matchHeight" );
-			type.iWidth = item.GetInt( "width" );
-			type.iHeight = item.GetInt( "height" );
-
-			if( item.HasKey( "offset" ) && item.Get( "offset" ).IsArray() && item.Get( "offset" ).AsArray().size() >= 2 )
-			{
-				type.iOffsetX = item.Get( "offset" ).AsArray()[ 0 ].AsInt();
-				type.iOffsetY = item.Get( "offset" ).AsArray()[ 1 ].AsInt();
-			}
-
-			if( !type.file.empty() && !type.texture.empty() )
-				table.types.push_back( std::move( type ) );
-		}
-	}
-
-	for( const char* pszKey : { "characters", "tattoos" } )
-	{
-		if( !root.HasKey( pszKey ) || !root.Get( pszKey ).IsArray() )
-			continue;
-
-		for( const auto& item : root.Get( pszKey ).AsArray() )
-		{
-			if( !item.IsObject() )
-				continue;
-
-			CStudioModelEntity::CharacterHands entry;
-
-			entry.iId = item.GetInt( "id" );
-			entry.resource = item.GetString( "resource" );
-			entry.name = item.GetString( "name" );
-			entry.title = item.GetString( "title" );
-			entry.bTattooAble = item.GetBool( "tattooAble" );
-
-			if( item.HasKey( "files" ) && item.Get( "files" ).IsArray() )
-			{
-				for( const auto& file : item.Get( "files" ).AsArray() )
-				{
-					if( file.IsString() )
-						entry.files.push_back( file.AsString() );
-				}
-			}
-
-			if( !entry.resource.empty() )
-				table.entries.push_back( std::move( entry ) );
-		}
-	}
-
-	table.file = fileName;
-	g_bCharacterHandsTableLoaded = true;
-
-	Message( "Loaded character hands from '%s' (%u hand textures, %u characters and tattoos)\n", fileName.c_str(),
-		static_cast<unsigned int>( table.types.size() ), static_cast<unsigned int>( table.entries.size() ) );
+	else
+		g_CharacterHandsTable = {};
 }
 
 /**

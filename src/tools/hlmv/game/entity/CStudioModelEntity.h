@@ -900,7 +900,7 @@ public:
 
 public:
 	/**
-	*	A record of hw.dll's hand texture table (off_18175B0F0): the model texture it replaces and the suffix of the
+	*	A record of hw.dll's hand texture table (data/csomv/engine_handtextures.json): the model texture it replaces and the suffix of the
 	*	replacement in gfx/tattoo; a texture of height matchHeight gets coordinate size width x height.
 	*/
 	using HandTextureType = cso::HandTextureType;
@@ -912,7 +912,7 @@ public:
 	using CharacterHands = cso::CharacterHands;
 
 	/**
-	*	The character hands table, shared by all models: data/csomv/character_hands.json or the game tables.
+	*	The character hands table, shared by all models: the game tables, with hw.dll's hand texture records.
 	*/
 	using CharacterHandsTable = cso::CharacterHandsTable;
 
@@ -1081,7 +1081,7 @@ public:
 	std::string GetDefaultWeaponPaintFile() const;
 
 	/**
-	*	The character hands table: loaded once per mounted install, from data/csomv/character_hands.json, else the game tables.
+	*	The character hands table: loaded once per mounted install from the game tables.
 	*/
 	static const CharacterHandsTable& GetCharacterHandsTable();
 
