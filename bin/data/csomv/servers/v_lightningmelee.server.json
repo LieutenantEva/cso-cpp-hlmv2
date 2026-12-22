@@ -1,0 +1,112 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 11002): CKnifeHelperLightningmelee (vtable 0x181C8EE10), knife type 137. Two modes ([weapon+604]: 0 normal, 1 B mode). Sounds come from the table off_1823066C0 (draw, slash1, slash2, slash_end, bmode_start, bmode_shoot, bmode_end, exp_idle, idle1-3, exp1-3), played with sub_1818C7F00(player sound, channel, sample, volume, attenuation 0.8, 0, pitch 100). Deploy slot 2 sub_180D34600: normal mode draw (sequence 3) + lightningmelee_draw.wav on channel 3; B mode bmode_start (4), no helper sound (the mdl's own event plays lightningmelee_bmode_start.wav). Primary slot 7 sub_180D34A40: normal mode slash1 (1) + lightningmelee_slash1.wav (channel 0), combo state [weapon+728] = 1, next step after 0.216 s; B mode, when the gauge [weapon+504] reaches the prop cost (+10168): bmode_shoot (6) + lightningmelee_bmode_shoot.wav (channel 1), the gauge pays the cost. Think slot 25 sub_180D35610: state 1 -> slash2 (2) + lightningmelee_slash2.wav, after 0.18 s state 2 -> draw (3), after 0.3 s with the attack button up state 3 -> 0 + lightningmelee_slash_end.wav. Idle slot 6: idle (0) / bmode_idle (5). The hit and wall sounds are the shared CKnife damage code's, from the knife type's table row (row 137: hit dualsword_hit1-3.wav, wall mastercombat_wall.wav, no miss / stab sample); which attack steps deal damage was not traced, so they are on every attack sequence (ASSUMED). Not found: what switches to B mode (bmode_end, the mdl's lightningmelee_bmode_end.wav) and what plays lightningmelee_exp1-3.wav / exp_idle.wav and models/ef_lightningmelee_Bhit(_G).mdl (precached by slot 0 sub_180D344F0 only)."
+  },
+  "models": {
+    "models/v_lightningmelee.mdl": {
+      "effects": [
+        {
+          "note": "deploy (slot 2 sub_180D34600, normal mode)",
+          "sequence": "draw",
+          "when": { "drawAfter": 0 },
+          "steps": [
+            {
+              "note": "off_1823066C0[0]: lightningmelee_draw.wav, channel 3",
+              "type": "sound",
+              "path": "weapons/lightningmelee_draw.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "end of the slash combo (think slot 25 sub_180D35610: draw after slash2, then the end sound 0.3 s later once the attack button is up)",
+          "sequence": "draw",
+          "when": { "drawAfter": 1 },
+          "steps": [
+            {
+              "note": "off_1823066D8: lightningmelee_slash_end.wav, channel 0, 0.3 s after the draw sequence starts (at the earliest)",
+              "type": "sound",
+              "path": "weapons/lightningmelee_slash_end.wav",
+              "channel": 0,
+              "delay": 0.3
+            }
+          ]
+        },
+        {
+          "note": "primary, normal mode (slot 7 sub_180D34A40)",
+          "sequence": "slash1",
+          "steps": [
+            {
+              "note": "off_1823066C8: lightningmelee_slash1.wav, channel 0",
+              "type": "sound",
+              "path": "weapons/lightningmelee_slash1.wav",
+              "channel": 0
+            },
+            {
+              "note": "CKnife damage, row 137 hit [17..19] (ASSUMED on this step), channel 0",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "CKnife damage, row 137 wall [7] (ASSUMED on this step)",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "slash combo step 2 (think slot 25 sub_180D35610, 0.216 s after slash1)",
+          "sequence": "slash2",
+          "steps": [
+            {
+              "note": "off_1823066D0: lightningmelee_slash2.wav, channel 0",
+              "type": "sound",
+              "path": "weapons/lightningmelee_slash2.wav",
+              "channel": 0
+            },
+            {
+              "note": "CKnife damage, row 137 hit [17..19] (ASSUMED on this step)",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "CKnife damage, row 137 wall [7] (ASSUMED on this step)",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        },
+        {
+          "note": "primary, B mode (slot 7 sub_180D34A40, gauge >= prop cost)",
+          "sequence": "bmode_shoot",
+          "steps": [
+            {
+              "note": "off_1823066E8: lightningmelee_bmode_shoot.wav, channel 1",
+              "type": "sound",
+              "path": "weapons/lightningmelee_bmode_shoot.wav",
+              "channel": 1
+            },
+            {
+              "note": "CKnife damage with the B-mode values of slot 17 sub_180D34EA0, row 137 hit [17..19] (ASSUMED on this step)",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/dualsword_hit1.wav", "weapons/dualsword_hit2.wav", "weapons/dualsword_hit3.wav"]
+            },
+            {
+              "note": "CKnife damage, row 137 wall [7] (ASSUMED on this step)",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

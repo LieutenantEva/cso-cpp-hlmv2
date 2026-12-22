@@ -53,6 +53,44 @@ muzzle flash, for every weapon, and is read when the sprite is loaded.
 
 `flame3.spr` is the only name `sub_180937730` compares.
 
+## Weapon ids hw.dll loads (`../engine_weapondata.json`)
+
+hw.dll's `weapons/*.json` loader (KR build 11002: `sub_180B5A880`) switches on `ingameID`; the default case logs
+`Not Enabled %s.` and drops the record, so a weapon whose json ships before the hw.dll that enables it is not loaded (vsk94w
+760 with build 10977). The viewer reads the enabled ids from the mounted install's `Bin/hw.dll` with the signatures
+of `data/csomv/engine_weapondata.json` (the dll is opened for reading only), else takes the fallback ranges; the log says which. No file: every
+record is loaded. `tools/scan_hw_dll.py` does the same scan from the command line and `--write` refreshes the fallback.
+
+```json
+{
+  "metadata": { "version": 1, "type": "hw", "note": "..." },
+  "anchorString": "Not Enabled %s.",
+  "signatures": [
+    {
+      "name": "byte index + jump table (KR builds 10977, 11002)",
+      "pattern": "05 ?? ?? ?? ?? 3D ?? ?? ?? ?? 0F 87 ?? ?? ?? ?? 48 98 48 8D 15 ?? ?? ?? ?? 0F B6 84 02 ?? ?? ?? ?? 8B 8C 82 ?? ?? ?? ?? 48 03 CA FF E1",
+      "lowNegated": 1, "lastCase": 6, "defaultRel32": 12, "imageBaseRel32": 21, "indexTable": 29, "jumpTable": 36
+    }
+  ],
+  "fallback": { "build": "KR hw.dll build 11002", "ranges": [[486, 486], [492, 492], [759, 760]] }
+}
+```
+
+* `anchorString`: the default case's log string. A match counts only when the code at its default target (after one `jmp`)
+  loads this string with a `lea r64, [rip+disp32]`.
+* `signatures`: tried in order in `.text`; the first that matches exactly once is used. `pattern` is hex bytes, `??` any
+  byte (the first byte must be given). The other keys are byte offsets of 4-byte fields in the match:
+  * `lowNegated`: the `add r32, imm32` that subtracts the lowest id (`imm32` = minus that id).
+  * `lastCase`: the `cmp r32, imm32` bound (number of ids - 1).
+  * `defaultRel32`: the `ja rel32` to the default case.
+  * `imageBaseRel32`: the `lea r64, [rip+rel32]` of the image base (must point at RVA 0).
+  * `indexTable`, `jumpTable`: the disp32 (RVA) of the byte index table and of the table of 4-byte case RVAs.
+
+  `*Rel32` fields are the last 4 bytes of their instruction (target = field address + 4 + value). An id is loaded when its
+  jump table entry is not the default case.
+* `fallback`: `build` (a label for the log) and inclusive `[first, last]` `ranges`, used when hw.dll is missing or no
+  signature matches. A new compiler layout of the switch needs a new signature; a new weapon only a new hw.dll.
+
 ## In the viewer
 
 The CSO **Weapon State** tab's **Variant** choice (greyed out without any) draws the model as one of its variants, and **In-game**

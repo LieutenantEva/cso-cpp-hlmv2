@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "hw.dll x64: the weapons/*.json loader (KR build 10977 sub_180B51180, build 11002 sub_180B5A880) switches on \"ingameID\"; its default case logs \"Not Enabled %s.\" and drops the record. The viewer reads the enabled ids from the mounted install's Bin/hw.dll with the signatures below, else uses the fallback ranges. tools/scan_hw_dll.py reads the same file (--write refreshes the fallback)."
+  },
+  "anchorString": "Not Enabled %s.",
+  "signatures": [
+    {
+      "name": "byte index + jump table (KR builds 10977, 11002)",
+      "pattern": "05 ?? ?? ?? ?? 3D ?? ?? ?? ?? 0F 87 ?? ?? ?? ?? 48 98 48 8D 15 ?? ?? ?? ?? 0F B6 84 02 ?? ?? ?? ?? 8B 8C 82 ?? ?? ?? ?? 48 03 CA FF E1",
+      "lowNegated": 1,
+      "lastCase": 6,
+      "defaultRel32": 12,
+      "imageBaseRel32": 21,
+      "indexTable": 29,
+      "jumpTable": 36
+    }
+  ],
+  "fallback": {
+    "build": "KR hw.dll build 11002",
+    "ranges": [
+      [486, 486], [492, 492], [494, 494], [496, 499], [502, 507], [509, 514], [521, 554], [556, 753], [755, 757],
+      [759, 760]
+    ]
+  }
+}

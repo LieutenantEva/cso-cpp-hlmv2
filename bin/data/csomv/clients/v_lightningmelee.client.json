@@ -2,47 +2,151 @@
   "metadata": {
     "version": 1,
     "type": "client",
-    "note": "client.dll x64 (build 10977): v_lightningmelee.mdl (weapon id 4133; weapons/weapon_lightningmelee.json has only comboGuideOnly: true (Item.csv row 31093, category 11)). Neither client.dll nor mp.dll names the model, a class or an event for it: no fire handler, no sample. The json only gives the weapon id and keeps the viewer from counting its effect events as shots."
+    "note": "client.dll x64 (build 11002): CKnifeHelperLightningmelee, knife type 137 (mp.dll knife tables: models/v_lightningmelee.mdl, p_lightningmelee_a.mdl / alternative p_lightningmelee_b.mdl, animation katana). Weapon id 4133 (Item.csv row 31093, category 11). The client helper mirrors the server's (deploy sub_180670D50, primary sub_1806711A0, combo think sub_180671DA0) but plays its sounds through nullsub_31 (disabled: the server plays them, see ../servers/v_lightningmelee.server.json). Its own sound is the idle loop of sub_180672080 (stored sample, replaced when the state changes): lightningmelee_idle3.wav in B mode ([weapon+604] == 1), else lightningmelee_idle2.wav when the gauge [weapon+504] is at the weapon-prop value (+9880), else lightningmelee_idle1.wav. Sound table off_1822E6020 (14 samples, the same as the server's off_1823066C0); lightningmelee_exp1-3.wav, lightningmelee_exp_idle.wav and models/ef_lightningmelee_Bhit(_G).mdl are only precached (sub_180670C40): what plays them was not found. No sprite or attach effect in the helper."
   },
   "models": {
     "models/v_lightningmelee.mdl": {
-      "note": "lightningmelee (weapon id 4133); no dll code",
+      "note": "lightningmelee (CKnife + CKnifeHelperLightningmelee, knife type 137, weapon id 4133)",
       "gameId": [4133],
+      "weaponClass": "CKnifeHelperLightningmelee",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result.",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        },
+        "gaugeFull": {
+          "note": "Gauge [weapon+504] at the weapon-prop value (+9880): the normal-mode idle loop is lightningmelee_idle2.wav instead of lightningmelee_idle1.wav. Off by default.",
+          "values": [
+            {
+              "value": 0,
+              "name": "not full",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "full"
+            }
+          ]
+        },
+        "drawAfter": {
+          "note": "Why the draw sequence plays: the deploy (server: lightningmelee_draw.wav) or the end of the slash combo (the server think sends draw after slash2 and plays lightningmelee_slash_end.wav once the attack button is up).",
+          "values": [
+            {
+              "value": 0,
+              "name": "deploy",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "slash combo"
+            }
+          ]
+        }
+      },
       "events": [
         {
-          "note": "draw (frame 9, event 5021, option \"#I584 S0.07 R0 F0 P30 T999 A1 L0 O0 U1 X2 H1 \"): an effect: no dll code fires this model",
+          "note": "draw (frame 9, event 5021, option \"#I584 S0.07 R0 F0 P30 T999 A1 L0 O0 U1 X2 H1 \"): an effect, not a shot",
           "type": "weaponFire",
           "mode": 1,
           "sequence": "draw",
           "overrideEventIndex": 0
         },
         {
-          "note": "draw (frame 23, event 5031, option \"#I584 S0.055 R0 F0 P30 T999 A1 L0 O0 U1 X3 H1 \"): an effect: no dll code fires this model",
+          "note": "draw (frame 23, event 5031, option \"#I584 S0.055 R0 F0 P30 T999 A1 L0 O0 U1 X3 H1 \"): an effect, not a shot",
           "type": "weaponFire",
           "mode": 1,
           "sequence": "draw",
           "overrideEventIndex": 1
         },
         {
-          "note": "bmode_start (frame 5, event 5041, option \"#I585 S0.2 R2 F0 P30 T999 A1 L0 O0 U1 X4 H1 \"): an effect: no dll code fires this model",
+          "note": "bmode_start (frame 5, event 5041, option \"#I585 S0.2 R2 F0 P30 T999 A1 L0 O0 U1 X4 H1 \"): an effect, not a shot",
           "type": "weaponFire",
           "mode": 1,
           "sequence": "bmode_start",
           "overrideEventIndex": 0
         },
         {
-          "note": "bmode_idle (frame 0, event 5011, option \"#I586 S0.10 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: no dll code fires this model",
+          "note": "bmode_idle (frame 0, event 5011, option \"#I586 S0.10 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect, not a shot",
           "type": "weaponFire",
           "mode": 1,
           "sequence": "bmode_idle",
           "overrideEventIndex": 0
         },
         {
-          "note": "bmode_shoot (frame 0, event 5011, option \"#I587 S0.13 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect: no dll code fires this model",
+          "note": "bmode_shoot (frame 0, event 5011, option \"#I587 S0.13 R0 F0 P30 T999 A1 L0 O0 U1 X1 H1 \"): an effect, not a shot",
           "type": "weaponFire",
           "mode": 1,
           "sequence": "bmode_shoot",
           "overrideEventIndex": 0
+        }
+      ],
+      "effects": [
+        {
+          "note": "sub_180672080: normal mode, gauge not full: idle loop lightningmelee_idle1.wav (the other idle samples are replaced)",
+          "sequence": ["idle", "slash1", "slash2", "draw", "bmode_end"],
+          "when": { "gaugeFull": 0 },
+          "steps": [
+            {
+              "type": "sound",
+              "path": ["weapons/lightningmelee_idle2.wav", "weapons/lightningmelee_idle3.wav"],
+              "mode": 2
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningmelee_idle1.wav",
+              "mode": 1,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "note": "sub_180672080: normal mode, gauge full: idle loop lightningmelee_idle2.wav",
+          "sequence": ["idle", "slash1", "slash2", "draw", "bmode_end"],
+          "when": { "gaugeFull": 1 },
+          "steps": [
+            {
+              "type": "sound",
+              "path": ["weapons/lightningmelee_idle1.wav", "weapons/lightningmelee_idle3.wav"],
+              "mode": 2
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningmelee_idle2.wav",
+              "mode": 1,
+              "loopNoCutting": true
+            }
+          ]
+        },
+        {
+          "note": "sub_180672080: B mode ([weapon+604] == 1, the bmode_* sequences): idle loop lightningmelee_idle3.wav",
+          "sequence": ["bmode_start", "bmode_idle", "bmode_shoot"],
+          "steps": [
+            {
+              "type": "sound",
+              "path": ["weapons/lightningmelee_idle1.wav", "weapons/lightningmelee_idle2.wav"],
+              "mode": 2
+            },
+            {
+              "type": "sound",
+              "path": "weapons/lightningmelee_idle3.wav",
+              "mode": 1,
+              "loopNoCutting": true
+            }
+          ]
         }
       ]
     }
