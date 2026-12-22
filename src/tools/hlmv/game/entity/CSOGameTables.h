@@ -110,9 +110,18 @@ bool LoadWeaponPaintTable( const csoarc::GameArchives& archives, WeaponPaintTabl
 */
 struct WeaponItem
 {
+	/**
+	*	Item.csv "Category" of a melee weapon (the file's note: pistol 1, shotgun 2, SMG 3, rifle 4, machine gun 5,
+	*	equipment 6, class 7, passive 8, active 9, melee 11). KR and TW: InGameIDs 4000-4133, no id in two categories.
+	*/
+	static constexpr int CATEGORY_MELEE = 11;
+
 	std::string name;	//!< Item.csv name, e.g. "xm1014snow".
 	std::string title;	//!< Display name from the locale's cso_<language>.txt (UTF-8), may be empty.
 	std::vector<int> itemIds;	//!< Every "Equipment" row's ;ID (item number) with this InGameID, lowest first.
+	int iCategory = 0;	//!< "Category" of the lowest ;ID row, 0 if not a number.
+
+	bool IsMelee() const { return iCategory == CATEGORY_MELEE; }
 };
 
 struct WeaponItemTable
@@ -129,7 +138,8 @@ struct WeaponItemTable
 };
 
 /**
-*	Builds the weapon table from resource/Item.csv (Name, ClassName "Equipment", InGameID) and resource/cso_<language>.txt.
+*	Builds the weapon table from resource/Item.csv (Name, ClassName "Equipment", Category, InGameID) and
+*	resource/cso_<language>.txt.
 *	@return Whether any weapon row was found.
 */
 bool LoadWeaponItemTable( const csoarc::GameArchives& archives, WeaponItemTable& table );

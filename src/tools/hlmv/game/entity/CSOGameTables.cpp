@@ -792,7 +792,11 @@ bool LoadWeaponItemTable( const csoarc::GameArchives& archives, WeaponItemTable&
 		auto it = table.byInGameId.find( iInGameId );
 
 		if( it == table.byInGameId.end() )
-			it = table.byInGameId.emplace( iInGameId, WeaponItem{ row[ 1 ], items.TitleOf( pRow ), {} } ).first;
+		{
+			const std::string category = Trim( row[ 4 ] );
+			it = table.byInGameId.emplace( iInGameId, WeaponItem{ row[ 1 ], items.TitleOf( pRow ), {},
+				IsSignedDigits( category ) ? ToInt( category ) : 0 } ).first;
+		}
 
 		it->second.itemIds.push_back( iId );
 	}

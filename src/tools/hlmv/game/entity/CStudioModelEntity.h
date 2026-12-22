@@ -991,6 +991,12 @@ public:
 	*/
 	void SetEngineSkinModel( int iIndex );
 
+	/**
+	*	Whether the weapon the Weapon State tab's "In-game" stands at is a melee weapon: Item.csv "Category" 11.
+	*	False without a weapon id, or when Item.csv was not found or does not list the id.
+	*/
+	bool IsMeleeWeapon() const;
+
 private:
 	std::vector<WeaponPaint> m_WeaponPaints;
 	std::string m_WeaponPaintFile;

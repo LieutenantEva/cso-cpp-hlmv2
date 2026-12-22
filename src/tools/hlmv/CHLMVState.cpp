@@ -12,12 +12,15 @@
 
 #include "cvar/CVar.h"
 
-//The game's cvar: -1 guns left, knives right; 0 all left; 1 all right. CSO view models are made left handed, so 0 draws
-//them as stored. The viewer starts at 0 (the game's default is 1); the CSO Misc panel's Left Hand View sets it.
+//The game's cvar (default 1). CSO gun view models are made left handed, melee view models right handed. hw.dll mirrors
+//the view model only when cl_righthand > 0 (sub_1809A9700), and in game melee weapons are not mirrored then (the user's
+//observation, 2026-12-22; the check in the code is not found yet): 1 = everything right handed, 0 and -1 = guns left,
+//melee right (-1 is described as "guns left, knives right"). The viewer starts at 0, every model as stored; the CSO Misc
+//panel's Left Hand View sets it.
 static cvar::CCVar cl_righthand(
 	"cl_righthand",
 	cvar::CCVarArgsBuilder()
-	.HelpInfo( "-1: guns left, knives right; 0: all left (as stored); 1: all right (mirrored)" )
+	.HelpInfo( "> 0: guns mirrored to the right hand (melee weapons, made right handed, are not); 0 / -1: as stored (guns left, melee right)" )
 	.FloatValue( 0 )
 	.Flags( cvar::Flag::ARCHIVE )
 );
@@ -26,7 +29,7 @@ namespace hlmv
 {
 bool CHLMVState::IsModelFlipped() const
 {
-	return cl_righthand.GetInt() > 0;
+	return cl_righthand.GetInt() > 0 && !( m_pEntity && m_pEntity->IsMeleeWeapon() );
 }
 
 int CHLMVState::GetRightHand() const

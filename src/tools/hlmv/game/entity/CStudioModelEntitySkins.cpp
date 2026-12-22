@@ -1328,6 +1328,18 @@ int CStudioModelEntity::GetSelectedWeaponId() const
 	return 0;
 }
 
+bool CStudioModelEntity::IsMeleeWeapon() const
+{
+	const int iId = GetSelectedWeaponId();
+
+	if( iId == 0 )
+		return false;
+
+	const auto pItem = GetWeaponItemTable( false ).Find( iId );
+
+	return pItem && pItem->IsMelee();
+}
+
 void CStudioModelEntity::RefillWeaponPaints()
 {
 	const int iPaint = m_iWeaponPaint;

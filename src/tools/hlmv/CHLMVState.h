@@ -70,9 +70,9 @@ public:
 	glm::mat4 GetFPViewRotation() const;
 
 	/**
-	*	Whether the model is drawn mirrored, the game's right handed view model: cl_righthand > 0 (1: all weapons right).
-	*	-1 (guns left, knives right) mirrors nothing for now: the viewer can't tell knives apart yet (that may come from
-	*	a weapon type in the client data later). Applies to every model, in both views.
+	*	Whether the model is drawn mirrored, the game's right handed view model: cl_righthand > 0, except a melee weapon
+	*	(Item.csv "Category" 11, see CStudioModelEntity::IsMeleeWeapon), whose model is already right handed.
+	*	0 and -1 draw every model as stored. Applies in both views.
 	*/
 	bool IsModelFlipped() const;
 

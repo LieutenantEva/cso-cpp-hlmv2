@@ -59,6 +59,7 @@
 * **Effect sprites whose spawn attachment does not exist** start at their `X` (follow) attachment (`v_rocketpistol` reload).
 * **Archive browser**: names that are not valid UTF-8 (NAR cp949 names, PAK unpaired surrogates) no longer show empty or garbled.
 * **`.seq` files made for fewer bones than the model**: playing one of their sequences closed the viewer (`v_emotion13.seq` has 75 bones per animation, `v_emotion1.mdl` 77: the `empty` and `buffclass25s5ct_*` emotes). Read with the model's bone count, the headers of the extra bones were animation values that pointed past the loaded data. Each file's run-length data is now checked against the model's bone count; when it doesn't fit, the largest bone count that does is taken, the extra bones get no animation (default pose) and a warning names the file. A file that fits no bone count is skipped like a malformed one.
+* **Melee weapons mirrored by Left Hand View**: unchecked (`cl_righthand 1`), every model was mirrored, also melee weapons, whose view models are made right handed (gun models are made left handed), so knives showed in the left hand. In game every weapon is then right handed: melee weapons are now drawn as stored. A melee weapon is one whose Weapon State **In-game** weapon has `Item.csv` **Category** 11 (KR and TW: InGameIDs 4000-4133); a model without a weapon id, or without `Item.csv`, counts as a gun.
 
 ### V3.0
 

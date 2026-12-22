@@ -49,7 +49,8 @@ CMiscPanel::CMiscPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		"The game's cl_righthand (0 when checked, 1 when not). CSO models are made left handed:\n"
 		"unchecked mirrors the model like the game's right handed view model, in both views and for every model,\n"
 		"and draws it without backface culling, as the game does.\n"
-		"cl_righthand -1 (guns left, knives right) shows as checked: knives are not told apart yet." );
+		"Melee weapons (the Weapon State tab's In-game weapon has Item.csv Category 11) are made right handed\n"
+		"and are never mirrored, as in game. cl_righthand -1 (guns left, knives right) shows as checked." );
 	m_pLeftHandView->Bind( wxEVT_CHECKBOX, &CMiscPanel::OnLeftHandViewChanged, this );
 
 	m_pGunSmoke = new wxCheckBox( pElemParent, wxID_ANY, "Gun Smoke" );
@@ -110,8 +111,8 @@ void CMiscPanel::InitializeUI()
 
 void CMiscPanel::UpdateLeftHandView()
 {
-	//Checked shows the effective hand: anything but a mirrored (right handed) model is the left hand.
-	const bool bLeft = !m_pHLMV->GetState()->IsModelFlipped();
+	//Checked is the cvar's left hand (0 or -1): guns as stored. A melee weapon is right handed either way.
+	const bool bLeft = g_pCVar->GetCVarFloat( RIGHTHAND_CVAR ) <= 0.0f;
 
 	if( m_pLeftHandView->GetValue() != bLeft )
 		m_pLeftHandView->SetValue( bLeft );
