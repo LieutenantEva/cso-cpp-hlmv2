@@ -23,7 +23,7 @@ bodypart scroll speeds. These are live tweaks: edit the json to keep a change, t
 
 The client keeps a scroll speed for each of the first 15 bodyparts of the view model (`ISharedDataMgr`, hw.dll
 `SharedDataMgr` table at `+9072`, 16 bytes per bodypart: `+0` body, `+4` render amount, `+8`/`+12` u/v speed).
-Weapon code sets it with vfunc `+2088` (`SetBodyPartUVScroll(bodypart, u, v)`, hw.dll `sub_180B670B0`). Before
+Weapon code sets it with vfunc `+2088` (`+2096` from KR build 11016; `SetBodyPartUVScroll(bodypart, u, v)`, hw.dll `sub_180B670B0`). Before
 each bodypart is drawn, the renderer (`sub_1814EEF60`, called by StudioRenderFinal `sub_1814F3510`) calls
 engine_studio_api `SetUVScroll(0, 0)`, then for the view model `SetUVScroll(u, v)` with that bodypart's speeds
 (vfunc `+2096`). hw.dll then gives every mesh of the bodypart the texture offset `frac(realtime) * speed / 255`,

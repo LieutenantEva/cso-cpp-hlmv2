@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (TW build 10987; KR builds no longer have it): CKnifeHelperGiantKnife (knife type 38, Item.csv 4032 giantknife, TW title 超硬質刃, the Attack on Titan snap blade; model, samples and sprites only in the TW dstrike.nar). Primary slot 7 sub_181098630: a counter picks midslash2 (7) / midslash3 (8) in turn and midslash1 (6) every fifth swing, attacks at once (sub_181098CF0) and, for 7 / 8, again 0.4 s later (CKnife::DelayPrimaryAttack -> slot 9 sub_181098A60, dword_1823ED2F4 = 0.4); midslash1 deals double damage and has no second attack. sub_181098CF0: a cone (half angle from the props) in front, every body in it (Classify not 0/1/16/43) plays a slash hit sample row [17..] giantknife_midslash1 / 2 (channel 1, pitch 100); no body: one trace, nothing = row [2] giantknife_miss.wav (channel 0, pitch 94), the world = row [7] mastercombat_wall.wav (channel 1, pitch 100). Secondary slot 8 sub_181098860: stab (4), then 0.4 s later (CKnife::DelaySecondaryAttack -> slot 10 sub_1810995E0, dword_1823ED2F0 = 0.4) one trace at a single target (x3 damage from behind): body = row [12] giantknife_stab.wav (channel 3, pitch 100), world or machine = row [7] mastercombat_wall.wav, nothing = row [2] giantknife_miss.wav (channel 3, pitch 98-101); stab_miss (5) is never played. Deploy slot 2 sub_1810983C0: draw (3), no server sample (the model's draw event plays giantknife_draw.wav). Attenuation 0.8, volume 1. The cone plays one hit sample per body; the viewer plays one."
+  },
+  "models": {
+    "models/v_giantknife.mdl": {
+      "effects": [
+        {
+          "note": "primary midslash2 / midslash3: attack at once and again 0.4 s later",
+          "sequence": ["midslash2", "midslash3"],
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181098CF0 nothing hit: row 38 miss [+2], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/giantknife_miss.wav",
+              "pitch": 94
+            },
+            {
+              "note": "sub_181098CF0 world: row 38 wall [+7], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181098CF0 every body in the cone: row 38 slash hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/giantknife_midslash1.wav", "weapons/giantknife_midslash2.wav"],
+              "channel": 1
+            },
+            {
+              "note": "slot 9 sub_181098CF0 nothing hit: row 38 miss [+2], channel 0, pitch 94, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/giantknife_miss.wav",
+              "pitch": 94
+            },
+            {
+              "note": "slot 9 sub_181098CF0 world: row 38 wall [+7], channel 1, pitch 100, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 9 sub_181098CF0 every body in the cone: row 38 slash hit [+17..], channel 1, pitch 100, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/giantknife_midslash1.wav", "weapons/giantknife_midslash2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "primary midslash1 (every fifth swing): one attack at once, double damage",
+          "sequence": "midslash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_181098CF0 nothing hit: row 38 miss [+2], channel 0, pitch 94",
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/giantknife_miss.wav",
+              "pitch": 94
+            },
+            {
+              "note": "sub_181098CF0 world: row 38 wall [+7], channel 1, pitch 100",
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 1
+            },
+            {
+              "note": "sub_181098CF0 every body in the cone: row 38 slash hit [+17..], channel 1, pitch 100",
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": ["weapons/giantknife_midslash1.wav", "weapons/giantknife_midslash2.wav"],
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "secondary stab: the result 0.4 s later",
+          "sequence": "stab",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 nothing hit: row 38 miss [+2], channel 3, pitch 98-101, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 0 },
+              "type": "sound",
+              "path": "weapons/giantknife_miss.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 10 world or machine: row 38 wall [+7], channel 3, pitch 98-101, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 2 },
+              "type": "sound",
+              "path": "weapons/mastercombat_wall.wav",
+              "channel": 3,
+              "pitch": [98, 101]
+            },
+            {
+              "note": "slot 10 body: row 38 stab [+12], channel 3, pitch 100, 0.4 s after the animation starts",
+              "delay": 0.4,
+              "when": { "hit": 1 },
+              "type": "sound",
+              "path": "weapons/giantknife_stab.wav",
+              "channel": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

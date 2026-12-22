@@ -91,6 +91,38 @@ record is loaded. `tools/scan_hw_dll.py` does the same scan from the command lin
 * `fallback`: `build` (a label for the log) and inclusive `[first, last]` `ranges`, used when hw.dll is missing or no
   signature matches. A new compiler layout of the switch needs a new signature; a new weapon only a new hw.dll.
 
+## Hand texture table (`../engine_handtextures.json`)
+
+hw.dll's character hands code (`sub_180B7C4F0`) replaces a view model texture named like a record's `texture` by
+`gfx/tattoo/<resource>_<file>`; a texture `matchHeight` high gets the coordinate size `width` x `height`. The table
+(build 10977 `off_18175B0F0`, build 11002 RVA `0x176B430`) is static data: 40-byte records of two string pointers and
+five ints, ended by an empty record. The viewer reads it from the mounted install's `Bin/hw.dll` (read only) as this
+file describes, else takes the fallback records; the log says which. No file: no hand textures, character hands are not
+drawn. `tools/scan_hw_dll.py --hands` does the same scan from the command line and `--write` refreshes the fallback.
+
+```json
+{
+  "metadata": { "version": 1, "type": "hw", "note": "..." },
+  "anchorString": "MaleLong.tga",
+  "layout": { "recordSize": 40, "file": 0, "texture": 8, "matchHeight": 16, "width": 20, "height": 24, "offsetX": 28, "offsetY": 32 },
+  "fallback": {
+    "build": "KR hw.dll build 11002",
+    "handTextures": [
+      { "file": "MaleLong.tga", "texture": "cso_highq_hand__long_512.bmp", "matchHeight": 502, "width": 512, "height": 512, "offset": [3, 4] }
+    ]
+  }
+}
+```
+
+* `anchorString`: the `file` name of one record. The scan finds the 8-byte pointers (image base + RVA) to this string;
+  exactly one of them must start a record that checks out. From there it walks back and forward while the records check
+  out (at most 64): `file` and `texture` point at printable strings, `file` ends in `.tga`, `matchHeight`, `width` and
+  `height` are 1-16384, the offsets -4096 to 4096.
+* `layout`: the record size and the byte offset of each field: `file` and `texture` are 8-byte pointers, the others
+  4-byte ints. A new record needs nothing here, only a new hw.dll; a new record layout needs new offsets.
+* `fallback`: `build` (a label for the log) and the records in table order, used when hw.dll is missing or the scan
+  fails. The type name (`MaleLong`) is `file` without `.tga`; `offset` is `[offsetX, offsetY]`.
+
 ## In the viewer
 
 The CSO **Weapon State** tab's **Variant** choice (greyed out without any) draws the model as one of its variants, and **In-game**

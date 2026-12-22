@@ -2,12 +2,33 @@
   "metadata": {
     "version": 1,
     "type": "client",
-    "note": "client.dll x64 (build 10977): v_giantknife.mdl (weapon id 4032; only the TW Item.csv lists it: row 596, category 11; no weapons/*.json entry). Neither client.dll nor mp.dll names the model, a class or an event for it: no fire handler, no sample. The json only gives the weapon id and keeps the viewer from counting its effect events as shots."
+    "note": "client.dll x64 (TW build 10987): CKnifeHelperGiantKnife (knife type 38, Item.csv 4032 giantknife, TW only; KR builds dropped the class) only mirrors the server's view animations and precaches the same samples; every sound is server code, see ../servers/v_giantknife.server.json. sprites/giantknife{1,2,3}_{1,2}.spr belong to the HUD element CHudGiantHit (VidInit sub_1812169C0), a screen overlay the viewer does not draw. The model's draw event plays giantknife_draw.wav."
   },
   "models": {
     "models/v_giantknife.mdl": {
-      "note": "giantknife (weapon id 4032); no dll code",
-      "gameId": [4032]
+      "note": "giantknife, the snap blade (CKnife + CKnifeHelperGiantKnife, knife type 38)",
+      "gameId": [4032],
+      "weaponClass": "CKnifeHelperGiantKnife",
+      "variables": {
+        "hit": {
+          "note": "Melee result (server code, not sent to the client): 0 = miss (nothing in the cone or the trace), 1 = hit (a body: the slash / stab sound), 2 = wall (the world, or a machine on the stab: the hitwall sound). Pick a value to hear that result.",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      }
     }
   }
 }

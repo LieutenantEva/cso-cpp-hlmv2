@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "hw.dll x64 hand texture table (build 10977 off_18175B0F0, build 11002 RVA 0x176B430), read by the character hands code (sub_180B7C4F0): a view model texture named like a record's texture gets gfx/tattoo/<resource>_<file>. The viewer reads the table from the mounted install's Bin/hw.dll with the layout below, else uses the fallback records. tools/scan_hw_dll.py --hands reads the same file (--write refreshes the fallback)."
+  },
+  "anchorString": "MaleLong.tga",
+  "layout": {
+    "recordSize": 40,
+    "file": 0,
+    "texture": 8,
+    "matchHeight": 16,
+    "width": 20,
+    "height": 24,
+    "offsetX": 28,
+    "offsetY": 32
+  },
+  "fallback": {
+    "build": "KR hw.dll build 11002",
+    "handTextures": [
+      { "file": "MaleLong.tga", "texture": "cso_highq_hand__long_512.bmp", "matchHeight": 502, "width": 512, "height": 512, "offset": [3, 4] },
+      { "file": "MaleShort.tga", "texture": "cso_highq_hand_512.bmp", "matchHeight": 505, "width": 512, "height": 512, "offset": [2, 1] },
+      { "file": "FemaleLong.tga", "texture": "cso_girl_hand_long.bmp", "matchHeight": 505, "width": 512, "height": 512, "offset": [4, 3] },
+      { "file": "FemaleShort.tga", "texture": "cso_girl_hand.bmp", "matchHeight": 506, "width": 512, "height": 512, "offset": [2, 1] },
+      { "file": "MaleOrg.tga", "texture": "hand.bmp", "matchHeight": 252, "width": 256, "height": 256, "offset": [0, 2] }
+    ]
+  }
+}
