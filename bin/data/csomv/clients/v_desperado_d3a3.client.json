@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_desperado_d3a3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_desperado.mdl. The desperado d3a3 code only swaps the player models (p_desperado_m / _w_d3a3). Copied from v_desperado.client.json, whose note follows: client.dll x64 (build 10977): CDesperado precache (slot 4) sub_180B690F0 (p_desperado_m.mdl, p_desperado_w.mdl, event \"desperado\"; the class precaches no sample) and fire (slot 166 sub_180B69140); fire handler sub_180EFECA0 (dispatcher sub_180F56FA0): bparam2 (a1 + 68) == 1 plays animation 13 (shoot1_w, the second stance), else 5 (shoot1_m), body argument 2; no shell, no smoke; dprd-1.wav every shot in both stances (volume 1.0, attenuation 0.8). A shot trace follows (sub_180EDAE80, type 86, 2 rays). The stance only picks the animation, so it is not a variable here; shoot1_w's muzzle event is 5021 (the other gun), shoot1_m's 5001. The run / swab sequences have no sound. Weapon id = Item.csv desperado; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_desperado_d3a3.mdl": {
+      "note": "desperado_d3a3 (d3a3 skin of desperado, same weapon id)",
+      "gameId": [
+        373
+      ],
+      "events": [
+        {
+          "note": "sub_180EFECA0: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 94 + RandomLong(0,15)), every shot",
+          "name": "desperado",
+          "type": "sound",
+          "path": "weapons/dprd-1.wav",
+          "channel": 1,
+          "pitch": [
+            94,
+            109
+          ]
+        }
+      ]
+    }
+  }
+}

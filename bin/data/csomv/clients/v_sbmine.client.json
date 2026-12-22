@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977) / mp.dll x64 (build 10977): CSBMine (Item.csv sbmine, InGameID 500). Deploy client sub_180CD08D0 / server sub_1812AA4A0: state [weapon+604] 0 = models/v_sbmine.mdl + p_sbmine.mdl, animation 5 (draw), extension \"c4\"; otherwise p_sbmine_trigger.mdl, animation 8 (trigger_draw), extension \"grenade\"; times 1.0 / 1.0. No client event, so only the mdl's own events run. The mine sounds (sbmine_drop / beep / warning / exp.wav, sub_1812AD560, sub_1812ABD60, CSBMineDamage::__Think) are played at the mine entity, not the view model."
+  },
+  "models": {
+    "models/v_sbmine.mdl": {
+      "note": "sbmine (CSBMine, weapon id 500)",
+      "gameId": [
+        500
+      ],
+      "weaponClass": "CSBMine"
+    }
+  }
+}

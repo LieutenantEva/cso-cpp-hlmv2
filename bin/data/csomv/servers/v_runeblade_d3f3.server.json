@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_runeblade_d3f3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_runeblade.mdl. runeblade: the eye sprite at attachment 0 is sprites/runeblade_eye_d3f3.spr (word == 6), used in the step below. Copied from v_runeblade.server.json, whose note follows: mp.dll x64 (build 10977): CKnifeHelperRuneBlade: deploy slot 2 sub_1810C3F80: draw (2), no helper sound (model draw event). Primary slot 7 sub_1810C4320: slash1 (1), think CKnife::DelayPrimaryAttack after 0.35 s -> slot 9 sub_1810C47F0: a cone attack, any body = row [17] tomahawk_slash1_hit.wav (channel 3, pitch 100); nothing hit: a trace, world = row [7] combatknife_wall.wav (channel 3, pitch 100); then always row [2] runeblade-slash1.wav (channel 1, pitch 94). Secondary slot 8 sub_1810C43F0: a tap = slash2 (9); held = charge_start1 (3) with runeblade_charge_start1.wav -> charge_idle1 (5) with runeblade_charge_idle1.wav -> charge_finish1 (4) with runeblade_finish1.wav -> charge_idle2 (6), all channel 1, pitch 94 (the model events play the same samples). Release in the idle think slot 6 sub_1810C40C0: v_charge_attack1 (7) with runeblade_v_charge_attack1.wav (channel 1, pitch 94), or with a full charge v_charge_attack2 (8); think after 0.35 s -> slot 10 sub_1810C5020: the cone / trace results as above (row [17] / [7], channel 3); with a full charge an explosion and every row [12..] sample (runeblade_v_charge_attack2.wav, laserminigun_exp2.wav; channel 1, pitch 94) instead. Attenuation 0.8, volume 1."
+  },
+  "models": {
+    "models/v_runeblade_d3f3.mdl": {
+      "note": "runeblade_d3f3 (d3a3 skin of runeblade, same weapon id)",
+      "effects": [
+        {
+          "note": "primary, result after 0.35 s",
+          "sequence": "slash1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 9 cone body row [17]: row 48 hit [+17..], channel 3, pitch 100, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 9 trace world row [7]: row 48 wall [+7..], channel 3, pitch 100, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "when": {
+                "hit": 2
+              },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 9 always row [2]: runeblade-slash1.wav, channel 1, pitch 94, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "type": "sound",
+              "path": "weapons/runeblade-slash1.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary tap (slot 10 results; delay from the props)",
+          "sequence": "slash2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 cone body row [17]: row 48 hit [+17..], channel 3, pitch 100",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 10 trace world row [7]: row 48 wall [+7..], channel 3, pitch 100",
+              "when": {
+                "hit": 2
+              },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "sequence": "charge_start1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: runeblade_charge_start1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/runeblade_charge_start1.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "sequence": "charge_idle1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: runeblade_charge_idle1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/runeblade_charge_idle1.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "sequence": "charge_finish1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 8: runeblade_finish1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/runeblade_finish1.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "charged release",
+          "sequence": "v_charge_attack1",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 6: runeblade_v_charge_attack1.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/runeblade_v_charge_attack1.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 cone body row [17]: row 48 hit [+17..], channel 3, pitch 100, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": "weapons/tomahawk_slash1_hit.wav",
+              "channel": 3
+            },
+            {
+              "note": "slot 10 trace world row [7]: row 48 wall [+7..], channel 3, pitch 100, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "when": {
+                "hit": 2
+              },
+              "type": "sound",
+              "path": "weapons/combatknife_wall.wav",
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "full charge release: explosion after 0.35 s",
+          "sequence": "v_charge_attack2",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 10 row [12]: runeblade_v_charge_attack2.wav, channel 1, pitch 94, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "type": "sound",
+              "path": "weapons/runeblade_v_charge_attack2.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "slot 10 row [13]: laserminigun_exp2.wav, channel 1, pitch 94, 0.35 s after the animation starts",
+              "delay": 0.35,
+              "type": "sound",
+              "path": "weapons/laserminigun_exp2.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

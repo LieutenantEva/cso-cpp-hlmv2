@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_buffak_d3a3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_buffak.mdl. Copied from v_buffak.client.json, whose note follows: client.dll x64 (build 10977): CBuffAK47 / CBuffAK47Zhc precache (slot 4) sub_180863A00 (ak47-1.wav, ak47-2.wav, rshell.mdl, \"buffak47ammo\" entity; both classes share it) and fire (slot 166 sub_180863A70 (the same for both)); fire handler sub_180EF2E80 (dispatcher sub_180F56FA0): fire animation 3 + RandomLong(0,2) (shoot1-3), body argument 2; one gunsmoke puff from attachment 0; rshell.mdl ejected from attachment 1 (EV_EjectBrass sound type 1, spin 9, -75 to the vertical speed); ak47buff-1.wav, or ak47buff-2.wav when bparam1 is set (attenuation 0.4). A shot trace follows (sub_180EDAE80, type 12, 2 rays). The Zhc class has no model of its own, buffaktw (359) has. Weapon id = Item.csv buffak; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_buffak_d3a3.mdl": {
+      "note": "buffak_d3a3 (d3a3 skin of buffak, same weapon id)",
+      "gameId": [
+        307,
+        702
+      ],
+      "variables": {
+        "bparam1": {
+          "note": "event_args_t bparam1 (a1 + 64): set = ak47buff-2.wav",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "buff"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180EF2E80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "buffak47",
+          "when": {
+            "bparam1": 0
+          },
+          "type": "sound",
+          "path": "weapons/ak47buff-1.wav",
+          "channel": 1,
+          "pitch": [
+            94,
+            109
+          ],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF2E80: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15))",
+          "name": "buffak47",
+          "when": {
+            "bparam1": {
+              "!=": 0
+            }
+          },
+          "type": "sound",
+          "path": "weapons/ak47buff-2.wav",
+          "channel": 1,
+          "pitch": [
+            94,
+            109
+          ],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180EF2E80: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "buffak47",
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180EF2E80, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "buffak47",
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [
+                20,
+                20,
+                20
+              ],
+              "fps": 35
+            }
+          ]
+        },
+        {
+          "note": "shoot1 (frame 2, event 5001, option \"#I41 S0.06 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot1 (frame 3, event 5001, option \"#I42 S0.055 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 3,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot2 (frame 2, event 5001, option \"#I41 S0.06 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot2 (frame 3, event 5001, option \"#I42 S0.055 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 4,
+          "overrideEventIndex": 2
+        },
+        {
+          "note": "shoot3 (frame 2, event 5001, option \"#I41 S0.06 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        },
+        {
+          "note": "shoot3 (frame 3, event 5001, option \"#I42 S0.055 R0 F0 P30 T0.01 A1 L0 O0\")",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 2
+        }
+      ]
+    }
+  }
+}

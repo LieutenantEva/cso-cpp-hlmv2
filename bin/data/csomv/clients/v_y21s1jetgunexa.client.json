@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names this model. Its textures and sequences are those of models/v_y21s1jetgunma.mdl (an earlier name of that view model), so the data of that weapon is used. ASSUMED. Copied from v_y21s1jetgunma.client.json, whose note follows: client.dll x64 (build 10977): CY21S1JetGunMA vtable 0x181C85E30, the class registers the event \"y21s1jetgunma\" (precache sub_180E02F00, ef_airexplosion.spr, jetgunma-1 / _beep / _shootb / _reload / _draw.wav); fire handler sub_180F4CC90 (dispatcher sub_180F56FA0): jetgunma-1.wav or jetgunma_shootb.wav when iparam1 (a1 + 56) is above 0 (animation 5, shootb) (volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 3 (shoot1, iparam2 (a1 + 60) set) or 4 (shoot2) (or 5 when iparam1 is set), body argument 1, plus a short dynamic light at the event origin (radius 50, decay 200, colour 100 / 220 / 150, 0.1 s; not modelled). No shell, no smoke, no shot trace. The reload / draw sounds are mdl events; jetgunma_beep.wav is a server message sound (sub_1811C45C0 case 56). The dash (dash_start / loop / end, jetgunmb_dash.wav) is server code, see ../servers/v_y21s1jetgunma.server.json. Weapon id = Item.csv y21s1jetgunma 496; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_y21s1jetgunexa.mdl": {
+      "note": "y21s1jetgunexa (earlier name of y21s1jetgunma)",
+      "gameId": [
+        496
+      ],
+      "precacheOnly": [
+        "weapons/jetgunma_beep.wav"
+      ],
+      "variables": {
+        "iparam2": {
+          "note": "event_args_t iparam2 (a1 + 60) of the \"y21s1jetgunma\" event: not 0 = fire animation 3 (shoot1), 0 = animation 4 (shoot2): the two guns alternate (shoot1 has the 5011 muzzle event, shoot2 the 5001)",
+          "values": [
+            {
+              "value": 0,
+              "name": "shoot2",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shoot1"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shoot1",
+              "value": 1
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            },
+            {
+              "sequence": "shootb",
+              "value": 0
+            }
+          ]
+        },
+        "iparam1": {
+          "note": "event_args_t iparam1 (a1 + 56) of the \"y21s1jetgunma\" event: set = the second attack (animation 5 shootb, jetgunma_shootb.wav), 0 = the normal shot",
+          "values": [
+            {
+              "value": 0,
+              "name": "normal",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "shootb"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "shootb",
+              "value": 1
+            },
+            {
+              "sequence": "shoot1",
+              "value": 0
+            },
+            {
+              "sequence": "shoot2",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "note": "sub_180F4CC90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "y21s1jetgunma",
+          "when": {
+            "iparam1": 0
+          },
+          "type": "sound",
+          "path": "weapons/jetgunma-1.wav",
+          "channel": 1,
+          "pitch": [
+            93,
+            108
+          ]
+        },
+        {
+          "note": "sub_180F4CC90: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "y21s1jetgunma",
+          "when": {
+            "iparam1": {
+              "!=": 0
+            }
+          },
+          "type": "sound",
+          "path": "weapons/jetgunma_shootb.wav",
+          "channel": 1,
+          "pitch": [
+            93,
+            108
+          ]
+        },
+        {
+          "note": "shootb (frame 2, event 5011, option \"#I160 S0.12 R0 F0 P30 T999 A1 L0 O0 X1\"): the second muzzle flash of the one shot",
+          "type": "weaponFire",
+          "mode": 1,
+          "sequence": 5,
+          "overrideEventIndex": 1
+        }
+      ]
+    }
+  }
+}

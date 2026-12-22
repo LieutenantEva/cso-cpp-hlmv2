@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "alternative view model: mp.dll knife table off_182472DA0 column 2 (alternative v model) of the knife types whose own v model is models/v_knife.mdl (rows 0, 23, 38, 55, 137); the helper deploy (e.g. sub_1814301C0) picks column 0 when player + 10097 is set, else column 2. Same knife rows, so the same sounds. The claw is drawn with this model while the zombie wears the skin; the attacks and sounds stay those of the zombie class (CKnifeHelperZombiHand on the class row), so the rest is copied from v_knife.client.json, with each sequence taken by index (the knife code plays animation numbers). Base note: mp.dll x64 (build 10977): CKnife (weapon_knife) with its per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_knife.server.json. CKnifeHelperNormal: primary sub_18144E400 (helper slot 7), secondary sub_18144D530 (slot 8), sounds in slots 37-42, deploy slot 2. Knife types 23 (CKnifeHelperSnowman), 38 and 55 (CKnifeHelperSkullAxe) also use v_knife.mdl but no Item.csv entry maps to them (mode-only types); v_knife_w.mdl is the alternative v model of row 0."
+  },
+  "models": {
+    "models/v_knife_w.mdl": {
+      "note": "knife_w (alternative view model, copy of v_knife)",
+      "gameId": [
+        4000
+      ],
+      "weaponClass": "CKnifeHelperNormal",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "stab",
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

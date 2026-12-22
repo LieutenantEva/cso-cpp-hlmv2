@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977) / mp.dll x64 (build 10977): CC4 (weapon_c4, the standard CS bomb; no Item.csv row, so no gameId). Deploy client sub_180FAEDD0 / server sub_1813867A0: models/v_c4.mdl, p_c4.mdl, animation 1 (draw), player extension \"c4\", times 0.75 / 1.5. No client event: the weapon sends no PlaybackEvent, so only the mdl's own events run (sequences idle1, draw, drop, pressbutton). Also played, not modelled: weapons/c4_plant.wav (mp.dll sub_181386A60 / sub_181387490 / sub_181387C00, channel 1, volume 1, attenuation 0.8, pitch 100) when planting ends and the weapon is dropped, so no sequence starts with it; c4_click.wav (precache sub_181386A50); the beeps, disarm and explosion are the planted bomb entity (CGrenade::C4Think sub_181891080 and others), not the view model."
+  },
+  "models": {
+    "models/v_c4.mdl": {
+      "note": "c4 (CC4, no weapon id)",
+      "weaponClass": "CC4"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "No dll names this model and no ZombieSkinItem row has it, so hw.dll adds no v_zombibomb2 variant for it. It is a zombie bomb view model of its own (idle, pullpin, throw, deploy, as v_zombibomb.mdl)."
+  },
+  "models": {
+    "models/v_zombibomb_stoneboomerzombi.mdl": {}
+  }
+}

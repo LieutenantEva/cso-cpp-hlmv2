@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_cake_all.mdl and no Item.csv row matches it. A grenade view model (sequences idle, pullpin, throw, deploy, as v_hegrenade.mdl): the HE grenade code would play only the mdl's own events (see v_hegrenade.client.json). cake bomb."
+  },
+  "models": {
+    "models/v_cake_all.mdl": {
+      "note": "cake_all (unused grenade view model)"
+    }
+  }
+}

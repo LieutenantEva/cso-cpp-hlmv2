@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "ZombieSkinItem: item 8584 \"y21s4boomerskin\", zombieID 10 (boomer_zombi_origin), skinType MDL, hasJacoVhand 0. hw.dll sub_180550D40 (skin model table at run time) reads models/ZombieSkinItem.csv (loaded by sub_180B3A750) and, for every row of skinType MDL (0) or VMDL_ONLY (2), formats models/v_zombibomb2_<fileString>.mdl as a variant of models/v_zombibomb_<fileString>.mdl with texture prefix @frogvari_, and the same pair with _host when hasJacoVhand is 1. mp.dll sub_181877F10 precaches models/v_knife_<fileString>.mdl, v_zombibomb_<fileString>.mdl, v_zombibomb2_<fileString>.mdl (and the _host names when hasJacoVhand is 1) for the same rows. The zombie class of a skin is its zombieID (models/ZombieSkinBase.csv row; knife type = 138 + zombieID for the claw rows). The claw is drawn with this model while the zombie wears the skin; the attacks and sounds stay those of the zombie class (CKnifeHelperZombiHand on the class row), so the rest is copied from v_knife_zombiboomer.client.json, with each sequence taken by index (the knife code plays animation numbers). Base note: mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_knife_zombiboomer.server.json. Helper CKnifeHelperZombiHand: CKnifeHelperNormal with only the deploy (slot 2 -> sub_18144BA80, the Normal deploy), the idle think (slot 25 sub_181177080: queued zombie-skill animations, no sound) and slots 67 / 68 (the zombie skill manager) changed, so the claw attacks are the Normal knife code on the claw rows. In the zombie modes the helper is not the knife-type registry entry: sub_1814428A0 picks it by the zombie class (player + 10155) when the player is a zombie (player + 10114): class 0x14 -> the CKnifeHelperDeathknight object (off_1823D8E00, vtable set by the static init sub_18037D660), classes 0x16-0x1A -> CKnifeHelperZB4 (off_182486990), every other class -> CKnifeHelperZombiHand (off_1823FADF0). The zombie skill sounds (skill / reinforce / dash sequences) come from the zombie class code, not the claw, and are not in this json. Knife type 148 (zombie claw, no weapon id). The model has sound events: slash1 (Zombi_Swing_1.wav); skill (boomer_skill.wav); draw (boomer_draw.wav); stab (boomer_stab.wav); stab_miss (Zombi_Swing_3.wav); midslash1 (Zombi_Swing_1.wav); midslash2 (Zombi_Swing_2.wav)."
+  },
+  "models": {
+    "models/v_knife_y21s4boomerskin.mdl": {
+      "note": "knife_y21s4boomerskin (ZombieSkinItem, copy of v_knife_zombiboomer)",
+      "weaponClass": "CKnifeHelperZombiHand",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ],
+          "setBySequences": [
+            {
+              "sequence": "stab",
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

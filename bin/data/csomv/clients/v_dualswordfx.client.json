@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_dualswordfx.mdl: client sub_180ECB7E0 loads models/dualswordfx.mdl (and dualswordmfx / anniv24dualswordfx.mdl by variant) for the dualsword slash effect. This file is a view-model copy of that effect (sequences slash_1, slash_2, slash_3, slash_4) the game does not load."
+  },
+  "models": {
+    "models/v_dualswordfx.mdl": {
+      "note": "dualswordfx (unused copy of dualswordfx.mdl)",
+      "gameId": [
+        4051
+      ]
+    }
+  }
+}

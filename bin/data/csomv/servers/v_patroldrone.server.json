@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "mp.dll x64 (build 10977): CPatrolDrone weapon think sub_181246C10: when the drones are sent out it plays view animation 2 (patrol, vfunc +1312) and weapons/patroldrone_power_on.wav on the player (sub_181920A00: channel 0, volume 1, attenuation 0.8, pitch 100; constants from the disassembly); when they come back, animation 5 (return) without a sound. Also played, not modelled: weapons/patroldrone_power_off.wav (sub_181249000, channel 0, attenuation 0.8, pitch 100, volume = a run-time value in xmm8) when a drone is shut down, not tied to a sequence."
+  },
+  "models": {
+    "models/v_patroldrone.mdl": {
+      "effects": [
+        {
+          "note": "drones sent out (sub_181246C10)",
+          "sequence": "patrol",
+          "steps": [
+            {
+              "type": "sound",
+              "path": "weapons/patroldrone_power_on.wav",
+              "channel": 0,
+              "volume": 1.0,
+              "pitch": 100
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

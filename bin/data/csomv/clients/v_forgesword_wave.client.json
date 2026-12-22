@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977) / mp.dll x64 (build 10977): client precache sub_1809C8520 (CKnifeHelperForgeSword, event \"forgeswordeffect\") loads models/v_forgesword_wave.mdl into dword_182747DE8; that global has no other reference in client.dll (xref check), and mp.dll sub_18107E340 only precaches the name, so the game never draws this model. Sequences: idle."
+  },
+  "models": {
+    "models/v_forgesword_wave.mdl": {
+      "note": "forgesword_wave (precached by forgesword, not drawn)",
+      "gameId": [
+        4090
+      ]
+    }
+  }
+}

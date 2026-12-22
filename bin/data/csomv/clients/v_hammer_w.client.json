@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_hammer_w.mdl. A placeholder with one sequence (idle) and texture Gara.bmp (\"gara\" = dummy); nothing to play."
+  },
+  "models": {
+    "models/v_hammer_w.mdl": {
+      "note": "hammer_w (placeholder)"
+    }
+  }
+}

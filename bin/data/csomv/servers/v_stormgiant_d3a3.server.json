@@ -1,0 +1,157 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_stormgiant_d3a3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_stormgiant.mdl. stormgiant: sub_180BE3AA0 sends the swing trail temp entity with sprites/ef_stormgiant_d3a3.spr instead of ef_stormgiant_trail.spr (not modelled, as in the base json). Copied from v_stormgiant.server.json, whose note follows: mp.dll x64 (build 10977): CKnifeHelperStormGiant: deploy slot 2 sub_1810ED8F0: draw (3); a fresh deploy (state -1) does a draw attack instead: draw_attack (1) and a trace at once, hit = off_182475150 (row [2] stormgiant_attack_hit2.wav), miss = off_182475158 (row [3] stormgiant_draw_attack.wav), channel 1, attenuation 2.4, pitch 100; then think -> slot 9 -> sub_1810F39A0: a cone attack, every body = row [7..] stormgiant_hit1 / 2 (channel 3, pitch 100). Primary slot 7 sub_1810EDF80: midslash1 (4), think CKnife::DelayPrimaryAttack -> slot 9 -> sub_1810F40B0: a cone attack, every body = row [7..] (channel 3, pitch 100); any hit (or a trace hitting the world) -> midslash1_hit (5) with row [17] stormgiant_midslash1_hit.wav, else midslash1_fail (6) with row [18] stormgiant_midslash1_fail.wav (channel 1, pitch 94). Secondary slot 8 sub_1810EE140: midslash2 (7), think CKnife::DelaySecondaryAttack -> slot 10 -> sub_1810F4A10: the same cone (row [7..], channel 3) and, with enough stacks, a charge burst with weapons/stormgiant6_charge_attack.wav (channel 1, pitch 94); a hit -> midslash2_hit (8) with off_1824751A0 (row [12] stormgiant_midslash2_hit.wav), else midslash2_fail (9) with off_1824751A8 (row [13] stormgiant_midslash2_fail.wav), channel 1, pitch 94. Attenuation 0.8, volume 1 unless noted. The model has draw / midslash2 sound events. The think delays come from the props (run-time data); results the server starts with a follow-up animation are put on that animation."
+  },
+  "models": {
+    "models/v_stormgiant_d3a3.mdl": {
+      "note": "stormgiant_d3a3 (d3a3 skin of stormgiant, same weapon id)",
+      "effects": [
+        {
+          "note": "draw attack, trace at once",
+          "sequence": "draw_attack",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "slot 2 miss off_182475158: stormgiant_draw_attack.wav, channel 1, pitch 100",
+              "when": {
+                "hit": 0
+              },
+              "type": "sound",
+              "path": "weapons/stormgiant_draw_attack.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 2 hit off_182475150: stormgiant_attack_hit2.wav, channel 1, pitch 100",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": "weapons/stormgiant_attack_hit2.wav",
+              "channel": 1
+            },
+            {
+              "note": "slot 2 hit off_182475150: stormgiant_attack_hit2.wav, channel 1, pitch 100",
+              "when": {
+                "hit": 2
+              },
+              "type": "sound",
+              "path": "weapons/stormgiant_attack_hit2.wav",
+              "channel": 1
+            }
+          ]
+        },
+        {
+          "note": "draw attack cone (sub_1810F39A0)",
+          "sequence": "draw_attack_hit",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "sub_1810F39A0 every body in the cone: row [7..] (channel 3): row 46 wall [+7..], channel 3, pitch 100",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": [
+                "weapons/stormgiant_hit1.wav",
+                "weapons/stormgiant_hit2.wav"
+              ],
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "primary result: hit",
+          "sequence": "midslash1_hit",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row [17]: stormgiant_midslash1_hit.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/stormgiant_midslash1_hit.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_1810F40B0 every body in the cone: row [7..] (channel 3): row 46 wall [+7..], channel 3, pitch 100",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": [
+                "weapons/stormgiant_hit1.wav",
+                "weapons/stormgiant_hit2.wav"
+              ],
+              "channel": 3
+            }
+          ]
+        },
+        {
+          "note": "primary result: miss",
+          "sequence": "midslash1_fail",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row [18]: stormgiant_midslash1_fail.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/stormgiant_midslash1_fail.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary result: hit",
+          "sequence": "midslash2_hit",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row [12]: stormgiant_midslash2_hit.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/stormgiant_midslash2_hit.wav",
+              "channel": 1,
+              "pitch": 94
+            },
+            {
+              "note": "sub_1810F4A10 every body in the cone: row [7..] (channel 3): row 46 wall [+7..], channel 3, pitch 100",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": [
+                "weapons/stormgiant_hit1.wav",
+                "weapons/stormgiant_hit2.wav"
+              ],
+              "channel": 3
+            },
+            {
+              "note": "charge burst (enough stacks): stormgiant6_charge_attack.wav, channel 1, pitch 94",
+              "when": {
+                "hit": 1
+              },
+              "type": "sound",
+              "path": "weapons/stormgiant6_charge_attack.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        },
+        {
+          "note": "secondary result: miss",
+          "sequence": "midslash2_fail",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "row [13]: stormgiant_midslash2_fail.wav, channel 1, pitch 94",
+              "type": "sound",
+              "path": "weapons/stormgiant_midslash2_fail.wav",
+              "channel": 1,
+              "pitch": 94
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

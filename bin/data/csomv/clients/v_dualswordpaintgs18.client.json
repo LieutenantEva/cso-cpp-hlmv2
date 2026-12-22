@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "Weapon paint GS18 (Item.csv 8169 WeaponPaintGS18): the game paints the base model, resource/WeaponPaint/WeaponPaint_Texture.csv swaps textures of models/v_dualsword.mdl for item 8169 (read by hw.dll). No dll names models/v_dualswordpaintgs18.mdl, so this file is a painted copy of the base model the game does not load. Same sequences. Copied from v_dualsword.client.json, whose note follows: mp.dll x64 (build 10977): CKnife (weapon_knife) with a per-weapon helper. The helper is picked by the player's knife type (player + 10160) in sub_1814428A0 (a switch, then the registry sub_1814314D0 filled by sub_181430D60(guard, type, helper) at static init, default CKnifeHelperNormal sub_18144D510). Per knife type the tables off_182472DA0 (6 qwords: v / p model, alternative v / p model, player animation extension, deploy times) and off_182475140 (21 qwords: [0] deploy sample, [1] miss count + [2..5] miss samples, [6] + [7..10] hitwall, [11] + [12..15] stab hit, [16] + [17..20] slash hit) hold the data. Knife type to Item.csv InGameID by name (the types are not InGameID - 4000). The client \"knife\" event (client.dll sub_180F50760) only plays the weapon animation; every sound is server code, see ../servers/v_dualsword.server.json. CKnifeHelperDualSword (type 53); DUALSWORDZHC (type 131, CKnifeHelperDualSwordZhc) differs only in the props name. Stance sprites (verified 2026-12-22): sub_180BBB180(weapon, animation) attaches ef_dualsword_right.spr at attachment 0 for animation 0 (idle_a) and ef_dualsword_left.spr at attachment 1 for animation 7 (idle_b), through ISharedDataMgr +1680 (command 0, type 0, scale 30 / 1000, 30 fps, flags 9, life 0); without flag 4 each one removes the other. dualsword_slash_4_1.wav / dualsword_slash_4_2.wav are played by sub_180ECB790 (qword_182C37AB0) from the user-message hub sub_1811C45C0 with a stage number the server sends; the timing is not decoded, not modelled."
+  },
+  "models": {
+    "models/v_dualswordpaintgs18.mdl": {
+      "note": "dualswordpaintgs18 (GS18 paint copy of dualsword)",
+      "gameId": [
+        4051,
+        4127
+      ],
+      "weaponClass": "CKnifeHelperDualSword",
+      "variables": {
+        "hit": {
+          "note": "Melee trace result (server code, not sent to the client): 0 = miss (nothing within range), 1 = hit (an entity whose Classify() is not 0/1/16/43, the flesh sound), 2 = wall (the world, a brush entity or a machine: the hitwall sound). Pick a value to hear that result; unpicked, the sequence rules apply (a sequence the game only plays on a hit starts as hit).",
+          "values": [
+            {
+              "value": 0,
+              "name": "miss",
+              "isDefault": true
+            },
+            {
+              "value": 1,
+              "name": "hit"
+            },
+            {
+              "value": 2,
+              "name": "wall"
+            }
+          ]
+        }
+      },
+      "effects": [
+        {
+          "sequence": "idle_a",
+          "steps": [
+            {
+              "note": "sub_180BBB180(animation 0): ISharedDataMgr +1680 (command 0), attachment 0, scale 30 / 1000, 30 fps, flags 9, life 0",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_dualsword_right.spr",
+              "attachment": 0,
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
+        },
+        {
+          "sequence": "idle_b",
+          "steps": [
+            {
+              "note": "sub_180BBB180(animation 7): the same at attachment 1 with ef_dualsword_left.spr",
+              "type": "attach",
+              "attachType": "sprite",
+              "path": "sprites/ef_dualsword_left.spr",
+              "attachment": 1,
+              "sizeScale": 0.03,
+              "fps": 30,
+              "flags": 9
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

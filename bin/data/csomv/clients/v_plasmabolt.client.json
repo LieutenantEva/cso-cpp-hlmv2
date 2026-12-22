@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_plasmabolt.mdl. A placeholder with one sequence (idle) and texture plasmabolt.bmp, one attachment; nothing to play."
+  },
+  "models": {
+    "models/v_plasmabolt.mdl": {
+      "note": "plasmabolt (placeholder)"
+    }
+  }
+}

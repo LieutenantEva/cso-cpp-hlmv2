@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_plasmagun_d3a3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_plasmagun.mdl. Copied from v_plasmagun.client.json, whose note follows: client.dll x64 (build 10977): CPlasmaGun precache (slot 4) sub_180CB1790 (crossbow-1.wav, the \"plasma\" model, event \"plasmagun\") and fire (slot 166 sub_180CB17E0 -> sub_180CB2BE0, PlaybackEvent call disassembly: fparam1 = [this+0x178] (the weapon id), bparam2 = vfunc +0x688 result, bparam1 = 0); fire handler sub_180F29E40 (dispatcher sub_180F56FA0): sound by fparam1 (a1 + 48): 488-489 plasmaexa-1.wav, 490-491 plasmaexc-1.wav, anything else plasmagun-1.wav (attenuation 0.8, pitch 93 + RandomLong(0,15)); for the local player fire animation 3 (shoot1), or 8 when bparam2 (a1 + 68) is not 0 (v_plasmagun.mdl has only 6 sequences, so 8 belongs to another model), body argument 1, plus a short dynamic light at the event origin (radius 50, decay 200, colour 100/220/150, 0.1 s; not modelled). No shell, no smoke, no shot trace. The shoot1-3 sequences of the model carry a 5001 muzzle event (\"#I27 S0.11 R2 F15 P120 T0.5 A1 L0.1 O0\", sprite 27, the same one v_balrog11 uses for its secondary shot) that may be the plasma bolt rather than a muzzle flash (unconfirmed); reload / draw / idle sounds are 5004 events in the model. y20s3plasmaexa-d (488-491) have their own models and jsons. Weapon ids = Item.csv plasmagun 207, plasmagunzhc 665, y26s1plasmagun 731 (texPrefix y26s1 on this model); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_plasmagun_d3a3.mdl": {
+      "note": "plasmagun_d3a3 (d3a3 skin of plasmagun, same weapon id)",
+      "gameId": [
+        207,
+        665,
+        731
+      ],
+      "events": [
+        {
+          "note": "sub_180F29E40: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15))",
+          "name": "plasmagun",
+          "type": "sound",
+          "path": "weapons/plasmagun-1.wav",
+          "channel": 1,
+          "pitch": [
+            93,
+            108
+          ]
+        }
+      ]
+    }
+  }
+}

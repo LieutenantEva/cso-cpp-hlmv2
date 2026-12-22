@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "mp",
+    "note": "No dll names this model. Its textures and sequences are those of models/v_y21s1jetgunmb.mdl (an earlier name of that view model), so the data of that weapon is used. ASSUMED. Copied from v_y21s1jetgunmb.server.json, whose note follows: mp.dll x64 (build 10977): CY21S1JetGunMB vtable 0x181F2E878: slot 167 sub_181675D30 (the dash). Also played, not modelled (verified 2026-12-22; entity, world, HUD, zoom or dry-fire sounds with no view animation of their own): weapons/jetgunma_beep.wav (client.dll sub_1811C45C0)."
+  },
+  "models": {
+    "models/v_y21s1jetgunexb.mdl": {
+      "note": "y21s1jetgunexb (earlier name of y21s1jetgunmb)",
+      "effects": [
+        {
+          "sequence": "dash_start",
+          "eachSequenceLoop": true,
+          "steps": [
+            {
+              "note": "Server weapon code (sub_181675D30, slot 167): ammo - 1, sub_181920A00(player, CHAN_AUTO 0, jetgunmb_dash.wav, volume, attenuation 0.52 (1057300152), 0, pitch 94), then weapon animation 5 (dash_start) when the player animation is idle or the dash loop. The volume argument (xmm3) is not decoded (taken as 1.0).",
+              "type": "sound",
+              "path": "weapons/jetgunmb_dash.wav",
+              "pitch": 94,
+              "attenuation": 0.52
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

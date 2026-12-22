@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "hw.dll sub_1800C8270 and mp.dll sub_181877A40 only precache models/v_foot.mdl; no code found that deploys or draws it (no deploy call, no model-index use). Sequences: idle, attack (male and female foot textures)."
+  },
+  "models": {
+    "models/v_foot.mdl": {
+      "note": "foot (precached, not drawn by any code found)"
+    }
+  }
+}

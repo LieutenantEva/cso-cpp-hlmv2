@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977) / mp.dll x64 (build 10977): client sub_180D94ED0 picks the slash effect model by weapon id: 557 transformgun / 559 transformgunex -> models/v_transformgunfx.mdl, 556 transformgunadv / 759 transformgunadvex -> models/v_transformgunadvfx.mdl. The slash code (event \"transformgunadv_sp\", see v_transformgun.client.json) spawns it as a temp entity on the view entity (sub_1812D3D90 / sub_1812D46B0, TempEnt vfunc +400 at view entity + 3220): sequence = 4 * form + (counter % 4) (slash11..), render mode 5 (additive), amount 255, frame rate 1.0. Not modelled in the weapon jsons (no step type spawns a temp entity model). Sequences: slash11, slash12, slash13, slash14, slash21, slash22, slash23, slash24."
+  },
+  "models": {
+    "models/v_transformgunfx.mdl": {
+      "note": "transformgunfx (slash effect of transformgun / transformgunex)",
+      "gameId": [
+        557,
+        559
+      ]
+    }
+  }
+}

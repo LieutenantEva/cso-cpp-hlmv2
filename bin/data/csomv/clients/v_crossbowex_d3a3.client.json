@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "hw.dll sub_180B65780 fills a name -> (v, p, w model) table with the d3a3 / d3f3 skins (bloodhunter_d3a3, buffsg552_d3a3, sgdrill_d3a3, runeblade_d3f3, crossbowex_d3a3, gatling_d3a3, plasmagun_d3a3, cannonex_d3a3, buffm4_d3a3, buffak_d3a3, ...): the weapon keeps its class and code and is drawn with models/v_crossbowex_d3a3.mdl. The client code that tests the skin reads the weapon's variant word (+446 = 0x1BE): 6 or more is the d3a3 skin (CBloodHunter sub_18084AE80, cannonex fire sub_1808ADDC0, stormgiant sub_180BE3AA0, runeblade sub_180BDC9E0 / sub_180BE0520 test == 6). Same sequences as v_crossbowex.mdl. Copied from v_crossbowex.client.json, whose note follows: client.dll x64 (build 10977): CCrossbowEx precache (slot 4) sub_180B55510 (crossbow-1.wav, \"crossbowex_bolt\", event \"crossbow1\") and fire (slot 166 sub_180B55570): the CROSSBOW's event \"crossbow1\" handler sub_180EFAD30 (dispatcher sub_180F56FA0), see v_crossbow. Weapon id = Item.csv crossbowex 279; no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_crossbowex_d3a3.mdl": {
+      "note": "crossbowex_d3a3 (d3a3 skin of crossbowex, same weapon id)",
+      "gameId": [
+        279
+      ],
+      "events": [
+        {
+          "note": "sub_180EFAD30: engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.8, pitch 93 + RandomLong(0,15)), every shot",
+          "name": "crossbow1",
+          "type": "sound",
+          "path": "weapons/crossbow-1.wav",
+          "channel": 1,
+          "pitch": [
+            93,
+            108
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_shield_r.mdl. A placeholder with one sequence (idle) and texture Gara.bmp (\"gara\" = dummy); nothing to play."
+  },
+  "models": {
+    "models/v_shield_r.mdl": {
+      "note": "shield_r (placeholder)"
+    }
+  }
+}

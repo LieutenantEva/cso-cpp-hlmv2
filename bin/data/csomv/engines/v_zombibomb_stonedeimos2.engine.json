@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "hw",
+    "note": "skin: ZombieSkinItem item 8102 \"stonedeimos2\", zombieID 6 (deimos2_zombi_origin), skinType MDL, hasJacoVhand 1. hw.dll sub_180550D40 (skin model table at run time) reads models/ZombieSkinItem.csv (loaded by sub_180B3A750) and, for every row of skinType MDL (0) or VMDL_ONLY (2), formats models/v_zombibomb2_<fileString>.mdl as a variant of models/v_zombibomb_<fileString>.mdl with texture prefix @frogvari_, and the same pair with _host when hasJacoVhand is 1. mp.dll sub_181877F10 precaches models/v_knife_<fileString>.mdl, v_zombibomb_<fileString>.mdl, v_zombibomb2_<fileString>.mdl (and the _host names when hasJacoVhand is 1) for the same rows. The zombie class of a skin is its zombieID (models/ZombieSkinBase.csv row; knife type = 138 + zombieID for the claw rows)."
+  },
+  "models": {
+    "models/v_zombibomb_stonedeimos2.mdl": {},
+    "models/v_zombibomb2_stonedeimos2.mdl": {
+      "basePath": "models/v_zombibomb_stonedeimos2.mdl",
+      "texturePrefix": "@frogvari_"
+    }
+  }
+}

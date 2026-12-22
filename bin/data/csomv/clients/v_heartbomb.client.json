@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names models/v_heartbomb.mdl and no Item.csv row matches it. A grenade view model (sequences idle, pullpin, throw, deploy, as v_hegrenade.mdl): the HE grenade code would play only the mdl's own events (see v_hegrenade.client.json). heart bomb (mp.dll uses only w_heartbomb.mdl and heartbomb_explosion.wav, sub_1813E6A80 / sub_181897790)."
+  },
+  "models": {
+    "models/v_heartbomb.mdl": {
+      "note": "heartbomb (unused grenade view model)"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "client.dll x64 (build 10977) / mp.dll x64 (build 10977): CPatrolDrone (Item.csv patroldrone, InGameID 458). Deploy client sub_180CA0FD0 / server sub_181245440: models/v_patroldrone.mdl, p_patroldrone.mdl, animation 3 (deploy), extension \"dragontail\", times 0 / 1.0. No client event; the view sounds are server code, see ../servers/v_patroldrone.server.json. The drones (CPatrolDrone::__Think) play patroldrone_attack_loop / drone_fly1-3.wav at their own origin, not the view model."
+  },
+  "models": {
+    "models/v_patroldrone.mdl": {
+      "note": "patroldrone (CPatrolDrone, weapon id 458)",
+      "gameId": [
+        458
+      ],
+      "weaponClass": "CPatrolDrone"
+    }
+  }
+}

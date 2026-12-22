@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "version": 1,
+    "type": "client",
+    "note": "No dll names this model. It holds only the first-mode sequences of models/v_xm8.mdl (same labels at the same indices, no mode change), so the base weapon's data is used. ASSUMED. The events of the second mode (mdl event ids this model does not have) are left out. Copied from v_xm8.client.json, whose note follows: client.dll x64 (build 10977): three classes deploy v_xm8.mdl (setups sub_1811AA660 / sub_1811AE600 / sub_1811B2480 -> sub_180F5E090). CXM8A vtable 0x181D51B38, precache sub_1811AAEB0 (xm8_carbine.wav, rshell.mdl, event \"xm8A\"); CXM8C 0x181D524D8, sub_1811AEEA0 (xm8_shooter.wav, xm8_carbine.wav, event \"xm8C\"); CXM8S 0x181D52DF8, sub_1811B2DE0 (same samples, event \"xm8S\"). Fire handlers (dispatcher sub_180F56FA0): xm8C sub_180F4A940 and xm8A sub_180F4A460 (same body) play xm8_carbine.wav and fire animation 3 + RandomLong(0,2) = Carbine_xm8_shoot1-3 (mdl event 5001); xm8S sub_180F4AE20 plays xm8_shooter.wav (attenuation 0.28) and animation 10 + RandomLong(0,2) = Sharpshooter_xm8_shoot1-3 (mdl event 5011). So the mode follows the sequence and each sound goes with its muzzle event. Weapon id = Item.csv XM8 33 (XM8CarbineLimited 43 has its own v_xm8_limit.mdl, which no client code names); no HUD_StudioEvent weapon-id branch."
+  },
+  "models": {
+    "models/v_xm8_limit.mdl": {
+      "note": "xm8_limit (first-mode copy of xm8)",
+      "gameId": [
+        33
+      ],
+      "events": [
+        {
+          "note": "sub_180F4A940 (xm8A: sub_180F4A460, the same): engine sound vfunc +8 (channel 1, volume 1.0, attenuation 0.4, pitch 94 + RandomLong(0,15)), every shot; it plays fire animation 3-5 (Carbine_xm8_shoot1-3), whose mdl muzzle event is 5001",
+          "name": "xm8C",
+          "id": 5001,
+          "type": "sound",
+          "path": "weapons/xm8_carbine.wav",
+          "channel": 1,
+          "pitch": [
+            94,
+            109
+          ],
+          "attenuation": 0.4
+        },
+        {
+          "note": "sub_180F4A940: EV_GetDefaultShellInfo sub_1814460F0 then the origin = view model attachment 1, -75 to the vertical speed, EV_EjectBrass sub_181445FB0 (sound type 1, spin 9); local player only",
+          "name": "xm8C",
+          "id": 5001,
+          "type": "shell",
+          "path": "models/rshell.mdl",
+          "spinScale": 9,
+          "upAdd": -75
+        },
+        {
+          "note": "sub_180F4A940, when byte_182D1E8F8 == 1 (the gunsmoke command)",
+          "name": "xm8C",
+          "id": 5001,
+          "type": "smoke",
+          "steps": [
+            {
+              "type": "puff",
+              "mode": 4,
+              "sizeScale": 0.35,
+              "forwardSpeed": 3,
+              "colorTint": [
+                20,
+                20,
+                20
+              ],
+              "fps": 35
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
