@@ -9,6 +9,10 @@
   entry 0 empty), rebuilt from the code that constructs its strings, compared with the "basePath" variants of
   engines/*.engine.json. The run-time entries (weapons/*.json texPrefix records, v_zombibomb2_<skin>) are not in it.
   --list prints every entry.
+* --hands: the hand texture table the character hands code uses (build 11002 RVA 0x176B430, 40 byte records: file
+  name, texture name, matchHeight, width, height, offset x, y), found with the anchorString and layout of
+  bin/data/csomv/engine_handtextures.json as the viewer does, compared with the file's "fallback" records. With --write
+  the records replace that "fallback".
 
 Prints the GoldSrc build number first (days since Oct 24 1996 of the compile time string in hw.dll): builds are named
 by it, e.g. "build 11002".
@@ -17,6 +21,7 @@ Static only: the file is opened read only and never loaded or run.
 
     python -I scan_hw_dll.py <path to Bin/hw.dll> [--json <engine_weapondata.json>] [--write [--build "KR hw.dll build 11002"]]
     python -I scan_hw_dll.py <path to Bin/hw.dll> --skins [--list]
+    python -I scan_hw_dll.py <path to Bin/hw.dll> --hands [--json <engine_handtextures.json>] [--write [--build "..."]]
 
 Needs: Python 3.9+; --skins also needs capstone (pip install capstone).
 """
@@ -30,6 +35,7 @@ import sys
 
 CSOMV_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bin", "data", "csomv")
 DEFAULT_JSON = os.path.join(CSOMV_DATA, "engine_weapondata.json")
+DEFAULT_HANDS_JSON = os.path.join(CSOMV_DATA, "engine_handtextures.json")
 
 
 class Image:
@@ -204,6 +210,109 @@ def write_fallback(path, rs, build):
     open(path, "wb").write(new.encode("utf-8"))
 
 
+# --- the hand texture table (--hands) ---------------------------------------------------------------------------
+
+HAND_FIELDS = ("recordSize", "file", "texture", "matchHeight", "width", "height", "offsetX", "offsetY")
+
+
+def image_base(img):
+    pe = struct.unpack_from("<I", img.data, 0x3C)[0]
+    magic = struct.unpack_from("<H", img.data, pe + 24)[0]
+    if magic == 0x20B:
+        return struct.unpack_from("<Q", img.data, pe + 24 + 24)[0]
+    if magic == 0x10B:
+        return struct.unpack_from("<I", img.data, pe + 24 + 28)[0]
+    return 0
+
+
+def image_string(img, base, va):
+    """The printable NUL terminated string at a virtual address (at most 128 characters), else None."""
+    if va <= base or va - base > 0x7FFFFFFF:
+        return None
+    off = img.rva_to_offset(va - base)
+    if off is None:
+        return None
+    end = img.data.find(b"\0", off, off + 130)
+    if end <= off:
+        return None
+    raw = img.data[off:end]
+    return raw.decode("ascii") if all(0x20 <= c <= 0x7E for c in raw) else None
+
+
+def hand_record(img, base, rva, lay):
+    """The record at an RVA as the fallback's dict, if it looks like one (same checks as the viewer), else None."""
+    off = img.rva_to_offset(rva) if rva >= 0 else None
+    if off is None or img.rva_to_offset(rva + lay["recordSize"] - 1) != off + lay["recordSize"] - 1:
+        return None
+    ptr = lambda f: struct.unpack_from("<Q", img.data, off + lay[f])[0]
+    num = lambda f: struct.unpack_from("<i", img.data, off + lay[f])[0]
+    file, texture = image_string(img, base, ptr("file")), image_string(img, base, ptr("texture"))
+    if not file or not texture or len(file) <= 4 or not file.lower().endswith(".tga"):
+        return None
+    rec = {"file": file, "texture": texture, "matchHeight": num("matchHeight"), "width": num("width"),
+           "height": num("height"), "offset": [num("offsetX"), num("offsetY")]}
+    if not all(0 < rec[k] <= 16384 for k in ("matchHeight", "width", "height")):
+        return None
+    if not all(-4096 <= v <= 4096 for v in rec["offset"]):
+        return None
+    return rec
+
+
+def scan_hands(img, spec):
+    """(table RVA, records) or (None, error)."""
+    lay = spec.get("layout", {})
+    if any(not isinstance(lay.get(k), int) or lay[k] < 0 for k in HAND_FIELDS) or not spec.get("anchorString"):
+        return None, "no valid layout / anchorString in the json"
+    base = image_base(img)
+    needle = spec["anchorString"].encode("ascii") + b"\0"
+    found = []
+    i = img.data.find(needle)
+    while i >= 0:
+        rva = img.offset_to_rva(i) if i == 0 or img.data[i - 1] == 0 else None
+        if rva is not None:
+            ref = img.data.find(struct.pack("<Q", base + rva))
+            while ref >= 0:
+                r = img.offset_to_rva(ref)
+                if r is not None and r % 8 == 0 and hand_record(img, base, r - lay["file"], lay) and r - lay["file"] not in found:
+                    found.append(r - lay["file"])
+                ref = img.data.find(struct.pack("<Q", base + rva), ref + 1)
+        i = img.data.find(needle, i + 1)
+    if len(found) != 1:
+        return None, "%d records name \"%s\"" % (len(found), spec["anchorString"])
+    first = found[0]
+    for _ in range(64):
+        if not hand_record(img, base, first - lay["recordSize"], lay):
+            break
+        first -= lay["recordSize"]
+    records, rva = [], first
+    while len(records) < 64:
+        rec = hand_record(img, base, rva, lay)
+        if not rec:
+            break
+        records.append(rec)
+        rva += lay["recordSize"]
+    return first, records
+
+
+def write_hand_fallback(path, records, build):
+    """Replaces the "fallback" object (the file's last key), keeping the rest as written (CRLF, layout)."""
+    text = open(path, "rb").read().decode("utf-8")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    rows = [("      { \"file\": %s, \"texture\": %s, \"matchHeight\": %d, \"width\": %d, \"height\": %d, \"offset\": [%d, %d] }"
+             % (json.dumps(r["file"]), json.dumps(r["texture"]), r["matchHeight"], r["width"], r["height"], *r["offset"]))
+            for r in records]
+    block = ('"fallback": {' + nl + '    "build": ' + json.dumps(build) + "," + nl + '    "handTextures": [' + nl
+             + ("," + nl).join(rows) + nl + "    ]" + nl + "  }" + nl)
+    start, end = text.find('"fallback"'), text.rstrip().rfind("}")
+    if start < 0 or end < start:
+        sys.exit("no \"fallback\" object in %s" % path)
+    new = text[:start] + block + text[end:]
+    old, parsed = json.loads(text), json.loads(new)
+    if {k: v for k, v in old.items() if k != "fallback"} != {k: v for k, v in parsed.items() if k != "fallback"}:
+        sys.exit("\"fallback\" is not the last key of %s: not written" % path)
+    open(path, "wb").write(new.encode("utf-8"))
+
+
 # --- the static skin model table (--skins) ---------------------------------------------------------------------
 
 def function_ranges(img):
@@ -375,12 +484,13 @@ def compare_skins(entries, engines_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("hw_dll")
-    ap.add_argument("--json", default=DEFAULT_JSON, help="engine_weapondata.json (default: the viewer's)")
+    ap.add_argument("--json", help="engine_weapondata.json, with --hands engine_handtextures.json (default: the viewer's)")
     ap.add_argument("--engines", default=os.path.join(CSOMV_DATA, "engines"), help="with --skins: the engines/ folder to compare")
-    ap.add_argument("--write", action="store_true", help="store the ids as the json's fallback ranges")
+    ap.add_argument("--write", action="store_true", help="store the ids (with --hands: the records) as the json's fallback")
     ap.add_argument("--build", help="label of the fallback (with --write; default \"hw.dll build <its build number>\")")
     ap.add_argument("--skins", action="store_true", help="the static skin model table, compared with engines/*.engine.json")
     ap.add_argument("--list", action="store_true", help="with --skins: print every entry")
+    ap.add_argument("--hands", action="store_true", help="the hand texture table, compared with engine_handtextures.json")
     args = ap.parse_args()
 
     img = Image(open(args.hw_dll, "rb").read())
@@ -408,6 +518,28 @@ def main():
                 print("  only in the json: %s" % a)
         return 0
 
+    if args.hands:
+        path = args.json or DEFAULT_HANDS_JSON
+        spec = json.load(open(path, encoding="utf-8-sig"))
+        rva, records = scan_hands(img, spec)
+        if rva is None:
+            print("%s: %s" % (args.hw_dll, records))
+            return 1
+        print("hand texture table at RVA 0x%X: %d records" % (rva, len(records)))
+        for r in records:
+            print("  %-16s %-30s matchHeight %d, %dx%d, offset %d %d" % (r["file"], r["texture"], r["matchHeight"], r["width"],
+                                                                         r["height"], *r["offset"]))
+        fallback = spec.get("fallback", {}).get("handTextures", [])
+        print("fallback records in the json: %s" % ("the same" if fallback == records else "DIFFERENT"))
+        if args.write:
+            label = args.build or ("hw.dll build %d" % build if build is not None else None)
+            if not label:
+                sys.exit("no build number in the hw.dll: give --build")
+            write_hand_fallback(path, records, label)
+            print("wrote the fallback to %s" % path)
+        return 0
+
+    args.json = args.json or DEFAULT_JSON
     spec = json.load(open(args.json, encoding="utf-8-sig"))
 
     result, error = scan(img, spec)

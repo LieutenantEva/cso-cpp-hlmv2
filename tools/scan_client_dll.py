@@ -4,12 +4,15 @@ effects, variables, the parts' states) is read from the weapon code in a disasse
 
 Static only: the file is read from disk, never loaded or run.
 
-    python -I scan_client_dll.py <path to Bin/client.dll> [--vfunc 0x828]
+    python -I scan_client_dll.py <path to Bin/client.dll> [--vfunc auto | 0x830]
 
 Prints:
-  * every call through vtable offset 0x828 (ISharedDataMgr +2088, SetBodyPartUVScroll), grouped by
-    the function pointer global that returned the object, with the bodypart, u and v the caller
-    loads into edx, r8d and r9d;
+  * every call through the vtable offset of ISharedDataMgr::SetBodyPartUVScroll, grouped by the function pointer
+    global that returned the object, with the bodypart, u and v the caller loads into edx, r8d and r9d. The offset
+    moves when a patch adds virtual functions (0x828 = +2088 in KR builds 10977 / 11002 and TW 10987, 0x830 in KR
+    11016). By default it is found: of the 8-byte slots within 0x40 of 0x828, the one whose largest getter group has
+    the most calls with all three as immediates (bodypart 0-14, |u|, |v| <= 4096); exit code 1 if no slot or two
+    slots score best (then read it in the disassembler and pass --vfunc);
   * every "*_parts.mdl" string (the view model parts models the client precaches).
 
 Needs: Python 3.9+, pefile, capstone (pip install pefile capstone).
@@ -177,11 +180,42 @@ def scan_function(md, code, base, start, end, vfunc, image):
             args[name] = None
 
 
+AUTO_CENTER = 0x828   # KR builds 10977 / 11002, TW 10987
+AUTO_RANGE = 0x40
+
+
+def full_call(args):
+    """Whether a call loads all of bodypart, u and v as immediates in SetBodyPartUVScroll's range."""
+    if not all(isinstance(args.get(k), int) for k in ("bodypart", "u", "v")):
+        return False
+    return 0 <= args["bodypart"] <= 14 and abs(args["u"]) <= 4096 and abs(args["v"]) <= 4096
+
+
+def collect_groups(md, pe, code, base, funcs, ends, unwind, image, vfunc):
+    """Calls through [obj+vfunc]: {getter global: [(function start, call address, args)]}."""
+    # An instruction with a ModRM byte in mod 10 (disp32) and the vfunc offset as displacement:
+    # mov reg, [obj+vfunc] or call [obj+vfunc]. Only the functions holding one are disassembled.
+    disp = re.escape(struct.pack("<I", vfunc))
+    pattern = re.compile(b"[\x8b\xff][\x80-\xbf]" + disp)
+    starts = sorted({f for f in (containing(funcs, base + m.start()) for m in pattern.finditer(code))
+                     if f is not None})
+    groups = {}
+    for start in starts:
+        for getter, call, args in scan_function(md, code, base, start, ends[start], vfunc, image):
+            groups.setdefault(getter, []).append((primary_start(pe, unwind, start), call, args))
+    return groups
+
+
+def score(groups):
+    """Full calls of the best getter group (calls with no getter do not count)."""
+    return max((sum(full_call(a) for _, _, a in sites) for g, sites in groups.items() if g), default=0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dll")
-    ap.add_argument("--vfunc", type=lambda s: int(s, 0), default=0x828,
-                    help="SetBodyPartUVScroll vtable offset (default 0x828 = +2088)")
+    ap.add_argument("--vfunc", default="auto",
+                    help="SetBodyPartUVScroll vtable offset, e.g. 0x830; default auto (see the module doc)")
     a = ap.parse_args()
 
     pe = pefile.PE(a.dll, fast_load=True)
@@ -197,19 +231,25 @@ def main():
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
 
-    # An instruction with a ModRM byte in mod 10 (disp32) and the vfunc offset as displacement:
-    # mov reg, [obj+vfunc] or call [obj+vfunc]. Only the functions holding one are disassembled.
-    disp = re.escape(struct.pack("<I", a.vfunc))
-    pattern = re.compile(b"[\x8b\xff][\x80-\xbf]" + disp)
-    starts = sorted({f for f in (containing(funcs, base + m.start()) for m in pattern.finditer(code))
-                     if f is not None})
+    if a.vfunc == "auto":
+        scored = []
+        for vfunc in range(AUTO_CENTER - AUTO_RANGE, AUTO_CENTER + AUTO_RANGE + 8, 8):
+            groups = collect_groups(md, pe, code, base, funcs, ends, unwind, image, vfunc)
+            scored.append((score(groups), vfunc, groups))
+        scored.sort(key=lambda t: -t[0])
+        if scored[0][0] == 0 or scored[0][0] == scored[1][0]:
+            print("SetBodyPartUVScroll slot not found: best slots %s. Find a call in the disassembler (a weapon's"
+                  " bodypart scroll, e.g. CWingGun) and pass --vfunc." % ", ".join(
+                      "%#x (%d)" % (v, n) for n, v, _ in scored[:3]))
+            sys.exit(1)
+        best, vfunc, groups = scored[0]
+        print(f"SetBodyPartUVScroll slot: {vfunc:#x} (+{vfunc}), found: {best} full calls"
+              f" (next best {scored[1][1]:#x}: {scored[1][0]})")
+    else:
+        vfunc = int(a.vfunc, 0)
+        groups = collect_groups(md, pe, code, base, funcs, ends, unwind, image, vfunc)
 
-    groups = {}
-    for start in starts:
-        for getter, call, args in scan_function(md, code, base, start, ends[start], a.vfunc, image):
-            groups.setdefault(getter, []).append((primary_start(pe, unwind, start), call, args))
-
-    print(f"Calls through [obj+{a.vfunc:#x}], grouped by the function pointer global that returned obj.")
+    print(f"Calls through [obj+{vfunc:#x}], grouped by the function pointer global that returned obj.")
     print("SetBodyPartUVScroll is the group of the ISharedDataMgr getter; the others are other interfaces.\n")
 
     def fmt(args, k):
