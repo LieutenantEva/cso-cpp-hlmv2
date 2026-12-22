@@ -204,8 +204,9 @@ struct WeaponDataTable
 };
 
 /**
-*	Whether hw.dll's weapon loader keeps a record with this InGameID (sub_180B51180 logs "Not Enabled %s." for others).
-*	x64 KR hw.dll: 486, 492, 494, 496-499, 502-507, 509-514, 521-554, 556-753, 755-757, 759.
+*	Whether hw.dll's weapon loader keeps a record with this InGameID (sub_180B5A880 logs "Not Enabled %s." for others).
+*	x64 KR hw.dll build 11002: 486, 492, 494, 496-499, 502-507, 509-514, 521-554, 556-753, 755-757, 759-760 (build
+*	10977 lacked 760, vsk94w).
 */
 bool IsWeaponDataEnabled( int iInGameId );
 

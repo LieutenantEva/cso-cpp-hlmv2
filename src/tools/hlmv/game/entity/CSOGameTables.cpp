@@ -857,11 +857,12 @@ bool LoadWeaponPaintItemTable( const csoarc::GameArchives& archives, WeaponPaint
 
 bool IsWeaponDataEnabled( const int iInGameId )
 {
-	//The case labels of sub_180B51180's switch on "ingameID"; the default logs "Not Enabled %s." and drops the record.
+	//The case labels of the loader's switch on "ingameID" (x64 KR hw.dll build 11002: sub_180B5A880); the default
+	//logs "Not Enabled %s." and drops the record.
 	static const int RANGES[][ 2 ] =
 	{
 		{ 486, 486 }, { 492, 492 }, { 494, 494 }, { 496, 499 }, { 502, 507 }, { 509, 514 }, { 521, 554 }, { 556, 753 },
-		{ 755, 757 }, { 759, 759 }
+		{ 755, 757 }, { 759, 760 }
 	};
 
 	for( const auto& range : RANGES )
