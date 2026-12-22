@@ -7,6 +7,23 @@
 * **Server paint lists**: `data/csomv/metadata/WeaponPaints.json` (new, shipped) is a capture of the weapon paint lists the game server sends (hw.dll `Packet_Metadata` index 6, which replaces `WeaponPaint_ItemID.csv`: the archives only have an old copy with 9 weapons). The Weapon Paint tab now leaves out a listed paint for every weapon whose row lacks it (237 weapons listed): `WeaponPaintTranslucent` (9260) is offered for M134 Blank (607) and the other blank weapons, no longer for M134 (59). Without the file the game's csv is used as before; another `Version` than 1 is reported and not used.
 * **Ignore item id mapping** (new checkbox next to **Reload**, Weapon Paint tab): lists the paints the weapon's paint list leaves out too, for weapons newer than the capture (vsk94w 760 has no row). The line under the list still counts them, marked "shown: item id mapping ignored". Shared by every model, not saved.
 
+#### Engine data
+
+* **Weapon ids read from hw.dll**: hw.dll's `weapons/*.json` loader only keeps the ids its switch on `ingameID` has a case for (a new weapon's json can ship before the hw.dll that enables it). The viewer used to have that list built in; it now scans the mounted install's `Bin/hw.dll` (opened read only, never written) with the signatures of `data/csomv/engine_weapondata.json` (new): a byte pattern plus field offsets, counted only when the switch's default case logs "Not Enabled %s.". Without a match or a hw.dll it uses the file's fallback ranges, with a warning. The log names the source and the hw.dll's **GoldSrc build number** (from its compile time string, as oxiKKK's goldsrc-buildnumber-extractor reads it; license in `licenses/goldsrc-buildnumber-extractor/`). Builds are named by it: the samples are build 10977, the 2026-12 patch build 11002.
+
+#### Server data
+
+* **lightningmelee** (knife type 137 of build 11002; build 10977 predates it, so its json was a stub): the client json has the idle loop (idle1 / idle2 with `gaugeFull` / idle3 on the B-mode sequences); the server json (new) has the deploy draw, the slash1 / slash2 combo with the draw and `slash_end.wav` after it (variable `drawAfter`), the B-mode shot and the knife row's hit / wall sounds (dualsword_hit1-3, mastercombat_wall; ASSUMED on each attack). Not found: the B-mode switch, and what plays exp1-3 / exp_idle and the Bhit models.
+
+#### Tools
+
+* **`tools/scan_hw_dll.py`** (new): prints a hw.dll's GoldSrc build number and the weapon ids its loader enables, with the same signatures as the viewer; `--write` refreshes the fallback ranges after a patch, `--skins` checks `engines/*.engine.json` against hw.dll's static skin model table. Guide: `docs/hw-dll-extraction.md`.
+* **`tools/scan_mp_dll.py`** (new): reads mp.dll's knife model and sound tables per knife type and lists the knife models and row samples the melee jsons leave out. Guide: `docs/mp-dll-extraction.md`.
+
+#### Fixes
+
+* **VSK94w (760) loads**: hw.dll build 11002 enables id 760, which the built-in list (build 10977) dropped. VSK94w is now a variant of `v_vsk94.mdl` (`v_vsk94w.mdl`, `blank_` textures) with its own In-game id.
+
 ### V4.0
 
 #### Tabs: Weapon State and Events & Effects

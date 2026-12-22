@@ -8,10 +8,12 @@ The values are numbers compiled into x64 code, so they are read from the disasse
 (`tools/scan_client_dll.py`, for the bodypart UV scroll and the parts models); everything else (fire events, sequence
 effects, variables, the parts models' states) needs someone to read the weapon code in a disassembler.
 
-The same reading gives the two other data folders: `bin/data/csomv/servers/` (what `mp.dll`'s weapon code plays, see
-its [README](../bin/data/csomv/servers/README.md)) and `bin/data/csomv/engines/` (`hw.dll`'s skin model table and sprite
-origins, see its [README](../bin/data/csomv/engines/README.md)). The guide below is about `client.dll`; the steps for the
-other two dlls are the same apart from the functions named in those READMEs.
+The same reading gives the two other data folders, each with a guide and a script of its own:
+[mp-dll-extraction.md](mp-dll-extraction.md) for `bin/data/csomv/servers/` (what `mp.dll`'s weapon code plays;
+`tools/scan_mp_dll.py` reads the knife tables) and [hw-dll-extraction.md](hw-dll-extraction.md) for
+`bin/data/csomv/engines/` and `bin/data/csomv/engine_weapondata.json` (`hw.dll`'s skin model table and the weapon ids its
+loader enables; `tools/scan_hw_dll.py`). Builds are named by their `hw.dll` build number, e.g. build 11002
+([hw-dll-extraction.md](hw-dll-extraction.md#builds)). The guide below is about `client.dll`.
 
 ## Required tools
 
@@ -48,7 +50,7 @@ python -I tools/scan_client_dll.py <copy of client.dll>
 ```
 
 It reads the file only (no loading) and takes about 10 seconds for the 41 MB x64 `client.dll`. Output for the sample KR
-install, shortened:
+install (build 10977), shortened:
 
 ```
 getter [182C37D88]: 11 call sites

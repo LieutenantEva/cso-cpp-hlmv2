@@ -223,6 +223,30 @@ are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
   ```
   python -I tools/scan_client_dll.py <copy of Bin/client.dll>
   ```
+* **`tools/scan_hw_dll.py`**: reads an x64 `hw.dll` (the engine; static only, opened read only) and prints its GoldSrc
+  build number (days since Oct 24 1996 of its compile time string; builds are named by it). By default it then prints
+  the weapon ids its `weapons/*.json` loader enables, with the signatures of `bin/data/csomv/engine_weapondata.json`:
+  the same scan the viewer makes of the mounted install's `Bin/hw.dll` at load. After a game patch, `--write` stores the
+  ids as the file's fallback ranges (used when no signature matches), labelled "hw.dll build <N>" (`--build` replaces
+  the label); a new layout of the switch needs a new signature in the file ([engines
+  README](bin/data/csomv/engines/README.md)). `--skins` rebuilds the static skin model table (alias, base model, texture
+  prefix) from the code that builds it and compares it with `bin/data/csomv/engines/*.engine.json` (`--list` prints it).
+  Standard library only; `--skins` needs `capstone`. Guide: [docs/hw-dll-extraction.md](docs/hw-dll-extraction.md).
+
+  ```
+  python -I tools/scan_hw_dll.py <copy of Bin/hw.dll> [--write [--build "<label>"]]
+  python -I tools/scan_hw_dll.py <copy of Bin/hw.dll> --skins [--list]
+  ```
+* **`tools/scan_mp_dll.py`**: reads an x64 `mp.dll` (the server; static only, opened read only) and prints the knife tables
+  per knife type: models (v, p, alternative v / p, player animation) and the samples CKnife's shared code plays (draw,
+  miss, wall, stab, slash hit). It then lists knife models no json names and row samples none of the model's jsons name
+  (with `--models <extracted v_*.mdl folder>`, samples the model's own sequence events play are not listed). Helpers
+  that play other samples from their own code are not in the tables. Standard library only. Guide:
+  [docs/mp-dll-extraction.md](docs/mp-dll-extraction.md).
+
+  ```
+  python -I tools/scan_mp_dll.py <copy of Bin/mp.dll> [--list] [--type N] [--models <folder>]
+  ```
 
 ## Building
 
