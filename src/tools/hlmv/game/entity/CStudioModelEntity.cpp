@@ -320,10 +320,10 @@ bool ReadEffectStep( const util::JsonValue& item, const ReadContext& context, CS
 		return false;
 	}
 
-	if( attachType == "sprite_remove" )
+	if( attachType == "spriteRemove" )
 	{
 		step.type = Step::Type::RemoveSprites;
-		step.bRemoveAll = item.GetInt( "removeType", 0 ) == 0;
+		step.bRemoveAll = item.GetInt( "mode", 0 ) == 0;
 		return true;
 	}
 
@@ -364,7 +364,7 @@ bool ReadEffectStep( const util::JsonValue& item, const ReadContext& context, CS
 		return true;
 	}
 
-	if( attachType == "model_standalone" )
+	if( attachType == "modelStandalone" )
 	{
 		step.type = Step::Type::AttachStandalone;
 
