@@ -10,6 +10,7 @@
 * **Stop Sounds** (Events panel of the Sequences tab) stops every playing sound and the weapon's idle sound.
 * **Restart Sequence** also restarts the view model parts and the sequence's effects (attached models), not only the frame.
 * **Hand-view orientation** (Misc tab) replaces the Left Hand View checkbox: a dropdown for the game's `cl_righthand`, as CS 1.6 describes it. CSO gun models are made left handed, melee weapon models right handed. **-1: Default** (the viewer's start): guns left, knife right, every model as stored. **0: Left**: every weapon left, melee weapons mirrored. **1: Right**: every weapon right, guns mirrored, as CSO draws its weapons. A mirrored model is drawn without backface culling, as the game does. A console value outside -1 to 1 shows as the nearest item.
+* **Named modes and channels** (Events & Effects tab): the settings column shows each `mode` by name in place of its number: sound once / repeat / stop, shell / shotgun shell, the puff smoke sets (black smoke to scale 9 / 1, wall puff, pistol smoke, rifle smoke), `weaponFire` normal / flash only / shot without flash / empty sound, `spriteRemove` all / non-persistent. A sound's `channel` shows its CHAN_* name (auto, weapon, voice, item, body, stream, static). Smoke puffs inside an event are named too, `when` tests stay as written, and numbers without a name stay numbers.
 
 #### Data json: one layout for the three files
 
