@@ -307,10 +307,24 @@ const cso::WeaponDataTable& GetWeaponDataTable( const bool bReload )
 		g_WeaponDataTableMount = mount;
 		g_bWeaponDataTableLoaded = true;
 
-		if( cso::LoadWeaponDataTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponDataTable ) )
+		const auto& archives = filesystem::CGameArchives::Instance().GetArchives();
+
+		//The ids hw.dll's loader keeps: scanned from the install's Bin/hw.dll (read only) with the signatures of
+		//data/csomv/engine_weapondata.json, else its fallback ranges.
+		std::string hwDll;
+
+		if( archives.IsMounted() && !archives.Root().empty() )
+			hwDll = ( std::filesystem::u8path( archives.Root() ) / "Bin" / "hw.dll" ).u8string();
+
+		const auto filter = cso::LoadWeaponIdFilter( ( filesystem::GetCsomvDataDir() / "engine_weapondata.json" ).u8string(), hwDll );
+
+		if( !filter.warning.empty() )
+			Warning( "%s\n", filter.warning.c_str() );
+
+		if( cso::LoadWeaponDataTable( archives, filter, g_WeaponDataTable ) )
 		{
-			Message( "Loaded weapon data from the %s, %u run-time skin models\n", g_WeaponDataTable.file.c_str(),
-				static_cast<unsigned int>( g_WeaponDataTable.skinModels.size() ) );
+			Message( "Loaded weapon data from the %s, %u run-time skin models; weapon ids: %s\n", g_WeaponDataTable.file.c_str(),
+				static_cast<unsigned int>( g_WeaponDataTable.skinModels.size() ), filter.source.c_str() );
 		}
 		else
 			g_WeaponDataTable = {};

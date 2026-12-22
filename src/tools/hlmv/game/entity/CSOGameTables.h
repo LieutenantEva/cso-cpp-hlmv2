@@ -6,6 +6,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace csoarc
@@ -195,30 +196,48 @@ struct WeaponSkinModel
 	std::string file;			//!< The weapon record's game name.
 };
 
+/**
+*	The InGameIDs hw.dll's weapons/*.json loader keeps: the case labels of its switch on "ingameID" (KR build 11002
+*	sub_180B5A880); the default logs "Not Enabled %s." and drops the record. A new weapon's json can ship before the
+*	hw.dll that enables it (vsk94w 760 was dropped by build 10977).
+*/
+struct WeaponIdFilter
+{
+	bool bActive = false;							//!< False: every id is kept (no data file).
+	std::vector<std::pair<int, int>> ranges;		//!< Inclusive.
+	std::string source;								//!< Where the ranges came from, for the log.
+	std::string warning;							//!< What went wrong (scan failed, bad file), empty if nothing.
+
+	bool IsEnabled( int iInGameId ) const;
+};
+
+/**
+*	Reads the ids from hw.dll with the signatures of data/csomv/engine_weapondata.json (layout: engines/README.md), else takes
+*	the file's "fallback" ranges. Without a usable data file the filter is off. tools/scan_hw_dll.py does the same scan.
+*	@param jsonFileName The data file.
+*	@param hwDllFileName The mounted install's Bin/hw.dll, read only (never opened for writing); empty or missing: the
+*	fallback ranges.
+*/
+WeaponIdFilter LoadWeaponIdFilter( const std::string& jsonFileName, const std::string& hwDllFileName );
+
 struct WeaponDataTable
 {
 	std::string file;	//!< What was read, empty if nothing.
+	std::string idFilter;	//!< WeaponIdFilter::source of the filter used.
 
 	std::vector<WeaponData> weapons;			//!< By InGameID.
 	std::vector<WeaponSkinModel> skinModels;	//!< In the order hw.dll appends them (4 slots per weapon with a texPrefix).
 };
 
 /**
-*	Whether hw.dll's weapon loader keeps a record with this InGameID (sub_180B5A880 logs "Not Enabled %s." for others).
-*	x64 KR hw.dll build 11002: 486, 492, 494, 496-499, 502-507, 509-514, 521-554, 556-753, 755-757, 759-760 (build
-*	10977 lacked 760, vsk94w).
-*/
-bool IsWeaponDataEnabled( int iInGameId );
-
-/**
 *	Reads every weapons/*.json of the mounted install (lstrike/common/weapons/ in the KR packages), like hw.dll
-*	sub_180B51180: files with "combo_data" and "comboGuideOnly" true and records hw.dll does not enable are skipped.
+*	sub_180B51180: files with "combo_data" and "comboGuideOnly" true and records the filter drops are skipped.
 *	Then derives the run-time skin models like sub_180550D40: for each record with "texPrefix", the v, p, w and s models
 *	are skin models of the baseWpnName models; the view model takes "vModelTexPrefix" when present (none when it is
 *	empty), the others "texPrefix".
 *	@return Whether any record was read.
 */
-bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable& table );
+bool LoadWeaponDataTable( const csoarc::GameArchives& archives, const WeaponIdFilter& filter, WeaponDataTable& table );
 
 /**
 *	resource/WeaponPaint/WeaponPaint_ItemID.csv (hw.dll sub_1806FCE60 -> sub_1806FC7E0): weapon item number (Item.csv ;ID,

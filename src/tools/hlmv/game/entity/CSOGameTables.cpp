@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <map>
@@ -855,28 +856,603 @@ bool LoadWeaponPaintItemTable( const csoarc::GameArchives& archives, WeaponPaint
 	return !table.paintsByItemId.empty();
 }
 
-bool IsWeaponDataEnabled( const int iInGameId )
+namespace
 {
-	//The case labels of the loader's switch on "ingameID" (x64 KR hw.dll build 11002: sub_180B5A880); the default
-	//logs "Not Enabled %s." and drops the record.
-	static const int RANGES[][ 2 ] =
+/**
+*	Reads a whole file, opened for reading only (GENERIC_READ, never write access) and shared for reading, writing and
+*	deleting, so a game file (Bin/hw.dll) is never changed or locked, also while the game or its patcher runs.
+*/
+bool ReadWholeFile( const std::string& fileName, std::vector<std::uint8_t>& data )
+{
+	data.clear();
+
+#ifdef _WIN32
+	const int iWide = MultiByteToWideChar( CP_UTF8, 0, fileName.c_str(), -1, nullptr, 0 );
+
+	if( iWide <= 0 )
+		return false;
+
+	std::wstring wide( static_cast<std::size_t>( iWide ), L'\0' );
+	MultiByteToWideChar( CP_UTF8, 0, fileName.c_str(), -1, wide.data(), iWide );
+
+	const HANDLE hFile = CreateFileW( wide.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+		OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr );
+
+	if( hFile == INVALID_HANDLE_VALUE )
+		return false;
+
+	LARGE_INTEGER size;
+	bool bRead = GetFileSizeEx( hFile, &size ) && size.QuadPart >= 0 && size.QuadPart < ( 1LL << 31 );
+
+	if( bRead )
 	{
-		{ 486, 486 }, { 492, 492 }, { 494, 494 }, { 496, 499 }, { 502, 507 }, { 509, 514 }, { 521, 554 }, { 556, 753 },
-		{ 755, 757 }, { 759, 760 }
+		data.resize( static_cast<std::size_t>( size.QuadPart ) );
+
+		std::size_t uiDone = 0;
+
+		while( bRead && uiDone < data.size() )
+		{
+			DWORD dwRead = 0;
+			const DWORD dwWant = static_cast<DWORD>( std::min<std::size_t>( data.size() - uiDone, 1u << 24 ) );
+			bRead = ReadFile( hFile, data.data() + uiDone, dwWant, &dwRead, nullptr ) && dwRead > 0;
+			uiDone += dwRead;
+		}
+	}
+
+	CloseHandle( hFile );
+
+	if( !bRead )
+		data.clear();
+
+	return bRead;
+#else
+	std::ifstream stream( fileName, std::ios::in | std::ios::binary );
+
+	if( !stream )
+		return false;
+
+	data.assign( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
+
+	return true;
+#endif
+}
+
+/**
+*	The sections of a PE file, enough to turn RVAs into file offsets.
+*/
+class PeImage
+{
+public:
+	explicit PeImage( const std::vector<std::uint8_t>& data )
+		: m_Data( data )
+	{
+		if( data.size() < 0x40 || data[ 0 ] != 'M' || data[ 1 ] != 'Z' )
+			return;
+
+		const std::uint32_t uiPe = U32( 0x3C );
+
+		if( uiPe + 24 > data.size() || std::memcmp( &data[ uiPe ], "PE\0\0", 4 ) != 0 )
+			return;
+
+		const unsigned int uiCount = U16( uiPe + 6 );
+		const std::size_t uiFirst = uiPe + 24 + U16( uiPe + 20 );
+
+		for( unsigned int i = 0; i < uiCount; ++i )
+		{
+			const std::size_t uiSection = uiFirst + i * 40;
+
+			if( uiSection + 40 > data.size() )
+				return;
+
+			Section section;
+			section.name.assign( reinterpret_cast<const char*>( &data[ uiSection ] ), strnlen( reinterpret_cast<const char*>( &data[ uiSection ] ), 8 ) );
+			section.uiVirtualAddress = U32( uiSection + 12 );
+			section.uiRawSize = U32( uiSection + 16 );
+			section.uiRawOffset = U32( uiSection + 20 );
+
+			if( static_cast<std::size_t>( section.uiRawOffset ) + section.uiRawSize > data.size() )
+				continue;
+
+			m_Sections.push_back( section );
+		}
+	}
+
+	bool IsValid() const { return !m_Sections.empty(); }
+
+	//!< File offset of an RVA with at least uiSize bytes behind it in the same section, else -1.
+	std::int64_t ToOffset( const std::int64_t iRva, const std::size_t uiSize ) const
+	{
+		for( const auto& section : m_Sections )
+		{
+			if( iRva >= section.uiVirtualAddress && iRva + static_cast<std::int64_t>( uiSize ) <= static_cast<std::int64_t>( section.uiVirtualAddress ) + section.uiRawSize )
+				return section.uiRawOffset + ( iRva - section.uiVirtualAddress );
+		}
+
+		return -1;
+	}
+
+	std::int64_t ToRva( const std::size_t uiOffset ) const
+	{
+		for( const auto& section : m_Sections )
+		{
+			if( uiOffset >= section.uiRawOffset && uiOffset < static_cast<std::size_t>( section.uiRawOffset ) + section.uiRawSize )
+				return section.uiVirtualAddress + static_cast<std::int64_t>( uiOffset - section.uiRawOffset );
+		}
+
+		return -1;
+	}
+
+	struct Section
+	{
+		std::string name;
+		std::uint32_t uiVirtualAddress = 0;
+		std::uint32_t uiRawSize = 0;
+		std::uint32_t uiRawOffset = 0;
 	};
 
-	for( const auto& range : RANGES )
+	const Section* Find( const char* pszName ) const
 	{
-		if( iInGameId >= range[ 0 ] && iInGameId <= range[ 1 ] )
+		for( const auto& section : m_Sections )
+		{
+			if( section.name == pszName )
+				return &section;
+		}
+
+		return nullptr;
+	}
+
+	std::uint32_t U32( const std::size_t uiOffset ) const
+	{
+		std::uint32_t uiValue;
+		std::memcpy( &uiValue, &m_Data[ uiOffset ], 4 );
+		return uiValue;
+	}
+
+	std::int32_t I32( const std::size_t uiOffset ) const { return static_cast<std::int32_t>( U32( uiOffset ) ); }
+
+	unsigned int U16( const std::size_t uiOffset ) const { return m_Data[ uiOffset ] | ( m_Data[ uiOffset + 1 ] << 8 ); }
+
+	const std::vector<std::uint8_t>& Data() const { return m_Data; }
+
+private:
+	const std::vector<std::uint8_t>& m_Data;
+	std::vector<Section> m_Sections;
+};
+
+/**
+*	An engine_weapondata.json signature: the byte pattern ("??" = any byte) and the offsets of its fields in the match. The
+*	*Rel32 fields are the last four bytes of their instruction (target = field + 4 + value).
+*/
+struct HwSignature
+{
+	std::string name;
+	std::vector<int> pattern;	//!< -1 = any byte.
+	int iLowNegated = -1;
+	int iLastCase = -1;
+	int iDefaultRel32 = -1;
+	int iImageBaseRel32 = -1;
+	int iIndexTable = -1;
+	int iJumpTable = -1;
+};
+
+bool ParsePattern( const std::string& text, std::vector<int>& pattern )
+{
+	pattern.clear();
+
+	std::size_t i = 0;
+
+	while( i < text.size() )
+	{
+		if( text[ i ] == ' ' )
+		{
+			++i;
+			continue;
+		}
+
+		if( i + 1 >= text.size() )
+			return false;
+
+		if( text[ i ] == '?' && text[ i + 1 ] == '?' )
+			pattern.push_back( -1 );
+		else
+		{
+			const auto hex = []( const char c ) -> int
+			{
+				if( c >= '0' && c <= '9' ) return c - '0';
+				if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+				if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+				return -1;
+			};
+
+			const int iHigh = hex( text[ i ] );
+			const int iLow = hex( text[ i + 1 ] );
+
+			if( iHigh < 0 || iLow < 0 )
+				return false;
+
+			pattern.push_back( iHigh * 16 + iLow );
+		}
+
+		i += 2;
+	}
+
+	return !pattern.empty() && pattern[ 0 ] >= 0;
+}
+
+/**
+*	Whether the code at iRva (after one leading jmp) has a "lea r64, [rip+disp32]" of one of the string RVAs.
+*/
+bool ReferencesString( const PeImage& image, std::int64_t iRva, const std::vector<std::int64_t>& stringRvas )
+{
+	const auto& data = image.Data();
+	const std::size_t SPAN = 96;
+
+	for( int iStep = 0; iStep < 2; ++iStep )
+	{
+		const std::int64_t iOffset = image.ToOffset( iRva, SPAN );
+
+		if( iOffset < 0 )
+			return false;
+
+		for( std::size_t i = 0; i + 7 <= SPAN; ++i )
+		{
+			const std::uint8_t* p = &data[ static_cast<std::size_t>( iOffset ) + i ];
+
+			if( ( p[ 0 ] == 0x48 || p[ 0 ] == 0x4C ) && p[ 1 ] == 0x8D && ( p[ 2 ] & 0xC7 ) == 0x05 )
+			{
+				const std::int64_t iTarget = iRva + static_cast<std::int64_t>( i ) + 7 + image.I32( static_cast<std::size_t>( iOffset ) + i + 3 );
+
+				if( std::find( stringRvas.begin(), stringRvas.end(), iTarget ) != stringRvas.end() )
+					return true;
+			}
+		}
+
+		const std::uint8_t* p = &data[ static_cast<std::size_t>( iOffset ) ];
+
+		if( p[ 0 ] == 0xE9 )
+			iRva += 5 + image.I32( static_cast<std::size_t>( iOffset ) + 1 );
+		else if( p[ 0 ] == 0xEB )
+			iRva += 2 + static_cast<std::int8_t>( p[ 1 ] );
+		else
+			return false;
+	}
+
+	return false;
+}
+
+/**
+*	The enabled ids of the switch a signature matched at iRva; false if a field does not check out.
+*/
+bool DecodeSwitch( const PeImage& image, const std::int64_t iRva, const HwSignature& signature, const std::vector<std::int64_t>& stringRvas,
+	std::vector<int>& ids )
+{
+	const auto field = [ & ]( const int iField, std::int32_t& iValue )
+	{
+		const std::int64_t iOffset = image.ToOffset( iRva + iField, 4 );
+
+		if( iField < 0 || iOffset < 0 )
+			return false;
+
+		iValue = image.I32( static_cast<std::size_t>( iOffset ) );
+		return true;
+	};
+
+	std::int32_t iLowNegated, iLastCase, iDefault, iImageBase, iIndex, iJump;
+
+	if( !field( signature.iLowNegated, iLowNegated ) || !field( signature.iLastCase, iLastCase ) || !field( signature.iDefaultRel32, iDefault )
+		|| !field( signature.iImageBaseRel32, iImageBase ) || !field( signature.iIndexTable, iIndex ) || !field( signature.iJumpTable, iJump ) )
+	{
+		return false;
+	}
+
+	//The lea of the image base points at RVA 0.
+	if( iRva + signature.iImageBaseRel32 + 4 + iImageBase != 0 )
+		return false;
+
+	const std::int64_t iCount = static_cast<std::int64_t>( static_cast<std::uint32_t>( iLastCase ) ) + 1;
+
+	if( iCount <= 0 || iCount > 0x10000 )
+		return false;
+
+	const std::int64_t iDefaultRva = iRva + signature.iDefaultRel32 + 4 + iDefault;
+
+	if( !ReferencesString( image, iDefaultRva, stringRvas ) )
+		return false;
+
+	const std::int64_t iIndexOffset = image.ToOffset( iIndex, static_cast<std::size_t>( iCount ) );
+
+	if( iIndexOffset < 0 )
+		return false;
+
+	const auto& data = image.Data();
+	const std::uint8_t* pIndex = &data[ static_cast<std::size_t>( iIndexOffset ) ];
+	const std::size_t uiSlots = static_cast<std::size_t>( *std::max_element( pIndex, pIndex + iCount ) ) + 1;
+	const std::int64_t iJumpOffset = image.ToOffset( iJump, uiSlots * 4 );
+
+	if( iJumpOffset < 0 )
+		return false;
+
+	ids.clear();
+
+	for( std::int64_t i = 0; i < iCount; ++i )
+	{
+		if( image.U32( static_cast<std::size_t>( iJumpOffset ) + pIndex[ i ] * 4 ) != static_cast<std::uint32_t>( iDefaultRva ) )
+			ids.push_back( static_cast<int>( -static_cast<std::int64_t>( iLowNegated ) + i ) );
+	}
+
+	return true;
+}
+
+/**
+*	The GoldSrc build number of an engine dll: the days from Oct 24 1996 to the date of its compile time string
+*	("HH:MM:SS Mon DD YYYY", the first one in the file), as Valve's build_number() counts them. -1 if there is none.
+*	Ported from build_number() of oxiKKK's goldsrc-buildnumber-extractor (MIT License, Copyright (c) 2025 oxiKKK:
+*	licenses/goldsrc-buildnumber-extractor/LICENSE).
+*/
+int GetGoldSrcBuild( const std::vector<std::uint8_t>& data )
+{
+	static const char* const MONTHS[ 12 ] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+	static const int MONTH_DAYS[ 12 ] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+
+	const auto digit = [ & ]( const std::size_t i ) { return data[ i ] >= '0' && data[ i ] <= '9'; };
+
+	for( std::size_t i = 0; i + 20 <= data.size(); ++i )
+	{
+		if( data[ i + 2 ] != ':' || data[ i + 5 ] != ':' || data[ i + 8 ] != ' ' || !digit( i ) || !digit( i + 1 ) || !digit( i + 3 )
+			|| !digit( i + 4 ) || !digit( i + 6 ) || !digit( i + 7 ) )
+		{
+			continue;
+		}
+
+		int iMonth = 0;
+
+		while( iMonth < 12 && std::memcmp( &data[ i + 9 ], MONTHS[ iMonth ], 3 ) != 0 )
+			++iMonth;
+
+		std::size_t j = i + 12;
+
+		if( iMonth == 12 || data[ j ] != ' ' )
+			continue;
+
+		while( j < data.size() && data[ j ] == ' ' )
+			++j;
+
+		int iDay = 0;
+
+		while( j < data.size() && digit( j ) && iDay < 100 )
+			iDay = iDay * 10 + ( data[ j++ ] - '0' );
+
+		if( iDay < 1 || iDay > 31 || j + 5 > data.size() || data[ j ] != ' ' || !digit( j + 1 ) || !digit( j + 2 ) || !digit( j + 3 ) || !digit( j + 4 ) )
+			continue;
+
+		const int iYear = ( data[ j + 1 ] - '0' ) * 1000 + ( data[ j + 2 ] - '0' ) * 100 + ( data[ j + 3 ] - '0' ) * 10 + ( data[ j + 4 ] - '0' ) - 1900;
+
+		int iDays = iDay - 1;
+
+		for( int m = 0; m < iMonth; ++m )
+			iDays += MONTH_DAYS[ m ];
+
+		iDays += static_cast<int>( ( iYear - 1 ) * 365.25 );
+
+		if( iYear % 4 == 0 && iMonth > 1 )
+			++iDays;
+
+		return iDays - 34995;
+	}
+
+	return -1;
+}
+
+/**
+*	Scans hw.dll's .text with the signatures; a signature counts when it matches exactly once.
+*/
+bool ScanHwWeaponIds( const std::vector<std::uint8_t>& data, const std::string& anchor, const std::vector<HwSignature>& signatures,
+	std::vector<int>& ids, std::string& signatureName, std::string& error )
+{
+	const PeImage image( data );
+
+	if( !image.IsValid() )
+	{
+		error = "not a PE file";
+		return false;
+	}
+
+	std::vector<std::int64_t> stringRvas;
+	const std::string needle = anchor + '\0';
+
+	for( auto it = data.begin(); ( it = std::search( it, data.end(), needle.begin(), needle.end() ) ) != data.end(); ++it )
+	{
+		if( const std::int64_t iRva = image.ToRva( static_cast<std::size_t>( it - data.begin() ) ); iRva >= 0 )
+			stringRvas.push_back( iRva );
+	}
+
+	if( stringRvas.empty() )
+	{
+		error = "no \"" + anchor + "\" string";
+		return false;
+	}
+
+	const auto pText = image.Find( ".text" );
+
+	if( !pText )
+	{
+		error = "no .text section";
+		return false;
+	}
+
+	const std::uint8_t* const pBegin = &data[ pText->uiRawOffset ];
+	const std::size_t uiSize = pText->uiRawSize;
+
+	for( const auto& signature : signatures )
+	{
+		const std::size_t uiLength = signature.pattern.size();
+		const std::uint8_t first = static_cast<std::uint8_t>( signature.pattern[ 0 ] );
+		unsigned int uiFound = 0;
+		std::vector<int> found;
+
+		for( std::size_t i = 0; i + uiLength <= uiSize; ++i )
+		{
+			const void* pNext = std::memchr( pBegin + i, first, uiSize - uiLength + 1 - i );
+
+			if( !pNext )
+				break;
+
+			i = static_cast<std::size_t>( static_cast<const std::uint8_t*>( pNext ) - pBegin );
+
+			std::size_t j = 1;
+
+			while( j < uiLength && ( signature.pattern[ j ] < 0 || pBegin[ i + j ] == signature.pattern[ j ] ) )
+				++j;
+
+			std::vector<int> matchIds;
+
+			if( j == uiLength && DecodeSwitch( image, pText->uiVirtualAddress + static_cast<std::int64_t>( i ), signature, stringRvas, matchIds ) )
+			{
+				++uiFound;
+				found = std::move( matchIds );
+			}
+		}
+
+		if( uiFound == 1 )
+		{
+			ids = std::move( found );
+			signatureName = signature.name;
+			return true;
+		}
+	}
+
+	error = "no signature matched once";
+	return false;
+}
+}
+
+bool WeaponIdFilter::IsEnabled( const int iInGameId ) const
+{
+	if( !bActive )
+		return true;
+
+	for( const auto& range : ranges )
+	{
+		if( iInGameId >= range.first && iInGameId <= range.second )
 			return true;
 	}
 
 	return false;
 }
 
-bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable& table )
+WeaponIdFilter LoadWeaponIdFilter( const std::string& jsonFileName, const std::string& hwDllFileName )
+{
+	WeaponIdFilter filter;
+	filter.source = "none (no usable " + jsonFileName + "): every weapon record is kept";
+
+	std::vector<std::uint8_t> bytes;
+
+	if( !ReadWholeFile( jsonFileName, bytes ) )
+		return filter;
+
+	util::JsonValue root;
+
+	if( !util::JsonValue::Parse( std::string( bytes.begin(), bytes.end() ), root ) || !root.IsObject() )
+	{
+		filter.warning = "'" + jsonFileName + "': not valid json, every weapon record is kept";
+		return filter;
+	}
+
+	const auto& metadata = root.Get( "metadata" );
+
+	if( metadata.GetInt( "version", 0 ) != 1 || metadata.GetString( "type" ) != "hw" )
+	{
+		filter.warning = "'" + jsonFileName + "': metadata version 1, type \"hw\" expected, the file is not used";
+		return filter;
+	}
+
+	std::vector<HwSignature> signatures;
+
+	if( root.Get( "signatures" ).IsArray() )
+	{
+		for( const auto& entry : root.Get( "signatures" ).AsArray() )
+		{
+			HwSignature signature;
+			signature.name = entry.GetString( "name" );
+			signature.iLowNegated = entry.GetInt( "lowNegated", -1 );
+			signature.iLastCase = entry.GetInt( "lastCase", -1 );
+			signature.iDefaultRel32 = entry.GetInt( "defaultRel32", -1 );
+			signature.iImageBaseRel32 = entry.GetInt( "imageBaseRel32", -1 );
+			signature.iIndexTable = entry.GetInt( "indexTable", -1 );
+			signature.iJumpTable = entry.GetInt( "jumpTable", -1 );
+
+			if( !ParsePattern( entry.GetString( "pattern" ), signature.pattern ) )
+			{
+				filter.warning += "'" + jsonFileName + "': signature \"" + signature.name + "\" has a bad pattern, skipped. ";
+				continue;
+			}
+
+			signatures.push_back( std::move( signature ) );
+		}
+	}
+
+	std::string scanError = "no hw.dll";
+	std::vector<std::uint8_t> hwBytes;
+
+	if( !hwDllFileName.empty() && !signatures.empty() && ReadWholeFile( hwDllFileName, hwBytes ) )
+	{
+		std::vector<int> ids;
+		std::string signatureName;
+
+		if( ScanHwWeaponIds( hwBytes, root.GetString( "anchorString", "Not Enabled %s." ), signatures, ids, signatureName, scanError ) )
+		{
+			for( const int iId : ids )
+			{
+				if( !filter.ranges.empty() && filter.ranges.back().second + 1 == iId )
+					filter.ranges.back().second = iId;
+				else
+					filter.ranges.emplace_back( iId, iId );
+			}
+
+			filter.bActive = true;
+			const int iBuild = GetGoldSrcBuild( hwBytes );
+			filter.source = "scanned from " + hwDllFileName + " (" + ( iBuild >= 0 ? "build " + std::to_string( iBuild ) + ", " : std::string() )
+				+ "signature \"" + signatureName + "\", " + std::to_string( ids.size() ) + " ids)";
+			return filter;
+		}
+	}
+	else if( signatures.empty() )
+		scanError = "no signatures";
+
+	const auto& fallback = root.Get( "fallback" );
+
+	if( fallback.Get( "ranges" ).IsArray() )
+	{
+		for( const auto& range : fallback.Get( "ranges" ).AsArray() )
+		{
+			if( range.IsArray() && range.AsArray().size() == 2 )
+				filter.ranges.emplace_back( range.AsArray()[ 0 ].AsInt(), range.AsArray()[ 1 ].AsInt() );
+		}
+	}
+
+	if( filter.ranges.empty() )
+	{
+		filter.warning += "'" + jsonFileName + "': hw.dll scan failed (" + scanError + ") and no fallback ranges, every weapon record is kept";
+		return filter;
+	}
+
+	filter.bActive = true;
+	filter.source = "fallback ranges of " + fallback.GetString( "build", "unknown build" ) + " (hw.dll scan: " + scanError + ")";
+
+	if( !hwDllFileName.empty() )
+	{
+		const int iBuild = hwBytes.empty() ? -1 : GetGoldSrcBuild( hwBytes );
+		filter.warning += "hw.dll" + ( iBuild >= 0 ? " build " + std::to_string( iBuild ) : std::string() ) + " scan failed (" + scanError
+			+ "), the weapon ids are the fallback ranges of " + fallback.GetString( "build", "unknown build" );
+	}
+
+	return filter;
+}
+
+bool LoadWeaponDataTable( const csoarc::GameArchives& archives, const WeaponIdFilter& filter, WeaponDataTable& table )
 {
 	table = {};
+	table.idFilter = filter.source;
 
 	//hw.dll lists "weapons" / "*.json" through the file system (lstrike/common/weapons/ in the KR packages).
 	std::set<std::string> names;
@@ -944,7 +1520,7 @@ bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable&
 		weapon.iInGameId = root.GetInt( "ingameID" );
 		weapon.resourceName = root.GetString( "resourceName" );
 
-		if( !IsWeaponDataEnabled( weapon.iInGameId ) )
+		if( !filter.IsEnabled( weapon.iInGameId ) )
 		{
 			++uiSkipped;
 			continue;
