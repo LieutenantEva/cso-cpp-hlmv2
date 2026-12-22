@@ -1,5 +1,11 @@
 # Changelog
 
+### V4.1
+
+#### Weapon paints
+
+* **Server paint lists**: `data/csomv/metadata/WeaponPaints.json` (new, shipped) is a capture of the weapon paint lists the game server sends (hw.dll `Packet_Metadata` index 6, which replaces `WeaponPaint_ItemID.csv`: the archives only have an old copy with 9 weapons). The Weapon Paint tab now leaves out a listed paint for every weapon whose row lacks it (237 weapons listed): `WeaponPaintTranslucent` (9260) is offered for M134 Blank (607) and the other blank weapons, no longer for M134 (59). Without the file the game's csv is used as before; another `Version` than 1 is reported and not used.
+
 ### V4.0
 
 #### Tabs: Weapon State and Events & Effects

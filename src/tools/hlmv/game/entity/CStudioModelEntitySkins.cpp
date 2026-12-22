@@ -408,8 +408,73 @@ std::string g_WeaponPaintItemTableMount;	//GetArchivesMountKey() when the table 
 bool g_bWeaponPaintItemTableLoaded = false;
 
 /**
-*	The mounted CSO install's WeaponPaint_ItemID.csv (weapon item number -> its generic paints), read once per mount
-*	(or again when bReload is set).
+*	data/csomv/metadata/WeaponPaints.json: the weapon paint lists the game server sends (hw.dll Packet_Metadata slot 2
+*	sub_180C489F0, metadata index 6: per weapon item number its paint item numbers; it clears WeaponPaintItemTable and
+*	fills it again, so it replaces WeaponPaint_ItemID.csv). Layout: { "Version": 1, "<weapon item number>": { "Paints":
+*	[ <paint item number>, ... ] }, ... }.
+*	@return Whether the file was found and read.
+*/
+static bool LoadWeaponPaintMetadata( cso::WeaponPaintItemTable& table )
+{
+	table = {};
+
+	std::error_code error;
+
+	const auto path = filesystem::GetCsomvDataDir() / "metadata" / "WeaponPaints.json";
+
+	if( !std::filesystem::is_regular_file( path, error ) )
+		return false;
+
+	const std::string fileName = path.u8string();
+
+	util::JsonValue root;
+
+	if( !ReadJsonFile( fileName, root ) )
+		return false;
+
+	if( const int iVersion = root.GetInt( "Version", 0 ); iVersion != 1 )
+	{
+		Warning( "'%s': version %d is not supported (1 is), the file is not used\n", fileName.c_str(), iVersion );
+		return false;
+	}
+
+	for( const auto& [ key, value ] : root.AsObject() )
+	{
+		if( key.empty() || !std::all_of( key.begin(), key.end(), []( const char c ) { return c >= '0' && c <= '9'; } ) )
+			continue;
+
+		if( !value.IsObject() || !value.HasKey( "Paints" ) || !value.Get( "Paints" ).IsArray() )
+			continue;
+
+		auto& paints = table.paintsByItemId[ std::stoi( key ) ];
+
+		for( const auto& paint : value.Get( "Paints" ).AsArray() )
+		{
+			if( !paint.IsNumber() )
+				continue;
+
+			const int iPaint = paint.AsInt();
+			paints.push_back( iPaint );
+			table.listedPaints.insert( iPaint );
+		}
+	}
+
+	if( table.paintsByItemId.empty() )
+	{
+		Warning( "'%s': no weapon paint lists, the file is not used\n", fileName.c_str() );
+		table = {};
+		return false;
+	}
+
+	table.file = "server metadata: " + fileName;
+
+	return true;
+}
+
+/**
+*	The weapons' paint lists: data/csomv/metadata/WeaponPaints.json (the server's lists) if present, else the mounted
+*	CSO install's WeaponPaint_ItemID.csv (weapon item number -> its generic paints), read once per mount (or again when
+*	bReload is set).
 */
 const cso::WeaponPaintItemTable& GetWeaponPaintItemTable( const bool bReload )
 {
@@ -421,7 +486,8 @@ const cso::WeaponPaintItemTable& GetWeaponPaintItemTable( const bool bReload )
 		g_WeaponPaintItemTableMount = mount;
 		g_bWeaponPaintItemTableLoaded = true;
 
-		if( cso::LoadWeaponPaintItemTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponPaintItemTable ) )
+		if( LoadWeaponPaintMetadata( g_WeaponPaintItemTable )
+			|| cso::LoadWeaponPaintItemTable( filesystem::CGameArchives::Instance().GetArchives(), g_WeaponPaintItemTable ) )
 		{
 			Message( "Loaded the weapons' paint lists from the %s (%u weapons, %u paints)\n", g_WeaponPaintItemTable.file.c_str(),
 				static_cast<unsigned int>( g_WeaponPaintItemTable.paintsByItemId.size() ),
@@ -793,7 +859,8 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 	if( m_WeaponPaints.empty() )
 		return;
 
-	//The selected weapon id takes the generic paints (those WeaponPaint_ItemID.csv lists) only if its own row lists them.
+	//The selected weapon id takes a listed paint (data/csomv/metadata/WeaponPaints.json, else WeaponPaint_ItemID.csv) only
+	//if its own row lists it.
 	if( const int iWeaponId = GetSelectedWeaponId(); iWeaponId > 0 )
 	{
 		const auto& paintItems = GetWeaponPaintItemTable( false );
@@ -817,8 +884,10 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 				if( !m_WeaponPaintFilter.empty() )
 					m_WeaponPaintFilter += " ";
 
-				m_WeaponPaintFilter += std::to_string( removed ) + " generic paint(s) not listed for weapon " + std::to_string( iWeaponId )
-					+ " (WeaponPaint_ItemID.csv).";
+				const bool bMetadata = paintItems.file.rfind( "server metadata", 0 ) == 0;
+
+				m_WeaponPaintFilter += std::to_string( removed ) + " paint(s) not listed for weapon " + std::to_string( iWeaponId )
+					+ ( bMetadata ? " (server metadata WeaponPaints.json)." : " (WeaponPaint_ItemID.csv)." );
 			}
 		}
 	}

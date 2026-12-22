@@ -221,8 +221,9 @@ bool LoadWeaponDataTable( const csoarc::GameArchives& archives, WeaponDataTable&
 
 /**
 *	resource/WeaponPaint/WeaponPaint_ItemID.csv (hw.dll sub_1806FCE60 -> sub_1806FC7E0): weapon item number (Item.csv ;ID,
-*	not InGameID) -> the paint item numbers it lists. Read as the generic paints a weapon may take (inferred from the
-*	data: the listed weapons are the ones with textures of those paints; the consumer in hw.dll is not traced).
+*	not InGameID) -> the paint item numbers it lists: hw.dll's WeaponPaintItemTable (vtable 0x1812B6190). The game
+*	server replaces it (Packet_Metadata index 6, sub_180C489F0); the viewer prefers its capture,
+*	data/csomv/metadata/WeaponPaints.json, which fills the same struct.
 */
 struct WeaponPaintItemTable
 {

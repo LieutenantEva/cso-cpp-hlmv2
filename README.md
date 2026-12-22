@@ -178,6 +178,14 @@ The images are game files (`resource/WeaponPaint/texture/*.bmp` in `resource_000
 `index` is the model texture (0-based) that the image replaces. A `$` in the image name sets the `$` render state and an
 `@NN` token the environment map, as in model texture names.
 
+Which weapons may take a paint: the game server sends that list (hw.dll `Packet_Metadata`, metadata index 6: per weapon
+item number, Item.csv `;ID`, its paint item numbers), and it replaces `resource/WeaponPaint/WeaponPaint_ItemID.csv`, of
+which only an old copy with 9 weapons is in the archives. The viewer reads a capture of that list from
+`data/csomv/metadata/WeaponPaints.json` (shipped, see its [README](bin/data/csomv/metadata/README.md)), else the game's
+`WeaponPaint_ItemID.csv`. A paint the list names stays only on the weapons (the **Weapon State** tab's in-game id) whose
+row has it, e.g. `WeaponPaintTranslucent` (9260) on M134 Blank (607) but not on M134 (59); a paint it never names stays
+on every weapon whose model has its textures.
+
 ### Character hands (`data/csomv/character_hands.json`, `gfx/tattoo/`)
 
 In game, the view model's hand textures (`cso_highq_hand__long_512`, `cso_highq_hand_512`, `cso_girl_hand_long`,
