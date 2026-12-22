@@ -4,6 +4,7 @@
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 #include <wx/button.h>
+#include <wx/checkbox.h>
 
 #include "shared/studiomodel/CStudioModel.h"
 #include "game/entity/CStudioModelEntity.h"
@@ -34,6 +35,12 @@ CWeaponPaintPanel::CWeaponPaintPanel( wxWindow* pParent, CModelViewerApp* const 
 	m_pReload = new wxButton( pElemParent, wxID_ANY, "Reload" );
 	m_pReload->Bind( wxEVT_BUTTON, &CWeaponPaintPanel::OnReload, this );
 
+	m_pIgnoreItemIds = new wxCheckBox( pElemParent, wxID_ANY, "Ignore item id mapping" );
+	m_pIgnoreItemIds->SetToolTip( "List every paint the model has textures for, also those the weapon's paint list "
+		"(data\\csomv\\metadata\\WeaponPaints.json, else WeaponPaint_ItemID.csv) leaves out" );
+	m_pIgnoreItemIds->SetValue( CStudioModelEntity::IsIgnoringWeaponPaintItems() );
+	m_pIgnoreItemIds->Bind( wxEVT_CHECKBOX, &CWeaponPaintPanel::OnIgnoreItemIds, this );
+
 	auto sizer = new wxBoxSizer( wxHORIZONTAL );
 
 	{
@@ -50,6 +57,7 @@ CWeaponPaintPanel::CWeaponPaintPanel( wxWindow* pParent, CModelViewerApp* const 
 		auto infoSizer = new wxGridBagSizer( 2, 4 );
 
 		infoSizer->Add( m_pReload, wxGBPosition( 0, 0 ), wxDefaultSpan );
+		infoSizer->Add( m_pIgnoreItemIds, wxGBPosition( 0, 1 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
 		infoSizer->Add( m_pConfigFile, wxGBPosition( 1, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
 		infoSizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Textures of the selected paint:" ), wxGBPosition( 2, 0 ), wxGBSpan( 1, 2 ) );
 		infoSizer->Add( m_pTextures, wxGBPosition( 3, 0 ), wxGBSpan( 1, 2 ), wxEXPAND );
@@ -220,6 +228,16 @@ void CWeaponPaintPanel::OnReload( wxCommandEvent& )
 {
 	if( auto pEntity = GetEntity() )
 		pEntity->ReloadWeaponPaintConfig();
+
+	RefreshList();
+}
+
+void CWeaponPaintPanel::OnIgnoreItemIds( wxCommandEvent& )
+{
+	CStudioModelEntity::SetIgnoreWeaponPaintItems( m_pIgnoreItemIds->GetValue() );
+
+	if( auto pEntity = GetEntity() )
+		pEntity->RefillWeaponPaintList();
 
 	RefreshList();
 }

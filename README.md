@@ -154,8 +154,9 @@ setup for good, edit the json (or put a copy next to the model).
 ### Weapon paints (`data/csomv/weaponpaints/`)
 
 The **Weapon Paint** tab lists the weapon paints the game can put on the loaded model; picking one replaces the model
-textures it lists with the paint's images (view model parts are painted from their own rows). The first of these is
-used:
+textures it lists with the paint's images (view model parts are painted from their own rows). Paints the Misc tab's
+weapon may not take (see [server metadata](bin/data/csomv/metadata/README.md)) are left out unless **Ignore item id
+mapping**, next to **Reload**, is checked. The first of these is used:
 
 1. `<model>.weaponpaint.json` next to the model (not for a model opened from the archives);
 2. `data/csomv/weaponpaints/<model>.weaponpaint.json` (where the converter writes, see [Tools](#tools));

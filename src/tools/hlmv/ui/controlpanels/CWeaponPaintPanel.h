@@ -7,6 +7,7 @@ class wxListBox;
 class wxStaticText;
 class wxTextCtrl;
 class wxButton;
+class wxCheckBox;
 class CStudioModelEntity;
 
 namespace hlmv
@@ -15,7 +16,8 @@ namespace hlmv
 *	"Weapon Paint" tab: the paints the game can put on this model (resource/WeaponPaint/WeaponPaint_Texture.csv, from
 *	<model>.weaponpaint.json next to the model or in data/csomv/weaponpaints/). Picking one draws its images
 *	instead of the model textures it lists. The Misc tab's weapon leads: the list holds the paints of the skin model
-*	it uses (else the model's) that the weapon may take (WeaponPaint_ItemID.csv for the generic paints).
+*	it uses (else the model's) that the weapon may take (data/csomv/metadata/WeaponPaints.json, else WeaponPaint_ItemID.csv);
+*	"Ignore item id mapping" lists all of them.
 */
 class CWeaponPaintPanel final : public CBaseControlPanel
 {
@@ -38,6 +40,7 @@ private:
 
 	void OnPaintSelected( wxCommandEvent& event );
 	void OnReload( wxCommandEvent& event );
+	void OnIgnoreItemIds( wxCommandEvent& event );
 
 private:
 	wxListBox* m_pPaints;
@@ -45,6 +48,7 @@ private:
 	wxStaticText* m_pConfigFile;
 	wxTextCtrl* m_pTextures;
 	wxButton* m_pReload;
+	wxCheckBox* m_pIgnoreItemIds;
 
 	bool m_bUpdating = false;
 

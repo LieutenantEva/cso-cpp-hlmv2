@@ -49,6 +49,7 @@ bool g_bCharacterHandsTableLoaded = false;
 
 std::string g_CharacterHands;		//The selected character or tattoo, shared by every model.
 int g_iLastWeaponPaint = 0;			//The last paint the user applied, applied again to the next model that has it.
+bool g_bIgnoreWeaponPaintItems = false;	//Weapon Paint tab: list every paint of the model, whatever the weapon's paint list says.
 
 std::string ToLower( std::string value )
 {
@@ -860,7 +861,7 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 		return;
 
 	//The selected weapon id takes a listed paint (data/csomv/metadata/WeaponPaints.json, else WeaponPaint_ItemID.csv) only
-	//if its own row lists it.
+	//if its own row lists it. With the item id mapping ignored the paints stay, the line under the list counts them.
 	if( const int iWeaponId = GetSelectedWeaponId(); iWeaponId > 0 )
 	{
 		const auto& paintItems = GetWeaponPaintItemTable( false );
@@ -872,14 +873,23 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 			const auto pItem = GetWeaponItemTable( false ).Find( iWeaponId );
 			const auto& itemIds = pItem ? pItem->itemIds : NO_ITEMS;
 
-			const auto oldSize = m_WeaponPaints.size();
+			const auto notAllowed = [ & ]( const WeaponPaint& paint )
+			{
+				return paintItems.IsListed( paint.iId ) && !paintItems.Allows( itemIds, paint.iId );
+			};
 
-			m_WeaponPaints.erase( std::remove_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), [ & ]( const WeaponPaint& paint )
-				{
-					return paintItems.IsListed( paint.iId ) && !paintItems.Allows( itemIds, paint.iId );
-				} ), m_WeaponPaints.end() );
+			size_t removed = 0;
 
-			if( const auto removed = oldSize - m_WeaponPaints.size(); removed > 0 )
+			if( g_bIgnoreWeaponPaintItems )
+				removed = static_cast<size_t>( std::count_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), notAllowed ) );
+			else
+			{
+				const auto oldSize = m_WeaponPaints.size();
+				m_WeaponPaints.erase( std::remove_if( m_WeaponPaints.begin(), m_WeaponPaints.end(), notAllowed ), m_WeaponPaints.end() );
+				removed = oldSize - m_WeaponPaints.size();
+			}
+
+			if( removed > 0 )
 			{
 				if( !m_WeaponPaintFilter.empty() )
 					m_WeaponPaintFilter += " ";
@@ -887,7 +897,8 @@ void CStudioModelEntity::LoadWeaponPaintConfig()
 				const bool bMetadata = paintItems.file.rfind( "server metadata", 0 ) == 0;
 
 				m_WeaponPaintFilter += std::to_string( removed ) + " paint(s) not listed for weapon " + std::to_string( iWeaponId )
-					+ ( bMetadata ? " (server metadata WeaponPaints.json)." : " (WeaponPaint_ItemID.csv)." );
+					+ ( bMetadata ? " (server metadata WeaponPaints.json)" : " (WeaponPaint_ItemID.csv)" )
+					+ ( g_bIgnoreWeaponPaintItems ? ", shown: item id mapping ignored." : "." );
 			}
 		}
 	}
@@ -1407,6 +1418,16 @@ bool CStudioModelEntity::IsMeleeWeapon() const
 	const auto pItem = GetWeaponItemTable( false ).Find( iId );
 
 	return pItem && pItem->IsMelee();
+}
+
+bool CStudioModelEntity::IsIgnoringWeaponPaintItems()
+{
+	return g_bIgnoreWeaponPaintItems;
+}
+
+void CStudioModelEntity::SetIgnoreWeaponPaintItems( const bool bIgnore )
+{
+	g_bIgnoreWeaponPaintItems = bIgnore;
 }
 
 void CStudioModelEntity::RefillWeaponPaints()

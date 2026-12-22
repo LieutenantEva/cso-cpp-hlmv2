@@ -5,6 +5,7 @@
 #### Weapon paints
 
 * **Server paint lists**: `data/csomv/metadata/WeaponPaints.json` (new, shipped) is a capture of the weapon paint lists the game server sends (hw.dll `Packet_Metadata` index 6, which replaces `WeaponPaint_ItemID.csv`: the archives only have an old copy with 9 weapons). The Weapon Paint tab now leaves out a listed paint for every weapon whose row lacks it (237 weapons listed): `WeaponPaintTranslucent` (9260) is offered for M134 Blank (607) and the other blank weapons, no longer for M134 (59). Without the file the game's csv is used as before; another `Version` than 1 is reported and not used.
+* **Ignore item id mapping** (new checkbox next to **Reload**, Weapon Paint tab): lists the paints the weapon's paint list leaves out too, for weapons newer than the capture (vsk94w 760 has no row). The line under the list still counts them, marked "shown: item id mapping ignored". Shared by every model, not saved.
 
 ### V4.0
 

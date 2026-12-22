@@ -1062,6 +1062,19 @@ public:
 	void ReloadWeaponPaintConfig();
 
 	/**
+	*	Whether the paint list leaves the weapon's paint list (data/csomv/metadata/WeaponPaints.json, else
+	*	WeaponPaint_ItemID.csv) aside and shows every paint the model has textures for. Shared by every model, not saved.
+	*/
+	static bool IsIgnoringWeaponPaintItems();
+
+	static void SetIgnoreWeaponPaintItems( bool bIgnore );
+
+	/**
+	*	Reads the paint list again (after SetIgnoreWeaponPaintItems), keeps the applied paint if still listed.
+	*/
+	void RefillWeaponPaintList() { RefillWeaponPaints(); }
+
+	/**
 	*	Where the weapon paint json of this model goes: <model file stem>.weaponpaint.json next to the model, or in
 	*	data/csomv/weaponpaints/ for a model opened from the archives.
 	*/
