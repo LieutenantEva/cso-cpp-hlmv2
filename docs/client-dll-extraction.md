@@ -35,7 +35,7 @@ protected by the NGS anti-cheat, so all of this is static analysis of a copy of 
 
 | Json field | In client.dll | How to get it |
 | --- | --- | --- |
-| `uvScroll` | `ISharedDataMgr::SetBodyPartUVScroll(bodypart, u, v)` (vtable `+2088` = `0x828`), called with constant arguments, mostly from a weapon's deploy | `tools/scan_client_dll.py`: complete |
+| `uvScroll` | `ISharedDataMgr::SetBodyPartUVScroll(bodypart, u, v)` (vtable `+2088` = `0x828`; `+2096` = `0x830` from KR build 11016), called with constant arguments, mostly from a weapon's deploy | `tools/scan_client_dll.py`: complete |
 | `viewModelParts[].model` | `models/v_*_parts*.mdl` strings, loaded by the weapon's precache | `tools/scan_client_dll.py`: complete |
 | `viewModelParts[].states` (sequence, body, skin, frame, frame rate) | the weapon's deploy / update code and the `std::function` lambdas that edit the parts slots | disassembler, by hand |
 | `events` (`sound`, `shell`, `smoke`, `weaponFire`) | the weapon's fire event handler, registered by name in `sub_180F56FA0` | disassembler, by hand |
@@ -49,10 +49,14 @@ protected by the NGS anti-cheat, so all of this is static analysis of a copy of 
 python -I tools/scan_client_dll.py <copy of client.dll>
 ```
 
-It reads the file only (no loading) and takes about 10 seconds for the 41 MB x64 `client.dll`. Output for the sample KR
-install (build 10977), shortened:
+It reads the file only (no loading) and takes about 30 seconds for the 41 MB x64 `client.dll` (most of it finding the
+vtable offset). Output for the sample KR install (build 10977), shortened:
 
 ```
+SetBodyPartUVScroll slot: 0x828 (+2088), found: 11 full calls (next best 0x7e8: 0)
+Calls through [obj+0x828], grouped by the function pointer global that returned obj.
+...
+
 getter [182C37D88]: 11 call sites
   sub_1807D82C0  call at 1807D82F1: bodypart 1, u 765, v 0
       in vtables: ?$CSimpleWpn +1152, CASUSAS12 +1152
@@ -72,10 +76,14 @@ Parts model strings, and the functions that load them (lea reg, [rip+string]):
 
 What it does:
 
-* It finds every call through vtable offset `0x828`: `mov reg, [obj+0x828]` then `call reg`, a tail call `jmp reg`, or
-  `call [obj+0x828]`. It groups the calls by the function pointer global that returned `obj`. **The group whose calls
+* It finds every call through the vtable offset: `mov reg, [obj+offset]` then `call reg`, a tail call `jmp reg`, or
+  `call [obj+offset]`. It groups the calls by the function pointer global that returned `obj`. **The group whose calls
   pass constant bodyparts 0-14 is `SetBodyPartUVScroll`** (in the sample build the getter global is `182C37D88`). Other
   groups are other interfaces that happen to have a method at the same offset; ignore them.
+* The offset moves when a patch adds virtual functions to `ISharedDataMgr` (`0x828` in KR builds 10977 and 11002 and TW
+  10987, `0x830` in KR 11016). So the script tries every 8-byte slot within `0x40` of `0x828` and keeps the one whose
+  largest getter group has the most calls with all three arguments constant (bodypart 0-14, u and v within 4096). In
+  every build so far one slot has all 11 and every other slot none. The first line names the slot and the runner-up.
 * The bodypart, u and v are the constants last loaded into `edx`, `r8d` and `r9d` (Microsoft x64 calling convention;
   `rcx` is the manager). `?` means the value comes from a register or memory: read that call in the disassembler.
 * The class names come from MSVC RTTI: the script finds each vtable that holds the function and reads the class name
@@ -85,10 +93,11 @@ What it does:
 * Function chunks are followed back to the function start through the `.pdata` unwind chain, so the `sub_` addresses are
   the ones IDA shows.
 
-The addresses are for the sample build. A new `client.dll` moves them, and the script finds them again. If it finds no
-group with constant bodyparts, the vtable offset may have changed: open a known weapon's deploy (for example the
-`CHaloGun` vtable slot `+1152`, found from the RTTI name `.?AVCHaloGun@@`), read the offset of the call that passes
-`2, 255, 0`, and run the script with `--vfunc <offset>`.
+The addresses are for the sample build. A new `client.dll` moves them, and the script finds them again. If no slot in
+the range scores, or two score the same (exit code 1, `SetBodyPartUVScroll slot not found`), the offset moved further:
+open a known weapon's deploy (for example in the `CHaloGun` vtable, found from the RTTI name `.?AVCHaloGun@@`, the slot
+the script lists for it: `+1152`, `+1160` from build 11016), read the offset of the call that passes `2, 255, 0`, and
+run the script with `--vfunc <offset>`.
 
 ## 2. Write the UV scroll entries
 

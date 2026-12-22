@@ -68,7 +68,8 @@ extract or make, and the viewer's own json in `data/csomv/`.
 CSOMV.exe
 data/
   csomv/
-    character_hands.json                 character and tattoo hands list (converter output, optional)
+    engine_handtextures.json             hand texture table: how to read it from hw.dll, fallback records (shipped)
+    engine_weapondata.json               weapon ids hw.dll loads: signatures, fallback ranges (shipped)
     clients/<model>.client.json          fire sounds, shells, smoke, effects, view model parts (client.dll; shipped)
     servers/<model>.server.json          weapon sounds the server plays (mp.dll; shipped)
     engines/<model>.engine.json          model variants: skin models (hw.dll; shipped)
@@ -187,33 +188,33 @@ which only an old copy with 9 weapons is in the archives. The viewer reads a cap
 row has it, e.g. `WeaponPaintTranslucent` (9260) on M134 Blank (607) but not on M134 (59); a paint it never names stays
 on every weapon whose model has its textures.
 
-### Character hands (`data/csomv/character_hands.json`, `gfx/tattoo/`)
+### Character hands (`gfx/tattoo/`)
 
 In game, the view model's hand textures (`cso_highq_hand__long_512`, `cso_highq_hand_512`, `cso_girl_hand_long`,
 `cso_girl_hand`, `hand`, also with `#WWWHHH`) show the player's character or tattoo:
-`gfx/tattoo/<resource>_<type>.tga`. The **Character Hands** tab picks the character. The list is shared by all models and comes
-from `data/csomv/character_hands.json` (made with the converter, see [Tools](#tools)) if it exists, else from the
-game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`, `resource/cso_<language>.txt`), each found in `data/`,
-`data/<archive root>/`, then the archives. While `character_hands.json` exists it hides newer game tables. The images
+`gfx/tattoo/<resource>_<type>.tga`. The **Character Hands** tab picks the character. The hand textures and their types
+(`MaleLong`, `MaleShort`, `FemaleLong`, `FemaleShort`, `MaleOrg`: file suffix, coordinate size) are hw.dll's table, read
+from the mounted install's `Bin/hw.dll` (read only) as `data/csomv/engine_handtextures.json` describes, else that
+file's fallback records ([engines README](bin/data/csomv/engines/README.md)). The list of characters and tattoos is
+shared by all models and comes from the game's tables (`gfx/tattoo/tattoo.cso`, `resource/Item.csv`,
+`resource/cso_<language>.txt`), each found in `data/`, `data/<archive root>/`, then the archives. The images
 are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
 `dstrike.nar`, `estrike.nar` and `fstrike.nar`; most are 8-bit colour-mapped TGAs.
 
 ## Tools
 
-* **`tools/gen_skin_configs.py`**: the weapon paint and tattoo converter. It builds
-  `data/csomv/weaponpaints/*.weaponpaint.json` from `WeaponPaint_Texture.csv` and `data/csomv/character_hands.json`
-  from `gfx/tattoo/tattoo.cso` (TEA encrypted) and hw.dll's hand table, with names from `Item.csv` and
-  `cso_koreana.txt`. Files that exist are kept (they may be hand edited); `--overwrite` replaces them. A CSO install
-  game configuration does not need them: the viewer reads the same tables from the archives.
+* **`tools/gen_skin_configs.py`**: the weapon paint converter. It builds `data/csomv/weaponpaints/*.weaponpaint.json`
+  from `WeaponPaint_Texture.csv`, with names from `Item.csv` and `cso_koreana.txt`. Files that exist are kept (they may
+  be hand edited); `--overwrite` replaces them. A CSO install game configuration does not need them: the viewer reads
+  the same table from the archives. Character hands need no converter output.
 
   ```
   python -I tools/gen_skin_configs.py [--overwrite] <extracted game files> bin
   ```
 
   `<extracted game files>` must hold, at their game paths, `lstrike/common/resource/WeaponPaint/WeaponPaint_Texture.csv`
-  and `lstrike/common/gfx/tattoo/tattoo.cso` (`tbl_00000.pak`), and `lstrike/locale_kr/resource/Item.csv` and
-  `cso_koreana.txt` (`kr2_00000.pak`). Optional `pak_list.txt` / `nar_list.txt` (listings of every archive) note which
-  tattoo files exist. The last argument is the viewer's folder (`bin/`); the files go to its `data/csomv/`.
+  (`tbl_00000.pak`), and `lstrike/locale_kr/resource/Item.csv` and `cso_koreana.txt` (`kr2_00000.pak`). The last
+  argument is the viewer's folder (`bin/`); the files go to its `data/csomv/`.
 * **`tools/scan_client_dll.py`**: reads an x64 `client.dll` (static only) and lists the bodypart UV scroll calls with
   their values and weapon classes, and the view model parts models with the functions that load them: the
   `bodypartEffects` scroll entries and `viewModelParts` models of `bin/data/csomv/clients/*.client.json`. The rest of
@@ -231,11 +232,14 @@ are in `gfx_00012.pak` (122 files) and `gfx/tattoo/` in `cstrike.nar`,
   the label); a new layout of the switch needs a new signature in the file ([engines
   README](bin/data/csomv/engines/README.md)). `--skins` rebuilds the static skin model table (alias, base model, texture
   prefix) from the code that builds it and compares it with `bin/data/csomv/engines/*.engine.json` (`--list` prints it).
+  `--hands` reads the hand texture table as the viewer does, with `bin/data/csomv/engine_handtextures.json`, and
+  compares it with the file's fallback records (`--write` refreshes them).
   Standard library only; `--skins` needs `capstone`. Guide: [docs/hw-dll-extraction.md](docs/hw-dll-extraction.md).
 
   ```
   python -I tools/scan_hw_dll.py <copy of Bin/hw.dll> [--write [--build "<label>"]]
   python -I tools/scan_hw_dll.py <copy of Bin/hw.dll> --skins [--list]
+  python -I tools/scan_hw_dll.py <copy of Bin/hw.dll> --hands [--write [--build "<label>"]]
   ```
 * **`tools/scan_mp_dll.py`**: reads an x64 `mp.dll` (the server; static only, opened read only) and prints the knife tables
   per knife type: models (v, p, alternative v / p, player animation) and the samples CKnife's shared code plays (draw,

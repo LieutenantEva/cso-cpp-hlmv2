@@ -10,15 +10,21 @@
 #### Engine data
 
 * **Weapon ids read from hw.dll**: hw.dll's `weapons/*.json` loader only keeps the ids its switch on `ingameID` has a case for (a new weapon's json can ship before the hw.dll that enables it). The viewer used to have that list built in; it now scans the mounted install's `Bin/hw.dll` (opened read only, never written) with the signatures of `data/csomv/engine_weapondata.json` (new): a byte pattern plus field offsets, counted only when the switch's default case logs "Not Enabled %s.". Without a match or a hw.dll it uses the file's fallback ranges, with a warning. The log names the source and the hw.dll's **GoldSrc build number** (from its compile time string, as oxiKKK's goldsrc-buildnumber-extractor reads it; license in `licenses/goldsrc-buildnumber-extractor/`). Builds are named by it: the samples are build 10977, the 2026-12 patch build 11002.
+* **Hand texture table read from hw.dll**: the 5 hand texture records (`MaleLong` ... `MaleOrg`: texture name, `gfx/tattoo` suffix, coordinate size) were built into the viewer. They are now read from the mounted install's `Bin/hw.dll` (read only) with the anchor and record layout of `data/csomv/engine_handtextures.json` (new), else from the file's fallback records; the log says which. Same table in builds 10977, 11002 and 11016.
+* **`character_hands.json` is gone**: while it existed it hid newer game tables. The viewer reads the characters and tattoos from the game's tables only (`gfx/tattoo/tattoo.cso`, `Item.csv`, `cso_<language>.txt`, also from `data/`), and `tools/gen_skin_configs.py` writes the weapon paint json only. Delete an old `data/csomv/character_hands.json`: it is not read.
+* **hw.dll build 11016** (KR 2026-12-22 patch) enables 763 (mp7a1Ddn) and 764 (linkattacksgdn): new fallback ranges, and engine files for the variants' base models (`DMP7A1dn` -> `DMP7A1`, `linkattacksgdn` -> `linkattacksg`, drawn with the base textures). Neither v_ model is in the archives yet.
 
 #### Server data
 
 * **lightningmelee** (knife type 137 of build 11002; build 10977 predates it, so its json was a stub): the client json has the idle loop (idle1 / idle2 with `gaugeFull` / idle3 on the B-mode sequences); the server json (new) has the deploy draw, the slash1 / slash2 combo with the draw and `slash_end.wav` after it (variable `drawAfter`), the B-mode shot and the knife row's hit / wall sounds (dualsword_hit1-3, mastercombat_wall; ASSUMED on each attack). Not found: the B-mode switch, and what plays exp1-3 / exp_idle and the Bhit models.
+* **giantknife** (snap blade, TW 4032; knife type 38, only in the TW dlls of build 10987): server json (new) and client json from the TW mp.dll / client.dll. Primary: midslash2 / midslash3 (an attack at once and again 0.4 s later), midslash1 every fifth swing (one attack, double damage); every body in the cone plays giantknife_midslash1/2, else a trace (giantknife_miss, mastercombat_wall). Secondary: stab, a single-target trace 0.4 s later. The six giantknife*.spr belong to the HUD, not the view model.
 
 #### Tools
 
 * **`tools/scan_hw_dll.py`** (new): prints a hw.dll's GoldSrc build number and the weapon ids its loader enables, with the same signatures as the viewer; `--write` refreshes the fallback ranges after a patch, `--skins` checks `engines/*.engine.json` against hw.dll's static skin model table. Guide: `docs/hw-dll-extraction.md`.
 * **`tools/scan_mp_dll.py`** (new): reads mp.dll's knife model and sound tables per knife type and lists the knife models and row samples the melee jsons leave out. Guide: `docs/mp-dll-extraction.md`.
+* **`tools/scan_hw_dll.py --hands`**: reads the hand texture table as the viewer does and compares it with `engine_handtextures.json`'s fallback records (`--write` refreshes them).
+* **`tools/scan_client_dll.py` finds the SetBodyPartUVScroll slot itself**: KR build 11016 moved it from `+0x828` to `+0x830` (one more virtual function), so the fixed default found no calls. It now tries the slots within `0x40` of `0x828` and keeps the one whose calls pass constant bodypart, u and v; `--vfunc` still overrides. KR 10977, 11002, 11016 and TW 10987 give the same 11 calls and values, so the client jsons stand.
 
 #### Fixes
 

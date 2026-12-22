@@ -1,14 +1,16 @@
 # Extracting engine data from hw.dll
 
-`hw.dll` is the engine. The viewer takes three things from it, all in `bin/data/csomv/`:
+`hw.dll` is the engine. The viewer takes four things from it, all in `bin/data/csomv/`:
 
 * `engine_weapondata.json`: how to find the weapon ids the `weapons/*.json` loader enables. The viewer reads that list
   from the installed `Bin/hw.dll` each time it loads the weapon table.
 * `engines/<model file name>.engine.json`: the static skin model table, model names that have no file of their own and
   are drawn with a base model and renamed textures (format: [bin/data/csomv/engines/README.md](../bin/data/csomv/engines/README.md)).
 * `engines/<sprite file name>.engine.json`: what the sprite loader changes for one sprite (`flame3.spr`).
+* `engine_handtextures.json`: how to find the hand texture table (the textures character hands replace). The viewer
+  reads the table from the installed `Bin/hw.dll` when it loads the character hands.
 
-`tools/scan_hw_dll.py` reads the first two from a `hw.dll` and checks them against the json files. The sprite settings
+`tools/scan_hw_dll.py` reads the first two and the hand table from a `hw.dll` and checks them against the json files. The sprite settings
 are rare and are read in a disassembler. Tools, safety rules and the disassembler workflow are the same as in
 [client-dll-extraction.md](client-dll-extraction.md): work on a copy, static analysis only, never run the copy.
 
@@ -94,8 +96,43 @@ For each name reported **missing** or **different**, add or fix the variant in t
 run-time skin models of the `weapons/*.json` records with a `texPrefix` (vsk94w: `v_vsk94w.mdl` drawn with `v_vsk94.mdl`
 and `blank_` textures) need no json: the viewer derives them from the mounted install.
 
-## 3. Check in the viewer
+## 3. The hand texture table
+
+The character hands code (`sub_180B7C4F0`) matches view model textures against a static table of 5 records (build
+10977 `off_18175B0F0`, 11002 RVA `0x176B430`): a `gfx/tattoo` file suffix, the model texture it replaces, the texture
+height that selects a coordinate size, that size and an offset.
+
+```
+python -I tools/scan_hw_dll.py <copy of hw.dll> --hands
+```
+
+```
+hw.dll build 11002 (08:02:26 Dec  8 2026)
+hand texture table at RVA 0x176B430: 5 records
+  MaleLong.tga     cso_highq_hand__long_512.bmp   matchHeight 502, 512x512, offset 3 4
+  MaleShort.tga    cso_highq_hand_512.bmp         matchHeight 505, 512x512, offset 2 1
+  FemaleLong.tga   cso_girl_hand_long.bmp         matchHeight 505, 512x512, offset 4 3
+  FemaleShort.tga  cso_girl_hand.bmp              matchHeight 506, 512x512, offset 2 1
+  MaleOrg.tga      hand.bmp                       matchHeight 252, 256x256, offset 0 2
+fallback records in the json: the same
+```
+
+How it finds the table: the 8-byte pointers to the `anchorString` (`MaleLong.tga`) in `engine_handtextures.json`; the
+one that starts a record which checks out is in the table, and the scan walks back and forward from it record by record
+(`layout`: record size, field offsets). The checks are in the [engines
+README](../bin/data/csomv/engines/README.md#hand-texture-table-engine_handtexturesjson).
+
+After a game patch:
+
+* **The records differ** (`fallback records in the json: DIFFERENT`): run it again with `--write` (and `--build
+  "<label>"` if you like); the viewer scans the install itself, the fallback is for installs without a readable `hw.dll`.
+* **The scan fails** (exit code 1): `0 records name "MaleLong.tga"` means the record layout or the anchor changed. In
+  the disassembler, find the string `MaleLong.tga`, follow its data reference to the table and set the new record size
+  and field offsets (or a new anchor if the record was renamed) in `layout`.
+
+## 4. Check in the viewer
 
 Open a model the change touches. The CSO **Weapon State** tab lists the variants (**Variant**) and the weapon ids
 (**In-game**); the log (`CSO Model Viewer.log` next to the viewer) has the weapon id source and the number of run-time
-skin models.
+skin models. For the hand table, open a view model with hand textures: the `Loaded character hands` line ends with
+`hand textures: scanned from ...\Bin\hw.dll (build <N>, table at RVA 0x..., 5 records)`, or the fallback and a warning.
