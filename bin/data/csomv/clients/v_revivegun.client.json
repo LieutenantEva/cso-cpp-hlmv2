@@ -106,7 +106,7 @@
             {
               "note": "slot 145 sub_180B051C0 before the new sprites",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180B05000 (deploy): sub_180B05BD0(ef_revivegun_draw1.spr, 28, 30) = attachment 5, scale 28 / 1000, 30 fps, flags 9; replaced after 1.0 s by the think",
@@ -140,7 +140,7 @@
             {
               "note": "slot 145 sub_180B051C0 before the new sprites",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180B05000 (deploy, revive mode): ef_revivegun_draw2.spr, attachment 5, scale 40 / 1000, 30 fps, flags 9; replaced after 1.0 s by the think",
@@ -174,7 +174,7 @@
             {
               "note": "slot 145 sub_180B051C0 before the idle sprite",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180B06400: ef_revivegun_idle1.spr, attachment 5, scale 28 / 1000, 20 fps, flags 9, life 0 (kept through reload and fire)",
@@ -208,7 +208,7 @@
             {
               "note": "the view sprites are removed during the reload (the idle sprite comes back with the idle sequence)",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             }
           ]
         },
@@ -242,7 +242,7 @@
             {
               "note": "slot 145 sub_180B051C0 before the idle sprite",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180B06400 (revive mode): ef_revivegun_idle2.spr, attachment 5, scale 40 / 1000, 30 fps, flags 9, life 0",

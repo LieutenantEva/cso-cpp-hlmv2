@@ -284,11 +284,11 @@ starts over.
   non-persistent sprites. `path` (required), `sequence` (required: one label, one index, or `[min, max]` for a random
   index), `frameRate` (1: a multiplier of the sequence's own fps), `life`, `skipIfLast` (nothing happens while that model
   shows). A looping sequence goes round, any other stops at its last frame. The model is **shown only while `when` holds**.
-* `model_standalone`: a model that runs by itself, whatever the weapon plays (the mgsm launcher). `path` (required) and
+* `modelStandalone`: a model that runs by itself, whatever the weapon plays (the mgsm launcher). `path` (required) and
   `states` (required): each has a `when`, `name`, `sequence`, `skin` and `body` (0; -1 follows the main model),
   `startFrame` (0) and `frameRate` (1). The first state whose `when` holds plays from its start; if none holds the model
   is hidden.
-* `sprite_remove`: `removeType` 0 all attached sprites (default, command 1), 1 the non-persistent ones (command 2).
+* `spriteRemove`: `mode` 0 all attached sprites (default, command 1), 1 the non-persistent ones (command 2).
 
 ### `spawner`
 

@@ -144,7 +144,7 @@
             {
               "note": "the sprites are made once per entry of mode B; every *_b sequence (idle_b, shoot1_b, reload_b, draw_b ...) has them, so they are replaced instead of piled up",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180E7F380 (called by the think slot 146 while mode B is on): sub_180E7F7F0 -> ISharedDataMgr +1680 (command 0, type 0), attachment 2, scale 30 / 1000, 30 fps, flags 93, life 0",
@@ -222,7 +222,7 @@
             {
               "note": "sub_180E7F380 with mode A (or the holster sub_180E7EA90): ISharedDataMgr +1680 command 1 removes the mode B sprites",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180E7EA90 / sub_180E7F380: sub_180EE2450(buffng7_b_idle.wav) stops the idle sample",

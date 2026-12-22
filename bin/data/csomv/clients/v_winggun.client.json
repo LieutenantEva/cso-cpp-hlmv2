@@ -257,7 +257,7 @@
             {
               "note": "the holster sub_180DE6210 (slot 145) removes the attach effects: ISharedDataMgr +1680 command 1",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             }
           ]
         }

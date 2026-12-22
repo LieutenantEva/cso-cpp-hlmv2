@@ -58,7 +58,7 @@
           "steps": [
             {
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             }
           ]
         }

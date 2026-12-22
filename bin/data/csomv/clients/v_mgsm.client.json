@@ -74,7 +74,7 @@
             {
               "note": "the deploy slot 144 (sub_180ADF050 / sub_180AE1C00): sub_180EDDE70(\"models/ef_mgsm_launcher.mdl\", 0, 86400, 1): ISharedDataMgr +1680 command 0 type 1 (a model entity), sequence 0, life 86400 s. The model runs its own sequences (the gauge think slot 146), whatever the weapon plays: skipIfLast keeps it, and clients/ef_mgsm_launcher.client.json holds its variable and sound",
               "type": "attach",
-              "attachType": "model_standalone",
+              "attachType": "modelStandalone",
               "path": "models/ef_mgsm_launcher.mdl",
               "states": [
                 {

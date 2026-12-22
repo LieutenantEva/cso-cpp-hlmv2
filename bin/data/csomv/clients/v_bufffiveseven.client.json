@@ -70,7 +70,7 @@
             {
               "note": "slot 211 sub_1808778A0 is entered once per mode change (flag this+720); the sprites are replaced instead of piled up",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_1808778A0: ISharedDataMgr +1680 (command 0), attachment 2, scale 17 / 1000, 30 fps, flags 153, life 0",
@@ -124,7 +124,7 @@
             {
               "note": "slot 212 sub_180877D60 (idle slot 169 with a mode other than C): +1680 command 1",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "slot 212 sub_180877D60: StopSound for bufffiveseven_fire_loop.wav",

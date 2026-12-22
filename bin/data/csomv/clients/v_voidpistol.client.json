@@ -118,8 +118,8 @@
             {
               "note": "the scanning sequences show no hole sprite: the attach effect is removed",
               "type": "attach",
-              "attachType": "sprite_remove",
-              "removeType": 1
+              "attachType": "spriteRemove",
+              "mode": 1
             }
           ]
         },

@@ -161,7 +161,7 @@
             {
               "note": "sub_180C50270 (from the think slot 146 when the dragon is not loaded, [this+604] != 1) removes the flame sprites",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             }
           ]
         }

@@ -133,7 +133,7 @@
             {
               "note": "sub_180DFD8C0 (think) -> sub_180DFD920: while the animation is 6 (bmod_on) the attach effects are removed (+1680 command 1)",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             }
           ]
         },
@@ -144,8 +144,8 @@
             {
               "note": "the sprites are made once by the think when they do not exist; the viewer makes them again at every animation change, so the old ones are removed first",
               "type": "attach",
-              "attachType": "sprite_remove",
-              "removeType": 1
+              "attachType": "spriteRemove",
+              "mode": 1
             },
             {
               "note": "sub_180DFE160 (slot 208, called by the think sub_180DFD8C0 whenever the animation is not 6 (bmod_on) and the sprites do not exist yet): ef_wondercannon_bomb_set.spr on attachment 8, scale 10 / 1000, 10 fps, flags 77 (one attachment, kept next to the others), life 0; weapon id 460 makes 4 of them (attachments 8-11)",

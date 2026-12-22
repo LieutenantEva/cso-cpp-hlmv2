@@ -57,7 +57,7 @@
             {
               "note": "sub_180E106A0: ISharedDataMgr +1680 command 1 removes the eye sprites when the mode word leaves 1",
               "type": "attach",
-              "attachType": "sprite_remove"
+              "attachType": "spriteRemove"
             },
             {
               "note": "sub_180E106A0: sub_180EE2450(\"weapons/jetgunmb_fire_loop.wav\") stops the sample",

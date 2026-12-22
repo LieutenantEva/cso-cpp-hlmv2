@@ -73,8 +73,8 @@
           "steps": [
             {
               "type": "attach",
-              "attachType": "sprite_remove",
-              "removeType": 1
+              "attachType": "spriteRemove",
+              "mode": 1
             }
           ]
         },
@@ -83,8 +83,8 @@
           "steps": [
             {
               "type": "attach",
-              "attachType": "sprite_remove",
-              "removeType": 1
+              "attachType": "spriteRemove",
+              "mode": 1
             },
             {
               "type": "attach",
