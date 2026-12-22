@@ -9,6 +9,7 @@
 * **Events & Effects** (new): a read-only list of everything the client (client.dll) and server (mp.dll) data plays for the model, its parts and its attached models: what triggers it, its condition and settings, and the full note of the selected row.
 * **Stop Sounds** (Events panel of the Sequences tab) stops every playing sound and the weapon's idle sound.
 * **Restart Sequence** also restarts the view model parts and the sequence's effects (attached models), not only the frame.
+* **Hand-view orientation** (Misc tab) replaces the Left Hand View checkbox: a dropdown for the game's `cl_righthand`, as CS 1.6 describes it. CSO gun models are made left handed, melee weapon models right handed. **-1: Default** (the viewer's start): guns left, knife right, every model as stored. **0: Left**: every weapon left, melee weapons mirrored. **1: Right**: every weapon right, guns mirrored, as CSO draws its weapons. A mirrored model is drawn without backface culling, as the game does. A console value outside -1 to 1 shows as the nearest item.
 
 #### Data json: one layout for the three files
 

@@ -854,7 +854,7 @@ void C3DView::DrawModel()
 		pEntity->SetAngles( RotationToAngles( fpViewRotation * glm::mat3( AnglesToRotation( vecSavedAngles ) ) ) );
 	}
 
-	//Left Hand View off (cl_righthand): the game mirrors the model on its Y axis (hw.dll negates the bone rotation's Y and,
+	//Mirrored view model (cl_righthand, see IsModelFlipped): the game mirrors the model on its Y axis (hw.dll negates the bone rotation's Y and,
 	//before lighting, the normal's Y, so the lighting is the unmirrored model's; here the mirror comes after the lighting
 	//as a scale, which gives the same). Drawn without face culling, see UsingBackfaceCulling.
 	const bool bFlipped = pEntity && m_pHLMV->GetState()->IsModelFlipped();

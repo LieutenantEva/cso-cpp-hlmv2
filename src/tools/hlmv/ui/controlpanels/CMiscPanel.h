@@ -13,7 +13,7 @@ namespace hlmv
 /**
 *	CSO "Misc" tab: settings that change how the game poses or places the model.
 *	Bone scaling: the fixed animation scales of later CSO player and shop sequences (picked per model, not saved).
-*	Left Hand View: the game's cl_righthand; off mirrors the model like a right handed view model (saved as the cvar).
+*	Hand-view orientation: the game's cl_righthand, -1 to 1 as CS 1.6 (saved as the cvar).
 *	Gun Smoke: the game's client command "gunsmoke" (the gunsmoke cvar).
 */
 class CMiscPanel final : public CBaseControlPanel, public cvar::ICVarHandler
@@ -25,7 +25,7 @@ public:
 	void InitializeUI() override;
 
 private:
-	void UpdateLeftHandView();
+	void UpdateHandView();
 
 	/**
 	*	The gunsmoke cvar's checkbox: checked when on, greyed when the model's data has no "smoke".
@@ -33,14 +33,14 @@ private:
 	void UpdateGunSmoke();
 
 	void OnBoneScalingChanged( wxCommandEvent& event );
-	void OnLeftHandViewChanged( wxCommandEvent& event );
+	void OnHandViewChanged( wxCommandEvent& event );
 	void OnGunSmokeChanged( wxCommandEvent& event );
 
 	void HandleCVar( cvar::CCVar& cvar, const char* pszOldValue, float flOldValue ) override final;
 
 private:
 	wxChoice* m_pBoneScaling;
-	wxCheckBox* m_pLeftHandView;
+	wxChoice* m_pHandView;
 	wxCheckBox* m_pGunSmoke;
 
 private:

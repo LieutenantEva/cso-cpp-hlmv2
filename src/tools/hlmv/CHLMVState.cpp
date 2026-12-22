@@ -12,16 +12,16 @@
 
 #include "cvar/CVar.h"
 
-//The game's cvar (default 1). CSO gun view models are made left handed, melee view models right handed. hw.dll mirrors
-//the view model only when cl_righthand > 0 (sub_1809A9700), and in game melee weapons are not mirrored then (the user's
-//observation, 2026-12-22; the check in the code is not found yet): 1 = everything right handed, 0 and -1 = guns left,
-//melee right (-1 is described as "guns left, knives right"). The viewer starts at 0, every model as stored; the CSO Misc
-//panel's Left Hand View sets it.
+//The game's cvar (default 1). CSO gun view models are made left handed, melee view models right handed. -1 to 1 as CS 1.6
+//describes them: -1 guns left and knife right (every model as stored), 0 every weapon left (melee mirrored), 1 every
+//weapon right (guns mirrored). hw.dll itself mirrors only when cl_righthand > 0 (sub_1809A9700); the code that keeps melee
+//unmirrored at 1, or mirrors it at 0, is not found yet. 1 is also how CSO draws its weapons (every weapon right handed).
+//The viewer starts at -1, every model as stored; the CSO Misc panel's Hand-view orientation sets it.
 static cvar::CCVar cl_righthand(
 	"cl_righthand",
 	cvar::CCVarArgsBuilder()
-	.HelpInfo( "> 0: guns mirrored to the right hand (melee weapons, made right handed, are not); 0 / -1: as stored (guns left, melee right)" )
-	.FloatValue( 0 )
+	.HelpInfo( "-1: guns left, knife right (as stored); 0: every weapon left; 1: every weapon right (CS 1.6 / CSO)" )
+	.FloatValue( -1 )
 	.Flags( cvar::Flag::ARCHIVE )
 );
 
@@ -29,7 +29,14 @@ namespace hlmv
 {
 bool CHLMVState::IsModelFlipped() const
 {
-	return cl_righthand.GetInt() > 0 && !( m_pEntity && m_pEntity->IsMeleeWeapon() );
+	const int iHand = cl_righthand.GetInt();
+
+	//Melee models are made right handed: mirrored only to put them in the left hand.
+	if( m_pEntity && m_pEntity->IsMeleeWeapon() )
+		return iHand == 0;
+
+	//Gun models are made left handed: mirrored for the right hand (> 0).
+	return iHand > 0;
 }
 
 int CHLMVState::GetRightHand() const

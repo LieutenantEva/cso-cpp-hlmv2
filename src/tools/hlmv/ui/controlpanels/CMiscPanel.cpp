@@ -26,6 +26,16 @@ const wxString BONE_SCALING_MODES[] =
 	"Shop"
 };
 
+//cl_righthand -1 to 1, item index = value + 1.
+const wxString HAND_VIEW_ORIENTATIONS[] =
+{
+	"-1: Default",
+	"0: Left",
+	"1: Right"
+};
+
+const int HAND_VIEW_MIN = -1;
+
 const char* const RIGHTHAND_CVAR = "cl_righthand";
 const char* const GUNSMOKE_CVAR = "gunsmoke";
 }
@@ -44,14 +54,15 @@ CMiscPanel::CMiscPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 		"Shop: fixed scales from sequence 14 on. Picked for -shop models." );
 	m_pBoneScaling->Bind( wxEVT_CHOICE, &CMiscPanel::OnBoneScalingChanged, this );
 
-	m_pLeftHandView = new wxCheckBox( pElemParent, wxID_ANY, "Left Hand View" );
-	m_pLeftHandView->SetToolTip(
-		"The game's cl_righthand (0 when checked, 1 when not). CSO models are made left handed:\n"
-		"unchecked mirrors the model like the game's right handed view model, in both views and for every model,\n"
-		"and draws it without backface culling, as the game does.\n"
-		"Melee weapons (the Weapon State tab's In-game weapon has Item.csv Category 11) are made right handed\n"
-		"and are never mirrored, as in game. cl_righthand -1 (guns left, knives right) shows as checked." );
-	m_pLeftHandView->Bind( wxEVT_CHECKBOX, &CMiscPanel::OnLeftHandViewChanged, this );
+	m_pHandView = new wxChoice( pElemParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, WXSIZEOF( HAND_VIEW_ORIENTATIONS ), HAND_VIEW_ORIENTATIONS );
+	m_pHandView->SetToolTip(
+		"The game's cl_righthand. CSO gun models are made left handed, melee weapon models right handed\n"
+		"(melee: the Weapon State tab's In-game weapon has Item.csv Category 11).\n"
+		"-1: guns left, knife right, every model as stored.\n"
+		"0: every weapon left, melee weapons mirrored.\n"
+		"1: every weapon right, guns mirrored, as CSO draws its weapons.\n"
+		"A mirrored model is drawn without backface culling, as the game does." );
+	m_pHandView->Bind( wxEVT_CHOICE, &CMiscPanel::OnHandViewChanged, this );
 
 	m_pGunSmoke = new wxCheckBox( pElemParent, wxID_ANY, "Gun Smoke" );
 	m_pGunSmoke->SetToolTip(
@@ -67,12 +78,13 @@ CMiscPanel::CMiscPanel( wxWindow* pParent, CModelViewerApp* const pHLMV )
 	sizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Bone scaling:" ), wxGBPosition( iRow, 0 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
 	sizer->Add( m_pBoneScaling, wxGBPosition( iRow++, 1 ), wxDefaultSpan, wxEXPAND );
 
-	sizer->Add( m_pLeftHandView, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL );
+	sizer->Add( new wxStaticText( pElemParent, wxID_ANY, "Hand-view orientation:" ), wxGBPosition( iRow, 0 ), wxDefaultSpan, wxALIGN_CENTER_VERTICAL );
+	sizer->Add( m_pHandView, wxGBPosition( iRow++, 1 ), wxDefaultSpan, wxEXPAND );
 	sizer->Add( m_pGunSmoke, wxGBPosition( iRow++, 0 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL );
 
 	GetMainSizer()->Add( sizer, wxSizerFlags().Border() );
 
-	UpdateLeftHandView();
+	UpdateHandView();
 	UpdateGunSmoke();
 
 	g_pCVar->InstallGlobalCVarHandler( this );
@@ -105,17 +117,19 @@ void CMiscPanel::InitializeUI()
 	m_pBoneScaling->SetSelection( static_cast<int>( scaleMode ) );
 	m_pBoneScaling->Enable( pEntity != nullptr );
 
-	UpdateLeftHandView();
+	UpdateHandView();
 	UpdateGunSmoke();
 }
 
-void CMiscPanel::UpdateLeftHandView()
+void CMiscPanel::UpdateHandView()
 {
-	//Checked is the cvar's left hand (0 or -1): guns as stored. A melee weapon is right handed either way.
-	const bool bLeft = g_pCVar->GetCVarFloat( RIGHTHAND_CVAR ) <= 0.0f;
+	//A value set from the console outside -1 to 1 shows as the nearest item.
+	const int iHand = std::clamp( static_cast<int>( g_pCVar->GetCVarFloat( RIGHTHAND_CVAR ) ), HAND_VIEW_MIN,
+		HAND_VIEW_MIN + static_cast<int>( WXSIZEOF( HAND_VIEW_ORIENTATIONS ) ) - 1 );
+	const int iItem = iHand - HAND_VIEW_MIN;
 
-	if( m_pLeftHandView->GetValue() != bLeft )
-		m_pLeftHandView->SetValue( bLeft );
+	if( m_pHandView->GetSelection() != iItem )
+		m_pHandView->SetSelection( iItem );
 }
 
 void CMiscPanel::UpdateGunSmoke()
@@ -151,16 +165,21 @@ void CMiscPanel::OnBoneScalingChanged( wxCommandEvent& event )
 	}
 }
 
-void CMiscPanel::OnLeftHandViewChanged( wxCommandEvent& event )
+void CMiscPanel::OnHandViewChanged( wxCommandEvent& event )
 {
-	g_pCVar->Command( m_pLeftHandView->GetValue() ? "cl_righthand 0" : "cl_righthand 1" );
+	const int iItem = m_pHandView->GetSelection();
+
+	if( iItem == wxNOT_FOUND )
+		return;
+
+	g_pCVar->Command( wxString::Format( "%s %d", RIGHTHAND_CVAR, iItem + HAND_VIEW_MIN ).c_str() );
 }
 
 void CMiscPanel::HandleCVar( cvar::CCVar& cvar, const char* pszOldValue, float flOldValue )
 {
 	if( strcmp( cvar.GetName(), RIGHTHAND_CVAR ) == 0 )
 	{
-		UpdateLeftHandView();
+		UpdateHandView();
 	}
 	else if( strcmp( cvar.GetName(), GUNSMOKE_CVAR ) == 0 )
 	{
